@@ -1,5 +1,5 @@
 msgid ""
-msgstr "Project-Id-Version: WPOptimizing\nReport-Msgid-Bugs-To: https://wordpress.org/support/plugin/wpoptimizing-desarrollo\nPOT-Creation-Date: 2026-12-03T11:34:33+00:00\nPO-Revision-Date: 2026-02-19 09:32+0000\nLast-Translator: Art Project Group\nLanguage-Team: Arabic\nLanguage: ar\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Generator: Loco https://localise.biz/\nPlural-Forms: nplurals=6; plural=n==0?0:n==1?1:n==2?2:n%100>=3 && n%100<=10?3:n%100>=11 && n%100<=99?4:5;\n"
+msgstr "Project-Id-Version: WPOptimizing\nReport-Msgid-Bugs-To: https://wordpress.org/support/plugin/wpoptimizing-desarrollo\nPOT-Creation-Date: 2026-12-03T12:22:46+00:00\nPO-Revision-Date: 2026-02-19 09:32+0000\nLast-Translator: Art Project Group\nLanguage-Team: Arabic\nLanguage: ar\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Generator: Loco https://localise.biz/\nPlural-Forms: nplurals=6; plural=n==0?0:n==1?1:n==2?2:n%100>=3 && n%100<=10?3:n%100>=11 && n%100<=99?4:5;\n"
 
 #: includes/activity-log.php:41 includes/admin/class-admin-list-tables.php:1841
 msgid "Table"
@@ -327,8 +327,8 @@ msgstr "السجلات"
 #: includes/admin/class-admin-list-tables.php:1396
 #: includes/admin/class-admin-list-tables.php:1844
 #: includes/admin/trait-backups.php:156
-#: includes/admin/trait-media-audit.php:227 includes/admin/trait-media.php:969
-#: includes/admin/trait-media.php:1130 includes/admin/trait-settings.php:237
+#: includes/admin/trait-media-audit.php:227 includes/admin/trait-media.php:1020
+#: includes/admin/trait-media.php:1181 includes/admin/trait-settings.php:237
 msgid "Size"
 msgstr "الحجم"
 
@@ -376,7 +376,7 @@ msgid "Crowd"
 msgstr "جماعي"
 
 #: includes/admin/class-admin-list-tables.php:746
-#: includes/admin/trait-media.php:639 includes/admin/trait-media.php:675
+#: includes/admin/trait-media.php:689 includes/admin/trait-media.php:726
 msgid "Weight"
 msgstr "الوزن"
 
@@ -480,7 +480,7 @@ msgstr "النسخ المكررة"
 #: includes/admin/class-network-dashboard.php:290
 #: includes/admin/class-network-dashboard.php:1608
 #: includes/admin/class-network-dashboard.php:1642
-#: includes/admin/trait-media.php:1420 includes/admin/trait-media.php:1918
+#: includes/admin/trait-media.php:1471 includes/admin/trait-media.php:1969
 msgid "Reclaimable"
 msgstr "قابل للاسترداد"
 
@@ -511,7 +511,7 @@ msgid "No matching attachments."
 msgstr "لا توجد مرفقات مطابقة."
 
 #: includes/admin/class-admin-list-tables.php:1322
-#: includes/admin/trait-media.php:2510
+#: includes/admin/trait-media.php:2561
 msgid "Edit attachment"
 msgstr "تعديل المرفق"
 
@@ -520,7 +520,7 @@ msgid "Image"
 msgstr "صورة"
 
 #: includes/admin/class-admin-list-tables.php:1395
-#: includes/admin/trait-media.php:969
+#: includes/admin/trait-media.php:1020
 msgid "Dimensions"
 msgstr "الأبعاد"
 
@@ -533,7 +533,7 @@ msgid "Est. saving"
 msgstr "التوفير التقديري"
 
 #: includes/admin/class-admin-list-tables.php:1499
-#: includes/admin/trait-media.php:2067
+#: includes/admin/trait-media.php:2118
 msgid "View image"
 msgstr "عرض الصورة"
 
@@ -632,7 +632,7 @@ msgstr "يتيم"
 #: includes/admin/trait-cache.php:1035 includes/admin/trait-cache.php:1912
 #: includes/admin/trait-cache.php:2075 includes/admin/trait-cache.php:2406
 #: includes/admin/trait-docs.php:482 includes/admin/trait-media-audit.php:873
-#: includes/admin/trait-media.php:556 includes/admin/trait-performance.php:381
+#: includes/admin/trait-media.php:560 includes/admin/trait-performance.php:381
 #: includes/admin/trait-performance.php:399
 #: includes/admin/trait-settings.php:222
 msgid "Active"
@@ -1025,7 +1025,7 @@ msgstr "القائمة"
 #: includes/admin/class-help.php:1016 includes/admin/screen.php:729
 #: includes/admin/screen.php:730 includes/admin/trait-cache.php:1892
 #: includes/admin/trait-cleanup-tab.php:1208 includes/admin/trait-docs.php:523
-#: includes/admin/trait-media.php:1371 includes/admin/trait-settings.php:349
+#: includes/admin/trait-media.php:1422 includes/admin/trait-settings.php:349
 #: includes/lifecycle.php:95
 msgid "Settings"
 msgstr "الإعدادات"
@@ -1157,7 +1157,7 @@ msgstr "السجلات والملفات التي نسبها آخر تحليل، 
 #: includes/admin/class-network-dashboard.php:288
 #: includes/admin/class-network-dashboard.php:1640
 #: includes/admin/trait-autoload.php:81 includes/admin/trait-autoload.php:188
-#: includes/admin/trait-docs.php:460 includes/admin/trait-media.php:1332
+#: includes/admin/trait-docs.php:460 includes/admin/trait-media.php:1383
 msgid "Orphans"
 msgstr "يتيمة"
 
@@ -1514,8 +1514,8 @@ msgstr "رقِّ إلى Pro"
 
 #: includes/admin/class-admin-ui.php:3524 includes/admin/class-help.php:1047
 #: includes/admin/trait-media-audit.php:472
-#: includes/admin/trait-media-audit.php:592 includes/admin/trait-media.php:1542
-#: includes/admin/trait-media.php:1744 includes/admin/trait-media.php:1960
+#: includes/admin/trait-media-audit.php:592 includes/admin/trait-media.php:1593
+#: includes/admin/trait-media.php:1795 includes/admin/trait-media.php:2011
 msgid "Delete selected"
 msgstr "حذف المحدد"
 
@@ -1544,11 +1544,11 @@ msgid "This plugin deletes one item at a time, backing it up first. Pro deletes 
 msgstr "يحذف هذا الإضافة عنصرًا واحدًا في كل مرة بعد نسخه احتياطيًا. أما Pro فيحذف كل ما تحدده، أو الجميع دفعة واحدة."
 
 #: includes/admin/class-admin-ui.php:3587
-#: includes/admin/trait-cleanup-tab.php:998 includes/admin/trait-media.php:875
+#: includes/admin/trait-cleanup-tab.php:998 includes/admin/trait-media.php:926
 msgid "WPOptimizing — Working…"
 msgstr "WPOptimizing — جارٍ المعالجة…"
 
-#: includes/admin/class-admin-ui.php:3592 includes/admin/trait-media.php:881
+#: includes/admin/class-admin-ui.php:3592 includes/admin/trait-media.php:932
 #: includes/background-job.php:667
 msgid "Stop"
 msgstr "إيقاف"
@@ -1606,13 +1606,13 @@ msgstr "تعذّر بدء الإجراء."
 
 #. translators: %s: server load in percent, e.g. "73%".
 #. translators: %s: CPU load, with its percent sign (for example 72%).
-#: includes/admin/class-admin-ui.php:3716 includes/admin/trait-media.php:888
+#: includes/admin/class-admin-ui.php:3716 includes/admin/trait-media.php:939
 #: includes/background-job.php:675
 #, php-format
 msgid "The server is busy (CPU at %s): waiting for it to calm down…"
 msgstr "الخادم مشغول (المعالج عند %s): بانتظار أن يهدأ…"
 
-#: includes/admin/class-admin-ui.php:3717 includes/admin/trait-media.php:889
+#: includes/admin/class-admin-ui.php:3717 includes/admin/trait-media.php:940
 #: includes/background-job.php:669
 msgid "It runs in the background: you can close this page and it will go on."
 msgstr "يعمل في الخلفية: يمكنك إغلاق هذه الصفحة وسيستمر."
@@ -1652,7 +1652,7 @@ msgstr "عند إلغاء التثبيت، أزل أيضًا أي ملفات أ�
 msgid "Deleted records are removed from the scan immediately. Low-confidence selections are confirmed first."
 msgstr "تُزال السجلات المحذوفة من الفحص فوراً. يتم تأكيد التحديدات منخفضة الثقة أولاً."
 
-#: includes/admin/class-admin-ui.php:3963 includes/admin/trait-media.php:1747
+#: includes/admin/class-admin-ui.php:3963 includes/admin/trait-media.php:1798
 msgid "A copy is saved to the Backups tab before deletion."
 msgstr "يتم حفظ نسخة في علامة تبويب النسخ الاحتياطية قبل الحذف."
 
@@ -1674,7 +1674,7 @@ msgid "Select records to reassign a wrong attribution, or to protect them from f
 msgstr "حدّد السجلات لإعادة نسب خاطئ أو لحمايتها من عمليات التنظيف المستقبلية. لا تُحذف السجلات النشطة هنا أبدًا."
 
 #: includes/admin/class-admin-ui.php:4001 includes/admin/class-help.php:1135
-#: includes/admin/trait-backups.php:134 includes/admin/trait-media.php:1161
+#: includes/admin/trait-backups.php:134 includes/admin/trait-media.php:1212
 msgid "Delete"
 msgstr "حذف"
 
@@ -1998,7 +1998,7 @@ msgstr "سجلات وملفات آخر تحليل حسب الحالة، مع ر�
 msgid "Measures how long WordPress takes to start sending the page (the server share of TTFB) and lists what can make it faster."
 msgstr "يقيس المدة التي يستغرقها WordPress ليبدأ إرسال الصفحة (حصة الخادم من TTFB) ويسرد ما يمكن أن يجعله أسرع."
 
-#: includes/admin/class-help.php:731 includes/admin/trait-media.php:1369
+#: includes/admin/class-help.php:731 includes/admin/trait-media.php:1420
 #: includes/admin/trait-performance.php:183
 msgid "Summary"
 msgstr "الملخص"
@@ -2230,7 +2230,7 @@ msgstr "يقدّم نسخًا مصغّرة من ملفات CSS وJavaScript ال
 #: includes/importers/source-xspeed.php:242
 #: includes/importers/source-xspeed.php:246
 #: includes/importers/source-xspeed.php:252
-#: includes/importers/source-xspeed.php:269 includes/pagespeed-monitor.php:874
+#: includes/importers/source-xspeed.php:269 includes/pagespeed-monitor.php:883
 msgid "Delay JavaScript"
 msgstr "تأخير JavaScript"
 
@@ -2244,7 +2244,7 @@ msgstr "يؤجّل السكربتات حتى يحرّك الزائر المؤش�
 #: includes/importers/source-autoptimize.php:147
 #: includes/importers/source-hummingbird.php:177
 #: includes/importers/source-speedycache.php:259
-#: includes/pagespeed-monitor.php:895
+#: includes/pagespeed-monitor.php:904
 msgid "Critical CSS"
 msgstr "CSS الحرج"
 
@@ -2524,7 +2524,7 @@ msgstr "جداول تستحق النظر"
 msgid "tables whose owner is not active, or that are very large for the database."
 msgstr "جداول مالكها غير نشط، أو كبيرة جدًا بالنسبة إلى قاعدة البيانات."
 
-#: includes/admin/class-help.php:953 includes/admin/trait-media.php:287
+#: includes/admin/class-help.php:953 includes/admin/trait-media.php:291
 #: includes/admin/trait-tables.php:954
 msgid "Optimize selected"
 msgstr "تحسين المحدد"
@@ -2594,7 +2594,7 @@ msgid "files with no record in the database, thumbnails whose original is missin
 msgstr "ملفات ليس لها سجل في قاعدة البيانات، وصور مصغّرة أصلها مفقود، وملفات في مجلدات مسمّاة تتركها الإضافات عادةً. راجعها قبل الحذف."
 
 #: includes/admin/class-help.php:1001 includes/admin/trait-media.php:27
-#: includes/admin/trait-media.php:1334
+#: includes/admin/trait-media.php:1385
 msgid "Duplicate sets"
 msgstr "مجموعات مكررة"
 
@@ -2603,7 +2603,7 @@ msgid "byte-identical files. The copy with the lowest ID is kept, featured image
 msgstr "ملفات متطابقة بايتًا ببايت. يُحتفظ بالنسخة ذات المعرّف الأدنى، وتُوجَّه إليها الصور البارزة والمحتوى، وتُحذف النسخ الأخرى. تُترك المجموعة كما هي إذا كانت لا تزال مستخدمة في مكان لا تستطيع الإضافة إعادة كتابته."
 
 #: includes/admin/class-help.php:1003 includes/admin/trait-media.php:28
-#: includes/admin/trait-media.php:1336
+#: includes/admin/trait-media.php:1387
 msgid "Unused attachments"
 msgstr "مرفقات غير مستخدمة"
 
@@ -2611,8 +2611,8 @@ msgstr "مرفقات غير مستخدمة"
 msgid "attachments with no reference found in content, meta, galleries or parent posts. It is a heuristic: confirm each one, or mark it as known to keep it. References are checked again before deleting, and \"Delete all\" is refused when the search was incomplete."
 msgstr "مرفقات لم يُعثر على أي إشارة إليها في المحتوى أو البيانات الوصفية أو المعارض أو المقالات الأم. إنها طريقة تقديرية: أكّد كل واحد منها، أو علّمه كمعروف للاحتفاظ به. يُعاد فحص الإشارات قبل الحذف، ويُرفض «حذف الكل» إذا كان البحث غير مكتمل."
 
-#: includes/admin/class-help.php:1004 includes/admin/trait-media.php:1099
-#: includes/admin/trait-media.php:1340
+#: includes/admin/class-help.php:1004 includes/admin/trait-media.php:1150
+#: includes/admin/trait-media.php:1391
 msgid "Trash"
 msgstr "سلة المهملات"
 
@@ -2621,8 +2621,8 @@ msgid "the copies of the deleted media. Restore puts the files back; Delete remo
 msgstr "نسخ الوسائط المحذوفة. «استعادة» يعيد الملفات؛ و«حذف» يزيل النسخة نهائيًا ويحرّر مساحتها."
 
 #: includes/admin/class-help.php:1008 includes/admin/screen.php:2107
-#: includes/admin/trait-docs.php:345 includes/admin/trait-media.php:585
-#: includes/admin/trait-media.php:1338
+#: includes/admin/trait-docs.php:345 includes/admin/trait-media.php:635
+#: includes/admin/trait-media.php:1389
 msgid "Image optimization"
 msgstr "تحسين الصور"
 
@@ -2630,7 +2630,7 @@ msgstr "تحسين الصور"
 msgid "The weight and formats of your images and what would help each one. The analysis runs with \"Analyze now\"."
 msgstr "حجم صورك وصيغها وما يفيد كل واحدة منها. يعمل التحليل عبر «تحليل الآن»."
 
-#: includes/admin/class-help.php:1013 includes/admin/trait-media.php:765
+#: includes/admin/class-help.php:1013 includes/admin/trait-media.php:816
 msgid "Optimize originals"
 msgstr "تحسين النسخ الأصلية"
 
@@ -2638,7 +2638,7 @@ msgstr "تحسين النسخ الأصلية"
 msgid "recompresses the JPEG and PNG originals and resizes those larger than the maximum, after a byte-verified copy of each one; \"Restore originals\" puts them back."
 msgstr "يعيد ضغط أصول JPEG وPNG ويغيّر حجم ما يتجاوز الحد الأقصى، بعد نسخة من كل منها متحقَّق منها بايتًا ببايت؛ و«استعادة الأصول» يعيدها."
 
-#: includes/admin/class-help.php:1014 includes/admin/trait-media.php:795
+#: includes/admin/class-help.php:1014 includes/admin/trait-media.php:846
 msgid "Generate next-gen copies"
 msgstr "إنشاء نسخ الجيل الجديد"
 
@@ -2650,7 +2650,7 @@ msgstr "ينشئ نسخ WebP وAVIF بجانب كل صورة، دون تغيير
 msgid "quality (82 by default), maximum dimensions (2560 × 2560), folders never optimized, image sizes no longer generated for new uploads, and optimizing new uploads as they arrive. Serving WebP and AVIF as <picture> sources is on by default."
 msgstr "الجودة (82 افتراضيًا)، والأبعاد القصوى (2560 × 2560)، والمجلدات التي لا تُحسَّن أبدًا، وأحجام الصور التي لم تعد تُنشأ للملفات المرفوعة الجديدة، وتحسين الملفات المرفوعة الجديدة فور وصولها. تقديم WebP وAVIF كمصادر <picture> مفعّل افتراضيًا."
 
-#: includes/admin/class-help.php:1017 includes/admin/trait-media.php:536
+#: includes/admin/class-help.php:1017 includes/admin/trait-media.php:540
 msgid "Serve WebP/AVIF from the server"
 msgstr "تقديم WebP/AVIF من الخادم"
 
@@ -2659,7 +2659,7 @@ msgid "adds a rule to the .htaccess of the uploads folder, after a copy of it, a
 msgstr "يضيف قاعدة إلى ملف .htaccess في مجلد الرفع، بعد أخذ نسخة منه، ويتحقق من أنها تعمل. على Nginx يعطي الإعدادات المطلوبة بدلًا من ذلك."
 
 #: includes/admin/class-help.php:1021 includes/admin/trait-media-audit.php:311
-#: includes/admin/trait-media.php:1342
+#: includes/admin/trait-media.php:1393
 msgid "Library audit"
 msgstr "تدقيق مكتبة الوسائط"
 
@@ -2868,7 +2868,7 @@ msgid "The copies made before deletions, cleanups, autoload changes, uninstalls 
 msgstr "النسخ المأخوذة قبل عمليات الحذف والتنظيف وتغييرات التحميل التلقائي وإلغاء التثبيت وتعديلات .htaccess وwp-config.php. تُحفظ في wp-content/wpoptimizing/backups/، ويُحدَّد عددها ومدة الاحتفاظ بها في «الإعدادات»."
 
 #: includes/admin/class-help.php:1134 includes/admin/trait-backups.php:133
-#: includes/admin/trait-media.php:1160
+#: includes/admin/trait-media.php:1211
 msgid "Restore"
 msgstr "استعادة"
 
@@ -3594,7 +3594,7 @@ msgid "Total size of everything scanned (database + files)"
 msgstr "الحجم الإجمالي لكل ما تم فحصه (قاعدة البيانات + الملفات)"
 
 #: includes/admin/class-network-dashboard.php:1647
-#: includes/admin/trait-backups.php:157 includes/admin/trait-media.php:1131
+#: includes/admin/trait-backups.php:157 includes/admin/trait-media.php:1182
 msgid "Actions"
 msgstr "إجراءات"
 
@@ -3789,7 +3789,7 @@ msgid "Contact us by "
 msgstr "تواصل معنا عبر "
 
 #: includes/admin/network-settings-ui.php:26 includes/compat/registry.php:69
-#: includes/pagespeed-monitor.php:875
+#: includes/pagespeed-monitor.php:884
 msgid "CSS and JavaScript minification"
 msgstr "تصغير CSS وJavaScript"
 
@@ -3865,7 +3865,7 @@ msgid "History retention"
 msgstr "الاحتفاظ بالسجل"
 
 #: includes/admin/network-settings-ui.php:50 includes/admin/screen.php:1741
-#: includes/admin/trait-media.php:630 includes/admin/trait-media.php:639
+#: includes/admin/trait-media.php:680 includes/admin/trait-media.php:689
 msgid "Images"
 msgstr "الصور"
 
@@ -4544,15 +4544,15 @@ msgstr "الجودة والحجم الأقصى"
 msgid "Quality 40–100 (82 is a good balance). 0 on an axis disables resizing."
 msgstr "الجودة 40–100 (82 توازن جيّد). القيمة 0 على أحد المحورين تعطّل تغيير الحجم."
 
-#: includes/admin/screen.php:2169 includes/admin/trait-media.php:449
+#: includes/admin/screen.php:2169 includes/admin/trait-media.php:453
 msgid "Conversion quality"
 msgstr "جودة التحويل"
 
-#: includes/admin/screen.php:2171 includes/admin/trait-media.php:486
+#: includes/admin/screen.php:2171 includes/admin/trait-media.php:490
 msgid "Max width in pixels"
 msgstr "أقصى عرض بالبكسل"
 
-#: includes/admin/screen.php:2172 includes/admin/trait-media.php:491
+#: includes/admin/screen.php:2172 includes/admin/trait-media.php:495
 msgid "Max height in pixels"
 msgstr "أقصى ارتفاع بالبكسل"
 
@@ -4626,7 +4626,7 @@ msgid "Unknown"
 msgstr "غير معروف"
 
 #: includes/admin/trait-activity.php:93 includes/admin/trait-backups.php:155
-#: includes/admin/trait-history.php:308 includes/admin/trait-media.php:1129
+#: includes/admin/trait-history.php:308 includes/admin/trait-media.php:1180
 #: includes/admin/trait-performance.php:1152
 #: includes/admin/trait-settings.php:277
 msgid "Date"
@@ -4956,7 +4956,7 @@ msgid "No backups available."
 msgstr "لا توجد نسخ احتياطية متاحة."
 
 #: includes/admin/trait-backups.php:125 includes/admin/trait-backups.php:255
-#: includes/admin/trait-media.php:1145
+#: includes/admin/trait-media.php:1196
 msgid "item"
 msgid_plural "items"
 msgstr[0] "عنصر"
@@ -4980,11 +4980,11 @@ msgstr "حذف هذه النسخة الاحتياطية نهائيًا؟"
 msgid "Last updated %s"
 msgstr "آخر تحديث %s"
 
-#: includes/admin/trait-backups.php:153 includes/admin/trait-media.php:1127
+#: includes/admin/trait-backups.php:153 includes/admin/trait-media.php:1178
 msgid "Operation"
 msgstr "العملية"
 
-#: includes/admin/trait-backups.php:154 includes/admin/trait-media.php:1128
+#: includes/admin/trait-backups.php:154 includes/admin/trait-media.php:1179
 msgid "Contents"
 msgstr "المحتويات"
 
@@ -5622,7 +5622,7 @@ msgid "Visits from campaigns (utm_*, gclid, fbclid and the other parameters the 
 msgstr "تُقدَّم الزيارات القادمة من الحملات (utm_* وgclid وfbclid وسائر المعاملات التي تتجاهلها ذاكرة التخزين المؤقت للصفحات) من الحافة أيضًا: تزيل قاعدة Transform Rule هذه المعاملات قبل أن تبحث Cloudflare عن الصفحة، فقط عندما تكون هي الوحيدة. تظل أدوات التحليل تراها لأنها تقرأ العنوان في المتصفح. يحتاج الرمز لذلك إلى Zone › Transform Rules › Edit؛ ومن دونه تعمل الحافة كما كانت."
 
 #: includes/admin/trait-cache.php:1036 includes/admin/trait-cache.php:2366
-#: includes/admin/trait-media.php:557
+#: includes/admin/trait-media.php:561
 msgid "Check now"
 msgstr "افحص الآن"
 
@@ -6519,7 +6519,7 @@ msgid "These lines are in the server's configuration: serve cached pages straigh
 msgstr "هذه الأسطر موجودة في إعدادات الخادم: قدّم الصفحات المخزنة مؤقتًا مباشرةً من خادم الويب"
 
 #: includes/admin/trait-cache.php:2294 includes/admin/trait-cache.php:2362
-#: includes/admin/trait-media.php:520 includes/admin/trait-performance.php:536
+#: includes/admin/trait-media.php:524 includes/admin/trait-performance.php:536
 #: includes/admin/trait-settings.php:1588
 #: includes/admin/trait-settings.php:1590
 msgid "Save settings"
@@ -6890,7 +6890,7 @@ msgstr "نوع المالك المُدخَل يدويًا"
 msgid "Add rule"
 msgstr "إضافة قاعدة"
 
-#: includes/admin/trait-cleanup-tab.php:351 includes/admin/trait-media.php:1655
+#: includes/admin/trait-cleanup-tab.php:351 includes/admin/trait-media.php:1706
 #: includes/admin/trait-settings.php:2200 includes/frontend-assets.php:1714
 msgid "All owners"
 msgstr "كل المالكين"
@@ -7013,12 +7013,12 @@ msgstr "حُذف %s صفًا حتى الآن…"
 msgid "Waiting for the background pass to finish…"
 msgstr "بانتظار انتهاء الدورة الجارية في الخلفية…"
 
-#: includes/admin/trait-cleanup-tab.php:1009 includes/admin/trait-media.php:890
+#: includes/admin/trait-cleanup-tab.php:1009 includes/admin/trait-media.php:941
 #: includes/admin/trait-settings.php:1341
 msgid "Done. Reloading…"
 msgstr "تم. جارٍ إعادة التحميل…"
 
-#: includes/admin/trait-cleanup-tab.php:1010 includes/admin/trait-media.php:891
+#: includes/admin/trait-cleanup-tab.php:1010 includes/admin/trait-media.php:942
 #: includes/admin/trait-settings.php:1342
 msgid "Something went wrong. Please retry."
 msgstr "حدث خطأ ما. حاول مرة أخرى."
@@ -8615,7 +8615,7 @@ msgstr "زمن أول بايت (TTFB) للخادم"
 msgid "Autoload size"
 msgstr "حجم التحميل التلقائي"
 
-#: includes/admin/trait-history.php:429 includes/admin/trait-media.php:501
+#: includes/admin/trait-history.php:429 includes/admin/trait-media.php:505
 #: includes/maintenance-report.php:126
 msgid "Options"
 msgstr "الخيارات"
@@ -8693,7 +8693,7 @@ msgstr "أصبح مجلد الرفع يرفض ملفات التفريغ والس
 msgid "The protection rules were removed from the uploads folder."
 msgstr "أُزيلت قواعد الحماية من مجلد الرفع."
 
-#: includes/admin/trait-media-audit.php:118 includes/admin/trait-media.php:327
+#: includes/admin/trait-media-audit.php:118 includes/admin/trait-media.php:331
 msgid "The .htaccess file in the uploads folder could not be written. Nothing was changed."
 msgstr "تعذّرت كتابة ملف .htaccess في مجلد الرفع. لم يتغير شيء."
 
@@ -8865,17 +8865,17 @@ msgid "Files sitting directly in the uploads folder with no year/month directory
 msgstr "ملفات موجودة مباشرة في مجلد الرفع دون مجلد سنة/شهر. غالبًا أثر ترحيل قديم، وليست خطأً بحد ذاتها. نقلها هو بالضبط ما يحذّر منه هذا الفحص؛ الملفات المتفرقة التي لا يستخدمها شيء يمكن حذفها، مع نسخة احتياطية مسبقة."
 
 #: includes/admin/trait-media-audit.php:661 includes/admin/trait-media.php:24
-#: includes/admin/trait-media.php:1261 includes/admin/trait-media.php:1395
+#: includes/admin/trait-media.php:1312 includes/admin/trait-media.php:1446
 msgid "Orphan files"
 msgstr "ملفات يتيمة"
 
 #: includes/admin/trait-media-audit.php:662 includes/admin/trait-media.php:25
-#: includes/admin/trait-media.php:1262 includes/admin/trait-media.php:1396
+#: includes/admin/trait-media.php:1313 includes/admin/trait-media.php:1447
 msgid "Orphan thumbnails"
 msgstr "صور مصغّرة يتيمة"
 
 #: includes/admin/trait-media-audit.php:663 includes/admin/trait-media.php:26
-#: includes/admin/trait-media.php:1263 includes/admin/trait-media.php:1397
+#: includes/admin/trait-media.php:1314 includes/admin/trait-media.php:1448
 msgid "Other files"
 msgstr "ملفات أخرى"
 
@@ -8984,7 +8984,7 @@ msgstr "أكبر الصور المصدرية وما الذي سيساعد كل �
 msgid "The largest source images and what would help each one — oversized originals, missing WebP/AVIF copies and heavy files. Select the ones you want and optimize them in one go."
 msgstr "أكبر الصور المصدرية وما الذي سيساعد كل واحدة: أصول أكبر من اللازم، ونسخ WebP/AVIF مفقودة، وملفات ثقيلة. حدّد ما تريده وحسّنها دفعةً واحدة."
 
-#: includes/admin/trait-media.php:174 includes/admin/trait-media.php:1370
+#: includes/admin/trait-media.php:174 includes/admin/trait-media.php:1421
 msgid "Heaviest images"
 msgstr "أثقل الصور"
 
@@ -8992,268 +8992,288 @@ msgstr "أثقل الصور"
 msgid "No heavy images found yet. Open “Image optimization” and run the analysis to populate this list."
 msgstr "لم يُعثر على صور ثقيلة بعد. افتح «تحسين الصور» وشغّل التحليل لملء هذه القائمة."
 
-#: includes/admin/trait-media.php:202 includes/admin/trait-media.php:734
+#: includes/admin/trait-media.php:206 includes/admin/trait-media.php:785
 msgid "Bulk optimization of existing images (recompressing originals and generating their WebP/AVIF copies) is not included in this plugin."
 msgstr "التحسين المجمّع للصور الموجودة (إعادة ضغط النسخ الأصلية وإنشاء نسخ WebP/AVIF لها) غير مضمّن في هذه الإضافة."
 
-#: includes/admin/trait-media.php:204
+#: includes/admin/trait-media.php:208
 msgid "Optimizing images is a Pro feature — this diagnostic list is free."
 msgstr "تحسين الصور ميزة احترافية (Pro) — أما قائمة التشخيص هذه فمجانية."
 
-#: includes/admin/trait-media.php:211
+#: includes/admin/trait-media.php:215
 msgid "Your server cannot process images yet (it needs the GD or Imagick PHP extension), so these are shown for information only."
 msgstr "لا يستطيع خادومك معالجة الصور بعد (يحتاج إلى امتداد GD أو Imagick في PHP)، لذا تُعرض للاطلاع فقط."
 
-#: includes/admin/trait-media.php:238
+#: includes/admin/trait-media.php:242
 msgid "Images to act on"
 msgstr "صور بحاجة إلى معالجة"
 
-#: includes/admin/trait-media.php:243
+#: includes/admin/trait-media.php:247
 msgid "Combined weight"
 msgstr "الوزن الإجمالي"
 
-#: includes/admin/trait-media.php:280
+#: includes/admin/trait-media.php:284
 msgid "Search images"
 msgstr "البحث عن الصور"
 
-#: includes/admin/trait-media.php:288 includes/admin/trait-tables.php:955
+#: includes/admin/trait-media.php:292 includes/admin/trait-tables.php:955
 msgid "Optimize all"
 msgstr "تحسين الكل"
 
-#: includes/admin/trait-media.php:290
+#: includes/admin/trait-media.php:294
 msgid "Recompresses/resizes each original (backup-first, reversible from the Backups tab) and creates the missing WebP/AVIF copies your server supports."
 msgstr "يعيد ضغط/تحجيم كل أصل (مع نسخة احتياطية مسبقة، قابلة للتراجع من تبويب النسخ الاحتياطية) وينشئ نسخ WebP/AVIF المفقودة التي يدعمها خادومك."
 
 #. translators: %d: number of selected images.
-#: includes/admin/trait-media.php:292
+#: includes/admin/trait-media.php:296
 #, php-format
 msgid "Optimize the %d selected image(s)? Originals are backed up first."
 msgstr "هل تريد تحسين %d صورة محددة؟ تُنسخ الأصول احتياطيًا أولًا."
 
 #. translators: %d: number of filtered images.
-#: includes/admin/trait-media.php:294
+#: includes/admin/trait-media.php:298
 #, php-format
 msgid "Optimize ALL %d filtered image(s)? Originals are backed up first."
 msgstr "هل تريد تحسين كل الصور المُصفّاة البالغة %d؟ تُنسخ الأصول احتياطيًا أولًا."
 
 #. translators: %s: plugin name.
-#: includes/admin/trait-media.php:323
+#: includes/admin/trait-media.php:327
 #, php-format
 msgid "%s already serves WebP/AVIF, so the rule was not added."
 msgstr "%s يقدّم WebP/AVIF بالفعل، لذا لم تُضَف القاعدة."
 
-#: includes/admin/trait-media.php:333
+#: includes/admin/trait-media.php:337
 msgid "The WebP/AVIF rule was removed from the uploads folder."
 msgstr "أُزيلت قاعدة WebP/AVIF من مجلد الرفع."
 
 #. translators: %s: image format, AVIF or WebP.
-#: includes/admin/trait-media.php:353
+#: includes/admin/trait-media.php:357
 #, php-format
 msgid "Works: asked for a JPEG/PNG the way a browser does, the server answered with its %s copy."
 msgstr "تعمل: عند طلب JPEG/PNG كما يفعل المتصفح، ردّ الخادم بنسخة %s."
 
-#: includes/admin/trait-media.php:355
+#: includes/admin/trait-media.php:359
 msgid "The server still answers with the original image. mod_rewrite may be off, or another rule answers first: ask your host, or use the <picture> serving."
 msgstr "ما زال الخادم يردّ بالصورة الأصلية. ربما يكون mod_rewrite معطّلًا أو تردّ قاعدة أخرى أولًا: راجع مزوّد الاستضافة أو استخدم التقديم عبر <picture>."
 
-#: includes/admin/trait-media.php:357
+#: includes/admin/trait-media.php:361
 msgid "The test image could not be requested from the server, so nothing could be checked."
 msgstr "تعذّر طلب صورة الاختبار من الخادم، لذا لم يمكن التحقق من أي شيء."
 
-#: includes/admin/trait-media.php:360
+#: includes/admin/trait-media.php:364
 msgid "No image has a WebP or AVIF copy yet, so there is nothing to check."
 msgstr "لا توجد بعد أي صورة لها نسخة WebP أو AVIF، لذا لا يوجد ما يُتحقَّق منه."
 
-#: includes/admin/trait-media.php:362
+#: includes/admin/trait-media.php:366
 msgid "No image has a WebP or AVIF copy yet. Generate the copies, then check again."
 msgstr "لا توجد بعد أي صورة لها نسخة WebP أو AVIF. أنشئ النسخ ثم تحقّق مجددًا."
 
-#: includes/admin/trait-media.php:378 includes/pagespeed-monitor.php:878
+#: includes/admin/trait-media.php:382 includes/pagespeed-monitor.php:887
 msgid "Image settings"
 msgstr "إعدادات الصور"
 
-#: includes/admin/trait-media.php:379
+#: includes/admin/trait-media.php:383
 msgid "How images are compressed and resized, what happens when one is uploaded, which sizes WordPress generates and how the WebP/AVIF copies reach the visitor. Lazy loading and the size attributes of the images on the page are in Page & browser › Loading & delivery."
 msgstr "كيف تُضغط الصور ويُغيَّر حجمها، وما يحدث عند رفع صورة، وما الأحجام التي يولّدها ووردبريس، وكيف تصل نسخ WebP/AVIF إلى الزائر. التحميل المؤجَّل وخصائص أبعاد صور الصفحة موجودة في الصفحة والمتصفح › التحميل والتسليم."
 
-#: includes/admin/trait-media.php:423
+#: includes/admin/trait-media.php:427
 msgid "Image settings saved."
 msgstr "تم حفظ إعدادات الصور."
 
-#: includes/admin/trait-media.php:454
+#: includes/admin/trait-media.php:458
 msgid "For WebP, AVIF and lossy JPEG recompression (40–100). 82 is a good balance; PNG is always lossless."
 msgstr "لإعادة ضغط WebP وAVIF وJPEG بفقدان (40–100). 82 توازن جيّد؛ وPNG دائمًا بلا فقدان."
 
-#: includes/admin/trait-media.php:457
+#: includes/admin/trait-media.php:461
 msgid "Quality by format"
 msgstr "الجودة حسب الصيغة"
 
-#: includes/admin/trait-media.php:461
+#: includes/admin/trait-media.php:465
 msgid "WebP quality"
 msgstr "جودة WebP"
 
-#: includes/admin/trait-media.php:466
+#: includes/admin/trait-media.php:470
 msgid "AVIF quality"
 msgstr "جودة AVIF"
 
-#: includes/admin/trait-media.php:468
+#: includes/admin/trait-media.php:472
 msgid "0 uses the conversion quality above. AVIF usually looks the same as WebP at a noticeably lower number, around 60."
 msgstr "القيمة 0 تستخدم جودة التحويل أعلاه. عادةً ما تبدو صيغة AVIF مثل WebP بقيمة أقل بكثير، نحو 60."
 
-#: includes/admin/trait-media.php:471
+#: includes/admin/trait-media.php:475
 msgid "Never optimize"
 msgstr "لا تُحسَّن أبدًا"
 
-#: includes/admin/trait-media.php:474
+#: includes/admin/trait-media.php:478
 msgid "One per line, relative to the uploads folder: a folder (everything inside it), a file name, or a pattern with * such as *-print.jpg. These images are never recompressed or converted on upload. Private folders of shops and forms are always left alone."
 msgstr "واحد في كل سطر، نسبةً إلى مجلد الرفع: مجلد (كل ما بداخله)، أو اسم ملف، أو نمط يحتوي *، مثل ‎*-print.jpg. لا يُعاد ضغط هذه الصور ولا تحويلها أبدًا عند الرفع. وتبقى المجلدات الخاصة بالمتاجر والنماذج دون مساس دائمًا."
 
-#: includes/admin/trait-media.php:476
+#: includes/admin/trait-media.php:480
 msgid "One per line, relative to the uploads folder: a folder (everything inside it), a file name, or a pattern with * such as *-print.jpg. These images are never recompressed or converted, in bulk or on upload. Private folders of shops and forms are always left alone."
 msgstr "واحد في كل سطر، نسبةً إلى مجلد الرفع: مجلد (كل ما بداخله)، أو اسم ملف، أو نمط يحتوي *، مثل ‎*-print.jpg. لا يُعاد ضغط هذه الصور ولا تحويلها أبدًا، لا دفعةً ولا عند الرفع. وتبقى المجلدات الخاصة بالمتاجر والنماذج دون مساس دائمًا."
 
-#: includes/admin/trait-media.php:482 includes/importers/importer.php:439
+#: includes/admin/trait-media.php:486 includes/importers/importer.php:439
 msgid "Max dimensions (px)"
 msgstr "الأبعاد القصوى (بكسل)"
 
-#: includes/admin/trait-media.php:493
+#: includes/admin/trait-media.php:497
 msgid "Uploads larger than this (width × height) are scaled down when they are uploaded; the full-size original is kept. 0 on an axis disables it."
 msgstr "تُصغَّر المرفوعات الأكبر من هذه القيم (العرض × الارتفاع) عند رفعها، مع الاحتفاظ بالأصل بالحجم الكامل. القيمة 0 على أحد المحورين تعطّله."
 
-#: includes/admin/trait-media.php:495
+#: includes/admin/trait-media.php:499
 msgid "Down-size images that exceed these (width × height). 0 on an axis disables it. Applies when recompressing."
 msgstr "يصغّر الصور التي تتجاوز هذه القيم (العرض × الارتفاع). القيمة 0 على أحد المحورين تعطّله. يُطبَّق عند إعادة الضغط."
 
-#: includes/admin/trait-media.php:502
+#: includes/admin/trait-media.php:506
 msgid "Image options"
 msgstr "خيارات الصور"
 
-#: includes/admin/trait-media.php:503 includes/importers/importer.php:440
+#: includes/admin/trait-media.php:507 includes/importers/importer.php:440
 msgid "Scale down oversized uploads to the max dimensions — the full-size original is preserved"
 msgstr "تصغير المرفوعات الكبيرة جدًا إلى الأبعاد القصوى — ويُحتفَظ بالأصل بحجمه الكامل"
 
-#: includes/admin/trait-media.php:505
+#: includes/admin/trait-media.php:509
 msgid "Lossless mode (do not reduce image quality)"
 msgstr "وضع بلا فقدان (عدم خفض جودة الصورة)"
 
-#: includes/admin/trait-media.php:506
+#: includes/admin/trait-media.php:510
 msgid "Strip metadata (EXIF, comments) for smaller files; the colour profile and orientation are kept"
 msgstr "أزل البيانات الوصفية (EXIF والتعليقات) لملفات أصغر؛ يُحتفظ بملف تعريف الألوان والاتجاه"
 
-#: includes/admin/trait-media.php:507
+#: includes/admin/trait-media.php:511
 msgid "Optimize new uploads: resize oversized images, recompress them and strip their metadata — the full-size original is preserved"
 msgstr "تحسين عمليات الرفع الجديدة: تصغير الصور كبيرة الحجم وإعادة ضغطها وإزالة بياناتها الوصفية — ويُحتفَظ بالأصل بحجمه الكامل"
 
-#: includes/admin/trait-media.php:510 includes/importers/importer.php:441
+#: includes/admin/trait-media.php:514 includes/importers/importer.php:441
 msgid "Serve WebP/AVIF on the front-end (as <picture> sources, falling back to the original)"
 msgstr "تقديم WebP/AVIF في الواجهة الأمامية (كمصادر <picture> مع الرجوع إلى الأصل)"
 
-#: includes/admin/trait-media.php:512
+#: includes/admin/trait-media.php:516
 msgid "Also backgrounds and theme images: on pages saved by the page cache, inline CSS backgrounds get their WebP/AVIF through image-set() and images outside the content get <picture> sources (the original stays as the fallback)"
 msgstr "أيضًا الخلفيات وصور القالب: في الصفحات التي تحفظها ذاكرة الصفحات المؤقتة، تحصل خلفيات CSS المضمّنة على WebP/AVIF عبر image-set()، وتحصل الصور خارج المحتوى على مصادر <picture> (يبقى الأصل احتياطيًا)"
 
-#: includes/admin/trait-media.php:515 includes/importers/importer.php:442
+#: includes/admin/trait-media.php:519 includes/importers/importer.php:442
 msgid "Generate a WebP copy on upload — new images get their copy immediately, without waiting for the bulk pass. AVIF stays a bulk action (too slow per upload)."
 msgstr "إنشاء نسخة WebP عند الرفع: تحصل الصور الجديدة على نسختها فورًا دون انتظار المعالجة المجمّعة. يبقى AVIF إجراءً مجمّعًا (بطيء جدًا لكل عملية رفع)."
 
-#: includes/admin/trait-media.php:537
+#: includes/admin/trait-media.php:541
 msgid "A rule in the uploads folder answers each request for a JPEG, PNG or GIF with its AVIF or WebP copy when the browser accepts it. The address does not change, so it also covers backgrounds in CSS files, page builders and images the theme prints, without any PHP. Images without a copy are served as always."
 msgstr "قاعدة في مجلد الرفع تردّ على كل طلب لصورة JPEG أو PNG أو GIF بنسختها AVIF أو WebP عندما يقبلها المتصفح. العنوان لا يتغير، لذا تشمل أيضًا الخلفيات في ملفات CSS ومنشئي الصفحات والصور التي يطبعها القالب، دون أي PHP. الصور التي لا نسخة لها تُقدَّم كالمعتاد."
 
-#: includes/admin/trait-media.php:541
+#: includes/admin/trait-media.php:545
 msgid "This server runs Nginx, which does not read .htaccess. Add this to its configuration, or ask your host to:"
 msgstr "يعمل هذا الخادم بـ Nginx، الذي لا يقرأ .htaccess. أضف هذا إلى إعداداته أو اطلب ذلك من مزوّد الاستضافة:"
 
 #. translators: %s: plugin name.
-#: includes/admin/trait-media.php:549
+#: includes/admin/trait-media.php:553
 #, php-format
 msgid "%s already serves WebP/AVIF on this site, so this stays off."
 msgstr "%s يقدّم WebP/AVIF على هذا الموقع بالفعل، لذا يبقى هذا معطّلًا."
 
-#: includes/admin/trait-media.php:558
+#: includes/admin/trait-media.php:562
 msgid "Remove the rule"
 msgstr "إزالة القاعدة"
 
-#: includes/admin/trait-media.php:560
+#: includes/admin/trait-media.php:564
 msgid "Add the rule and check it"
 msgstr "إضافة القاعدة والتحقق منها"
 
-#: includes/admin/trait-media.php:567
+#: includes/admin/trait-media.php:571
 msgid "The answer carries no \"Vary: Accept\" header (mod_headers may be off): a shared cache could hand an AVIF to a browser that cannot show it. Ask your host to enable mod_headers."
 msgstr "لا يحمل الرد ترويسة «Vary: Accept» (ربما يكون mod_headers معطّلًا): قد تسلّم ذاكرة تخزين مشتركة صورة AVIF لمتصفح لا يستطيع عرضها. اطلب من مزوّد الاستضافة تفعيل mod_headers."
 
 #. translators: %s: CDN or cache name(s).
-#: includes/admin/trait-media.php:571
+#: includes/admin/trait-media.php:575
 #, php-format
 msgid "The images pass through %s. It has to keep one copy per format (Vary: Accept); if your plan does not, remove the rule and keep the <picture> serving, which works behind any CDN."
 msgstr "تمر الصور عبر %s. يجب أن يحتفظ بنسخة لكل صيغة (Vary: Accept)؛ إن لم تفعل خطتك ذلك، أزل القاعدة واحتفظ بالتقديم عبر <picture>، الذي يعمل خلف أي CDN."
 
-#: includes/admin/trait-media.php:580
+#: includes/admin/trait-media.php:589
+msgid "This site shares the media library of the main site, so its images are optimized from the main site. Here they are only shown: optimizing them from two sites would compress the same files twice."
+msgstr "يشارك هذا الموقع مكتبة الوسائط الخاصة بالموقع الرئيسي، لذا تُحسَّن صوره من هناك. هنا تُعرض فقط: تحسينها من موقعين سيضغط الملفات نفسها مرتين."
+
+#. translators: 1: number of images, 2: their weight.
+#: includes/admin/trait-media.php:620
+#, php-format
+msgid "%1$s image on disk (%2$s) is not one the media library serves and is left out of these figures and of the optimization: usually what another optimizer left behind, like the JPEGs kept after converting the library to WebP."
+msgid_plural "%1$s images on disk (%2$s) are not ones the media library serves and are left out of these figures and of the optimization: usually what another optimizer left behind, like the JPEGs kept after converting the library to WebP."
+msgstr[0] "%1$s صورة على القرص (%2$s) لا تقدّمها مكتبة الوسائط، وهي مستبعدة من هذه الأرقام ومن التحسين: عادةً ما تكون بقايا أداة تحسين أخرى، مثل ملفات JPEG المحفوظة بعد تحويل المكتبة إلى WebP."
+msgstr[1] "صورة واحدة (%1$s) على القرص (%2$s) لا تقدّمها مكتبة الوسائط، وهي مستبعدة من هذه الأرقام ومن التحسين: عادةً ما تكون بقايا أداة تحسين أخرى، مثل ملفات JPEG المحفوظة بعد تحويل المكتبة إلى WebP."
+msgstr[2] "صورتان (%1$s) على القرص (%2$s) لا تقدّمهما مكتبة الوسائط، وهما مستبعدتان من هذه الأرقام ومن التحسين: عادةً ما تكونان بقايا أداة تحسين أخرى، مثل ملفات JPEG المحفوظة بعد تحويل المكتبة إلى WebP."
+msgstr[3] "%1$s صور على القرص (%2$s) لا تقدّمها مكتبة الوسائط، وهي مستبعدة من هذه الأرقام ومن التحسين: عادةً ما تكون بقايا أداة تحسين أخرى، مثل ملفات JPEG المحفوظة بعد تحويل المكتبة إلى WebP."
+msgstr[4] "%1$s صورة على القرص (%2$s) لا تقدّمها مكتبة الوسائط، وهي مستبعدة من هذه الأرقام ومن التحسين: عادةً ما تكون بقايا أداة تحسين أخرى، مثل ملفات JPEG المحفوظة بعد تحويل المكتبة إلى WebP."
+msgstr[5] "%1$s صورة على القرص (%2$s) لا تقدّمها مكتبة الوسائط، وهي مستبعدة من هذه الأرقام ومن التحسين: عادةً ما تكون بقايا أداة تحسين أخرى، مثل ملفات JPEG المحفوظة بعد تحويل المكتبة إلى WebP."
+
+#: includes/admin/trait-media.php:625
+msgid "Review them in Orphan files"
+msgstr "راجعها في ملفات يتيمة"
+
+#: includes/admin/trait-media.php:630
 msgid "Analyze the images in your uploads — total weight, formats, large files and how many lack a WebP/AVIF copy. Oversized new uploads are scaled down as they arrive, and serving the next-gen copies on the front-end is built in."
 msgstr "يحلّل الصور في ملفاتك المرفوعة: الحجم الإجمالي والصيغ والملفات الكبيرة وكم منها بلا نسخة WebP/AVIF. وتُصغَّر المرفوعات الجديدة الكبيرة جدًا فور وصولها، وتقديم نسخ الجيل الجديد في الواجهة الأمامية مُضمَّن."
 
-#: includes/admin/trait-media.php:582
+#: includes/admin/trait-media.php:632
 msgid "Analyze the images in your uploads — total weight, formats, large files and how many lack a WebP/AVIF copy — then recompress originals (backup-first, reversible), generate WebP and AVIF copies, and auto-resize oversized uploads. Serving the next-gen copies on the front-end is built in."
 msgstr "يحلّل الصور في ملفاتك المرفوعة — الحجم الإجمالي والصيغ والملفات الكبيرة وكم منها بلا نسخة WebP/AVIF — ثم يعيد ضغط النسخ الأصلية (نسخة احتياطية أولاً وقابل للعكس)، وينشئ نسخ WebP وAVIF، ويغيّر حجم المرفوعات الكبيرة تلقائيًا. تقديم نسخ الجيل الجديد في الواجهة الأمامية مُضمَّن."
 
-#: includes/admin/trait-media.php:623
+#: includes/admin/trait-media.php:673
 msgid "The image analysis runs as part of “Analyze now”. Run it to see weight, formats and savings here"
 msgstr "يُجرى تحليل الصور كجزء من «حلّل الآن». شغّله لرؤية الحجم والصيغ والتوفير هنا"
 
-#: includes/admin/trait-media.php:624
+#: includes/admin/trait-media.php:674
 msgid "or scan images now"
 msgstr "أو افحص الصور الآن"
 
-#: includes/admin/trait-media.php:631
+#: includes/admin/trait-media.php:681
 msgid "Total image weight"
 msgstr "الوزن الإجمالي للصور"
 
-#: includes/admin/trait-media.php:632
+#: includes/admin/trait-media.php:682
 msgid "Large images (≥ 300 KB)"
 msgstr "صور كبيرة (≥ 300 كيلوبايت)"
 
-#: includes/admin/trait-media.php:633
+#: includes/admin/trait-media.php:683
 msgid "Larger than max size"
 msgstr "أكبر من الحجم الأقصى"
 
-#: includes/admin/trait-media.php:634
+#: includes/admin/trait-media.php:684
 msgid "Without WebP/AVIF copy"
 msgstr "بدون نسخة WebP/AVIF"
 
-#: includes/admin/trait-media.php:635
+#: includes/admin/trait-media.php:685
 msgid "Estimated WebP savings"
 msgstr "التوفير المقدّر مع WebP"
 
-#: includes/admin/trait-media.php:639
+#: includes/admin/trait-media.php:689
 msgid "Format"
 msgstr "الصيغة"
 
-#: includes/admin/trait-media.php:660
+#: includes/admin/trait-media.php:711
 msgid "See the heaviest images →"
 msgstr "عرض أثقل الصور ←"
 
-#: includes/admin/trait-media.php:674
+#: includes/admin/trait-media.php:725
 msgid "Generated next-gen copies (created next to each original, served on the front-end):"
 msgstr "نسخ الجيل الجديد المُولَّدة (تُنشأ بجوار كل أصل، وتُقدَّم في الواجهة الأمامية):"
 
-#: includes/admin/trait-media.php:675
+#: includes/admin/trait-media.php:726
 msgid "Copy format"
 msgstr "صيغة النسخة"
 
-#: includes/admin/trait-media.php:675
+#: includes/admin/trait-media.php:726
 msgid "Copies"
 msgstr "النسخ"
 
-#: includes/admin/trait-media.php:728
+#: includes/admin/trait-media.php:779
 msgid "Your server cannot process images yet (it needs the GD or Imagick PHP extension)."
 msgstr "لا يستطيع خادمك معالجة الصور بعد (يحتاج إلى امتداد PHP وهو GD أو Imagick)."
 
-#: includes/admin/trait-media.php:736
+#: includes/admin/trait-media.php:787
 msgid "Optimizing originals and generating WebP/AVIF copies are Pro features — the analysis above is free."
 msgstr "تحسين الأصول وإنشاء نسخ WebP/AVIF ميزتان في Pro — أما التحليل أعلاه فمجاني."
 
 #. translators: %s: number of images.
-#: includes/admin/trait-media.php:754
+#: includes/admin/trait-media.php:805
 #, php-format
 msgid "%s image could not be processed in the last run and has been left out; the rest are done."
 msgid_plural "%s images could not be processed in the last run and have been left out; the rest are done."
@@ -9264,12 +9284,12 @@ msgstr[3] "تعذّرت معالجة %s صورة في التشغيل الأخي�
 msgstr[4] "تعذّرت معالجة %s صورة في التشغيل الأخير فتم استبعادها؛ اكتمل الباقي."
 msgstr[5] "تعذّرت معالجة %s صورة في التشغيل الأخير فتم استبعادها؛ اكتمل الباقي."
 
-#: includes/admin/trait-media.php:766
+#: includes/admin/trait-media.php:817
 msgid "Shrinks your JPEG/PNG originals (and resizes any larger than your max size) without a visible loss of quality. Backup-first and fully reversible with “Restore originals”. Run it before generating copies, so the copies are made from the optimized originals."
 msgstr "يقلّل حجم نسخك الأصلية JPEG/PNG (ويغيّر حجم ما يتجاوز حجمك الأقصى) دون فقدان مرئي للجودة. نسخة احتياطية أولاً وقابل للعكس تمامًا عبر «استعادة النسخ الأصلية». شغّله قبل إنشاء النسخ كي تُنشأ من النسخ الأصلية المُحسَّنة."
 
 #. translators: %s: number of images.
-#: includes/admin/trait-media.php:776
+#: includes/admin/trait-media.php:827
 #, php-format
 msgid "Optimize %s image"
 msgid_plural "Optimize %s images"
@@ -9280,26 +9300,26 @@ msgstr[3] "تحسين %s صور"
 msgstr[4] "تحسين %s صورة"
 msgstr[5] "تحسين %s صورة"
 
-#: includes/admin/trait-media.php:786
+#: includes/admin/trait-media.php:837
 msgid "Restore originals"
 msgstr "استعادة الأصول"
 
-#: includes/admin/trait-media.php:796
+#: includes/admin/trait-media.php:847
 msgid "Creates .webp / .avif copies next to each image (originals never change) and serves them automatically on the front-end, with a fallback to the original."
 msgstr "ينشئ نسخ .webp / .avif بجوار كل صورة (لا تتغيّر النسخ الأصلية أبدًا) ويقدّمها تلقائيًا في الواجهة الأمامية مع الرجوع إلى الأصل."
 
 #. translators: %s: plugin name.
-#: includes/admin/trait-media.php:801
+#: includes/admin/trait-media.php:852
 #, php-format
 msgid "%s is active and already serves WebP/AVIF on the front-end, so WPOptimizing will not — you can still generate copies here."
 msgstr "%s مُفعّل ويقدّم WebP/AVIF بالفعل في الواجهة الأمامية، لذا لن يفعل WPOptimizing ذلك — لا يزال بإمكانك توليد النسخ هنا."
 
-#: includes/admin/trait-media.php:807
+#: includes/admin/trait-media.php:858
 msgid "Optimize the originals first: the copies are then created from the lighter, optimized images."
 msgstr "حسّن النسخ الأصلية أولاً: عندئذٍ تُنشأ النسخ من الصور المُحسَّنة الأخف."
 
 #. translators: %s: number of images.
-#: includes/admin/trait-media.php:820
+#: includes/admin/trait-media.php:871
 #, php-format
 msgid "Generate %s WebP copy"
 msgid_plural "Generate %s WebP copies"
@@ -9311,7 +9331,7 @@ msgstr[4] "إنشاء %s نسخة WebP"
 msgstr[5] "إنشاء %s نسخة WebP"
 
 #. translators: %s: number of copies.
-#: includes/admin/trait-media.php:833
+#: includes/admin/trait-media.php:884
 #, php-format
 msgid "Remove %s WebP copy"
 msgid_plural "Remove %s WebP copies"
@@ -9323,7 +9343,7 @@ msgstr[4] "إزالة %s نسخة WebP"
 msgstr[5] "إزالة %s نسخة WebP"
 
 #. translators: %s: number of images.
-#: includes/admin/trait-media.php:848
+#: includes/admin/trait-media.php:899
 #, php-format
 msgid "Generate %s AVIF copy"
 msgid_plural "Generate %s AVIF copies"
@@ -9335,7 +9355,7 @@ msgstr[4] "إنشاء %s نسخة AVIF"
 msgstr[5] "إنشاء %s نسخة AVIF"
 
 #. translators: %s: number of copies.
-#: includes/admin/trait-media.php:861
+#: includes/admin/trait-media.php:912
 #, php-format
 msgid "Remove %s AVIF copy"
 msgid_plural "Remove %s AVIF copies"
@@ -9346,128 +9366,128 @@ msgstr[3] "إزالة %s نسخ AVIF"
 msgstr[4] "إزالة %s نسخة AVIF"
 msgstr[5] "إزالة %s نسخة AVIF"
 
-#: includes/admin/trait-media.php:867
+#: includes/admin/trait-media.php:918
 msgid "AVIF needs a newer server (PHP 8.1+ GD with AVIF, or Imagick with libheif). WebP is available."
 msgstr "يتطلّب AVIF خادمًا أحدث (GD في PHP 8.1+ مع AVIF، أو Imagick مع libheif). WebP متاح."
 
 #. translators: %s: number processed.
-#: includes/admin/trait-media.php:886
+#: includes/admin/trait-media.php:937
 #, php-format
 msgid "Processed %s…"
 msgstr "تمت معالجة %s…"
 
-#: includes/admin/trait-media.php:892 includes/image-bulk-job.php:253
+#: includes/admin/trait-media.php:943 includes/image-bulk-job.php:256
 msgid "Another image optimization is still running."
 msgstr "لا تزال عملية أخرى لتحسين الصور قيد التشغيل."
 
-#: includes/admin/trait-media.php:927
+#: includes/admin/trait-media.php:978
 msgid "Image settings →"
 msgstr "إعدادات الصور →"
 
 #. translators: %s: human-readable time difference, e.g. "2 hours".
-#: includes/admin/trait-media.php:946
+#: includes/admin/trait-media.php:997
 #, php-format
 msgid "Analyzed %s ago."
 msgstr "حُلِّل قبل %s."
 
-#: includes/admin/trait-media.php:950
+#: includes/admin/trait-media.php:1001
 msgid "Large library: only the first batch was analyzed."
 msgstr "مكتبة كبيرة: حُلِّلت الدفعة الأولى فقط."
 
-#: includes/admin/trait-media.php:952
+#: includes/admin/trait-media.php:1003
 msgid "Re-scan now"
 msgstr "إعادة الفحص"
 
-#: includes/admin/trait-media.php:968
+#: includes/admin/trait-media.php:1019
 msgid "Image sizes"
 msgstr "أحجام الصور"
 
-#: includes/admin/trait-media.php:969
+#: includes/admin/trait-media.php:1020
 msgid "Posts showing it"
 msgstr "مقالات تعرضه"
 
-#: includes/admin/trait-media.php:969
+#: includes/admin/trait-media.php:1020
 msgid "Stop generating"
 msgstr "أوقف التوليد"
 
 #. translators: %d: width in pixels.
-#: includes/admin/trait-media.php:978
+#: includes/admin/trait-media.php:1029
 #, php-format
 msgid "%d px wide"
 msgstr "عرض %d بكسل"
 
 #. translators: %d: height in pixels.
-#: includes/admin/trait-media.php:981
+#: includes/admin/trait-media.php:1032
 #, php-format
 msgid "%d px high"
 msgstr "ارتفاع %d بكسل"
 
-#: includes/admin/trait-media.php:983
+#: includes/admin/trait-media.php:1034
 msgid "cropped"
 msgstr "مقصوص"
 
-#: includes/admin/trait-media.php:986
+#: includes/admin/trait-media.php:1037
 msgid "Used by the Media Library"
 msgstr "تستخدمه مكتبة الوسائط"
 
-#: includes/admin/trait-media.php:993
+#: includes/admin/trait-media.php:1044
 msgid "Each size is one more file written for every upload. A size switched off is no longer generated for new uploads; existing files stay. The count only sees images placed in post content: a size your theme prints from its templates (product grids, sliders, featured images) shows 0 here and still matters, so switch off only sizes you recognise."
 msgstr "كل حجم ملف إضافي لكل صورة تُرفع. الحجم المعطّل لا يُولَّد بعد الآن للرفوعات الجديدة؛ وتبقى الملفات الموجودة. لا يرى هذا العدّ إلا الصور الموضوعة في المحتوى: الحجم الذي يطبعه قالبك من قوالبه (شبكات المنتجات، العروض المتحركة، الصور البارزة) يظهر هنا 0 ويظل مطلوبًا، فعطّل فقط الأحجام التي تعرفها."
 
 #. translators: %s: number of file-backup sets.
-#: includes/admin/trait-media.php:1055
+#: includes/admin/trait-media.php:1106
 #, php-format
 msgid "Deleted media is recoverable — file backups available: %s."
 msgstr "الوسائط المحذوفة قابلة للاستعادة — النسخ الاحتياطية للملفات المتاحة: %s."
 
-#: includes/admin/trait-media.php:1059
+#: includes/admin/trait-media.php:1110
 msgid "Restore from Backups"
 msgstr "الاستعادة من النسخ الاحتياطية"
 
-#: includes/admin/trait-media.php:1094
+#: includes/admin/trait-media.php:1145
 msgid "Files removed from the media sections (unused attachments, orphan files and thumbnails) are backed up first and can be restored here. Restoring puts the files back on disk; deleting permanently frees the backup space. This is the same set of copies as the Backups tab."
 msgstr "تُنسخ الملفات المحذوفة من أقسام الوسائط (المرفقات غير المستخدمة، والملفات والصور المصغّرة اليتيمة) احتياطيًا أولًا ويمكن استعادتها هنا. الاستعادة تعيد الملفات إلى القرص؛ والحذف النهائي يحرّر مساحة النسخة الاحتياطية. وهي نفس مجموعة النسخ الموجودة في تبويب النسخ الاحتياطية."
 
-#: includes/admin/trait-media.php:1096
+#: includes/admin/trait-media.php:1147
 msgid "Files removed from the media sections (unused attachments, duplicates, orphan files and thumbnails) are backed up first and can be restored here. Restoring puts the files back on disk; deleting permanently frees the backup space. This is the same set of copies as the Backups tab."
 msgstr "تُنسخ الملفات المحذوفة من أقسام الوسائط (المرفقات غير المستخدمة، والمكررة، والملفات والصور المصغّرة اليتيمة) احتياطيًا أولًا ويمكن استعادتها هنا. الاستعادة تعيد الملفات إلى القرص؛ والحذف النهائي يحرّر مساحة النسخة الاحتياطية. وهي نفس مجموعة النسخ الموجودة في تبويب النسخ الاحتياطية."
 
-#: includes/admin/trait-media.php:1121
+#: includes/admin/trait-media.php:1172
 msgid "The media trash is empty — nothing has been deleted, or the backups have been pruned."
 msgstr "سلة مهملات الوسائط فارغة — لم يُحذف أي شيء أو تمت إزالة النسخ الاحتياطية."
 
-#: includes/admin/trait-media.php:1180
+#: includes/admin/trait-media.php:1231
 msgid "Finds files in /uploads with no record in the database, orphaned thumbnails and unused attachments, and counts the duplicate media. Media deletions are backed up first and can be restored from the Backups tab."
 msgstr "يعثر على ملفات في ‎/uploads بلا سجل في قاعدة البيانات، وعلى المصغّرات اليتيمة والمرفقات غير المستخدمة، ويُحصي الوسائط المكررة. وتُنسخ عمليات حذف الوسائط احتياطيًا قبل تنفيذها ويمكن استعادتها من تبويب النسخ الاحتياطية."
 
-#: includes/admin/trait-media.php:1182
+#: includes/admin/trait-media.php:1233
 msgid "Finds files in /uploads with no record in the database, orphaned thumbnails, and duplicate media (kept one, reassigned). Free shows everything; deletion is a Pro feature. Media deletions are backed up first and can be restored from the Backups tab."
 msgstr "يعثر على ملفات في ‎/uploads بلا سجل في قاعدة البيانات، وعلى المصغّرات اليتيمة والوسائط المكررة (يُبقي واحدة ويعيد توجيه الإشارات إليها). تعرض النسخة المجانية كل شيء؛ والحذف ميزة Pro. وتُنسخ عمليات حذف الوسائط احتياطيًا قبل تنفيذها ويمكن استعادتها من تبويب النسخ الاحتياطية."
 
-#: includes/admin/trait-media.php:1185
+#: includes/admin/trait-media.php:1236
 msgid "Media & uploads"
 msgstr "الوسائط والملفات المرفوعة"
 
-#: includes/admin/trait-media.php:1205
+#: includes/admin/trait-media.php:1256
 msgid "Media is analysed automatically as part of “Analyze now”."
 msgstr "تُحلَّل الوسائط تلقائياً كجزء من «تحليل الآن»."
 
 #. translators: %s: date
-#: includes/admin/trait-media.php:1207
+#: includes/admin/trait-media.php:1258
 #, php-format
 msgid "Last analyzed: %s"
 msgstr "آخر تحليل: %s"
 
-#: includes/admin/trait-media.php:1212
+#: includes/admin/trait-media.php:1263
 msgid "Run “Analyze now” to see orphaned and duplicate media here."
 msgstr "شغّل «تحليل الآن» لرؤية الوسائط اليتيمة والمكررة هنا."
 
-#: includes/admin/trait-media.php:1260
+#: includes/admin/trait-media.php:1311
 msgid "Files scanned"
 msgstr "الملفات المفحوصة"
 
 #. translators: card showing N duplicate sets reclaiming X space.
-#: includes/admin/trait-media.php:1266 includes/admin/trait-media.php:1419
+#: includes/admin/trait-media.php:1317 includes/admin/trait-media.php:1470
 msgid "Duplicate set"
 msgid_plural "Duplicate sets"
 msgstr[0] "مجموعة مكررة"
@@ -9477,236 +9497,236 @@ msgstr[3] "مجموعات مكررة"
 msgstr[4] "مجموعةً مكررةً"
 msgstr[5] "مجموعة مكررة"
 
-#: includes/admin/trait-media.php:1271
+#: includes/admin/trait-media.php:1322
 msgid "Potentially unused"
 msgstr "غير مستخدم محتمل"
 
-#: includes/admin/trait-media.php:1291
+#: includes/admin/trait-media.php:1342
 msgid "The scan hit its file limit; results are partial."
 msgstr "بلغ الفحص حد الملفات الخاص به؛ النتائج جزئية."
 
 #. translators: %s: number of attachments compared
-#: includes/admin/trait-media.php:1294
+#: includes/admin/trait-media.php:1345
 #, php-format
 msgid "Duplicate detection is partial: %s of the media items that share their size with another one were compared (disk read limit)."
 msgstr "اكتشاف التكرارات جزئي: قورن %s من عناصر الوسائط التي يتطابق حجمها مع عنصر آخر (حد القراءة من القرص)."
 
-#: includes/admin/trait-media.php:1357
+#: includes/admin/trait-media.php:1408
 msgid "The media library audit (stranded and competing files, leftover sizes, downloadable dumps and logs, and the uploads protection) is not included in this plugin."
 msgstr "لا يتضمن هذا الإضافة تدقيق مكتبة الوسائط (الملفات المتروكة والمتعارضة، والأحجام المتبقية، والتفريغات والسجلات القابلة للتنزيل، وحماية مجلد uploads)."
 
-#: includes/admin/trait-media.php:1359
+#: includes/admin/trait-media.php:1410
 msgid "The media library audit is part of Pro and needs an active license."
 msgstr "تدقيق مكتبة الوسائط جزء من Pro ويحتاج إلى ترخيص فعّال."
 
-#: includes/admin/trait-media.php:1374
+#: includes/admin/trait-media.php:1425
 msgid "Image optimization views"
 msgstr "طرق عرض تحسين الصور"
 
-#: includes/admin/trait-media.php:1400
+#: includes/admin/trait-media.php:1451
 msgid "Filter the orphans by kind"
 msgstr "تصفية الملفات اليتيمة حسب النوع"
 
-#: includes/admin/trait-media.php:1419 includes/admin/trait-settings.php:280
+#: includes/admin/trait-media.php:1470 includes/admin/trait-settings.php:280
 msgid "Items"
 msgstr "العناصر"
 
-#: includes/admin/trait-media.php:1420 includes/admin/trait-tables.php:836
+#: includes/admin/trait-media.php:1471 includes/admin/trait-tables.php:836
 msgid "Total size"
 msgstr "الحجم الإجمالي"
 
-#: includes/admin/trait-media.php:1447
+#: includes/admin/trait-media.php:1498
 msgid "<strong>Heuristic — verify before deleting.</strong> These attachments have no detectable reference in featured images, post content, post meta (incl. galleries/ACF) or parent posts. But references can live in page builders, theme options, sliders, emails or external systems we can’t see. This list is <strong>read-only</strong>; confirm each is truly unused (e.g. in the Media Library) before removing it."
 msgstr "<strong>اكتشافي — تحقق قبل الحذف.</strong> هذه المرفقات بلا مرجع قابل للاكتشاف في الصور البارزة أو محتوى المقالات أو البيانات الإضافية (بما في ذلك المعارض/ACF) أو المقالات الأصلية. لكن المراجع قد توجد في منشئات الصفحات أو خيارات القالب أو شرائح العرض أو رسائل البريد الإلكتروني أو أنظمة خارجية لا يمكننا رؤيتها. هذه القائمة <strong>للقراءة فقط</strong>؛ تأكد من أن كلاً منها غير مستخدم فعلاً (مثلاً في مكتبة الوسائط) قبل إزالته."
 
 #. translators: %s: comma-separated plugin names.
-#: includes/admin/trait-media.php:1453
+#: includes/admin/trait-media.php:1504
 #, php-format
 msgid "Heads up: these active plugins often reference images dynamically, which this scan cannot see — %s. Be extra careful with images they might use."
 msgstr "تنبيه: غالبًا ما تشير هذه الإضافات النشطة إلى الصور ديناميكيًا، وهو ما لا يستطيع هذا الفحص رؤيته — %s. توخَّ حذرًا إضافيًا مع الصور التي قد تستخدمها."
 
 #. translators: %s: comma-separated plugin names.
-#: includes/admin/trait-media.php:1474
+#: includes/admin/trait-media.php:1525
 #, php-format
 msgid "These plugins keep their own list of unused media: %s. Each list is built with a different heuristic, so they will not agree — an item missing from one is not confirmation that the other is right. Check an item yourself before deleting it, whichever list you are looking at."
 msgstr "تحتفظ هذه الإضافات بقائمتها الخاصة للوسائط غير المستخدمة: %s. كل قائمة مبنية على معيار مختلف، لذا لن تتطابقا — وغياب عنصر من إحداهما ليس تأكيدًا على صحة الأخرى. تحقّق من كل عنصر بنفسك قبل حذفه، أيًّا كانت القائمة التي تنظر إليها."
 
-#: includes/admin/trait-media.php:1487
+#: includes/admin/trait-media.php:1538
 msgid "Detection was bounded on this large site, so some references may have been missed (more items may look unused than really are)."
 msgstr "كان الاكتشاف محدوداً في هذا الموقع الكبير، لذا قد تكون بعض المراجع قد فاتت (قد تبدو عناصر أكثر غير مستخدمة مما هي عليه فعلاً)."
 
-#: includes/admin/trait-media.php:1487
+#: includes/admin/trait-media.php:1538
 msgid "Media deletions are backed up first and can be restored from the Backups tab."
 msgstr "تُنسخ عمليات حذف الوسائط احتياطيًا قبل تنفيذها ويمكن استعادتها من تبويب النسخ الاحتياطية."
 
-#: includes/admin/trait-media.php:1513 includes/admin/trait-media.php:1611
-#: includes/admin/trait-media.php:1739 includes/admin/trait-media.php:1954
+#: includes/admin/trait-media.php:1564 includes/admin/trait-media.php:1662
+#: includes/admin/trait-media.php:1790 includes/admin/trait-media.php:2005
 msgid "Search files"
 msgstr "بحث في الملفات"
 
-#: includes/admin/trait-media.php:1530
+#: includes/admin/trait-media.php:1581
 msgid "Mark selected as known"
 msgstr "تحديد المحدد كمعروف"
 
-#: includes/admin/trait-media.php:1531
+#: includes/admin/trait-media.php:1582
 msgid "Mark all as known"
 msgstr "تحديد الكل كمعروف"
 
 #. translators: %d: number of selected attachments.
-#: includes/admin/trait-media.php:1534
+#: includes/admin/trait-media.php:1585
 #, php-format
 msgid "Mark the %d selected attachment(s) as known? They will stop appearing as unused."
 msgstr "تحديد %d مرفق محدد كمعروف؟ ستتوقف عن الظهور كغير مستخدمة."
 
 #. translators: %d: number of attachments.
-#: includes/admin/trait-media.php:1536
+#: includes/admin/trait-media.php:1587
 #, php-format
 msgid "Mark ALL %d attachment(s) as known? They will stop appearing as unused."
 msgstr "تحديد كل الـ %d مرفق كمعروف؟ ستتوقف عن الظهور كغير مستخدمة."
 
-#: includes/admin/trait-media.php:1543 includes/admin/trait-media.php:1745
-#: includes/admin/trait-media.php:1961
+#: includes/admin/trait-media.php:1594 includes/admin/trait-media.php:1796
+#: includes/admin/trait-media.php:2012
 msgid "Delete all"
 msgstr "حذف الكل"
 
-#: includes/admin/trait-media.php:1545
+#: includes/admin/trait-media.php:1596
 msgid "A backup is saved to the Backups tab before deletion, and a file that could not be fully backed up is never deleted. Or mark items as known to keep them and hide them from this list."
 msgstr "يتم حفظ نسخة احتياطية في علامة التبويب «النسخ الاحتياطية» قبل الحذف، ولا يُحذف أبدًا ملف تعذّر نسخه احتياطيًا بالكامل. أو حدّد العناصر كمعروفة للاحتفاظ بها وإخفائها من هذه القائمة."
 
 #. translators: %d: number of selected attachments.
-#: includes/admin/trait-media.php:1547
+#: includes/admin/trait-media.php:1598
 #, php-format
 msgid "Delete the %d selected attachment(s)? A backup is created first."
 msgstr "حذف المرفقات المحددة البالغ عددها %d؟ يتم إنشاء نسخة احتياطية أولاً."
 
 #. translators: %d: number of filtered attachments.
-#: includes/admin/trait-media.php:1549
+#: includes/admin/trait-media.php:1600
 #, php-format
 msgid "Delete ALL %d filtered attachment(s)? A backup is created first — and remember this list is heuristic, so verify they are truly unused."
 msgstr "حذف كل المرفقات المُرشَّحة البالغ عددها %d؟ يتم إنشاء نسخة احتياطية أولاً — وتذكّر أن هذه القائمة استدلالية، لذا تأكد من أنها غير مستخدمة فعلاً."
 
-#: includes/admin/trait-media.php:1563
+#: includes/admin/trait-media.php:1614
 msgid "Marking as known keeps these files and hides them from the unused list (reset the known list any time). Deletion is a Pro feature."
 msgstr "التحديد كمعروف يحتفظ بهذه الملفات ويخفيها من قائمة غير المستخدمة (يمكنك إعادة تعيين القائمة في أي وقت). الحذف ميزة Pro."
 
-#: includes/admin/trait-media.php:1579
+#: includes/admin/trait-media.php:1630
 msgid "Listing duplicate images and merging them (one copy kept, its references reassigned) is not included in this plugin."
 msgstr "لا يتضمن هذا الإضافة عرض الصور المكررة ودمجها (الاحتفاظ بنسخة واحدة وإعادة تعيين مراجعها)."
 
-#: includes/admin/trait-media.php:1616
+#: includes/admin/trait-media.php:1667
 msgid "Clean selected duplicates (keep one)"
 msgstr "تنظيف المكررات المحددة (الاحتفاظ بواحدة)"
 
-#: includes/admin/trait-media.php:1617
+#: includes/admin/trait-media.php:1668
 msgid "Clean all duplicates"
 msgstr "تنظيف جميع المكررات"
 
-#: includes/admin/trait-media.php:1618
+#: includes/admin/trait-media.php:1669
 msgid "Kept files and reassignment are permanent; deleted copies are backed up to the Backups tab."
 msgstr "الملفات المُحتفَظ بها وإعادة الإسناد دائمة؛ تُنسخ النسخ المحذوفة احتياطياً إلى علامة تبويب النسخ الاحتياطية."
 
 #. translators: %d: number of selected duplicate sets.
-#: includes/admin/trait-media.php:1620
+#: includes/admin/trait-media.php:1671
 #, php-format
 msgid "Clean the %d selected duplicate set(s)? For each, the lowest-ID file is kept, references are reassigned to it, and the rest are deleted (a backup is made first)."
 msgstr "تنظيف المجموعات المكررة المحددة وعددها %d؟ في كل مجموعة، يُحتفَظ بالملف ذي أقل معرّف وتُعاد إليه إسناد المراجع، ويُحذف الباقي (مع إنشاء نسخة احتياطية أولاً)."
 
 #. translators: %d: number of filtered duplicate sets.
-#: includes/admin/trait-media.php:1622
+#: includes/admin/trait-media.php:1673
 #, php-format
 msgid "Clean ALL %d filtered duplicate set(s)? For each, the lowest-ID file is kept, references reassigned, and the rest deleted (a backup is made first)."
 msgstr "تنظيف جميع المجموعات المكررة المُصفّاة وعددها %d؟ في كل مجموعة، يُحتفَظ بالملف ذي أقل معرّف وتُعاد إسناد المراجع، ويُحذف الباقي (مع إنشاء نسخة احتياطية أولاً)."
 
-#: includes/admin/trait-media.php:1665
+#: includes/admin/trait-media.php:1716
 msgid "All reasons"
 msgstr "كل الأسباب"
 
 #. translators: %d: number of selected files.
-#: includes/admin/trait-media.php:1749
+#: includes/admin/trait-media.php:1800
 #, php-format
 msgid "Delete the %d selected media file(s)? A backup is created first."
 msgstr "حذف ملفات الوسائط المحددة وعددها %d؟ يتم إنشاء نسخة احتياطية أولاً."
 
 #. translators: %d: number of filtered files.
-#: includes/admin/trait-media.php:1751
+#: includes/admin/trait-media.php:1802
 #, php-format
 msgid "Delete ALL %d filtered media file(s)? A backup is created first."
 msgstr "حذف جميع ملفات الوسائط المُصفّاة وعددها %d؟ يتم إنشاء نسخة احتياطية أولاً."
 
 #. translators: %s: upgrade URL
-#: includes/admin/trait-media.php:1766
+#: includes/admin/trait-media.php:1817
 #, php-format
 msgid "Without a license you can see the full media analysis. <a href=\"%s\" target=\"_blank\" rel=\"noopener\">Get a license</a> to delete orphaned and duplicate images (with an automatic backup)."
 msgstr "بدون ترخيص ترى تحليل الوسائط الكامل. <a href=\"%s\" target=\"_blank\" rel=\"noopener\">احصل على ترخيص</a> لحذف الصور اليتيمة والمكررة (مع نسخة احتياطية تلقائية)."
 
-#: includes/admin/trait-media.php:1883 includes/admin/trait-media.php:1889
+#: includes/admin/trait-media.php:1934 includes/admin/trait-media.php:1940
 msgid "Renamed-original backups"
 msgstr "نسخ احتياطية لأصول مُعاد تسميتها"
 
-#: includes/admin/trait-media.php:1884 includes/admin/trait-media.php:1890
+#: includes/admin/trait-media.php:1935 includes/admin/trait-media.php:1941
 msgid "Redundant original copies left by rename plugins such as Media File Renamer (the *-mfrh-original* files), kept as the attachment original_image. The renamed file is already served, so these are safe to remove. Deleting one saves a backup first and clears the leftover original_image reference."
 msgstr "نسخ زائدة من الأصل تتركها إضافات إعادة التسمية مثل Media File Renamer (ملفات *-mfrh-original*)، محفوظة بوصفها original_image للمرفق. الملف المُعاد تسميته يُقدَّم بالفعل، لذا يمكن إزالتها بأمان. عند حذف واحدة، يتم أولًا حفظ نسخة احتياطية وتُنظَّف إشارة original_image المتبقية."
 
-#: includes/admin/trait-media.php:1913
+#: includes/admin/trait-media.php:1964
 msgid "Leftover backups"
 msgstr "نسخ احتياطية متبقية"
 
-#: includes/admin/trait-media.php:1923
+#: includes/admin/trait-media.php:1974
 msgid "No renamed-original backups were found."
 msgstr "لم يتم العثور على نسخ احتياطية لأصول مُعاد تسميتها."
 
-#: includes/admin/trait-media.php:1963
+#: includes/admin/trait-media.php:2014
 msgid "A copy is saved to the Backups tab before deletion, and the leftover original_image reference is cleared."
 msgstr "تُحفظ نسخة في تبويب النسخ الاحتياطية قبل الحذف، وتُنظَّف إشارة original_image المتبقية."
 
 #. translators: %d: number of selected files.
-#: includes/admin/trait-media.php:1965
+#: includes/admin/trait-media.php:2016
 #, php-format
 msgid "Delete the %d selected backup(s)? A backup is created first."
 msgstr "حذف النسخ الاحتياطية المحددة البالغ عددها %d؟ يتم إنشاء نسخة احتياطية أولًا."
 
 #. translators: %d: number of filtered files.
-#: includes/admin/trait-media.php:1967
+#: includes/admin/trait-media.php:2018
 #, php-format
 msgid "Delete ALL %d filtered backup(s)? A backup is created first."
 msgstr "حذف كل النسخ الاحتياطية المُرشَّحة البالغ عددها %d؟ يتم إنشاء نسخة احتياطية أولًا."
 
 #. translators: %s: upgrade URL
-#: includes/admin/trait-media.php:1981
+#: includes/admin/trait-media.php:2032
 #, php-format
 msgid "Without a license the leftovers are only listed. <a href=\"%s\" target=\"_blank\" rel=\"noopener\">Get a license</a> to delete them (with an automatic backup)."
 msgstr "بدون ترخيص تُعرض المتبقيات فقط. <a href=\"%s\" target=\"_blank\" rel=\"noopener\">احصل على ترخيص</a> لحذفها (مع نسخة احتياطية تلقائية)."
 
 #. translators: %s: folder name.
-#: includes/admin/trait-media.php:2130
+#: includes/admin/trait-media.php:2181
 #, php-format
 msgid "%s (unknown)"
 msgstr "%s (غير معروف)"
 
-#: includes/admin/trait-media.php:2281
+#: includes/admin/trait-media.php:2332
 msgid "Old copy of a library image"
 msgstr "نسخة قديمة من صورة في المكتبة"
 
-#: includes/admin/trait-media.php:2282
+#: includes/admin/trait-media.php:2333
 msgid "Left by a rename plugin"
 msgstr "بقايا إضافة لإعادة التسمية"
 
-#: includes/admin/trait-media.php:2283
+#: includes/admin/trait-media.php:2334
 msgid "WebP/AVIF copy of a deleted image"
 msgstr "نسخة WebP/AVIF من صورة محذوفة"
 
-#: includes/admin/trait-media.php:2284
+#: includes/admin/trait-media.php:2335
 msgid "No record anywhere"
 msgstr "لا سجل له في أي مكان"
 
 #. translators: 1: deleted count, 2: skipped count
-#: includes/admin/trait-media.php:2873
+#: includes/admin/trait-media.php:2932
 #, php-format
 msgid "%1$d unused attachment(s) deleted (backup saved to the Backups tab). %2$d skipped."
 msgstr "تم حذف المرفقات غير المستخدمة وعددها %1$d (تم حفظ النسخة الاحتياطية في علامة تبويب النسخ الاحتياطية). تم تخطي %2$d."
 
 #. translators: %s: number of attachments marked as known.
-#: includes/admin/trait-media.php:2912
+#: includes/admin/trait-media.php:2971
 #, php-format
 msgid "%s attachment is marked as known and hidden from this list."
 msgid_plural "%s attachments are marked as known and hidden from this list."
@@ -9717,18 +9737,18 @@ msgstr[3] "%s مرفقات محددة كمعروفة ومخفية من هذه ا
 msgstr[4] "%s مرفقًا محددًا كمعروف ومخفي من هذه القائمة."
 msgstr[5] "%s مرفق محدد كمعروف ومخفي من هذه القائمة."
 
-#: includes/admin/trait-media.php:2916
+#: includes/admin/trait-media.php:2975
 msgid "Reset known list"
 msgstr "إعادة تعيين قائمة المعروفة"
 
 #. translators: 1: sets, 2: files deleted, 3: posts, 4: featured images.
-#: includes/admin/trait-media.php:2973
+#: includes/admin/trait-media.php:3032
 #, php-format
 msgid "Cleaned %1$d duplicate set(s): %2$d files deleted, %3$d posts and %4$d featured images reassigned."
 msgstr "تم تنظيف %1$d مجموعة مكررة: حُذف %2$d ملف، وأُعيد إسناد %3$d مقالة و%4$d صورة بارزة."
 
 #. translators: %d: number of duplicate records that shared one file.
-#: includes/admin/trait-media.php:2983
+#: includes/admin/trait-media.php:3042
 #, php-format
 msgid "%d duplicate shared the same file, so only its redundant record was removed (the file was kept)."
 msgid_plural "%d duplicates shared the same file, so only their redundant records were removed (the files were kept)."
@@ -9740,7 +9760,7 @@ msgstr[4] "%d تكرارًا تشارك الملف نفسه، لذا أُزيل�
 msgstr[5] "%d تكرار تشارك الملف نفسه، لذا أُزيلت سجلاتها الزائدة فقط (مع الإبقاء على الملفات)."
 
 #. translators: %d: number of files backed up.
-#: includes/admin/trait-media.php:2991
+#: includes/admin/trait-media.php:3050
 #, php-format
 msgid "A backup of %d file was saved to the Backups tab."
 msgid_plural "A backup of %d files was saved to the Backups tab."
@@ -9752,7 +9772,7 @@ msgstr[4] "تم حفظ نسخة احتياطية من %d ملفاً في علا�
 msgstr[5] "تم حفظ نسخة احتياطية من %d ملف في علامة التبويب «النسخ الاحتياطية»."
 
 #. translators: %d: number of duplicate sets skipped.
-#: includes/admin/trait-media.php:2999
+#: includes/admin/trait-media.php:3058
 #, php-format
 msgid "%d set was skipped because its backup could not be created (nothing was deleted for it)."
 msgid_plural "%d sets were skipped because their backups could not be created (nothing was deleted for them)."
@@ -13778,6 +13798,10 @@ msgstr "ذاكرة الكائنات المؤقتة (WPOptimizing)"
 msgid "Object cache (host/plugin)"
 msgstr "ذاكرة الكائنات المؤقتة (الاستضافة/الإضافة)"
 
+#: includes/image-bulk-job.php:252
+msgid "This site shares the media library of the main site: its images are optimized from the main site."
+msgstr "يشارك هذا الموقع مكتبة الوسائط الخاصة بالموقع الرئيسي: تُحسَّن صوره من الموقع الرئيسي."
+
 #. translators: %s: the other plugin's setting, e.g. "Preload cache".
 #: includes/importers/importer.php:230
 #, php-format
@@ -17369,11 +17393,11 @@ msgstr "هذه الأزرار بلا اسم قابل للوصول: أضف نصً
 msgid "These switches have no accessible name: add text or an aria-label."
 msgstr "مفاتيح التبديل هذه بلا اسم قابل للوصول: أضف نصًا أو aria-label."
 
-#: includes/pagespeed-monitor.php:876
+#: includes/pagespeed-monitor.php:885
 msgid "Loading and delivery"
 msgstr "التحميل والتسليم"
 
-#: includes/pagespeed-monitor.php:877
+#: includes/pagespeed-monitor.php:886
 msgid "Smart Assets rules"
 msgstr "قواعد الموارد الذكية"
 

@@ -267,10 +267,12 @@ function wpoptimizing_image_opt_worst( array $images, array $opts = array(), $li
  * @return array Summary from wpoptimizing_image_opt_summary() + 'scanned_at' + 'capped'.
  */
 function wpoptimizing_image_opt_scan( $force = false ) {
+	// v7: only the images the media library serves (leftovers of other optimizers are counted
+	// apart), and none on a site that shares another site's library.
 	// v6: each image also carries whether the bulk jobs will take it on (the buttons count those).
 	// v5: the cached 'worst' list no longer carries the original that WordPress keeps beside a
 	// -scaled upload; a new key keeps a day-old v4 list from showing it twice after an update.
-	$cache_key = 'wpoptimizing_image_opt_v6';
+	$cache_key = 'wpoptimizing_image_opt_v7';
 	if ( ! $force ) {
 		$cached = get_transient( $cache_key );
 		if ( is_array( $cached ) ) {
@@ -283,6 +285,11 @@ function wpoptimizing_image_opt_scan( $force = false ) {
 	$images  = array();
 	$gen     = array(); // Next-gen derivatives (our copies), tallied by format.
 	$capped  = false;
+	$outside = array(
+		'count' => 0,
+		'bytes' => 0,
+	);
+	$owner   = wpoptimizing_image_library_is_owner();
 	$cap     = (int) apply_filters( 'wpoptimizing_image_opt_cap', 50000 );
 
 	// Hard time budget so the walk never hangs a request on a huge library — whatever is
@@ -334,6 +341,12 @@ function wpoptimizing_image_opt_scan( $force = false ) {
 					$gen[ $ext ]['bytes'] += (int) $file->getSize();
 					continue;
 				}
+				$rel = str_replace( '\\', '/', ltrim( substr( $abs, strlen( $base ) ), '/\\' ) );
+				if ( wpoptimizing_image_outside_library( $rel ) ) {
+					++$outside['count'];
+					$outside['bytes'] += (int) $file->getSize();
+					continue;
+				}
 				$is_src = ! ( 'webp' === $ext || 'avif' === $ext || 'svg' === $ext );
 				$w      = 0;
 				$h      = 0;
@@ -344,10 +357,9 @@ function wpoptimizing_image_opt_scan( $force = false ) {
 						$h = (int) $dim[1];
 					}
 				}
-				$rel      = str_replace( '\\', '/', ltrim( substr( $abs, strlen( $base ) ), '/\\' ) );
 				$has_webp = $is_src && wpoptimizing_image_has_nextgen_format( $abs, 'webp' );
 				$has_avif = $is_src && wpoptimizing_image_has_nextgen_format( $abs, 'avif' );
-				$queued   = wpoptimizing_image_is_convertible_ext( $ext ) && ! wpoptimizing_image_is_excluded_rel( $rel );
+				$queued   = $owner && wpoptimizing_image_is_convertible_ext( $ext ) && ! wpoptimizing_image_is_excluded_rel( $rel );
 				$images[] = array(
 					'ext'      => $ext,
 					'bytes'    => (int) $file->getSize(),
@@ -384,6 +396,8 @@ function wpoptimizing_image_opt_scan( $force = false ) {
 	$summary['scanned_at'] = time();
 	$summary['capped']     = $capped;
 	$summary['generated']  = $gen; // ext => { count, bytes } for our next-gen copies.
+	$summary['outside']    = $outside; // Images on disk the media library does not serve.
+	$summary['owner']      = $owner; // False: another site of the network optimizes this library.
 	// Per-image "detective" sample: the worst offenders (oversized / heavy / no next-gen),
 	// so the UI can show WHICH images to act on, not just aggregate counts.
 	$summary['worst'] = wpoptimizing_image_opt_worst(
@@ -778,8 +792,10 @@ function wpoptimizing_image_log_set( $path ) {
 function wpoptimizing_image_excluded_dirs() {
 	$dirs = array( 'woocommerce_uploads', 'edd', 'gravity_forms', 'wpforms', 'wc-logs', 'wpo-cache', 'cache' );
 	// On the main site of a network, uploads/sites/ holds the other sites' uploads: each site
-	// optimizes its own, with its own logs and backups.
-	if ( function_exists( 'is_multisite' ) && is_multisite() && function_exists( 'is_main_site' ) && is_main_site() ) {
+	// optimizes its own, with its own logs and backups. A sub-site that shares the main site's
+	// folder (a shared media library) sees that same uploads/sites/ and must leave it too.
+	if ( function_exists( 'is_multisite' ) && is_multisite() && function_exists( 'is_main_site' )
+		&& ( is_main_site() || ( function_exists( 'wpoptimizing_image_library_sites' ) && count( wpoptimizing_image_library_sites() ) > 1 ) ) ) {
 		$dirs[] = 'sites';
 	}
 	return (array) apply_filters( 'wpoptimizing_image_excluded_dirs', $dirs );
@@ -799,6 +815,190 @@ function wpoptimizing_image_is_excluded_rel( $rel ) {
 	}
 	$s = function_exists( 'get_option' ) ? wpoptimizing_image_settings() : array( 'exclude' => array() ); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- Our image exclusion list, not a query argument.
 	return wpoptimizing_image_matches_exclusion( $rel, (array) $s['exclude'] );
+}
+
+/**
+ * The sites whose media library lives in this site's uploads folder. One on a single site and
+ * on an ordinary network; several when a plugin shares one library across the network (APG
+ * Multisite Suite points every site at the main site's folder). Then every one of them serves
+ * the same files, and optimizing them from each site would recompress what another site already
+ * did: the logs of what was done are kept per site. Cached an hour per folder.
+ *
+ * @return int[] Site IDs, the current one included.
+ */
+function wpoptimizing_image_library_sites() {
+	static $memo = null;
+	if ( null !== $memo ) {
+		return $memo;
+	}
+	$current = function_exists( 'get_current_blog_id' ) ? (int) get_current_blog_id() : 1;
+	$memo    = array( $current );
+	if ( ! function_exists( 'is_multisite' ) || ! is_multisite() || ! function_exists( 'get_sites' ) ) {
+		return $memo;
+	}
+	$uploads = wp_get_upload_dir();
+	$base    = wp_normalize_path( (string) ( $uploads['basedir'] ?? '' ) );
+	if ( '' === $base ) {
+		return $memo;
+	}
+	$key    = 'wpoptimizing_img_lib_' . md5( $base );
+	$cached = get_site_transient( $key );
+	if ( is_array( $cached ) && in_array( $current, array_map( 'intval', $cached ), true ) ) {
+		$memo = array_map( 'intval', $cached );
+		return $memo;
+	}
+	$ids = array();
+	foreach ( (array) get_sites(
+		array(
+			'fields'   => 'ids',
+			'number'   => 1000,
+			'archived' => 0,
+			'deleted'  => 0,
+		)
+	) as $id ) {
+		$id = (int) $id;
+		if ( $id === $current ) {
+			$ids[] = $id;
+			continue;
+		}
+		switch_to_blog( $id );
+		$other = wp_get_upload_dir();
+		restore_current_blog();
+		if ( wp_normalize_path( (string) ( $other['basedir'] ?? '' ) ) === $base ) {
+			$ids[] = $id;
+		}
+	}
+	$memo = $ids ? $ids : array( $current );
+	set_site_transient( $key, $memo, HOUR_IN_SECONDS );
+	return $memo;
+}
+
+/**
+ * The site that optimizes a shared media library: the main site when it is one of them, the
+ * first otherwise. The others leave the files alone. Pure.
+ *
+ * @param int[] $sites Sites sharing the library (wpoptimizing_image_library_sites()).
+ * @param int   $main  Main site of the network.
+ * @return int
+ */
+function wpoptimizing_image_library_owner_of( array $sites, $main ) {
+	$sites = array_map( 'intval', $sites );
+	if ( in_array( (int) $main, $sites, true ) ) {
+		return (int) $main;
+	}
+	sort( $sites );
+	return $sites ? (int) $sites[0] : (int) $main;
+}
+
+/**
+ * Whether this site may optimize the images of its uploads folder: always, unless it shares
+ * the folder with other sites and another one of them is the one that does it.
+ *
+ * @return bool
+ */
+function wpoptimizing_image_library_is_owner() {
+	$sites = wpoptimizing_image_library_sites();
+	if ( count( $sites ) < 2 ) {
+		return true;
+	}
+	$main = function_exists( 'get_main_site_id' ) ? (int) get_main_site_id() : 1;
+	return wpoptimizing_image_library_owner_of( $sites, $main ) === (int) get_current_blog_id();
+}
+
+/**
+ * The image files of one folder that the media library serves: each attachment's file and its
+ * sizes, on every site that shares the folder. Left out on purpose: the un-scaled original
+ * WordPress keeps beside a -scaled file (never served; recompressing it spoils the master) and
+ * the pre-edit backups. Read once per folder and request.
+ *
+ * @param string $dir Folder relative to uploads/, '' for its root.
+ * @return array<string,true> Paths relative to uploads/.
+ */
+function wpoptimizing_image_library_dir_set( $dir ) {
+	static $sets = array();
+	$dir         = trim( str_replace( '\\', '/', (string) $dir ), '/' );
+	if ( isset( $sets[ $dir ] ) ) {
+		return $sets[ $dir ];
+	}
+	if ( count( $sets ) > 300 ) {
+		$sets = array();
+	}
+	global $wpdb;
+	$set     = array();
+	$current = (int) get_current_blog_id();
+	foreach ( wpoptimizing_image_library_sites() as $site ) {
+		$switched = (int) $site !== $current && function_exists( 'switch_to_blog' );
+		if ( $switched ) {
+			switch_to_blog( (int) $site );
+		}
+		// The core table read fresh on purpose: a batch reads one folder once.
+		if ( '' === $dir ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$ids = $wpdb->get_col( $wpdb->prepare( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = %s AND meta_value NOT LIKE %s", '_wp_attached_file', '%/%' ) );
+		} else {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$ids = $wpdb->get_col( $wpdb->prepare( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = %s AND meta_value LIKE %s", '_wp_attached_file', $wpdb->esc_like( $dir . '/' ) . '%' ) );
+		}
+		foreach ( array_chunk( array_map( 'intval', (array) $ids ), 500 ) as $chunk ) {
+			$holders = implode( ',', array_fill( 0, count( $chunk ), '%d' ) );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Placeholders built above, one per ID.
+			$rows = $wpdb->get_results( $wpdb->prepare( "SELECT meta_key, meta_value FROM {$wpdb->postmeta} WHERE post_id IN ( {$holders} ) AND meta_key IN ( %s, %s )", array_merge( $chunk, array( '_wp_attached_file', '_wp_attachment_metadata' ) ) ) );
+			foreach ( (array) $rows as $row ) {
+				if ( '_wp_attached_file' === $row->meta_key ) {
+					$set[ ltrim( (string) $row->meta_value, '/' ) ] = true;
+					continue;
+				}
+				foreach ( wpoptimizing_image_library_meta_files( maybe_unserialize( $row->meta_value ) ) as $rel ) {
+					$set[ $rel ] = true;
+				}
+			}
+		}
+		if ( $switched ) {
+			restore_current_blog();
+		}
+	}
+	$sets[ $dir ] = $set;
+	return $set;
+}
+
+/**
+ * The served files one attachment metadata names: its file and its sizes. Pure.
+ *
+ * @param mixed $meta Unserialized _wp_attachment_metadata.
+ * @return string[] Paths relative to uploads/.
+ */
+function wpoptimizing_image_library_meta_files( $meta ) {
+	if ( ! is_array( $meta ) || empty( $meta['file'] ) || ! is_string( $meta['file'] ) ) {
+		return array();
+	}
+	$main = ltrim( str_replace( '\\', '/', $meta['file'] ), '/' );
+	$dir  = false !== strpos( $main, '/' ) ? substr( $main, 0, strrpos( $main, '/' ) + 1 ) : '';
+	$out  = array( $main );
+	foreach ( (array) ( $meta['sizes'] ?? array() ) as $size ) {
+		if ( is_array( $size ) && ! empty( $size['file'] ) && is_string( $size['file'] ) ) {
+			$out[] = $dir . basename( $size['file'] );
+		}
+	}
+	return $out;
+}
+
+/**
+ * Whether an image is not one the media library serves: a leftover of another optimizer (the
+ * JPEGs EWWW keeps after converting a library to WebP, with their own copies), the original
+ * WordPress keeps beside a -scaled file, or a file nobody registered. The bulk passes leave
+ * those alone: optimizing them costs time and backups and changes nothing a visitor sees. The
+ * cleanup of files in Media is where leftovers go.
+ *
+ * @param string $rel Path relative to uploads/.
+ * @return bool
+ */
+function wpoptimizing_image_outside_library( $rel ) {
+	if ( ! (bool) apply_filters( 'wpoptimizing_image_library_only', true ) ) {
+		return false;
+	}
+	$rel = ltrim( str_replace( '\\', '/', (string) $rel ), '/' );
+	$dir = false !== strpos( $rel, '/' ) ? substr( $rel, 0, strrpos( $rel, '/' ) ) : '';
+	return ! isset( wpoptimizing_image_library_dir_set( $dir )[ $rel ] );
 }
 
 /**
@@ -1126,6 +1326,33 @@ function wpoptimizing_image_compress_mark( $abs ) {
 }
 
 /**
+ * Whether a JPEG's own quality (as Imagick estimates it from its tables) says it was already
+ * compressed to the target or below. Unknown (0) is not. Pure.
+ *
+ * @param int $source_quality Estimated quality of the file, 0 when unknown.
+ * @param int $target         Quality the pass would encode at.
+ * @return bool
+ */
+function wpoptimizing_image_already_compressed( $source_quality, $target ) {
+	$source_quality = (int) $source_quality;
+	return $source_quality > 0 && $source_quality <= (int) $target + 2;
+}
+
+/**
+ * Whether a re-encode saves enough to replace the original: 5 % at least. A smaller gain on a
+ * lossy format is mostly the cost of encoding it twice. Pure.
+ *
+ * @param int $before Bytes before.
+ * @param int $after  Bytes after.
+ * @return bool
+ */
+function wpoptimizing_image_saving_worth_it( $before, $after ) {
+	$before = (int) $before;
+	$after  = (int) $after;
+	return $after > 0 && $before > 0 && $after <= (int) floor( $before * 0.95 );
+}
+
+/**
  * Fit (w×h) within a (max_w × max_h) box without upscaling. PURE. A zero on an axis
  * disables it. Returns the target [width, height]; equals the input when it already fits.
  *
@@ -1230,6 +1457,18 @@ function wpoptimizing_image_compress_one( $abs, $opts = array() ) {
 	if ( class_exists( 'Imagick' ) ) {
 		try {
 			$im = new \Imagick( $abs );
+			// A JPEG already encoded at this quality or lower (another optimizer's work, or ours
+			// from before the log) only loses detail on a second pass and barely shrinks.
+			if ( $is_jpeg && ! $needs_resize && wpoptimizing_image_already_compressed( (int) $im->getImageCompressionQuality(), $jpeg_q ) ) {
+				$im->clear();
+				$im->destroy();
+				wpoptimizing_image_compress_mark( $abs );
+				return array(
+					'ok'      => true,
+					'changed' => false,
+					'saved'   => 0,
+				);
+			}
 			wpoptimizing_image_imagick_normalize( $im, $strip );
 			if ( $needs_resize ) {
 				// After normalising: a rotated portrait has swapped its width and height.
@@ -1292,7 +1531,7 @@ function wpoptimizing_image_compress_one( $abs, $opts = array() ) {
 	$new = (int) filesize( $tmp );
 	// Accept the result when it is smaller, OR when a resize was required (the dimension
 	// cap is the goal there, even if a PNG re-encode does not shrink the byte size).
-	if ( $new > 0 && ( $new < $orig || $needs_resize ) ) {
+	if ( $new > 0 && ( $needs_resize || wpoptimizing_image_saving_worth_it( $orig, $new ) ) ) {
 		// Back up the original first, unless the caller opted out. Every caller in the plugin
 		// asks for it, the upload path included: a fresh upload is the only pristine copy.
 		if ( $do_backup && ! wpoptimizing_image_compress_backup_original( $abs ) ) {

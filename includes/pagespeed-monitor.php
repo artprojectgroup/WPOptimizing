@@ -507,9 +507,18 @@ function wpoptimizing_psi_monitor_findings( array $latest ) {
 			if ( '' === $id ) {
 				continue;
 			}
+			$ts = (int) ( $res['ts'] ?? 0 );
 			if ( ! isset( $rows[ $id ] ) ) {
 				$rows[ $id ]          = $f;
 				$rows[ $id ]['pages'] = array();
+				$rows[ $id ]['ts']    = $ts;
+			} elseif ( $ts > (int) $rows[ $id ]['ts'] ) {
+				// The words of the newest measurement: an older one may be in another language
+				// (before the report followed the site's) or carry an outdated saving.
+				foreach ( array( 'title', 'description', 'display', 'items' ) as $k ) {
+					$rows[ $id ][ $k ] = $f[ $k ] ?? $rows[ $id ][ $k ];
+				}
+				$rows[ $id ]['ts'] = $ts;
 			}
 			$rows[ $id ]['pages'][]    = (string) $key;
 			$rows[ $id ]['weight']     = max( (float) $rows[ $id ]['weight'], (float) ( $f['weight'] ?? 0 ) );

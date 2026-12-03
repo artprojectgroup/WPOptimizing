@@ -190,6 +190,10 @@ trait WPOptimizing_Media_Trait {
 		$avif_ok    = function_exists( 'wpoptimizing_image_avif_supported' ) && wpoptimizing_image_avif_supported();
 		$comp_ok    = function_exists( 'wpoptimizing_image_compress_supported' ) && wpoptimizing_image_compress_supported();
 		$actionable = $can_optimize && ( $comp_ok || $webp_ok || $avif_ok );
+		if ( function_exists( 'wpoptimizing_image_library_is_owner' ) && ! wpoptimizing_image_library_is_owner() ) {
+			$actionable = false; // The main site optimizes the shared library.
+			$this->render_image_shared_notice();
+		}
 
 		if ( ! $can_optimize ) {
 			// Lite: qué no trae, sin candado; pro_hint() añade el enlace a Pro.
@@ -494,6 +498,52 @@ trait WPOptimizing_Media_Trait {
 	}
 
 
+	/**
+	 * On a site that shares the main site's media library: why there is nothing to press here.
+	 *
+	 * @return void
+	 */
+	protected function render_image_shared_notice() {
+		echo '<div class="notice notice-info inline wpopt-notice"><p>';
+		echo esc_html__( 'This site shares the media library of the main site, so its images are optimized from the main site. Here they are only shown: optimizing them from two sites would compress the same files twice.', 'wpoptimizing' );
+		echo '</p></div>';
+	}
+
+	/**
+	 * What the image figures leave out: images that belong to another site's library, and the
+	 * files on disk the media library does not serve (leftovers of another optimizer).
+	 *
+	 * @param array $s Image summary (wpoptimizing_image_opt_scan()).
+	 * @return void
+	 */
+	protected function render_image_library_notes( array $s ) {
+		if ( isset( $s['owner'] ) && false === $s['owner'] ) {
+			$this->render_image_shared_notice();
+		}
+		$out = (int) ( $s['outside']['count'] ?? 0 );
+		if ( $out < 1 ) {
+			return;
+		}
+		$url = add_query_arg(
+			array(
+				'page' => 'wpoptimizing',
+				'tab'  => 'media',
+				'msec' => 'files',
+			),
+			admin_url( 'admin.php' )
+		);
+		echo '<p class="description">';
+		echo esc_html(
+			sprintf(
+				/* translators: 1: number of images, 2: their weight. */
+				_n( '%1$s image on disk (%2$s) is not one the media library serves and is left out of these figures and of the optimization: usually what another optimizer left behind, like the JPEGs kept after converting the library to WebP.', '%1$s images on disk (%2$s) are not ones the media library serves and are left out of these figures and of the optimization: usually what another optimizer left behind, like the JPEGs kept after converting the library to WebP.', $out, 'wpoptimizing' ),
+				number_format_i18n( $out ),
+				size_format( (int) ( $s['outside']['bytes'] ?? 0 ), 1 )
+			)
+		);
+		echo ' <a href="' . esc_url( $url ) . '">' . esc_html__( 'Review them in Orphan files', 'wpoptimizing' ) . ' →</a></p>';
+	}
+
 	protected function render_image_optimization() {
 		// Lite sólo reduce lo que se sube (recompresión y WebP al subir son Pro): la descripción cuenta sólo eso.
 		$imgopt_desc = __( 'Analyze the images in your uploads — total weight, formats, large files and how many lack a WebP/AVIF copy. Oversized new uploads are scaled down as they arrive, and serving the next-gen copies on the front-end is built in.', 'wpoptimizing' );
@@ -558,6 +608,7 @@ trait WPOptimizing_Media_Trait {
 			}
 			echo '</tbody></table>';
 		}
+		$this->render_image_library_notes( $s );
 
 		// The per-image "detective" list lives in its own selectable subsection (msec=heavy)
 		// with thumbnails, filters, pagination and a bulk "Optimize selected" action. Link to it.
