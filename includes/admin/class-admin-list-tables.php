@@ -875,6 +875,8 @@ class WPOptimizing_Media_List_Table extends WPOptimizing_Base_List_Table {
 	protected $baseurl = '';
 	/** @var bool Show the suspected-owner column (Other files). */
 	protected $show_owner = false;
+	/** @var bool Show why the file is an orphan (Orphan files and thumbnails). */
+	protected $show_reason = false;
 
 	public function __construct( WPOPT_Admin_UI $ui, array $rows, $checked, $show_projects, array $args ) {
 		parent::__construct( $ui, $rows, $checked, $show_projects, $args );
@@ -882,6 +884,7 @@ class WPOptimizing_Media_List_Table extends WPOptimizing_Base_List_Table {
 		$this->delete_prefix = isset( $args['delete_prefix'] ) ? (string) $args['delete_prefix'] : '';
 		$this->baseurl       = isset( $args['baseurl'] ) ? (string) $args['baseurl'] : '';
 		$this->show_owner    = ! empty( $args['show_owner'] );
+		$this->show_reason   = ! empty( $args['show_reason'] );
 		$this->selectable    = '' !== $this->delete_prefix && ! empty( $args['can_delete'] );
 	}
 
@@ -896,6 +899,9 @@ class WPOptimizing_Media_List_Table extends WPOptimizing_Base_List_Table {
 		);
 		if ( $this->show_owner ) {
 			$cols['owner'] = esc_html__( 'Suspected owner', 'wpoptimizing' );
+		}
+		if ( $this->show_reason ) {
+			$cols['reason'] = esc_html__( 'Why it is here', 'wpoptimizing' );
 		}
 		$cols['size'] = esc_html__( 'Size', 'wpoptimizing' );
 		if ( $this->selectable ) {
@@ -924,7 +930,8 @@ class WPOptimizing_Media_List_Table extends WPOptimizing_Base_List_Table {
 	 */
 	public function cb_value( $item ) {
 		$file = (string) ( $item['file'] ?? '' );
-		if ( '' === $file ) {
+		// The live data of an active plugin or theme: shown, never ticked, never in "Delete all".
+		if ( '' === $file || ! empty( $item['in_use'] ) ) {
 			return '';
 		}
 		return 'media::' . ltrim( $this->delete_prefix, '/' ) . $file;
@@ -961,7 +968,19 @@ class WPOptimizing_Media_List_Table extends WPOptimizing_Base_List_Table {
 			case 'file':
 				return '<code class="wpopt-code-wrap">' . esc_html( $file ) . '</code>';
 			case 'owner':
-				return esc_html( $this->ui->media_suspected_owner( $file ) );
+				$owner = esc_html( $this->ui->media_suspected_owner( $file ) );
+				if ( ! empty( $item['in_use'] ) ) {
+					$owner .= '<br><span class="wpopt-badge-crowd">' . esc_html__( 'In use, cannot be deleted here', 'wpoptimizing' ) . '</span>';
+				}
+				return $owner;
+			case 'reason':
+				$reasons = $this->ui->media_orphan_reasons();
+				$key     = (string) ( $item['reason'] ?? $this->ui->media_orphan_reason( (array) $item ) );
+				$out     = esc_html( $reasons[ $key ] ?? '' );
+				if ( ! empty( $item['twin'] ) ) {
+					$out .= '<br><small>' . esc_html__( 'The library uses:', 'wpoptimizing' ) . ' <code class="wpopt-code-wrap">' . esc_html( (string) $item['twin'] ) . '</code></small>';
+				}
+				return $out;
 			case 'size':
 				return '<span class="wpopt-nowrap">' . esc_html( size_format( (int) ( $item['size_bytes'] ?? 0 ), 1 ) ) . '</span>';
 		}

@@ -307,6 +307,33 @@ function wpoptimizing_cf_queue_everything() {
 add_action( 'wpoptimizing_page_cache_cleared', 'wpoptimizing_cf_queue_everything' );
 
 /**
+ * The changes that make every page stale: code (an update, a plugin switched on or off), the
+ * theme, menus, widgets, the customizer and the permalinks. Shared by Cloudflare and Varnish.
+ *
+ * @return string[]
+ */
+function wpoptimizing_edge_global_hooks() {
+	return array( 'upgrader_process_complete', 'activated_plugin', 'deactivated_plugin', 'switch_theme', 'wp_update_nav_menu', 'customize_save_after', 'update_option_permalink_structure', 'update_option_sidebars_widgets' );
+}
+
+/**
+ * With our page cache on, a global change empties it and wpoptimizing_page_cache_cleared tells
+ * Cloudflare. With it off, nothing did: a plugin update left the pages Cloudflare keeps as they
+ * were (artprojectgroup.es, 01/12/2026). Then those changes go to Cloudflare directly.
+ *
+ * @return void
+ */
+function wpoptimizing_cf_register_global_hooks() {
+	if ( function_exists( 'wpoptimizing_page_cache_is_active' ) && wpoptimizing_page_cache_is_active() ) {
+		return;
+	}
+	foreach ( wpoptimizing_edge_global_hooks() as $hook ) {
+		add_action( $hook, 'wpoptimizing_cf_queue_everything' );
+	}
+}
+add_action( 'init', 'wpoptimizing_cf_register_global_hooks' );
+
+/**
  * The page cache of the whole network was emptied (the network purge, a plugin or core update):
  * every site with its own Cloudflare zone is just as stale, not only the one this request runs
  * in, which wpoptimizing_cf_queue_everything() already covers. Each zone once, at shutdown.
@@ -684,7 +711,7 @@ function wpoptimizing_cf_zone_shared_with() {
 			'number' => 500,
 		)
 	) as $site_id ) {
-		if ( (int) $site_id === get_current_blog_id() ) {
+		if ( get_current_blog_id() === (int) $site_id ) {
 			continue;
 		}
 		$other = get_blog_option( (int) $site_id, WPOPTIMIZING_CF_OPTION );

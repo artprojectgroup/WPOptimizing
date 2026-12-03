@@ -4,11 +4,12 @@
  * Description: Database drop-in installed by WPOptimizing. Memoises the result of
  *              IDENTICAL read queries (SELECT/SHOW/DESCRIBE/EXPLAIN) within a
  *              SINGLE request so the same query never hits MySQL twice. Any write
- *              (INSERT/UPDATE/DELETE/…) clears the per-request memo, so results
- *              are never stale. It is per-request only (nothing persists between
- *              requests) and degrades to the stock wpdb on any error.
+ *              (INSERT/UPDATE/DELETE/…) clears the per-request memo, and each
+ *              result lives one second at most, so a long process sees what
+ *              other processes write. It is per-request only (nothing persists
+ *              between requests) and degrades to the stock wpdb on any error.
  *
- * WPOPT_DB_DROPIN v11  (signature — do not remove: WPOptimizing uses it to
+ * WPOPT_DB_DROPIN v13  (signature — do not remove: WPOptimizing uses it to
  * recognise and safely manage/uninstall its own drop-in.)
  *
  * Self-contained drop-in: loads before plugins, cannot use WPOptimizing classes.
@@ -52,8 +53,32 @@ class WPOpt_DB extends wpdb {
 	/** @var array<string,array> Per-request memo: SQL => snapshot. */
 	public $wpopt_memo = array();
 
-	/** @var array<string,int> Per-request execution counts per SQL. */
+	/**
+	 * Execution counts per memoised read, keyed by md5( SQL, true ).
+	 *
+	 * Its only reader is wpopt_duplicates(): the top duplicated queries that go into the
+	 * analytics journal at shutdown. It used to be keyed by the full SQL and never shrank. The
+	 * memo is emptied on every write but this map was not, so a process that alternates reads
+	 * and writes for minutes (WP-CLI, WP-Cron, a backup step, the plugin's own scanner) added
+	 * one full SQL string per distinct read until it hit the memory limit — measured at ~45 MB
+	 * every 10 s of a backup run. Now the key is a 16-byte hash, the SQL text is kept only for
+	 * queries that actually repeat (wpopt_dup_sql), and the map is capped at wpopt_max_counts
+	 * (see wpopt_prune_counts()).
+	 *
+	 * @var array<string,int>
+	 */
 	public $wpopt_counts = array();
+
+	/** @var array<string,string> Hash => normalised SQL (≤300 chars), only for queries seen twice. */
+	private $wpopt_dup_sql = array();
+
+	/**
+	 * Cap on wpopt_counts entries. A page load stays far below it; past it the singletons go
+	 * first (they never appear in the report) and, if every entry is a duplicate, the lower half.
+	 *
+	 * @var int
+	 */
+	private $wpopt_max_counts = 5000;
 
 	/** @var int Total read queries seen. */
 	public $wpopt_reads = 0;
@@ -63,6 +88,20 @@ class WPOpt_DB extends wpdb {
 
 	/** @var int Soft cap on memoised rows per query (bounds memory). */
 	private $wpopt_max_rows = 500;
+
+	/**
+	 * Seconds a memoised result is served before the query goes back to MySQL.
+	 *
+	 * A write in THIS process empties the memo, but a write by ANOTHER one cannot: a long process
+	 * (a backup step that works for 20 s and reads its state, lock and cancel flag again, WP-CLI,
+	 * cron, Action Scheduler) got the value it read at the start for as long as it ran (APG Backup
+	 * Suite, L-001, 24/11/2026). The duplicates a page load saves come milliseconds apart, so one
+	 * second keeps them and bounds how old a result can be anywhere. WPOPT_DB_MEMO_TTL in
+	 * wp-config.php changes it (0 turns memoising off).
+	 *
+	 * @var float
+	 */
+	public $wpopt_ttl = 1.0;
 
 	/**
 	 * Hard cap on how many DISTINCT queries are memoised.
@@ -80,6 +119,23 @@ class WPOpt_DB extends wpdb {
 	 * @var int
 	 */
 	private $wpopt_max_keys = 2000;
+
+	/**
+	 * Hard cap on the estimated size of everything memoised (bytes).
+	 *
+	 * The key cap and the row cap multiply: 2000 entries × 500 rows is a million rows. An
+	 * exporter that pages through a big table 500 rows at a time without writing (a backup
+	 * step, a CSV export) stored every page — rows that never repeat — and a 20 s step went
+	 * from 94 MB to the 1 GB limit. A page load memoises a few hundred KB, so 16 MB never
+	 * touches it; past it, as with the key cap, nothing new is stored until a write empties
+	 * the memo. The size is an estimate (see wpopt_rows_size()), not an exact count.
+	 *
+	 * @var int
+	 */
+	private $wpopt_max_bytes = 16777216;
+
+	/** @var int Estimated bytes held in wpopt_memo. */
+	private $wpopt_memo_bytes = 0;
 
 	/** @var array<string,int> Query counts by verb: sel|ins|upd|del. */
 	public $wpopt_types = array();
@@ -117,7 +173,8 @@ class WPOpt_DB extends wpdb {
 			// what reads return, so drop the whole per-request memo.
 			if ( ! preg_match( '/^\(?\s*(SELECT|SHOW|DESCRIBE|DESC|EXPLAIN)\b/i', $trim ) ) {
 				if ( $this->wpopt_memo ) {
-					$this->wpopt_memo = array();
+					$this->wpopt_memo       = array();
+					$this->wpopt_memo_bytes = 0;
 				}
 				$this->wpopt_note_ddl( $trim );
 				return $this->wpopt_run( $query );
@@ -131,6 +188,12 @@ class WPOpt_DB extends wpdb {
 			++$this->wpopt_reads;
 			$key = (string) $query;
 
+			$now = microtime( true );
+			if ( isset( $this->wpopt_memo[ $key ] ) && $now - $this->wpopt_memo[ $key ]['at'] > $this->wpopt_ttl ) {
+				// Too old: another process may have written since. Ask MySQL again.
+				$this->wpopt_memo_bytes -= $this->wpopt_memo[ $key ]['size'];
+				unset( $this->wpopt_memo[ $key ] );
+			}
 			if ( isset( $this->wpopt_memo[ $key ] ) ) {
 				$snap                       = $this->wpopt_memo[ $key ];
 				$this->last_result          = $this->wpopt_clone_rows( $snap['last_result'] );
@@ -138,14 +201,16 @@ class WPOpt_DB extends wpdb {
 				$this->last_query           = $query;
 				$this->last_error           = '';
 				$this->col_info             = $snap['col_info'];
-				$this->wpopt_counts[ $key ] = ( isset( $this->wpopt_counts[ $key ] ) ? $this->wpopt_counts[ $key ] : 1 ) + 1;
+				$hash                        = md5( $key, true );
+				$this->wpopt_counts[ $hash ] = ( isset( $this->wpopt_counts[ $hash ] ) ? $this->wpopt_counts[ $hash ] : 1 ) + 1;
 				++$this->wpopt_dups;
 				// Attribute the duplicate to its owning plugin/theme (backtrace is
 				// taken once per distinct duplicated query, then cached).
-				if ( ! isset( $this->wpopt_query_component[ $key ] ) ) {
-					$this->wpopt_query_component[ $key ] = $this->wpopt_caller_component();
+				if ( ! isset( $this->wpopt_query_component[ $hash ] ) ) {
+					$this->wpopt_query_component[ $hash ] = $this->wpopt_caller_component();
+					$this->wpopt_dup_sql[ $hash ]         = (string) substr( (string) preg_replace( '/\s+/', ' ', $key ), 0, 300 );
 				}
-				$comp                            = $this->wpopt_query_component[ $key ];
+				$comp                            = $this->wpopt_query_component[ $hash ];
 				$this->wpopt_components[ $comp ] = ( isset( $this->wpopt_components[ $comp ] ) ? $this->wpopt_components[ $comp ] : 0 ) + 1;
 				return $snap['return'];
 			}
@@ -153,17 +218,27 @@ class WPOpt_DB extends wpdb {
 			$ret = $this->wpopt_run( $query );
 
 			// Only memoise a successful, reasonably small result set — and only while there is
-			// room, so a long-running read loop cannot grow the memo without limit.
-			if ( '' === (string) $this->last_error && is_array( $this->last_result )
+			// room, in entries and in total size, so a long-running read loop cannot grow the
+			// memo without limit.
+			if ( $this->wpopt_ttl > 0 && '' === (string) $this->last_error && is_array( $this->last_result )
 				&& count( $this->last_result ) <= $this->wpopt_max_rows
 				&& count( $this->wpopt_memo ) < $this->wpopt_max_keys ) {
-				$this->wpopt_memo[ $key ]   = array(
-					'return'      => $ret,
-					'last_result' => $this->wpopt_clone_rows( $this->last_result ),
-					'num_rows'    => $this->num_rows,
-					'col_info'    => $this->col_info,
-				);
-				$this->wpopt_counts[ $key ] = 1;
+				$size = $this->wpopt_rows_size( $this->last_result );
+				if ( $this->wpopt_memo_bytes + $size <= $this->wpopt_max_bytes ) {
+					$this->wpopt_memo[ $key ] = array(
+						'return'      => $ret,
+						'last_result' => $this->wpopt_clone_rows( $this->last_result ),
+						'num_rows'    => $this->num_rows,
+						'col_info'    => $this->col_info,
+						'at'          => $now,
+						'size'        => $size,
+					);
+					$this->wpopt_memo_bytes += $size;
+					if ( count( $this->wpopt_counts ) >= $this->wpopt_max_counts ) {
+						$this->wpopt_prune_counts();
+					}
+					$this->wpopt_counts[ md5( $key, true ) ] = 1;
+				}
 			}
 			return $ret;
 		} catch ( \Throwable $e ) {
@@ -195,6 +270,27 @@ class WPOpt_DB extends wpdb {
 			}
 		}
 		return $rows;
+	}
+
+	/**
+	 * Rough size of a result set: the string bytes plus a fixed overhead per row and field.
+	 *
+	 * Not memory_get_usage() arithmetic, which would be exact but costs a copy. The fixed parts
+	 * approximate PHP's per-object and per-property cost, so a page of small rows weighs what it
+	 * really does and a page of large values is dominated by its strings.
+	 *
+	 * @param array $rows last_result.
+	 * @return int
+	 */
+	private function wpopt_rows_size( $rows ) {
+		$size = 0;
+		foreach ( $rows as $row ) {
+			$size += 128;
+			foreach ( (array) $row as $value ) {
+				$size += 80 + ( is_string( $value ) ? strlen( $value ) : 0 );
+			}
+		}
+		return $size;
 	}
 
 	/**
@@ -467,6 +563,33 @@ class WPOpt_DB extends wpdb {
 	}
 
 	/**
+	 * Make room in wpopt_counts once it reaches wpopt_max_counts.
+	 *
+	 * Singletons go first: they are the bulk of a long read loop and never reach the report.
+	 * If more than half the cap is still left (every entry repeated), only the most repeated
+	 * half survives. The SQL text and component maps follow the counts, so all three stay
+	 * bounded. Amortised: after a prune at least half the cap is free again.
+	 *
+	 * @return void
+	 */
+	private function wpopt_prune_counts() {
+		$keep = (int) ( $this->wpopt_max_counts / 2 );
+
+		$this->wpopt_counts = array_filter(
+			$this->wpopt_counts,
+			static function ( $count ) {
+				return $count > 1;
+			}
+		);
+		if ( count( $this->wpopt_counts ) > $keep ) {
+			arsort( $this->wpopt_counts );
+			$this->wpopt_counts = array_slice( $this->wpopt_counts, 0, $keep, true );
+		}
+		$this->wpopt_dup_sql         = array_intersect_key( $this->wpopt_dup_sql, $this->wpopt_counts );
+		$this->wpopt_query_component = array_intersect_key( $this->wpopt_query_component, $this->wpopt_counts );
+	}
+
+	/**
 	 * The top duplicated queries this request (executed more than once).
 	 *
 	 * @param int $limit Max entries.
@@ -474,12 +597,12 @@ class WPOpt_DB extends wpdb {
 	 */
 	public function wpopt_duplicates( $limit = 20 ) {
 		$out = array();
-		foreach ( $this->wpopt_counts as $sql => $count ) {
-			if ( $count > 1 ) {
+		foreach ( $this->wpopt_counts as $hash => $count ) {
+			if ( $count > 1 && isset( $this->wpopt_dup_sql[ $hash ] ) ) {
 				$out[] = array(
-					'sql'   => (string) substr( preg_replace( '/\s+/', ' ', (string) $sql ), 0, 300 ),
+					'sql'   => $this->wpopt_dup_sql[ $hash ],
 					'count' => (int) $count,
-					'comp'  => (string) ( isset( $this->wpopt_query_component[ $sql ] ) ? $this->wpopt_query_component[ $sql ] : '' ),
+					'comp'  => (string) ( isset( $this->wpopt_query_component[ $hash ] ) ? $this->wpopt_query_component[ $hash ] : '' ),
 				);
 			}
 		}
@@ -675,6 +798,9 @@ function wpopt_db_journal_append( $file, $line ) {
 global $wpdb;
 try {
 	$wpdb = new WPOpt_DB( DB_USER, DB_PASSWORD, DB_NAME, DB_HOST );
+	if ( defined( 'WPOPT_DB_MEMO_TTL' ) && is_numeric( WPOPT_DB_MEMO_TTL ) ) {
+		$wpdb->wpopt_ttl = max( 0.0, (float) WPOPT_DB_MEMO_TTL );
+	}
 	// Room for the handler after an out-of-memory fatal, when nothing else is left: without it
 	// the schema-change line — the valuable one — dies with the request. 64 KB is a few lines.
 	$GLOBALS['wpopt_db_reserve'] = str_repeat( ' ', 65536 );

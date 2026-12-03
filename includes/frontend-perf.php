@@ -64,6 +64,9 @@ function wpoptimizing_frontend_perf_sanitize( array $raw ) {
 		// image pass always did, and settings saved before the switch existed do not carry it.
 		'image_lcp'      => array_key_exists( 'image_lcp', $raw ) ? ( empty( $raw['image_lcp'] ) ? 0 : 1 ) : 1,
 		'lazy_exclude'   => wpoptimizing_lazy_exclude_sanitize( $raw['lazy_exclude'] ?? array() ),
+		// Background images of page-builder sections below the top, loaded as they come near.
+		// On unless switched off, like image_lcp: saved settings from before it do not carry it.
+		'lazy_bg'        => array_key_exists( 'lazy_bg', $raw ) ? ( empty( $raw['lazy_bg'] ) ? 0 : 1 ) : 1,
 	);
 }
 
@@ -721,6 +724,7 @@ function wpoptimizing_optimize_page_html( $html ) {
 	return wpoptimizing_optimize_images_html( $html, 'page' );
 }
 add_filter( 'wpoptimizing_page_cache_html', 'wpoptimizing_optimize_page_html' );
+
 
 /**
  * Width and height written in an image file name by WordPress' sizes (photo-800x600.jpg).

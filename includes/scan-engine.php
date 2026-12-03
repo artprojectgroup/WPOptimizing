@@ -40,8 +40,20 @@ function wpoptimizing_scan_reason_label( $reason ) {
 		'post-clean'    => __( 'after cleanup', 'wpoptimizing' ),
 		'api'           => __( 'API', 'wpoptimizing' ),
 		'network-bulk'  => __( 'network', 'wpoptimizing' ),
+		'mainwp'        => 'MainWP', // A product name: not translated.
 	);
 	return isset( $labels[ $reason ] ) ? $labels[ $reason ] : $reason;
+}
+
+/**
+ * Whether someone asked for this analysis and is waiting for it, so it never waits for the
+ * off-peak window: the button on this site, or «Analyze» in a MainWP Dashboard.
+ *
+ * @param string $reason Scan reason.
+ * @return bool
+ */
+function wpoptimizing_scan_reason_is_requested( $reason ) {
+	return in_array( (string) $reason, array( 'manual', 'mainwp' ), true );
 }
 
 /**
@@ -142,28 +154,6 @@ function wpoptimizing_store_media_stats( $report ) {
 	}
 	update_option( 'wpoptimizing_media_dupes_bytes', isset( $report['duplicates']['reclaimable_bytes'] ) ? (int) $report['duplicates']['reclaimable_bytes'] : 0, false );
 	update_option( 'wpoptimizing_media_orphan_bytes', isset( $report['orphan_files']['size_bytes'] ) ? (int) $report['orphan_files']['size_bytes'] : 0, false );
-}
-
-/**
- * Perform the media analysis in one go and cache the report + per-blog stats. Used by the
- * standalone cron callback; the unified scan runs the same job one step per request instead
- * (wpoptimizing_media_analysis_stage()), so both paths produce the exact same cached report.
- *
- * @param callable|null $progress Optional progress callback ( int $pct, string $label ).
- * @return array|null The report, or null if the analyzer is unavailable.
- */
-function wpoptimizing_perform_media_analysis( $progress = null ) {
-	if ( function_exists( 'wpoptimizing_load_engine' ) ) {
-		wpoptimizing_load_engine();
-	}
-	if ( ! class_exists( 'WPOPT_Media_Analyzer' ) ) {
-		return null;
-	}
-	$args = array();
-	if ( is_callable( $progress ) ) {
-		$args['progress'] = $progress;
-	}
-	return wpoptimizing_media_analysis_finish( ( new WPOPT_Media_Analyzer() )->analyze( $args ) );
 }
 
 /**
@@ -380,6 +370,8 @@ function wpoptimizing_scan_do_stage( $key, $reason = 'manual' ) {
 					wp_delete_file( $f );
 				}
 			}
+			// Nor is the place an earlier scan's code stage stopped at.
+			delete_option( 'wpoptimizing_scan_code_cursor' );
 			// The media job of an earlier scan is not this one's to resume.
 			if ( class_exists( 'WPOPT_Media_Analysis_Job' ) ) {
 				( new WPOPT_Media_Analysis_Job( array(), WPOPT_Media_Analysis_Job::scan_dir() ) )->reset();
@@ -389,20 +381,18 @@ function wpoptimizing_scan_do_stage( $key, $reason = 'manual' ) {
 
 		case 'code_plugins':
 			wpoptimizing_scan_progress_update( $pct, __( 'Scanning plugin code…', 'wpoptimizing' ) );
-			( new WPOPT_Code_Scanner( WP_PLUGIN_DIR, 'plugin' ) )->run();
-			break;
+			return wpoptimizing_scan_code_stage( $key, new WPOPT_Code_Scanner( WP_PLUGIN_DIR, 'plugin' ) );
 
 		case 'code_mu':
 			if ( defined( 'WPMU_PLUGIN_DIR' ) && is_dir( WPMU_PLUGIN_DIR ) ) {
 				wpoptimizing_scan_progress_update( $pct, __( 'Scanning must-use plugin code…', 'wpoptimizing' ) );
-				( new WPOPT_Code_Scanner( WPMU_PLUGIN_DIR, 'plugin' ) )->run();
+				return wpoptimizing_scan_code_stage( $key, new WPOPT_Code_Scanner( WPMU_PLUGIN_DIR, 'plugin' ) );
 			}
 			break;
 
 		case 'code_theme':
 			wpoptimizing_scan_progress_update( $pct, __( 'Scanning theme code…', 'wpoptimizing' ) );
-			( new WPOPT_Code_Scanner( get_theme_root(), 'theme' ) )->run();
-			break;
+			return wpoptimizing_scan_code_stage( $key, new WPOPT_Code_Scanner( get_theme_root(), 'theme' ) );
 
 		case 'impact_db':
 			wpoptimizing_scan_progress_update( $pct, __( 'Analysing database records…', 'wpoptimizing' ) );
@@ -526,6 +516,88 @@ function wpoptimizing_scan_do_stage( $key, $reason = 'manual' ) {
 }
 
 /**
+ * Seconds a resumable scan stage may work in one request before it saves where it is.
+ *
+ * @return int
+ */
+function wpoptimizing_scan_step_budget() {
+	/** @since 0.1.0 Seconds a resumable scan stage works per request. */
+	$budget = (int) apply_filters( 'wpoptimizing_scan_step_budget', ( defined( 'WP_CLI' ) && WP_CLI ) ? 50 : 20 );
+	$limit  = (int) ini_get( 'max_execution_time' );
+	if ( $limit > 0 ) {
+		$budget = min( $budget, max( 5, min( (int) floor( $limit * 0.5 ), $limit - 12 ) ) );
+	}
+	return max( 1, $budget );
+}
+
+/**
+ * A code stage of the scan, a slice at a time: the projects of the folder in name order, until
+ * the time is up, and the next request goes on after the last one.
+ *
+ * The scanner appends to its result files as it goes, so a request that dies part way through a
+ * project leaves that project half written: before going on, the files go back to the size they
+ * had when the last finished project was saved, and that project is scanned again whole.
+ *
+ * @param string             $key     Stage key.
+ * @param WPOPT_Code_Scanner $scanner Scanner of the stage's folder.
+ * @return bool True when the stage is finished; false when it must be called again.
+ */
+function wpoptimizing_scan_code_stage( $key, $scanner ) {
+	$files  = array( WPOPT_CSV_DB, WPOPT_CSV_FS_CODE, WPOPT_CSV_UNIFIED_DB, WPOPT_CSV_UNIFIED_FILES );
+	$cursor = get_option( 'wpoptimizing_scan_code_cursor', array() );
+	$after  = '';
+	if ( is_array( $cursor ) && isset( $cursor['stage'] ) && $key === $cursor['stage'] ) {
+		$after = (string) ( $cursor['after'] ?? '' );
+		foreach ( $files as $f ) {
+			$size = (int) ( $cursor['sizes'][ $f ] ?? 0 );
+			clearstatcache( true, $f );
+			if ( is_file( $f ) && filesize( $f ) > $size ) {
+				$fh = fopen( $f, 'r+' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen
+				if ( $fh ) {
+					ftruncate( $fh, $size );
+					fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+				}
+			}
+		}
+	}
+	$sizes = static function () use ( $files ) {
+		$out = array();
+		foreach ( $files as $f ) {
+			clearstatcache( true, $f );
+			$out[ $f ] = is_file( $f ) ? (int) filesize( $f ) : 0;
+		}
+		return $out;
+	};
+	if ( '' === $after ) {
+		// The point to go back to if this first slice dies.
+		update_option(
+			'wpoptimizing_scan_code_cursor',
+			array(
+				'stage' => $key,
+				'after' => '',
+				'sizes' => $sizes(),
+			),
+			false
+		);
+	}
+	$last = $scanner->run_slice( $after, microtime( true ) + wpoptimizing_scan_step_budget() );
+	if ( '' === $last ) {
+		delete_option( 'wpoptimizing_scan_code_cursor' );
+		return true;
+	}
+	update_option(
+		'wpoptimizing_scan_code_cursor',
+		array(
+			'stage' => $key,
+			'after' => $last,
+			'sizes' => $sizes(),
+		),
+		false
+	);
+	return false;
+}
+
+/**
  * Enqueue the next scan stage: an async Action Scheduler job when available,
  * otherwise a near-immediate single WP-Cron event (nudged with spawn_cron).
  *
@@ -548,11 +620,14 @@ function wpoptimizing_scan_enqueue_step() {
  * Re-check the off-peak gate later without advancing the scan (used when an
  * automatic scan is deferred). No spawn_cron nudge — the point is to wait.
  *
+ * @param int $delay Seconds to wait (0 = the off-peak re-check interval).
  * @return void
  */
-function wpoptimizing_scan_defer_step() {
-	$delay = (int) apply_filters( 'wpoptimizing_scan_defer_seconds', 15 * MINUTE_IN_SECONDS );
-	$delay = max( 60, $delay );
+function wpoptimizing_scan_defer_step( $delay = 0 ) {
+	if ( $delay <= 0 ) {
+		$delay = (int) apply_filters( 'wpoptimizing_scan_defer_seconds', 15 * MINUTE_IN_SECONDS );
+	}
+	$delay = max( 60, (int) $delay );
 	if ( function_exists( 'as_schedule_single_action' ) ) {
 		// One re-check at a time, as wp_next_scheduled() does below. Without it, a scan started
 		// while an automatic one was waiting for the off-peak window added a second chain that
@@ -576,6 +651,19 @@ function wpoptimizing_scan_defer_step() {
 	if ( ! wp_next_scheduled( 'wpoptimizing_cron_scan_step' ) ) {
 		wp_schedule_single_event( time() + $delay, 'wpoptimizing_cron_scan_step' );
 	}
+}
+
+/**
+ * Whether the server is over the CPU limit of the unattended cleanup, which the scan respects too.
+ *
+ * @return bool
+ */
+function wpoptimizing_scan_server_busy() {
+	if ( ! class_exists( 'WPOPT_General_Cleanup' ) ) {
+		return false;
+	}
+	$pct = WPOPT_General_Cleanup::server_load_pct();
+	return null !== $pct && WPOPT_General_Cleanup::load_blocks( $pct, WPOPT_General_Cleanup::max_load(), false );
 }
 
 /**
@@ -651,11 +739,23 @@ function wpoptimizing_scan_run_step() {
 		// gate: they asked for results now, so a scheduled scan they are watching must not sit
 		// deferred (it would look frozen, especially where the background cron does not fire).
 		$watching = (bool) get_transient( 'wpoptimizing_scan_pending_ui' );
-		if ( 'manual' !== $reason && ! $watching && ! apply_filters( 'wpoptimizing_scan_run_now', true, $reason ) ) {
+		if ( ! wpoptimizing_scan_reason_is_requested( $reason ) && ! $watching && ! apply_filters( 'wpoptimizing_scan_run_now', true, $reason ) ) {
 			delete_transient( 'wpoptimizing_scan_step_lock' );
 			$state['heartbeat'] = time();
 			update_option( 'wpoptimizing_scan_state', $state, false );
 			wpoptimizing_scan_defer_step();
+			return;
+		}
+
+		// Over the CPU limit the next stage waits a minute instead of loading the server further,
+		// whether the scan is automatic or the user's. It does not count as a death, and the
+		// heartbeat stays fresh so the watchdog does not take the wait for a stall.
+		if ( wpoptimizing_scan_server_busy() ) {
+			delete_transient( 'wpoptimizing_scan_step_lock' );
+			$state['heartbeat'] = time();
+			update_option( 'wpoptimizing_scan_state', $state, false );
+			wpoptimizing_scan_progress_update( wpoptimizing_scan_stage_pct( $keys[ $index ] ), __( 'The server is busy: the analysis goes on when it calms down…', 'wpoptimizing' ) );
+			wpoptimizing_scan_defer_step( MINUTE_IN_SECONDS );
 			return;
 		}
 
@@ -745,6 +845,7 @@ function wpoptimizing_scan_max_retries() {
  */
 function wpoptimizing_scan_finish() {
 	delete_option( 'wpoptimizing_scan_state' );
+	delete_option( 'wpoptimizing_scan_code_cursor' );
 	delete_transient( 'wpoptimizing_scan_lock' );
 	delete_transient( 'wpoptimizing_scan_progress' );
 	delete_transient( 'wpoptimizing_scan_step_lock' );
@@ -765,6 +866,7 @@ function wpoptimizing_scan_finish() {
  */
 function wpoptimizing_scan_fail( $msg = '' ) {
 	delete_option( 'wpoptimizing_scan_state' );
+	delete_option( 'wpoptimizing_scan_code_cursor' );
 	delete_transient( 'wpoptimizing_scan_lock' );
 	delete_transient( 'wpoptimizing_scan_progress' );
 	delete_transient( 'wpoptimizing_scan_step_lock' );
@@ -945,7 +1047,7 @@ function wpoptimizing_is_offpeak_now() {
  * @return bool
  */
 function wpoptimizing_scan_offpeak_gate( $run, $reason ) {
-	if ( 'manual' === $reason ) {
+	if ( wpoptimizing_scan_reason_is_requested( $reason ) ) {
 		return $run;
 	}
 	return $run && wpoptimizing_is_offpeak_now();

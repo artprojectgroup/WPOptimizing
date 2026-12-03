@@ -55,10 +55,11 @@ La mayoría de los limpiadores borran a ciegas. WPOptimizing atribuye cada opci�
 - **Rendimiento del front-end** (hay que activarlo): Speculative Loading, prioridad para la imagen LCP y carga diferida con exclusiones, indicaciones de recursos y un diagnóstico Server-Timing.
 - **Control de Heartbeat** por zona (escritorio, editor y parte pública) y recuentos de comentarios del escritorio en caché.
 - **Convivencia con las cachés del alojamiento y de otros plugins**: detecta WP Rocket, LiteSpeed, SiteGround Speed Optimizer, W3 Total Cache, WP Super Cache, Kinsta, Varnish y muchas más, y las vacía después de una limpieza y cada vez que cambia el contenido (WP Engine, Kinsta, SiteGround, Cloudways, Pressable, Nginx Helper, RunCloud, GridPane y Pantheon), además de un botón *Vaciar todas las cachés*. Lo que dejó un plugin de caché antiguo (reglas en .htaccess, su advanced-cache.php, una segunda línea WP_CACHE) se limpia con copia previa.
-- **Importar desde otro plugin**: trae los ajustes de WP Rocket, LiteSpeed Cache, W3 Total Cache, WP Super Cache, WP Fastest Cache, SiteGround Speed Optimizer, Perfmatters, FlyingPress, Breeze, WP-Optimize, Powered Cache, Hummingbird y Autoptimize, con vista previa y deshacer en un clic; nunca copia credenciales ni enciende nada que allí estuviera apagado.
+- **Importar desde otro plugin**: trae los ajustes de WP Rocket, LiteSpeed Cache, W3 Total Cache, WP Super Cache, WP Fastest Cache, SiteGround Speed Optimizer, Perfmatters, FlyingPress, Breeze, WP-Optimize, Powered Cache, xSpeed, Hummingbird, Autoptimize, Cache Enabler, Comet Cache, Swift Performance, SpeedyCache, Jetpack Boost, Super Page Cache y Redis Object Cache, con vista previa y deshacer en un clic; nunca copia credenciales ni enciende nada que allí estuviera apagado.
 - **Purga de Cloudflare** con tu propio token de API: todo al vaciar las cachés y sólo las páginas afectadas cuando cambia el contenido.
 - **Caché del navegador y compresión** mediante un bloque gestionado de .htaccess.
 - **Historial**: métricas de la referencia frente a ahora con minigráficos, y puntuaciones de PageSpeed Insights y Chrome UX Report bajo demanda.
+- **Medición con PageSpeed**: cada tipo de página en móvil y escritorio, en rendimiento, accesibilidad, buenas prácticas y SEO, bajo demanda o de forma automática; dice qué falla, quién lo arregla y enlaza con el ajuste, con recomendaciones de accesibilidad y los pasos para conseguir una clave gratuita de Google.
 
 ### Medios
 
@@ -67,6 +68,7 @@ La mayoría de los limpiadores borran a ciegas. WPOptimizing atribuye cada opci�
 
 ### Herramientas y escala
 
+- **MainWP**: con el MainWP Child conectado, el sitio muestra su estado de WPOptimizing en el Dashboard de MainWP, que puede analizarlo y vaciar sus cachés.
 - **Multisitio**: cada sitio analiza y limpia sus propios datos. Pestaña **Documentación** dentro del plugin y menú en la barra superior (analizar, limpiar y vaciar).
 - **Ayuda contextual** en cada pantalla, en la pestaña Ayuda nativa de WordPress: un panel por pestaña y sección de ajustes, cada uno enlazado a su apartado de la documentación, en español o en inglés.
 - **Pensado para bases de datos enormes**: el análisis se ejecuta en segundo plano y por etapas, cambia a consultas aproximadas rápidas en las instalaciones muy grandes y limita el tiempo de cada consulta.
@@ -114,8 +116,8 @@ WPOptimizing funciona sin ninguno de ellos. Cada uno sólo se contacta cuando se
    - Qué se envía: el dominio de tu sitio (para registrar la instalación y obtener un token propio) y los nombres de las opciones, metadatos, tablas y archivos, sus tamaños y cada cuánto aparecen, el slug del plugin o tema dueño de cada uno, y los identificadores y rutas relativas de los CSS y JS que cargan tus páginas. Nunca valores de opciones, contenido de entradas o usuarios, ni el contenido de ningún registro o archivo.
    - Cuándo: a diario y después de cada análisis (envío de esos metadatos y descarga del conjunto compartido), cuando añades una regla de atribución manual (se envía la regla), cuando usas el asistente de atribución (se envían los nombres de lo que consultas) y una vez más al desactivar el plugin.
    - Condiciones: https://wpoptimizing.com/legal-notice. Privacidad: https://wpoptimizing.com/privacy-policy
-2. **API de Google PageSpeed Insights** (https://www.googleapis.com/pagespeedonline/), sólo cuando pulsas para lanzar una prueba.
-   - Qué se envía: la URL pública de la página que se prueba y, si la has puesto, tu clave de API de Google.
+2. **API de Google PageSpeed Insights** (https://www.googleapis.com/pagespeedonline/), cuando lanzas una prueba, pruebas tu clave o activas la medición automática (entonces cada día o cada semana, como elijas).
+   - Qué se envía: la URL pública de cada página medida, el dispositivo, las categorías, el idioma y, si la has puesto, tu clave de API de Google.
    - Condiciones: https://policies.google.com/terms. Privacidad: https://policies.google.com/privacy
 3. **API de Chrome UX Report** (https://chromeuxreport.googleapis.com), sólo cuando pides el historial de datos reales y has puesto una clave de API de Google.
    - Qué se envía: el origen público de tu sitio y tu clave de API de Google.

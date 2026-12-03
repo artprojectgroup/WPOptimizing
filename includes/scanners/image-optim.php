@@ -714,10 +714,13 @@ function wpoptimizing_image_gd_orient( $img, $abs ) {
  * @return string[]
  */
 function wpoptimizing_image_excluded_dirs() {
-	return (array) apply_filters(
-		'wpoptimizing_image_excluded_dirs',
-		array( 'woocommerce_uploads', 'edd', 'gravity_forms', 'wpforms', 'wc-logs', 'wpo-cache', 'cache' )
-	);
+	$dirs = array( 'woocommerce_uploads', 'edd', 'gravity_forms', 'wpforms', 'wc-logs', 'wpo-cache', 'cache' );
+	// On the main site of a network, uploads/sites/ holds the other sites' uploads: each site
+	// optimizes its own, with its own logs and backups.
+	if ( function_exists( 'is_multisite' ) && is_multisite() && function_exists( 'is_main_site' ) && is_main_site() ) {
+		$dirs[] = 'sites';
+	}
+	return (array) apply_filters( 'wpoptimizing_image_excluded_dirs', $dirs );
 }
 
 /**

@@ -27,7 +27,7 @@ trait WPOptimizing_Autoload_Trait {
 			return;
 		}
 		$can_manage = true;
-		$data       = wpoptimizing_analyze_autoload_full( 20000 );
+		$data = wpoptimizing_analyze_autoload_full( 20000 );
 
 		$health_map = array(
 			'healthy'  => array( __( 'Healthy', 'wpoptimizing' ), '#d4edda', '#155724' ),
@@ -388,7 +388,12 @@ trait WPOptimizing_Autoload_Trait {
 		// Smart Activation sits next to the bulk "enable selected" button: it
 		// auto-enables autoload for the high-confidence candidates (read on almost
 		// every request and small enough to be safe). Reversible.
-		$smart_msg = __( 'Smart Activation will enable autoload for every option read on almost every request and small enough to be safe. This is reversible. Continue?', 'wpoptimizing' );
+		$smart_msg = sprintf(
+			/* translators: 1: percentage of requests, 2: size in KB. */
+			__( 'Smart Activation will enable autoload for every listed option read on at least %1$d%% of the measured requests and %2$d KB or smaller. The current values are backed up and it can be undone. Continue?', 'wpoptimizing' ),
+			(int) round( WPOPTIMIZING_AUTOLOAD_SMART_RATIO * 100 ),
+			(int) ( WPOPTIMIZING_AUTOLOAD_SMART_BYTES / 1024 )
+		);
 		if ( $can_manage ) {
 			echo '<p class="wpopt-notice">';
 			echo '<button type="submit" formmethod="post" name="wpopt_autoload_enable" value="1" class="button">' . esc_html__( 'Enable autoload for selected', 'wpoptimizing' ) . '</button> ';

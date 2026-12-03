@@ -71,7 +71,11 @@ function wpoptimizing_psi_parse( array $data ) {
 
 	// Raw numbers too, for the history (the display strings are localised by Google).
 	$out['num'] = array();
-	foreach ( array( 'lcp' => 'largest-contentful-paint', 'cls' => 'cumulative-layout-shift', 'tbt' => 'total-blocking-time' ) as $key => $audit ) {
+	foreach ( array(
+		'lcp' => 'largest-contentful-paint',
+		'cls' => 'cumulative-layout-shift',
+		'tbt' => 'total-blocking-time',
+	) as $key => $audit ) {
 		if ( isset( $audits[ $audit ]['numericValue'] ) && is_numeric( $audits[ $audit ]['numericValue'] ) ) {
 			$out['num'][ $key ] = round( (float) $audits[ $audit ]['numericValue'], 'cls' === $key ? 3 : 0 );
 		}
@@ -130,7 +134,11 @@ function wpoptimizing_psi_history_push( array $history, array $result ) {
 function wpoptimizing_psi_template_urls() {
 	$out   = array( 'home' => home_url( '/' ) );
 	$front = (int) get_option( 'page_on_front' );
-	foreach ( array( 'post' => 'post', 'page' => 'page', 'product' => 'product' ) as $key => $type ) {
+	foreach ( array(
+		'post'    => 'post',
+		'page'    => 'page',
+		'product' => 'product',
+	) as $key => $type ) {
 		if ( ! post_type_exists( $type ) ) {
 			continue;
 		}
@@ -207,6 +215,54 @@ function wpoptimizing_crux_history_parse( array $data ) {
 }
 
 /**
+ * Does a parsed history hold at least one value? Pure.
+ *
+ * @param array $history From wpoptimizing_crux_history_parse().
+ * @return bool
+ */
+function wpoptimizing_crux_history_has_data( array $history ) {
+	foreach ( (array) ( $history['metrics'] ?? array() ) as $series ) {
+		foreach ( (array) $series as $v ) {
+			if ( null !== $v ) {
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+/**
+ * The first and the last window that have a value for some metric, as indexes. Pure.
+ *
+ * @param array $history From wpoptimizing_crux_history_parse().
+ * @return array{0:int,1:int}|null Null when there is none.
+ */
+function wpoptimizing_crux_history_span( array $history ) {
+	$first = null;
+	$last  = null;
+	foreach ( array_keys( (array) ( $history['periods'] ?? array() ) ) as $i ) {
+		foreach ( (array) ( $history['metrics'] ?? array() ) as $series ) {
+			$series = array_values( (array) $series );
+			if ( isset( $series[ $i ] ) && null !== $series[ $i ] ) {
+				$first = null === $first ? (int) $i : $first;
+				$last  = (int) $i;
+				break;
+			}
+		}
+	}
+	return null === $first ? null : array( $first, $last );
+}
+
+/**
+ * What to say when Google has no real-visitor data for the site.
+ *
+ * @return string
+ */
+function wpoptimizing_crux_no_data_message() {
+	return __( 'Google does not have real-visitor data for this site yet: it needs enough traffic from Chrome users. Meanwhile, PageSpeed\'s lab measurements keep working.', 'wpoptimizing' );
+}
+
+/**
  * Fetch the origin's 25-week Chrome UX Report history (real visitors). Needs an API key with the
  * Chrome UX Report API enabled; stores and returns the parsed series.
  *
@@ -237,13 +293,19 @@ function wpoptimizing_crux_history_run() {
 	$code = (int) wp_remote_retrieve_response_code( $response );
 	$body = json_decode( (string) wp_remote_retrieve_body( $response ), true );
 	if ( 404 === $code ) {
-		return new WP_Error( 'wpopt_crux_none', __( 'Google has no Chrome UX Report data for this site yet: it needs enough real visits from Chrome.', 'wpoptimizing' ) );
+		delete_option( 'wpoptimizing_crux_history' );
+		return new WP_Error( 'wpopt_crux_none', wpoptimizing_crux_no_data_message() );
 	}
 	if ( 200 !== $code || ! is_array( $body ) ) {
-		$msg = isset( $body['error']['message'] ) ? (string) $body['error']['message'] : sprintf( /* translators: %d: HTTP status code. */ __( 'The Chrome UX Report API returned HTTP %d.', 'wpoptimizing' ), $code );
-		return new WP_Error( 'wpopt_crux_http', $msg );
+		return wpoptimizing_crux_http_error( $code, is_array( $body ) ? $body : array() );
 	}
-	$result       = wpoptimizing_crux_history_parse( $body );
+	$result = wpoptimizing_crux_history_parse( $body );
+	// Twenty-five weeks of nothing but empty values is no history: a site with little Chrome
+	// traffic got a table of dashes and a green «loaded» (artprojectgroup.es, 02/12/2026).
+	if ( ! wpoptimizing_crux_history_has_data( $result ) ) {
+		delete_option( 'wpoptimizing_crux_history' );
+		return new WP_Error( 'wpopt_crux_none', wpoptimizing_crux_no_data_message() );
+	}
 	$result['ts'] = time();
 	update_option( 'wpoptimizing_crux_history', $result, false );
 	return $result;
@@ -272,7 +334,43 @@ function wpoptimizing_psi_grade( $score ) {
  * @return string
  */
 function wpoptimizing_psi_key() {
+	$own = wpoptimizing_psi_own_key();
+	// On a network a site without a key of its own uses the main site's: one key restricted to
+	// the server's IP serves every site, and asking for one per site only left the others on
+	// the shared anonymous quota (artprojectgroup.com, 02/12/2026).
+	$secondary = '' === $own && function_exists( 'is_multisite' ) && is_multisite() && ! is_main_site();
+	return wpoptimizing_psi_key_pick( $own, $secondary ? (string) get_blog_option( get_main_site_id(), 'wpoptimizing_psi_key', '' ) : '' );
+}
+
+/**
+ * The key to use: this site's own, or else the main site's (only ever passed on a secondary site
+ * of a network). Pure.
+ *
+ * @param string $own  This site's key.
+ * @param string $main The main site's key, or ''.
+ * @return string
+ */
+function wpoptimizing_psi_key_pick( $own, $main ) {
+	$own = trim( (string) $own );
+	return '' !== $own ? $own : trim( (string) $main );
+}
+
+/**
+ * This site's own key, without the network fallback.
+ *
+ * @return string
+ */
+function wpoptimizing_psi_own_key() {
 	return (string) get_option( 'wpoptimizing_psi_key', '' );
+}
+
+/**
+ * Whether the key in use is the main site's, borrowed by a site of the network.
+ *
+ * @return bool
+ */
+function wpoptimizing_psi_key_from_main() {
+	return '' === wpoptimizing_psi_own_key() && '' !== wpoptimizing_psi_key();
 }
 
 /**
@@ -286,31 +384,9 @@ function wpoptimizing_psi_key() {
 function wpoptimizing_psi_run( $url = '', $strategy = 'mobile' ) {
 	$url      = '' !== (string) $url ? esc_url_raw( (string) $url ) : home_url( '/' );
 	$strategy = ( 'desktop' === $strategy ) ? 'desktop' : 'mobile';
-	if ( '' === $url ) {
-		return new WP_Error( 'wpopt_psi_url', __( 'No URL to test.', 'wpoptimizing' ) );
-	}
-	$args = array(
-		'url'      => $url,
-		'strategy' => $strategy,
-		'category' => 'performance',
-	);
-	$key  = wpoptimizing_psi_key();
-	if ( '' !== $key ) {
-		$args['key'] = $key;
-	}
-	$request  = add_query_arg( array_map( 'rawurlencode', $args ), WPOPTIMIZING_PSI_ENDPOINT );
-	$response = wp_remote_get( $request, array( 'timeout' => 60 ) );
-	if ( is_wp_error( $response ) ) {
-		return $response;
-	}
-	$code = (int) wp_remote_retrieve_response_code( $response );
-	$body = json_decode( (string) wp_remote_retrieve_body( $response ), true );
-	if ( 200 !== $code ) {
-		$msg = isset( $body['error']['message'] ) ? (string) $body['error']['message'] : sprintf( /* translators: %d: HTTP status code. */ __( 'PageSpeed Insights returned HTTP %d.', 'wpoptimizing' ), $code );
-		return new WP_Error( 'wpopt_psi_http', $msg );
-	}
-	if ( ! is_array( $body ) ) {
-		return new WP_Error( 'wpopt_psi_json', __( 'PageSpeed Insights returned an unreadable response.', 'wpoptimizing' ) );
+	$body     = wpoptimizing_psi_request( $url, $strategy, array( 'performance' ) );
+	if ( is_wp_error( $body ) ) {
+		return $body;
 	}
 	$result             = wpoptimizing_psi_parse( $body );
 	$result['url']      = $url;
@@ -321,4 +397,211 @@ function wpoptimizing_psi_run( $url = '', $strategy = 'mobile' ) {
 	$history = get_option( 'wpoptimizing_psi_history', array() );
 	update_option( 'wpoptimizing_psi_history', wpoptimizing_psi_history_push( is_array( $history ) ? $history : array(), $result ), false );
 	return $result;
+}
+
+/**
+ * The site's language as PageSpeed takes it (es-ES, pt-PT, zh-CN…), so the audit titles and
+ * descriptions come back in the language of whoever reads them.
+ *
+ * @return string
+ */
+function wpoptimizing_psi_locale() {
+	$locale = function_exists( 'get_user_locale' ) && is_admin() ? get_user_locale() : get_locale();
+	$locale = str_replace( '_', '-', (string) $locale );
+	return 1 === preg_match( '/^[a-z]{2,3}(-[A-Za-z]{2,4})?$/', $locale ) ? $locale : 'en';
+}
+
+/**
+ * The key as it may be shown: the last four characters, never the rest. Pure.
+ *
+ * @param string $key Key.
+ * @return string '' when there is none.
+ */
+function wpoptimizing_psi_key_masked( $key ) {
+	$key = (string) $key;
+	if ( '' === $key ) {
+		return '';
+	}
+	return str_repeat( '•', 8 ) . substr( $key, -4 );
+}
+
+/**
+ * One request to PageSpeed Insights: the decoded body, or a WP_Error whose data says whether
+ * trying again later makes sense (quota, Google's own errors, a timeout) or not (a bad key, a
+ * URL Google cannot reach). The only thing sent is the public URL of the page, the device, the
+ * categories, the language and, if there is one, the user's own API key — to Google only.
+ *
+ * @param string   $url        Public URL.
+ * @param string   $strategy   'mobile'|'desktop'.
+ * @param string[] $categories performance, accessibility, best-practices, seo.
+ * @return array|WP_Error
+ */
+function wpoptimizing_psi_request( $url, $strategy = 'mobile', array $categories = array( 'performance' ) ) {
+	$url = esc_url_raw( (string) $url );
+	if ( '' === $url ) {
+		return new WP_Error( 'wpopt_psi_url', __( 'No URL to test.', 'wpoptimizing' ) );
+	}
+	$query = 'url=' . rawurlencode( $url ) . '&strategy=' . ( 'desktop' === $strategy ? 'desktop' : 'mobile' ) . '&locale=' . rawurlencode( wpoptimizing_psi_locale() );
+	foreach ( array_intersect( $categories, array( 'performance', 'accessibility', 'best-practices', 'seo' ) ) as $cat ) {
+		$query .= '&category=' . rawurlencode( strtoupper( str_replace( '-', '_', $cat ) ) );
+	}
+	$key = wpoptimizing_psi_key();
+	if ( '' !== $key ) {
+		$query .= '&key=' . rawurlencode( $key );
+	}
+	$response = wp_remote_get( WPOPTIMIZING_PSI_ENDPOINT . '?' . $query, array( 'timeout' => 90 ) );
+	if ( is_wp_error( $response ) ) {
+		return new WP_Error( 'wpopt_psi_net', $response->get_error_message(), array( 'retry' => true ) );
+	}
+	$code = (int) wp_remote_retrieve_response_code( $response );
+	$body = json_decode( (string) wp_remote_retrieve_body( $response ), true );
+	if ( 200 !== $code ) {
+		return wpoptimizing_psi_http_error( $code, is_array( $body ) ? $body : array() );
+	}
+	if ( ! is_array( $body ) ) {
+		return new WP_Error( 'wpopt_psi_json', __( 'PageSpeed Insights returned an unreadable response.', 'wpoptimizing' ), array( 'retry' => true ) );
+	}
+	return $body;
+}
+
+/**
+ * The reasons a Google API error gives, upper-cased in one string with its message, so the
+ * callers can tell an API not enabled from a key restriction. Pure.
+ *
+ * @param array $body Decoded error body.
+ * @return string
+ */
+function wpoptimizing_google_error_reasons( array $body ) {
+	$reasons = array();
+	foreach ( array( 'details', 'errors' ) as $list ) {
+		foreach ( (array) ( $body['error'][ $list ] ?? array() ) as $detail ) {
+			if ( is_array( $detail ) && ! empty( $detail['reason'] ) && is_scalar( $detail['reason'] ) ) {
+				$reasons[] = strtoupper( (string) $detail['reason'] );
+			}
+		}
+	}
+	$status    = isset( $body['error']['status'] ) && is_scalar( $body['error']['status'] ) ? strtoupper( (string) $body['error']['status'] ) : '';
+	$reasons[] = $status;
+	$reasons[] = isset( $body['error']['message'] ) && is_scalar( $body['error']['message'] ) ? strtoupper( (string) $body['error']['message'] ) : '';
+	return implode( ' ', $reasons );
+}
+
+/**
+ * What a Chrome UX Report error means for the user. Pure.
+ *
+ * The history uses its own API (chromeuxreport.googleapis.com): a key made for PageSpeed alone
+ * gets Google's bare «Permission denied on the service.» in English (artprojectgroup.es,
+ * 02/12/2026). The reason is said in the user's language, with Google's text after it.
+ *
+ * @param int   $code HTTP status.
+ * @param array $body Decoded error body.
+ * @return WP_Error
+ */
+function wpoptimizing_crux_http_error( $code, array $body ) {
+	$code    = (int) $code;
+	$google  = isset( $body['error']['message'] ) && is_scalar( $body['error']['message'] ) ? (string) $body['error']['message'] : '';
+	$reasons = wpoptimizing_google_error_reasons( $body );
+	if ( 429 === $code ) {
+		$msg = __( 'The daily quota of your API key for the Chrome UX Report API is used up. Try again tomorrow.', 'wpoptimizing' );
+	} elseif ( false !== strpos( $reasons, 'SERVICE_DISABLED' ) || false !== strpos( $reasons, 'ACCESSNOTCONFIGURED' ) || false !== strpos( $reasons, 'HAS NOT BEEN USED' ) ) {
+		$msg = __( 'Google rejected the API key: the Chrome UX Report API is not enabled in the key\'s Google Cloud project. Enable it in the API library (see the key\'s help) and try again in a few minutes.', 'wpoptimizing' );
+	} elseif ( false !== strpos( $reasons, 'REFERER' ) || false !== strpos( $reasons, 'REFERRER' ) ) {
+		$msg = __( 'Google rejected the API key: it is restricted to websites (HTTP referrers), and the measurements come from your server, which sends none. In the key\'s «Application restrictions» choose «None» or «IP addresses» with your server\'s IP.', 'wpoptimizing' );
+	} elseif ( false !== strpos( $reasons, 'IP_ADDRESS_BLOCKED' ) || false !== strpos( $reasons, 'IP ADDRESS' ) ) {
+		$msg = __( 'Google rejected the API key: it is restricted to IP addresses and your server\'s is not among them. Add your server\'s IP to the key\'s «Application restrictions», or choose «None».', 'wpoptimizing' );
+	} elseif ( false !== strpos( $reasons, 'API_KEY_SERVICE_BLOCKED' ) || false !== strpos( $reasons, 'ARE BLOCKED' ) ) {
+		$msg = __( 'Google rejected the API key: its «API restrictions» do not include the Chrome UX Report API. Add it to the key\'s allowed APIs.', 'wpoptimizing' );
+	} elseif ( false !== strpos( $reasons, 'API_KEY_INVALID' ) || false !== strpos( $reasons, 'KEY NOT VALID' ) ) {
+		$msg = __( 'Google rejected the API key: it is not a valid key. Copy it again, whole, from Credentials in Google Cloud.', 'wpoptimizing' );
+	} elseif ( 403 === $code || false !== strpos( $reasons, 'PERMISSION_DENIED' ) ) {
+		$msg = __( 'Google does not let this API key use the Chrome UX Report API. Enable that API in the key\'s Google Cloud project and, if the key has «API restrictions», add it to the allowed APIs next to PageSpeed Insights.', 'wpoptimizing' );
+	} else {
+		/* translators: %d: HTTP status code. */
+		$msg = sprintf( __( 'The Chrome UX Report API returned HTTP %d.', 'wpoptimizing' ), $code );
+	}
+	if ( '' !== $google ) {
+		/* translators: 1: our explanation, 2: Google's own message, in English. */
+		$msg = sprintf( __( '%1$s (Google: %2$s)', 'wpoptimizing' ), $msg, wp_strip_all_tags( $google ) );
+	}
+	return new WP_Error( 'wpopt_crux_http', $msg, array( 'status' => $code ) );
+}
+
+/**
+ * What a PageSpeed error means for the user. Pure.
+ *
+ * The keyless quota is one pool shared by every site in the world that calls without a key: it
+ * ran out on artprojectgroup.es twice in two days without that site having used it. So a 429
+ * without a key says so and points to the free key, instead of «try again later».
+ *
+ * @param int   $code HTTP status.
+ * @param array $body Decoded error body.
+ * @return WP_Error data: retry (bool), status (int).
+ */
+function wpoptimizing_psi_http_error( $code, array $body ) {
+	$google = isset( $body['error']['message'] ) ? (string) $body['error']['message'] : '';
+	if ( 429 === (int) $code ) {
+		$msg = '' === wpoptimizing_psi_key()
+			? __( 'The shared quota for tests without an API key is used up for today (it is shared by every site that has no key). A free API key gives this site its own quota.', 'wpoptimizing' )
+			: __( 'The daily quota of your API key is used up. The pending tests run again later on their own.', 'wpoptimizing' );
+		return new WP_Error(
+			'wpopt_psi_quota',
+			$msg,
+			array(
+				'retry'  => true,
+				'status' => 429,
+			)
+		);
+	}
+	if ( ( 400 === (int) $code && false !== stripos( $google, 'API key' ) ) || 403 === (int) $code ) {
+		// Google says why: a bare «rejected» left the user guessing between a wrong key, an API
+		// not enabled in the project and a restriction the server's requests cannot meet
+		// (artprojectgroup.es, 02/12/2026).
+		$reasons = wpoptimizing_google_error_reasons( $body );
+		if ( false !== strpos( $reasons, 'SERVICE_DISABLED' ) || false !== strpos( $reasons, 'ACCESSNOTCONFIGURED' ) || false !== strpos( $reasons, 'HAS NOT BEEN USED' ) ) {
+			$msg = __( 'Google rejected the API key: the PageSpeed Insights API is not enabled in the key\'s Google Cloud project. Enable it in the API library (step 2 of the help) and try again in a few minutes.', 'wpoptimizing' );
+		} elseif ( false !== strpos( $reasons, 'REFERER' ) || false !== strpos( $reasons, 'REFERRER' ) ) {
+			$msg = __( 'Google rejected the API key: it is restricted to websites (HTTP referrers), and the measurements come from your server, which sends none. In the key\'s «Application restrictions» choose «None» or «IP addresses» with your server\'s IP.', 'wpoptimizing' );
+		} elseif ( false !== strpos( $reasons, 'IP_ADDRESS_BLOCKED' ) || false !== strpos( $reasons, 'IP ADDRESS' ) ) {
+			$msg = __( 'Google rejected the API key: it is restricted to IP addresses and your server\'s is not among them. Add your server\'s IP to the key\'s «Application restrictions», or choose «None».', 'wpoptimizing' );
+		} elseif ( false !== strpos( $reasons, 'API_KEY_SERVICE_BLOCKED' ) || false !== strpos( $reasons, 'ARE BLOCKED' ) ) {
+			$msg = __( 'Google rejected the API key: its «API restrictions» do not include the PageSpeed Insights API. Add it to the key\'s allowed APIs.', 'wpoptimizing' );
+		} elseif ( false !== strpos( $reasons, 'API_KEY_INVALID' ) || false !== strpos( $reasons, 'KEY NOT VALID' ) ) {
+			$msg = __( 'Google rejected the API key: it is not a valid key. Copy it again, whole, from Credentials in Google Cloud.', 'wpoptimizing' );
+		} else {
+			$msg = __( 'Google rejected the API key: check that it is copied whole and that the PageSpeed Insights API is enabled for it.', 'wpoptimizing' );
+		}
+		if ( '' !== $google ) {
+			/* translators: 1: our explanation, 2: Google's own message, in English. */
+			$msg = sprintf( __( '%1$s (Google: %2$s)', 'wpoptimizing' ), $msg, wp_strip_all_tags( $google ) );
+		}
+		return new WP_Error(
+			'wpopt_psi_key',
+			$msg,
+			array(
+				'retry'  => false,
+				'status' => (int) $code,
+			)
+		);
+	}
+	// Google's own text alone came out in English and with no context: ours first, then theirs.
+	if ( (int) $code >= 500 ) {
+		$msg = __( 'PageSpeed Insights could not measure the page right now (a fault on Google\'s side or the page took too long). The test is repeated later on its own.', 'wpoptimizing' );
+	} elseif ( false !== stripos( $google, 'FAILED_DOCUMENT_REQUEST' ) || false !== stripos( $google, 'ERRORED_DOCUMENT_REQUEST' ) || false !== stripos( $google, 'NO_FCP' ) ) {
+		$msg = __( 'PageSpeed Insights could not load the page: check that it opens from outside (no maintenance mode, login, firewall or blocked robots) and try again.', 'wpoptimizing' );
+	} else {
+		/* translators: %d: HTTP status code. */
+		$msg = sprintf( __( 'PageSpeed Insights returned HTTP %d.', 'wpoptimizing' ), (int) $code );
+	}
+	if ( '' !== $google ) {
+		/* translators: 1: our explanation, 2: Google's own message, in English. */
+		$msg = sprintf( __( '%1$s (Google: %2$s)', 'wpoptimizing' ), $msg, wp_strip_all_tags( $google ) );
+	}
+	return new WP_Error(
+		'wpopt_psi_http',
+		$msg,
+		array(
+			'retry'  => (int) $code >= 500,
+			'status' => (int) $code,
+		)
+	);
 }

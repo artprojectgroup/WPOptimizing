@@ -132,7 +132,7 @@ function wpoptimizing_edge_cache_check() {
 		/** This filter is documented in wp-includes/class-wp-http-streams.php */
 		'sslverify'   => apply_filters( 'https_local_ssl_verify', false ), // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress core filter for loopback requests.
 	);
-	$url = home_url( '/' );
+	$url  = home_url( '/' );
 	wp_remote_get( $url, $args );
 	$res     = wp_remote_get( $url, $args );
 	$headers = array();
@@ -306,6 +306,22 @@ function wpoptimizing_varnish_queue_all() {
 	add_action( 'shutdown', 'wpoptimizing_varnish_flush_all_queue', 5 ); // Before the URL queue (10).
 }
 add_action( 'wpoptimizing_page_cache_cleared', 'wpoptimizing_varnish_queue_all' );
+
+/**
+ * The same global changes as wpoptimizing_cf_register_global_hooks(), for Varnish, when our page
+ * cache is off and so never tells it.
+ *
+ * @return void
+ */
+function wpoptimizing_varnish_register_global_hooks() {
+	if ( ! function_exists( 'wpoptimizing_edge_global_hooks' ) || ( function_exists( 'wpoptimizing_page_cache_is_active' ) && wpoptimizing_page_cache_is_active() ) ) {
+		return;
+	}
+	foreach ( wpoptimizing_edge_global_hooks() as $hook ) {
+		add_action( $hook, 'wpoptimizing_varnish_queue_all' );
+	}
+}
+add_action( 'init', 'wpoptimizing_varnish_register_global_hooks' );
 
 /**
  * Send the queued purge of everything (shutdown), unless the shared flush already did.

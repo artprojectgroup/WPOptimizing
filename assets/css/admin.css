@@ -501,6 +501,15 @@ body.desktop-mode-chromeless .wpoptimizing-admin > h1 {
 	.wpopt-layout.wpopt-mobile-open .wpopt-nav-group-label { display: block; padding: 10px 16px 2px; color: var(--wpopt-muted-soft, #a7aaad); }
 	.wpopt-nav-group { margin: 0; }
 	.wpopt-sidebar-toggle { display: none; }
+	/* The hamburger stays pinned under the admin bar while the content scrolls. The toggle lives
+	   inside the nav, so the nav is what sticks; open, the list scrolls inside the viewport so a
+	   short phone can still reach its last entry. Sticky needs every ancestor at overflow: visible. */
+	.wpopt-sidebar.nav-tab-wrapper { position: sticky; top: var( --wp-admin--admin-bar--height, 46px ); z-index: 50; }
+	.wpopt-layout.wpopt-mobile-open .wpopt-sidebar.nav-tab-wrapper { max-height: calc( 100vh - var( --wp-admin--admin-bar--height, 46px ) - 60px ); overflow-y: auto; overscroll-behavior: contain; }
+	/* A sticky box cannot outrun the end of its container: opened near the bottom of the page,
+	   the tall list was pushed up and the toggle left the screen. While open, the container
+	   gets a viewport of room below, so the list always has space to stay pinned. */
+	.wpopt-layout.wpopt-mobile-open { padding-bottom: 100vh; }
 
 	/* ===== RESPONSIVE CONTENT (scoped to the whole admin wrap so it also covers
 	   the standalone Settings page, which has no .wpopt-content). Unified rules so
@@ -653,7 +662,6 @@ body.desktop-mode-chromeless .wpoptimizing-admin > h1 {
 /* Select2/SelectWoo widgets adopt the same canonical width. Scoped to the
    plugin's own forms so native select2 elsewhere is untouched. */
 .wpoptimizing-admin .wpopt-settings-form .select2-container,
-.wpoptimizing-admin .wpopt-net-wizard-form .select2-container,
 .wpoptimizing-admin .wpopt-cache-form .select2-container,
 .wpoptimizing-admin #wpopt-wizard .select2-container {
 	width: 100% !important;
@@ -703,11 +711,6 @@ body.desktop-mode-chromeless .wpoptimizing-admin > h1 {
 	.wpoptimizing-admin .wpopt-more > summary { display: block; width: 100%; text-align: left; }
 	.wpoptimizing-admin .wpopt-more-menu { grid-template-columns: 1fr; }
 }
-
-/* Network "Sites to apply": the "All sites" toggle above the two-column grid of site toggles
-   (reusing the shared .wpopt-toggle / .wpopt-toggle-grid switch component for a uniform look). */
-.wpoptimizing-admin .wpopt-net-sites { margin: 4px 0 14px; }
-.wpoptimizing-admin .wpopt-net-site--all { margin-bottom: 6px; }
 
 /* Timeline retention control (below the timeline): a SelectWoo dropdown (same component as
    the list-table filters) + Save button, both at the filters' 32px height. */
@@ -1425,7 +1428,15 @@ body.desktop-mode-chromeless .wpoptimizing-admin > h1 {
 	/* Mobile: hide the right-column vertical menu; show the dark dropdown at the
 	   top of the content (its dark styling comes from the main-menu mobile rules). */
 	.wpoptimizing-admin .wpopt-settings-nav { display: none; }
-	.wpoptimizing-admin .wpopt-settings-mobilenav { display: block; margin: 0 0 12px; }
+	/* Here the toggle and the list are siblings in a wrapper only as tall as they are, so the
+	   wrapper is what sticks (within the page), not the list. The open list leaves room for the
+	   toggle above it. */
+	.wpoptimizing-admin .wpopt-settings-mobilenav { display: block; margin: 0 0 12px; position: sticky; top: var( --wp-admin--admin-bar--height, 46px ); z-index: 50; }
+	.wpoptimizing-admin .wpopt-settings-mobilenav .wpopt-sidebar.nav-tab-wrapper { position: static; }
+	.wpoptimizing-admin .wpopt-settings-mobilenav.wpopt-mobile-open .wpopt-sidebar.nav-tab-wrapper { max-height: calc( 100vh - var( --wp-admin--admin-bar--height, 46px ) - 110px ); }
+	/* Same room as the main menu, but here the container is the page column. */
+	.wpoptimizing-admin .wpopt-settings-mobilenav.wpopt-mobile-open { padding-bottom: 0; }
+	.wpoptimizing-admin :has( > .wpopt-settings-mobilenav.wpopt-mobile-open ) { padding-bottom: 100vh; }
 	/* Mobile: the save button leaves the aside for a bar fixed to the bottom; the form gets
 	   bottom room so the bar never covers its last field. */
 	.wpoptimizing-admin .wpopt-settings-save { display: none; }
@@ -1624,6 +1635,12 @@ body.desktop-mode-chromeless .wpoptimizing-admin > h1 {
 @keyframes wpopt-report-flash { 0% { box-shadow: 0 0 0 3px rgba(34,113,177,.35); } 100% { box-shadow: 0 0 0 3px rgba(34,113,177,0); } }
 .wpoptimizing-admin .wpopt-perf-report-link { margin-left: 4px; }
 @media (prefers-reduced-motion: reduce) { .wpoptimizing-admin .wpopt-perf-report:target { animation: none; } }
+/* A recommendation's link lands on the very setting it names: clear the admin bar and flash it. */
+.wpoptimizing-admin .wpopt-anchor-target { scroll-margin-top: 46px; }
+.wpoptimizing-admin .wpopt-anchor-target:target { animation: wpopt-report-flash 2s ease; }
+.wpoptimizing-admin tr.wpopt-anchor-target:target > th,
+.wpoptimizing-admin tr.wpopt-anchor-target:target > td { background: rgba(34,113,177,.06); }
+@media (prefers-reduced-motion: reduce) { .wpoptimizing-admin .wpopt-anchor-target:target { animation: none; } }
 
 @media screen and (max-width: 782px) {
 	.wpoptimizing-admin .wpopt-perf-phase { flex-wrap: wrap; }
@@ -1968,3 +1985,12 @@ body.wpopt-modal-open { overflow: hidden; }
 .wpoptimizing-admin .wpopt-cf-row { display: inline-flex; flex-wrap: wrap; gap: 6px; vertical-align: middle; }
 .wpoptimizing-admin .wpopt-cf-pill { display: inline-block; padding: 2px 10px; border: 1px solid var(--wpopt-border, #c3c4c7); border-radius: 6px; background: var(--wpopt-surface-alt, #f6f7f7); font-size: 12px; }
 .wpoptimizing-admin .wpopt-cf-note { padding: 8px 12px; border-left: 4px solid var(--wpopt-warn, #dba617); background: var(--wpopt-warn-bg, #fff3cd); }
+
+/* At ≤600px WordPress lets the admin bar scroll away (position: absolute), so the pinned
+   menus go to the very top instead of leaving a 46px gap under where the bar was. */
+@media screen and (max-width: 600px) {
+	.wpopt-sidebar.nav-tab-wrapper,
+	.wpoptimizing-admin .wpopt-settings-mobilenav { top: 0; }
+	.wpopt-layout.wpopt-mobile-open .wpopt-sidebar.nav-tab-wrapper { max-height: calc( 100vh - 60px ); }
+	.wpoptimizing-admin .wpopt-settings-mobilenav.wpopt-mobile-open .wpopt-sidebar.nav-tab-wrapper { max-height: calc( 100vh - 110px ); }
+}

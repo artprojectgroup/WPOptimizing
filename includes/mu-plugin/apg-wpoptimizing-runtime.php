@@ -3,14 +3,14 @@
  * Plugin Name:  WPOptimizing — Runtime Map
  * Plugin URI:   https://wpoptimizing.com
  * Description:  Captures in real time what each plugin and theme registers (post types, taxonomies, options, shortcodes, widgets…) and builds a local attribution map used by WPOptimizing for orphan analysis. Automatically installed by the WPOptimizing plugin. Do not edit manually.
- * Version:      1.0.13
+ * Version:      1.0.14
  * Author:       Art Project Group
  * Author URI:   https://artprojectgroup.es
  * License:      GPL-3.0-or-later
  * License URI:  https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:  wpoptimizing
  *
- * APG_WPOPT_RUNTIME v12  (signature — do not remove: WPOptimizing reads it to decide whether the
+ * APG_WPOPT_RUNTIME v13  (signature — do not remove: WPOptimizing reads it to decide whether the
  * installed copy is stale. Until it existed this file was written once, at activation, and never
  * again: every later fix looked deployed and reached no existing site.)
  *
@@ -40,7 +40,23 @@ defined( 'ABSPATH' ) || exit;
 // "wpoptimizing_" (the main plugin slug) but this file is intentionally a
 // standalone mu-plugin with its own coherent namespace prefix.
 
-define( 'APG_WPOPT_RTMAP_CSV', WP_CONTENT_DIR . '/wpoptimizing/apg-runtime-map.csv' );
+/**
+ * This site's data folder: the same as wpoptimizing_blog_data_dir(), which this file cannot call
+ * (it loads before the plugin). On a network every site wrote its runtime map and its asset
+ * registry into the main site's folder, so a sub-site's Smart Assets list stayed empty and the
+ * main site's listed handles from every site (artprojectgroup.com, 01/12/2026).
+ *
+ * @return string
+ */
+function apg_wpopt_site_dir() {
+	$base = WP_CONTENT_DIR . '/wpoptimizing';
+	if ( function_exists( 'is_multisite' ) && is_multisite() && function_exists( 'is_main_site' ) && ! is_main_site() ) {
+		$base .= '/sites/' . (int) get_current_blog_id();
+	}
+	return $base;
+}
+
+define( 'APG_WPOPT_RTMAP_CSV', apg_wpopt_site_dir() . '/apg-runtime-map.csv' );
 define( 'APG_WPOPT_RTMAP_SIG_OPT', 'wpopt_rtmap_sig' );
 /*
  * Firma PROPIA del escaneo de ajustes registrados, y no es duplicar la de arriba.
@@ -53,7 +69,7 @@ define( 'APG_WPOPT_RTMAP_SIG_OPT', 'wpopt_rtmap_sig' );
 define( 'APG_WPOPT_RTMAP_SETTINGS_SIG_OPT', 'wpopt_rtmap_settings_sig' );
 // Asset registry (front-end CSS/JS handles) — KB collection for Smart Assets.
 // The scanner re-seeds static rows; this runtime pass enriches them (src + deps).
-define( 'APG_WPOPT_ASSETS_CSV', WP_CONTENT_DIR . '/wpoptimizing/wp-assets.csv' );
+define( 'APG_WPOPT_ASSETS_CSV', apg_wpopt_site_dir() . '/wp-assets.csv' );
 
 // ── Entry point ───────────────────────────────────────────────────────────────
 

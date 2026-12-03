@@ -69,6 +69,20 @@ function wpoptimizing_enqueue_select2() {
 			var WPOPTL10N = ' . $select2_l10n . ";
 			var \$fields = $('.wpopt-select2, .wpopt-select2-auto');
 			if (!\$fields.length) { return; }
+			// SelectWoo focuses the search box and then the highlighted option of its dropdown, and
+			// every focus made the browser scroll the page to it: picking a type in a list filter
+			// (Autoload, Assets) left the page at the bottom (Emilio, 01/12/2026). Inside a SelectWoo,
+			// a focus never scrolls. Once per page, for every SelectWoo on it.
+			if (!window.wpoptFocusNoScroll && window.HTMLElement && HTMLElement.prototype.focus) {
+				window.wpoptFocusNoScroll = true;
+				var wpoptFocus = HTMLElement.prototype.focus;
+				HTMLElement.prototype.focus = function (o) {
+					if (this.closest && this.closest('.select2-container')) {
+						return wpoptFocus.call(this, { preventScroll: true });
+					}
+					return wpoptFocus.call(this, o);
+				};
+			}
 			\$fields.each(function(){
 				var \$field = $(this);
 				// '-auto' fields (e.g. inline list-table filters) size to their content
@@ -135,6 +149,22 @@ function wpoptimizing_enqueue_select2() {
 						\$c.find('.select2-selection--single').css({'height':h+'px','line-height':(h-2)+'px','margin-bottom':'0'});
 						\$c.find('.select2-selection__rendered').css({'line-height':h+'px','padding-top':'0','padding-bottom':'0'});
 						\$c.find('.select2-selection__arrow').css({'height':(h-2)+'px'});
+						// A content-sized control sized itself to the CHOSEN option, so it grew and
+						// shrank as the choice changed and the controls beside it jumped (Emilio,
+						// 01/12/2026). It takes the width of its LONGEST option instead, once: the
+						// text measured in the control's own font, plus the padding and the arrow.
+						if (autoW && !\$field.hasClass('wpopt-select2-ajax')) {
+							var \$r = \$c.find('.select2-selection__rendered');
+							var cs = \$r.length ? window.getComputedStyle(\$r[0]) : null;
+							var cv = document.createElement('canvas').getContext('2d');
+							if (cs && cv) {
+								cv.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+								var widest = 0;
+								\$field.find('option').each(function(){ widest = Math.max(widest, cv.measureText($.trim($(this).text())).width); });
+								var pad = (parseFloat(cs.paddingLeft) || 8) + (parseFloat(cs.paddingRight) || 20) + 6;
+								if (widest > 0) { \$c[0].style.setProperty('width', Math.ceil(widest + pad) + 'px', 'important'); }
+							}
+						}
 					}
 				}
 				\$field.on('change', function(){
@@ -721,134 +751,7 @@ function wpoptimizing_handle_page_get_actions() {
 		if ( isset( $_GET['wpopt_wizard_img'] ) || isset( $_GET['wpopt_wizard_profile'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Nonce verified above.
 			delete_option( 'wpoptimizing_first_run' );
 		}
-		// The first-run wizard can carry a chosen cleanup preset; apply it now (the
-		// async nonce verified above already authorised this request).
-		if ( isset( $_GET['wpopt_wizard_profile'] ) && class_exists( 'WPOPT_General_Cleanup' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Nonce verified above.
-			$wiz_profile = sanitize_key( wp_unslash( $_GET['wpopt_wizard_profile'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			if ( '' !== $wiz_profile ) {
-				( new WPOPT_General_Cleanup( wpoptimizing_cap() ) )->apply_profile( $wiz_profile );
-				// Self-hosted Google Fonts travels with the profile; run the one-time
-				// discovery + download here so the wizard sets it up end-to-end.
-				$wiz_perf = WPOPT_General_Cleanup::profile_performance_map();
-				if ( ! empty( $wiz_perf[ $wiz_profile ]['google_fonts'] ) && function_exists( 'wpoptimizing_gfonts_queue_prime' ) ) {
-					wpoptimizing_gfonts_queue_prime();
-				}
-			}
-		}
-		// Independent advanced tweaks picked in the wizard (those not part of any
-		// profile). Merge them on top of whatever the profile enabled; restricted to
-		// the unprofiled set, so this param can never toggle anything else.
-		if ( isset( $_GET['wpopt_wizard_tweaks'] ) && is_array( $_GET['wpopt_wizard_tweaks'] ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Nonce verified above.
-			&& class_exists( 'WPOPT_General_Cleanup' ) && function_exists( 'wpoptimizing_core_tweaks_sanitize' ) ) {
-			$wiz_allowed = WPOPT_General_Cleanup::tweaks_not_in_any_profile();
-			$wiz_picked  = array_intersect( array_map( 'sanitize_key', wp_unslash( $_GET['wpopt_wizard_tweaks'] ) ), $wiz_allowed ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			if ( ! empty( $wiz_picked ) ) {
-				update_option(
-					'wpoptimizing_core_tweaks',
-					wpoptimizing_core_tweaks_sanitize( array_merge( wpoptimizing_core_tweaks_enabled_ids(), $wiz_picked ) ),
-					true
-				);
-			}
-		}
-		// The wizard offers the object cache and query deduplication, both on by
-		// default; install whichever the user kept checked.
-		$wiz_cache = isset( $_GET['wpopt_wizard_cache'] ) && '1' === sanitize_text_field( wp_unslash( $_GET['wpopt_wizard_cache'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Nonce verified above.
-		$wiz_dedup = isset( $_GET['wpopt_wizard_dedup'] ) && '1' === sanitize_text_field( wp_unslash( $_GET['wpopt_wizard_dedup'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Nonce verified above.
-		if ( $wiz_cache || $wiz_dedup ) {
-			if ( ! class_exists( 'WPOPT_Admin_UI' ) && function_exists( 'wpoptimizing_load_engine' ) ) {
-				wpoptimizing_load_engine();
-			}
-			if ( class_exists( 'WPOPT_Admin_UI' ) ) {
-				$wiz_ui = new WPOPT_Admin_UI();
-				if ( $wiz_cache ) {
-					$wiz_ui->wizard_install_object_cache();
-				}
-				if ( $wiz_dedup ) {
-					$wiz_ui->wizard_install_db_dropin();
-				}
-			}
-		}
-		// Image-optimization settings chosen in the wizard's Images step.
-		if ( isset( $_GET['wpopt_wizard_img'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Nonce verified above.
-			$wiz_iq = isset( $_GET['wpopt_wizard_img_quality'] ) ? absint( wp_unslash( $_GET['wpopt_wizard_img_quality'] ) ) : 82; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			$wiz_iw = isset( $_GET['wpopt_wizard_img_maxw'] ) ? absint( wp_unslash( $_GET['wpopt_wizard_img_maxw'] ) ) : 2560; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			$wiz_ih = isset( $_GET['wpopt_wizard_img_maxh'] ) ? absint( wp_unslash( $_GET['wpopt_wizard_img_maxh'] ) ) : 2560; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			// Merged over what is saved: the wizard only asks about some settings, and writing just
-			// those dropped the rest (on-upload conversion, per-format quality, exclusions).
-			$wiz_prev = get_option( 'wpoptimizing_image_settings', array() );
-			update_option(
-				'wpoptimizing_image_settings',
-				array_merge(
-					is_array( $wiz_prev ) ? $wiz_prev : array(),
-					array(
-						'quality'        => max( 40, min( 100, $wiz_iq ) ),
-						'max_width'      => max( 0, min( 20000, $wiz_iw ) ),
-						'max_height'     => max( 0, min( 20000, $wiz_ih ) ),
-						'lossless'       => isset( $_GET['wpopt_wizard_img_lossless'] ) ? 1 : 0, // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-						'strip_meta'     => 1,
-						'resize_uploads' => isset( $_GET['wpopt_wizard_img_resize'] ) ? 1 : 0, // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-						'serve_nextgen'  => isset( $_GET['wpopt_wizard_img_serve'] ) ? 1 : 0, // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-					)
-				),
-				true
-			);
-		}
-
-
-		// Heartbeat activity (default|slow|off) — safe partial update of cache settings.
-		if ( isset( $_GET['wpopt_wizard_heartbeat'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Nonce verified above.
-			$wiz_hb_val = sanitize_key( wp_unslash( $_GET['wpopt_wizard_heartbeat'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			if ( in_array( $wiz_hb_val, array( 'default', 'slow', 'off' ), true ) ) {
-				$wiz_cs = (array) get_option( 'wpoptimizing_cache_settings', array() );
-				$wiz_cs = function_exists( 'wpoptimizing_heartbeat_with_preset' ) ? wpoptimizing_heartbeat_with_preset( $wiz_cs, $wiz_hb_val ) : array_merge( $wiz_cs, array( 'heartbeat' => $wiz_hb_val ) );
-				update_option( 'wpoptimizing_cache_settings', $wiz_cs, false );
-			}
-		}
-
-
-		// Periodic maintenance report: frequency + destination email.
-		if ( isset( $_GET['wpopt_wizard_report_freq'] ) && function_exists( 'wpoptimizing_report_frequencies' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Nonce verified above.
-			$wiz_rf = sanitize_key( wp_unslash( $_GET['wpopt_wizard_report_freq'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			if ( isset( wpoptimizing_report_frequencies()[ $wiz_rf ] ) ) {
-				update_option( WPOPT_REPORT_FREQ_OPTION, $wiz_rf, false );
-			}
-		}
-		if ( isset( $_GET['wpopt_wizard_notif_email'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Nonce verified above.
-			$wiz_emails_raw = sanitize_text_field( wp_unslash( $_GET['wpopt_wizard_notif_email'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			$wiz_emails     = array();
-			foreach ( preg_split( '/[\s,;]+/', $wiz_emails_raw ) as $wiz_em ) {
-				$wiz_em = sanitize_email( (string) $wiz_em );
-				if ( '' !== $wiz_em && is_email( $wiz_em ) ) {
-					$wiz_emails[] = $wiz_em;
-				}
-			}
-			update_option( 'wpoptimizing_notification_email', implode( ', ', $wiz_emails ), false );
-		}
-
-		// Import from another plugin (and, if asked, deactivate it): last, so what is imported
-		// wins over the defaults of the wizard's other steps (see WPOPT_Admin_UI::wizard_import_from()).
-		if ( isset( $_GET['wpopt_wizard_import'] ) && function_exists( 'wpoptimizing_importer_sources' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Nonce verified above.
-			$wiz_import_id = sanitize_key( wp_unslash( $_GET['wpopt_wizard_import'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			if ( '' !== $wiz_import_id && isset( wpoptimizing_importer_sources()[ $wiz_import_id ] ) ) {
-				if ( ! class_exists( 'WPOPT_Admin_UI' ) && function_exists( 'wpoptimizing_load_engine' ) ) {
-					wpoptimizing_load_engine();
-				}
-				if ( class_exists( 'WPOPT_Admin_UI' ) ) {
-					$wiz_imported = ( new WPOPT_Admin_UI() )->wizard_import_from( $wiz_import_id, isset( $_GET['wpopt_wizard_deactivate'] ) && current_user_can( 'activate_plugins' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Nonce verified above.
-					if ( '' !== $wiz_imported['msg'] ) {
-						set_transient(
-							'wpoptimizing_flash',
-							array(
-								'code' => 'wpoptimizing_wizard_import',
-								'msg'  => $wiz_imported['msg'],
-								'type' => $wiz_imported['type'],
-							),
-							120
-						);
-					}
-				}
-			}
-		}
+		wpoptimizing_wizard_apply_choices( wp_unslash( $_GET ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce verified above; every value is sanitized where it is used.
 
 		wpoptimizing_start_manual_scan();
 
@@ -942,6 +845,11 @@ function wpoptimizing_render_page() {
 				wp_json_encode( wp_strip_all_tags( $flash['msg'] ) )
 			)
 		);
+	}
+
+	// 3) Long processes under way in the background (a restore…): their progress, and Stop.
+	if ( class_exists( 'WPOPT_Background_Job' ) ) {
+		WPOPT_Background_Job::render_panel();
 	}
 
 	// 5) Show last analysis metadata if available. This is a fast, user-friendly status.
@@ -1055,495 +963,7 @@ function wpoptimizing_render_page() {
 	}
 
 	if ( $show_wizard ) {
-		$dismiss_nonce = wp_create_nonce( 'wpoptimizing_dismiss_wizard' );
-		$consent_nonce = wp_create_nonce( 'wpoptimizing_share_consent' );
-		$ajax_url_w    = admin_url( 'admin-ajax.php' );
-		/*
-		 * La leyenda sale del vocabulario único (resolvers/confidence-levels.php). Escrita a
-		 * mano aquí le faltaba `manual`, que es la MÁXIMA autoridad —una regla puesta a mano
-		 * gana a todo lo automático—, así que quien aprendía el sistema por este asistente no
-		 * sabía que existe. Y explicaba «Possible» como «el conjunto de la comunidad con
-		 * varias confirmaciones» mientras la leyenda de la tabla lo explicaba como «lo
-		 * encontró el escáner de código».
-		 */
-		$conf_levels = array();
-		foreach ( array_keys( wpoptimizing_confidence_levels() ) as $conf_key ) {
-			$conf_levels[] = array(
-				'cls'   => $conf_key,
-				'label' => wpoptimizing_confidence_label( $conf_key ),
-				'tip'   => wpoptimizing_confidence_description( $conf_key ),
-			);
-		}
-		/*
-		 * A FULL-SCREEN DIALOG, not a card on top of the page (16/10/2026): rendered inline it sat
-		 * above whichever tab was open, mixed with that tab's own options and save buttons.
-		 */
-		echo '<div id="wpopt-wizard-overlay" class="wpopt-wizard-overlay" role="dialog" aria-modal="true" aria-labelledby="wpopt-wizard-heading">';
-		echo '<div id="wpopt-wizard" class="wpopt-wizard wpopt-wizard--stepped" data-step="1">';
-		// Dismiss button.
-		echo '<button type="button" id="wpopt-wizard-dismiss" class="wpopt-wizard-dismiss" aria-label="' . esc_attr__( 'Dismiss', 'wpoptimizing' ) . '">'
-			. wpoptimizing_icon( 'no-alt' ) . '</button>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wpoptimizing_icon() escapes.
-
-		// Another cache or performance plugin left its settings here: the second step offers to
-		// bring them over (and to deactivate it). Without one, the step does not exist.
-		$wiz_import = function_exists( 'wpoptimizing_importer_importable' ) ? wpoptimizing_importer_importable() : array();
-
-		// Step indicator.
-		$wiz_steps = array(
-			__( 'Welcome', 'wpoptimizing' ),
-		);
-		if ( $wiz_import ) {
-			$wiz_steps[] = __( 'Import', 'wpoptimizing' );
-		}
-		$wiz_steps = array_merge(
-			$wiz_steps,
-			array(
-				__( 'Cleanup', 'wpoptimizing' ),
-				__( 'Performance', 'wpoptimizing' ),
-				__( 'Images', 'wpoptimizing' ),
-				__( 'Ready', 'wpoptimizing' ),
-			)
-		);
-		echo '<ol class="wpopt-wizard-stepper">';
-		foreach ( $wiz_steps as $wiz_i => $wiz_label ) {
-			printf(
-				'<li class="wpopt-wizard-dot%s" data-step="%d"><span class="wpopt-wizard-dot-num">%d</span><span class="wpopt-wizard-dot-label">%s</span></li>',
-				0 === $wiz_i ? ' is-active' : '',
-				(int) ( $wiz_i + 1 ),
-				(int) ( $wiz_i + 1 ),
-				esc_html( $wiz_label )
-			);
-		}
-		echo '</ol>';
-
-		// ── Step 1 — Welcome ─────────────────────────────────────────────
-		// Steps are numbered as they are printed, so a build without one (Lite has no License
-		// step) still counts 1..N, which is what the stepper and its script expect.
-		$wiz_n = 1;
-		echo '<div class="wpopt-wizard-step is-active" data-step="1">';
-		echo '<h2 id="wpopt-wizard-heading" class="wpopt-wizard-title">' . esc_html__( 'Welcome to WPOptimizing', 'wpoptimizing' ) . '</h2>';
-		echo '<p class="wpopt-wizard-lead">'
-			. esc_html__( 'All the WPO your WordPress needs in a single plugin, with the only cleanup that knows who owns each leftover before you delete anything.', 'wpoptimizing' ) . '</p>';
-
-		// 3 feature cards.
-		echo '<div class="wpopt-wizard-features">';
-		$home_speed_desc = __( 'See where the time goes and fix it: object cache, CSS and JavaScript, images and delivery, each one switched on separately.', 'wpoptimizing' );
-		$features = array(
-			array(
-				'icon'  => 'performance',
-				'title' => __( 'Measure and speed up', 'wpoptimizing' ),
-				'desc'  => $home_speed_desc,
-			),
-			array(
-				'icon'  => 'search',
-				'title' => __( 'Smart attribution', 'wpoptimizing' ),
-				'desc'  => __( 'Every option, post meta, cron job and file is traced back to its owning plugin or theme using backtrace analysis, callback reflection and a community dataset.', 'wpoptimizing' ),
-			),
-			array(
-				'icon'  => 'trash',
-				'title' => __( 'Safe cleanup', 'wpoptimizing' ),
-				'desc'  => __( 'Attributed deletions, media cleanups and the general cleanup create a backup first, restorable from the Backups tab. Orphaned records (from uninstalled plugins) are separated from inactive ones so you always know the risk.', 'wpoptimizing' ),
-			),
-			array(
-				'icon'  => 'chart-bar',
-				// The count here is pinned to the real badge map by ConfidenceLevelsTest, so
-				// adding or removing a level cannot leave this claim (or the readme) stale.
-				'title' => __( '7-level confidence', 'wpoptimizing' ),
-				'desc'  => __( 'Each attributed record gets a confidence badge, from the Manual rules you set yourself down to Undetermined. Only Manual, Sure, Likely and Possible items are considered fully safe for automatic cleanup.', 'wpoptimizing' ),
-			),
-		);
-		foreach ( $features as $f ) {
-			echo '<div class="wpopt-wizard-feature">';
-			echo wpoptimizing_icon( $f['icon'], 'wpopt-wizard-feature-icon' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wpoptimizing_icon() escapes.
-			echo '<strong class="wpopt-wizard-feature-title">' . esc_html( $f['title'] ) . '</strong>';
-			echo '<p class="wpopt-wizard-feature-desc">' . esc_html( $f['desc'] ) . '</p>';
-			echo '</div>';
-		}
-		echo '</div>';
-
-		// Confidence badges legend — same hover tooltip (title + cursor:help) as the
-		// rest of the admin, instead of a separate text-below readout.
-		echo '<div class="wpopt-conf-block">';
-		echo '<p class="wpopt-conf-intro">'
-			. esc_html__( 'Confidence levels — hover to learn more:', 'wpoptimizing' ) . '</p>';
-		echo '<div class="wpopt-conf-legend" id="wpopt-wizard-badges">';
-		foreach ( $conf_levels as $c ) {
-			printf(
-				'<span class="wpopt-conf-badge wpopt-conf-%s" title="%s">%s</span>',
-				esc_attr( $c['cls'] ),
-				esc_attr( $c['tip'] ),
-				esc_html( $c['label'] )
-			);
-		}
-		echo '</div>';
-		echo '</div>';
-
-		// Data-sharing consent — shown prominently so the choice is informed. The box starts
-		// unticked: consent is only consent when the person gives it (wordpress.org guideline 7
-		// and the GDPR), so sharing stays off unless they tick it. Unless they already gave it:
-		// the wizard comes back on every reactivation and with «Replay welcome wizard», and
-		// finishing it saved the unticked box, switching off a site that was sharing.
-		echo '<div class="wpopt-wizard-panel">';
-		echo '<label class="wpopt-toggle wpopt-toggle--block">';
-		echo '<input type="checkbox" id="wpopt-wizard-consent" class="wpopt-toggle-input"' . checked( function_exists( 'wpoptimizing_has_share_consent' ) && wpoptimizing_has_share_consent(), true, false ) . ' />';
-		echo '<span class="wpopt-toggle-track" aria-hidden="true"><span class="wpopt-toggle-knob"></span></span>';
-		echo '<span class="wpopt-toggle-label">';
-		echo '<strong>' . esc_html__( 'Help improve attribution accuracy (recommended).', 'wpoptimizing' ) . '</strong> ';
-		echo esc_html__( 'Share attribution metadata with the WPOptimizing shared dataset and receive the community dataset in return. Only the names of options, meta keys, tables and files, their sizes and how often they are seen are sent, with your site’s domain — never option values, post or user content, or any record contents. It is reciprocal (off = the plugin keeps working with your local data only, but does not exchange the shared dataset) and you can change it anytime in Settings.', 'wpoptimizing' );
-		echo '</span></label>';
-		echo '</div>';
-
-		echo '</div>'; // step 1 (Welcome)
-
-		// ── Import from another plugin (only when one left settings here) ────────────
-		if ( $wiz_import ) {
-			echo '<div class="wpopt-wizard-step" data-step="' . (int) ++$wiz_n . '">';
-			echo '<h3 class="wpopt-wizard-step-title">' . esc_html__( 'Import your current settings', 'wpoptimizing' ) . '</h3>';
-			echo '<p class="wpopt-wizard-step-lead">' . esc_html__( 'Another cache or performance plugin left its settings on this site. WPOptimizing can bring over what has an equivalent here, so you do not have to set it up again. The import is applied when the analysis starts, after the choices of the next steps, so what you bring over wins over their defaults. Passwords and API keys are never copied, the page cache and the object cache are never switched on by an import, and you can undo it in Settings.', 'wpoptimizing' ) . '</p>';
-			$wiz_first = true;
-			foreach ( $wiz_import as $wiz_src_id => $wiz_src ) {
-				$wiz_off = wpoptimizing_importer_deactivation( $wiz_src_id );
-				echo '<div class="wpopt-wizard-panel">';
-				echo '<label><input type="radio" name="wpopt-wizard-import" value="' . esc_attr( $wiz_src_id ) . '"' . checked( $wiz_first, true, false ) . ' /> <strong>' . esc_html(
-					sprintf(
-						/* translators: %s: plugin name. */
-						__( 'Import from %s', 'wpoptimizing' ),
-						$wiz_src['label']
-					)
-				) . '</strong></label>';
-				echo wpoptimizing_importer_summary_html( $wiz_src ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
-				if ( in_array( $wiz_off['scope'], array( 'site', 'network' ), true ) ) {
-					echo '<p><label><input type="checkbox" class="wpopt-wizard-deact" data-source="' . esc_attr( $wiz_src_id ) . '" /> ' . esc_html(
-						sprintf(
-							'network' === $wiz_off['scope']
-								/* translators: %s: plugin name. */
-								? __( 'Deactivate %s on the whole network after importing (it is not deleted)', 'wpoptimizing' )
-								/* translators: %s: plugin name. */
-								: __( 'Deactivate %s after importing (it is not deleted)', 'wpoptimizing' ),
-							$wiz_src['label']
-						)
-					) . '</label></p>';
-				} elseif ( 'denied' === $wiz_off['scope'] ) {
-					echo '<p class="description">' . esc_html(
-						sprintf(
-							/* translators: %s: plugin name. */
-							__( '%s is active for the whole network: only a network administrator can deactivate it.', 'wpoptimizing' ),
-							$wiz_src['label']
-						)
-					) . '</p>';
-				}
-				echo '</div>';
-				$wiz_first = false;
-			}
-			echo '<div class="wpopt-wizard-panel"><label><input type="radio" name="wpopt-wizard-import" value="" /> ' . esc_html__( 'Do not import anything', 'wpoptimizing' ) . '</label></div>';
-			echo '</div>'; // step (Import)
-		}
-
-
-		// ── Step 3 — Cleanup ─────────────────────────────────────────────
-		echo '<div class="wpopt-wizard-step" data-step="' . (int) ++$wiz_n . '">';
-		echo '<h3 class="wpopt-wizard-step-title">' . esc_html__( 'Database cleanup', 'wpoptimizing' ) . '</h3>';
-		echo '<p class="wpopt-wizard-step-lead">' . esc_html__( 'Choose how thorough the automatic cleanup should be. You can fine-tune everything later in Settings.', 'wpoptimizing' ) . '</p>';
-		// Cleanup preset chooser — applied when the first analysis starts.
-		if ( class_exists( 'WPOPT_General_Cleanup' ) ) {
-			$wiz_profiles    = WPOPT_General_Cleanup::cleanup_profiles();
-			$wiz_recommended = WPOPT_General_Cleanup::recommend_profile( WPOPT_General_Cleanup::detect_site_signals() );
-			echo '<div class="wpopt-wizard-panel">';
-			echo '<label for="wpopt-wizard-preset" class="wpopt-wizard-panel-label">' . esc_html__( 'Cleanup preset', 'wpoptimizing' ) . '</label>';
-			echo '<select id="wpopt-wizard-preset" class="wpopt-select2 wpopt-field-std">';
-			foreach ( $wiz_profiles as $wiz_pk => $wiz_pp ) {
-				$wiz_opt_label = ( $wiz_pk === $wiz_recommended )
-					/* translators: %s: cleanup profile label. */
-					? sprintf( __( '%s — recommended for your site', 'wpoptimizing' ), $wiz_pp['label'] )
-					: $wiz_pp['label'];
-				echo '<option value="' . esc_attr( $wiz_pk ) . '"' . selected( $wiz_pk, $wiz_recommended, false ) . '>' . esc_html( $wiz_opt_label ) . '</option>';
-			}
-			echo '</select>';
-			echo '<p class="description wpopt-desc-tight">' . esc_html__( 'Pre-selected based on the plugins we detected on your site. Applied when you start the analysis below; you can change it anytime in Settings.', 'wpoptimizing' ) . '</p>';
-			echo '</div>';
-		}
-
-		// Ongoing maintenance: schedule automatic cleanup by DB growth + the periodic
-		// email report. Both off by default; applied when the analysis starts.
-		echo '<div class="wpopt-wizard-panel">';
-		echo '<span class="wpopt-wizard-panel-label">' . esc_html__( 'Ongoing maintenance (optional)', 'wpoptimizing' ) . '</span>';
-		if ( function_exists( 'wpoptimizing_report_frequencies' ) ) {
-			echo '<p class="wpopt-wizard-inline-field"><label for="wpopt-wizard-report-freq">' . esc_html__( 'Email maintenance report', 'wpoptimizing' ) . '</label> ';
-			echo '<select id="wpopt-wizard-report-freq" class="wpopt-select2 wpopt-field-std">';
-			foreach ( wpoptimizing_report_frequencies() as $rf_key => $rf_label ) {
-				printf( '<option value="%s"%s>%s</option>', esc_attr( $rf_key ), selected( 'off', $rf_key, false ), esc_html( $rf_label ) );
-			}
-			echo '</select></p>';
-			echo '<p class="wpopt-wizard-inline-field"><label for="wpopt-wizard-notif-email">' . esc_html__( 'Send report to', 'wpoptimizing' ) . '</label> ';
-			echo '<input type="text" id="wpopt-wizard-notif-email" class="regular-text" value="" placeholder="' . esc_attr( (string) get_option( 'admin_email' ) ) . '" /></p>';
-			echo '<p class="description wpopt-desc-tight">' . esc_html__( 'For agencies: route the report to the maintainer instead of the site owner. Separate several addresses with commas; leave empty to use the site admin email.', 'wpoptimizing' ) . '</p>';
-		}
-		echo '</div>';
-
-		echo '</div>'; // step 3 (Cleanup)
-
-		// ── Step 4 — Performance ─────────────────────────────────────────
-		echo '<div class="wpopt-wizard-step" data-step="' . (int) ++$wiz_n . '">';
-		echo '<h3 class="wpopt-wizard-step-title">' . esc_html__( 'Performance', 'wpoptimizing' ) . '</h3>';
-		echo '<p class="wpopt-wizard-step-lead">' . esc_html__( 'Safe, reversible speed-ups. Sensible defaults are pre-selected; uncheck anything you would rather skip.', 'wpoptimizing' ) . '</p>';
-		// Object cache opt-in — on by default (native), installed when the first
-		// analysis starts. Only offered when no drop-in is present yet.
-		if ( ! defined( 'WPOPT_DROPIN_DEST' ) || ! file_exists( WPOPT_DROPIN_DEST ) ) {
-			echo '<div class="wpopt-wizard-panel">';
-			echo '<label class="wpopt-toggle wpopt-toggle--block">';
-			echo '<input type="checkbox" id="wpopt-wizard-cache" class="wpopt-toggle-input" checked />';
-			echo '<span class="wpopt-toggle-track" aria-hidden="true"><span class="wpopt-toggle-knob"></span></span>';
-			echo '<span class="wpopt-toggle-label"><strong>' . esc_html__( 'Enable the object cache (recommended).', 'wpoptimizing' ) . '</strong> '
-				. esc_html__( 'Speeds up the admin and the front end with a safe persistent object cache — no full-page caching, so it never serves stale pages. You can disable it anytime in Speed › Cache.', 'wpoptimizing' )
-				. '</span></label>';
-			echo '</div>';
-		}
-
-		// Query-deduplication opt-in — on by default, installed when the first
-		// analysis starts. Only offered when no db.php drop-in is present yet.
-		if ( ! defined( 'WPOPT_DB_DROPIN_DEST' ) || ! file_exists( WPOPT_DB_DROPIN_DEST ) ) {
-			echo '<div class="wpopt-wizard-panel">';
-			echo '<label class="wpopt-toggle wpopt-toggle--block">';
-			echo '<input type="checkbox" id="wpopt-wizard-dedup" class="wpopt-toggle-input" checked />';
-			echo '<span class="wpopt-toggle-track" aria-hidden="true"><span class="wpopt-toggle-knob"></span></span>';
-			echo '<span class="wpopt-toggle-label"><strong>' . esc_html__( 'Enable query deduplication (recommended).', 'wpoptimizing' ) . '</strong> '
-				. esc_html__( 'Stops the same database read query running twice within a request. Safe and reversible — any write clears it instantly, so results are never stale. You can disable it anytime in Speed › Cache.', 'wpoptimizing' )
-				. '</span></label>';
-			echo '</div>';
-		}
-
-		// Self-hosted Google Fonts + Heartbeat control — safe, reversible front-end
-		// speed-ups. Google Fonts on by default (privacy + one less third-party host);
-		// the localize step runs when the analysis starts.
-		echo '<div class="wpopt-wizard-panel">';
-		echo '<p class="wpopt-wizard-inline-field"><label for="wpopt-wizard-heartbeat">' . esc_html__( 'Heartbeat activity', 'wpoptimizing' ) . '</label> ';
-		echo '<select id="wpopt-wizard-heartbeat" class="wpopt-select2 wpopt-field-std">';
-		$wiz_hb = array(
-			'default' => __( 'Default (leave as-is)', 'wpoptimizing' ),
-			'slow'    => __( 'Slow it down (recommended)', 'wpoptimizing' ),
-			'off'     => __( 'Turn it off outside the editor', 'wpoptimizing' ),
-		);
-		foreach ( $wiz_hb as $hb_k => $hb_l ) {
-			printf( '<option value="%s"%s>%s</option>', esc_attr( $hb_k ), selected( 'slow', $hb_k, false ), esc_html( $hb_l ) );
-		}
-		echo '</select></p>';
-		echo '<p class="description wpopt-desc-tight">' . esc_html__( 'Heartbeat is the WordPress admin auto-save/notification ping. Slowing it down cuts admin CPU with no visible downside; you can change it in Diagnose › Performance › Server.', 'wpoptimizing' ) . '</p>';
-		echo '</div>';
-
-
-		// Advanced core tweaks — any tweak NOT enabled by a profile is offered here
-		// as an independent opt-in (off by default), so the wizard covers everything.
-		// Currently the "advanced" tier (disable feeds / sitemap), which change site
-		// behaviour and so are never part of a preset.
-		if ( class_exists( 'WPOPT_General_Cleanup' ) && function_exists( 'wpoptimizing_core_tweaks_registry' ) ) {
-			$wiz_adv = WPOPT_General_Cleanup::tweaks_not_in_any_profile();
-			if ( ! empty( $wiz_adv ) ) {
-				$wiz_reg = wpoptimizing_core_tweaks_offered();
-				echo '<div class="wpopt-wizard-panel">';
-				echo '<span class="wpopt-wizard-panel-label">' . esc_html__( 'Advanced (optional)', 'wpoptimizing' ) . '</span>';
-				echo '<p class="description wpopt-desc-tight">' . esc_html__( 'Not part of any preset because they change how the site behaves. Off by default — enable only if they apply to you.', 'wpoptimizing' ) . '</p>';
-				foreach ( $wiz_adv as $wiz_tid ) {
-					if ( empty( $wiz_reg[ $wiz_tid ] ) ) {
-						continue;
-					}
-					echo '<label class="wpopt-toggle wpopt-toggle--block">';
-					echo '<input type="checkbox" class="wpopt-toggle-input wpopt-wizard-tweak" data-wpopt-tweak="' . esc_attr( $wiz_tid ) . '" />';
-					echo '<span class="wpopt-toggle-track" aria-hidden="true"><span class="wpopt-toggle-knob"></span></span>';
-					echo '<span class="wpopt-toggle-label"><strong>' . esc_html( $wiz_reg[ $wiz_tid ]['label'] ) . '</strong> ' . esc_html( $wiz_reg[ $wiz_tid ]['desc'] ) . '</span></label>';
-				}
-				echo '</div>';
-			}
-		}
-
-		echo '</div>'; // step 4 (Performance)
-
-		// ── Step 5 — Images ──────────────────────────────────────────────
-		echo '<div class="wpopt-wizard-step" data-step="' . (int) ++$wiz_n . '">';
-		echo '<h3 class="wpopt-wizard-step-title">' . esc_html__( 'Image optimization', 'wpoptimizing' ) . '</h3>';
-		echo '<p class="wpopt-wizard-step-lead">' . esc_html__( 'Shrink images and serve modern formats. These feed the optimizer in the Media tab and can be changed anytime.', 'wpoptimizing' ) . '</p>';
-		$wiz_img = function_exists( 'wpoptimizing_image_settings' )
-			? wpoptimizing_image_settings()
-			: array(
-				'quality'        => 82,
-				'max_width'      => 2560,
-				'max_height'     => 2560,
-				'lossless'       => false,
-				'resize_uploads' => false,
-				'serve_nextgen'  => true,
-			);
-		// Serve next-gen on the front-end (default on).
-		echo '<div class="wpopt-wizard-panel">';
-		echo '<label class="wpopt-toggle wpopt-toggle--block">';
-		echo '<input type="checkbox" id="wpopt-wizard-img-serve" class="wpopt-toggle-input"' . checked( ! empty( $wiz_img['serve_nextgen'] ), true, false ) . ' />'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- checked() returns a safe literal.
-		echo '<span class="wpopt-toggle-track" aria-hidden="true"><span class="wpopt-toggle-knob"></span></span>';
-		// En Lite las copias no se generan en bloque desde Optimización de imágenes.
-		$serve_hint = __( 'Delivers lighter next-gen images, for every image that has a WebP or AVIF copy, with an automatic fallback to the original.', 'wpoptimizing' );
-		echo '<span class="wpopt-toggle-label"><strong>' . esc_html__( 'Serve WebP/AVIF on the front-end (recommended).', 'wpoptimizing' ) . '</strong> '
-			. esc_html( $serve_hint )
-			. '</span></label>';
-		echo '</div>';
-		// Resize on upload (default off).
-		echo '<div class="wpopt-wizard-panel">';
-		echo '<label class="wpopt-toggle wpopt-toggle--block">';
-		echo '<input type="checkbox" id="wpopt-wizard-img-resize" class="wpopt-toggle-input"' . checked( ! empty( $wiz_img['resize_uploads'] ), true, false ) . ' />'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- checked() returns a safe literal.
-		echo '<span class="wpopt-toggle-track" aria-hidden="true"><span class="wpopt-toggle-knob"></span></span>';
-		$wiz_resize_title = __( 'Scale down oversized uploads.', 'wpoptimizing' );
-		$wiz_resize_hint  = __( 'Uploads above the max size are scaled down; the full-size original is preserved.', 'wpoptimizing' );
-		echo '<span class="wpopt-toggle-label"><strong>' . esc_html( $wiz_resize_title ) . '</strong> '
-			. esc_html( $wiz_resize_hint )
-			. '</span></label>';
-		echo '</div>';
-		// Quality + max dimensions.
-		echo '<div class="wpopt-wizard-panel">';
-		$wiz_size_label = __( 'Max size', 'wpoptimizing' );
-		$wiz_size_hint  = __( '0 on an axis disables resizing.', 'wpoptimizing' );
-		echo '<label for="wpopt-wizard-img-maxw" class="wpopt-wizard-panel-label">' . esc_html( $wiz_size_label ) . '</label>';
-		printf( '<input type="number" id="wpopt-wizard-img-maxw" min="0" max="20000" step="10" value="%d" class="small-text" aria-label="%s"> &times; ', (int) $wiz_img['max_width'], esc_attr__( 'Max width in pixels', 'wpoptimizing' ) );
-		printf( '<input type="number" id="wpopt-wizard-img-maxh" min="0" max="20000" step="10" value="%d" class="small-text" aria-label="%s">', (int) $wiz_img['max_height'], esc_attr__( 'Max height in pixels', 'wpoptimizing' ) );
-		echo '<p class="description wpopt-desc-tight">' . esc_html( $wiz_size_hint ) . '</p>';
-		echo '</div>';
-		echo '</div>'; // step 5 (Images)
-
-		// ── Step 6 — Ready ───────────────────────────────────────────────
-		echo '<div class="wpopt-wizard-step" data-step="' . (int) ++$wiz_n . '">';
-		echo '<h3 class="wpopt-wizard-step-title">' . esc_html__( 'All set', 'wpoptimizing' ) . '</h3>';
-		echo '<p class="wpopt-wizard-step-lead">' . esc_html__( 'Start your first analysis. Your choices are saved when it begins, and everything stays adjustable in Settings.', 'wpoptimizing' ) . '</p>';
-		// CTA.
-		echo '<div class="wpopt-wizard-cta-row">';
-		printf(
-			'<a href="%s" id="wpopt-wizard-cta" class="button button-primary button-hero wpopt-wizard-cta">%s</a>',
-			esc_url( $scan_btn_url ),
-			esc_html__( 'Apply these settings and analyze', 'wpoptimizing' )
-		);
-		echo '<a href="#" id="wpopt-wizard-skip" class="wpopt-wizard-skip">'
-			. esc_html__( 'Set up later', 'wpoptimizing' ) . '</a>';
-		echo '</div>';
-
-		// Clarify that the chosen profile and options above are persisted at the
-		// moment the analysis is launched (the CTA carries them to the run handler,
-		// which saves the profile and installs the cache/dedup drop-ins).
-		echo '<p class="description wpopt-wizard-note">'
-			. esc_html__( 'Your selection is saved and the options you ticked (persistent object cache, query deduplication) are switched on when the analysis starts. You can switch them off again in Speed › Cache.', 'wpoptimizing' ) . '</p>';
-		echo '</div>'; // step 6 (Ready)
-
-		// Step navigation (Back / Next). The final step shows the CTA above instead of Next.
-		echo '<div class="wpopt-wizard-nav">';
-		echo '<button type="button" id="wpopt-wizard-back" class="button button-secondary wpopt-wizard-back">' . esc_html__( 'Back', 'wpoptimizing' ) . '</button>';
-		echo '<button type="button" id="wpopt-wizard-next" class="button button-primary wpopt-wizard-next">' . esc_html__( 'Next', 'wpoptimizing' ) . '</button>';
-		echo '</div>';
-
-		echo '</div>'; // #wpopt-wizard
-		echo '</div>'; // #wpopt-wizard-overlay
-
-		// Wizard JS: dismiss + badge tooltips.
-		wp_print_inline_script_tag(
-			sprintf(
-				'
-(function(){
-	var ajax=%1$s, nonce=%2$s, cNonce=%3$s;
-	var consent=document.getElementById("wpopt-wizard-consent");
-	function saveConsent(enabled, beacon){
-		var d=new URLSearchParams();
-		d.set("action","wpoptimizing_set_share_consent");
-		d.set("nonce",cNonce);
-		d.set("enabled",enabled?"1":"0");
-		d.set("source","wizard");
-		if(beacon&&navigator.sendBeacon){navigator.sendBeacon(ajax,d);return;}
-		fetch(ajax,{method:"POST",credentials:"same-origin",keepalive:true,
-			headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},
-			body:d.toString()}).catch(function(){});
-	}
-	if(consent){consent.addEventListener("change",function(){saveConsent(consent.checked,false);});}
-	var cta=document.getElementById("wpopt-wizard-cta");
-	if(cta){cta.addEventListener("click",function(e){
-		var ps=document.getElementById("wpopt-wizard-preset");
-		var cc=document.getElementById("wpopt-wizard-cache");
-		var dd=document.getElementById("wpopt-wizard-dedup");
-		var sa=document.getElementById("wpopt-wizard-assets");
-		var saa=document.getElementById("wpopt-wizard-assets-auto");
-		var extra=[];
-		if(ps&&ps.value){extra.push("wpopt_wizard_profile="+encodeURIComponent(ps.value));}
-		if(cc&&cc.checked){extra.push("wpopt_wizard_cache=1");}
-		if(dd&&dd.checked){extra.push("wpopt_wizard_dedup=1");}
-		if(sa&&sa.checked){extra.push("wpopt_wizard_assets=1");}
-		if(saa&&saa.checked){extra.push("wpopt_wizard_assets_auto=1");}
-		var gf=document.getElementById("wpopt-wizard-gfonts");
-		if(gf&&gf.checked){extra.push("wpopt_wizard_gfonts=1");}
-		var hb=document.getElementById("wpopt-wizard-heartbeat");
-		if(hb&&hb.value){extra.push("wpopt_wizard_heartbeat="+encodeURIComponent(hb.value));}
-		var ac=document.getElementById("wpopt-wizard-autoclean");
-		if(ac&&ac.checked){
-			extra.push("wpopt_wizard_autoclean=1");
-			var acmb=document.getElementById("wpopt-wizard-autoclean-mb");
-			if(acmb&&acmb.value){extra.push("wpopt_wizard_autoclean_mb="+encodeURIComponent(acmb.value));}
-		}
-		var rf=document.getElementById("wpopt-wizard-report-freq");
-		if(rf&&rf.value){extra.push("wpopt_wizard_report_freq="+encodeURIComponent(rf.value));}
-		var ne=document.getElementById("wpopt-wizard-notif-email");
-		if(ne&&ne.value){extra.push("wpopt_wizard_notif_email="+encodeURIComponent(ne.value));}
-		var tw=document.querySelectorAll(".wpopt-wizard-tweak");
-		for(var ti=0;ti<tw.length;ti++){if(tw[ti].checked){extra.push("wpopt_wizard_tweaks[]="+encodeURIComponent(tw[ti].getAttribute("data-wpopt-tweak")));}}
-		var imp=document.querySelector("input[name=\"wpopt-wizard-import\"]:checked");
-		if(imp&&imp.value){extra.push("wpopt_wizard_import="+encodeURIComponent(imp.value));var dct=document.querySelector(".wpopt-wizard-deact[data-source=\""+imp.value+"\"]");if(dct&&dct.checked){extra.push("wpopt_wizard_deactivate=1");}}
-		var iqv=document.getElementById("wpopt-wizard-img-quality");
-		var iwv=document.getElementById("wpopt-wizard-img-maxw");
-		var ihv=document.getElementById("wpopt-wizard-img-maxh");
-		var irv=document.getElementById("wpopt-wizard-img-resize");
-		var ilv=document.getElementById("wpopt-wizard-img-lossless");
-		var isv=document.getElementById("wpopt-wizard-img-serve");
-		extra.push("wpopt_wizard_img=1");
-		if(iqv&&iqv.value){extra.push("wpopt_wizard_img_quality="+encodeURIComponent(iqv.value));}
-		if(iwv&&iwv.value!==""){extra.push("wpopt_wizard_img_maxw="+encodeURIComponent(iwv.value));}
-		if(ihv&&ihv.value!==""){extra.push("wpopt_wizard_img_maxh="+encodeURIComponent(ihv.value));}
-		if(irv&&irv.checked){extra.push("wpopt_wizard_img_resize=1");}
-		if(ilv&&ilv.checked){extra.push("wpopt_wizard_img_lossless=1");}
-		if(isv&&isv.checked){extra.push("wpopt_wizard_img_serve=1");}
-		saveConsent(consent?consent.checked:false,extra.length===0);
-		if(extra.length){e.preventDefault();var u=cta.getAttribute("href");u+=(u.indexOf("?")>-1?"&":"?")+extra.join("&");window.location.href=u;}
-	});}
-	var ov=document.getElementById("wpopt-wizard-overlay");
-	if(ov){document.body.classList.add("wpopt-modal-open");var f0=ov.querySelector("button,a,input,select");if(f0){f0.focus();}}
-	function dismiss(){
-		if(ov){ov.hidden=true;}
-		document.body.classList.remove("wpopt-modal-open");
-		var d=new URLSearchParams();
-		d.set("action","wpoptimizing_dismiss_wizard");
-		d.set("nonce",nonce);
-		var ps2=document.getElementById("wpopt-wizard-preset");
-		if(ps2&&ps2.value){d.set("profile",ps2.value);}
-		fetch(ajax,{method:"POST",credentials:"same-origin",
-			headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},
-			body:d.toString()}).catch(function(){});
-	}
-	var db=document.getElementById("wpopt-wizard-dismiss");
-	if(db)db.addEventListener("click",dismiss);
-	var sk=document.getElementById("wpopt-wizard-skip");
-	if(sk)sk.addEventListener("click",function(e){e.preventDefault();dismiss();});
-	var wiz=document.getElementById("wpopt-wizard");
-	var steps=wiz?wiz.querySelectorAll(".wpopt-wizard-step"):[];
-	var dots=wiz?wiz.querySelectorAll(".wpopt-wizard-dot"):[];
-	var back=document.getElementById("wpopt-wizard-back");
-	var next=document.getElementById("wpopt-wizard-next");
-	var cur=1, total=steps.length;
-	function showStep(n){
-		cur=Math.max(1,Math.min(total,n));
-		Array.prototype.forEach.call(steps,function(s){s.classList.toggle("is-active",parseInt(s.getAttribute("data-step"),10)===cur);});
-		Array.prototype.forEach.call(dots,function(d){var dn=parseInt(d.getAttribute("data-step"),10);d.classList.toggle("is-active",dn===cur);d.classList.toggle("is-done",dn<cur);});
-		if(back){back.style.visibility=(cur===1)?"hidden":"visible";}
-		if(next){next.style.display=(cur===total)?"none":"";}
-		if(wiz){wiz.setAttribute("data-step",String(cur));}
-	}
-	if(next){next.addEventListener("click",function(){showStep(cur+1);});}
-	if(back){back.addEventListener("click",function(){showStep(cur-1);});}
-	Array.prototype.forEach.call(dots,function(d){d.addEventListener("click",function(){showStep(parseInt(d.getAttribute("data-step"),10)||1);});});
-	if(total){showStep(1);}
-}());
-',
-				wp_json_encode( $ajax_url_w ),
-				wp_json_encode( $dismiss_nonce ),
-				wp_json_encode( $consent_nonce )
-			)
-		);
+		wpoptimizing_render_welcome_wizard( $scan_btn_url );
 	}
 
 	// 6) Render the tabbed UI (Orphans/Inactive/Backups).
@@ -1962,4 +1382,688 @@ function wpoptimizing_pending_count_cached() {
 		return 0;
 	}
 	return (int) ( $entry['n'] ?? 0 );
+}
+
+/**
+ * The welcome wizard: a full-screen dialog that walks through the first setup and carries the
+ * choices to the address of its final button, where wpoptimizing_wizard_apply_choices() saves them.
+ *
+ * Shared by each site's first run and by the network administrator's wizard
+ * (wpoptimizing_render_network_wizard_overlay()), so both offer exactly the same steps.
+ *
+ * @since 0.1.0
+ * @param string $scan_btn_url Address the final button sends the choices to.
+ * @param bool   $network      The network wizard: its licence is shared out among the sites, and
+ *                             what is chosen is applied to every site of the network.
+ * @return void
+ */
+function wpoptimizing_render_welcome_wizard( $scan_btn_url, $network = false ) {
+	$network        = (bool) $network;
+	$dismiss_action = $network ? 'wpoptimizing_network_dismiss_wizard' : 'wpoptimizing_dismiss_wizard';
+	$dismiss_nonce  = wp_create_nonce( $network ? 'wpoptimizing_network_wizard' : 'wpoptimizing_dismiss_wizard' );
+	$consent_nonce  = wp_create_nonce( 'wpoptimizing_share_consent' );
+	$ajax_url_w     = admin_url( 'admin-ajax.php' );
+	/*
+	 * La leyenda sale del vocabulario único (resolvers/confidence-levels.php). Escrita a
+	 * mano aquí le faltaba `manual`, que es la MÁXIMA autoridad —una regla puesta a mano
+	 * gana a todo lo automático—, así que quien aprendía el sistema por este asistente no
+	 * sabía que existe. Y explicaba «Possible» como «el conjunto de la comunidad con
+	 * varias confirmaciones» mientras la leyenda de la tabla lo explicaba como «lo
+	 * encontró el escáner de código».
+	 */
+	$conf_levels = array();
+	foreach ( array_keys( wpoptimizing_confidence_levels() ) as $conf_key ) {
+		$conf_levels[] = array(
+			'cls'   => $conf_key,
+			'label' => wpoptimizing_confidence_label( $conf_key ),
+			'tip'   => wpoptimizing_confidence_description( $conf_key ),
+		);
+	}
+	/*
+	 * A FULL-SCREEN DIALOG, not a card on top of the page (16/10/2026): rendered inline it sat
+	 * above whichever tab was open, mixed with that tab's own options and save buttons.
+	 */
+	echo '<div id="wpopt-wizard-overlay" class="wpopt-wizard-overlay" role="dialog" aria-modal="true" aria-labelledby="wpopt-wizard-heading">';
+	echo '<div id="wpopt-wizard" class="wpopt-wizard wpopt-wizard--stepped" data-step="1">';
+	// Dismiss button.
+	echo '<button type="button" id="wpopt-wizard-dismiss" class="wpopt-wizard-dismiss" aria-label="' . esc_attr__( 'Dismiss', 'wpoptimizing' ) . '">'
+		. wpoptimizing_icon( 'no-alt' ) . '</button>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wpoptimizing_icon() escapes.
+
+	// Another cache or performance plugin left its settings here: the second step offers to
+	// bring them over (and to deactivate it). Without one, the step does not exist.
+	// On the network, each site imports from the plugin it has, so the step lists what was found
+	// across the sites (wpoptimizing_wizard_network_importable()).
+	$wiz_import  = function_exists( 'wpoptimizing_importer_importable' ) ? wpoptimizing_importer_importable() : array();
+	$wiz_net_imp = array();
+	if ( $network ) {
+		$wiz_net_imp = function_exists( 'wpoptimizing_wizard_network_importable' ) ? wpoptimizing_wizard_network_importable() : array();
+		$wiz_import  = ! empty( $wiz_net_imp );
+	}
+
+	// Step indicator.
+	$wiz_steps = array(
+		__( 'Welcome', 'wpoptimizing' ),
+	);
+	if ( $wiz_import ) {
+		$wiz_steps[] = __( 'Import', 'wpoptimizing' );
+	}
+	$wiz_steps = array_merge(
+		$wiz_steps,
+		array(
+			__( 'Cleanup', 'wpoptimizing' ),
+			__( 'Performance', 'wpoptimizing' ),
+			__( 'Images', 'wpoptimizing' ),
+			__( 'Ready', 'wpoptimizing' ),
+		)
+	);
+	echo '<ol class="wpopt-wizard-stepper">';
+	foreach ( $wiz_steps as $wiz_i => $wiz_label ) {
+		printf(
+			'<li class="wpopt-wizard-dot%s" data-step="%d"><span class="wpopt-wizard-dot-num">%d</span><span class="wpopt-wizard-dot-label">%s</span></li>',
+			0 === $wiz_i ? ' is-active' : '',
+			(int) ( $wiz_i + 1 ),
+			(int) ( $wiz_i + 1 ),
+			esc_html( $wiz_label )
+		);
+	}
+	echo '</ol>';
+
+	// ── Step 1 — Welcome ─────────────────────────────────────────────
+	// Steps are numbered as they are printed, so a build without one (Lite has no License
+	// step) still counts 1..N, which is what the stepper and its script expect.
+	$wiz_n = 1;
+	echo '<div class="wpopt-wizard-step is-active" data-step="1">';
+	echo '<h2 id="wpopt-wizard-heading" class="wpopt-wizard-title">' . esc_html__( 'Welcome to WPOptimizing', 'wpoptimizing' ) . '</h2>';
+	echo '<p class="wpopt-wizard-lead">'
+		. esc_html__( 'All the WPO your WordPress needs in a single plugin, with the only cleanup that knows who owns each leftover before you delete anything.', 'wpoptimizing' ) . '</p>';
+	if ( $network ) {
+		echo '<p class="wpopt-wizard-lead">' . esc_html__( 'What you choose here is applied to every site of the network, and to the sites created later. You can fine-tune each site afterwards from its own WPOptimizing screen.', 'wpoptimizing' ) . '</p>';
+	}
+
+	// 3 feature cards.
+	echo '<div class="wpopt-wizard-features">';
+	$home_speed_desc = __( 'See where the time goes and fix it: object cache, CSS and JavaScript, images and delivery, each one switched on separately.', 'wpoptimizing' );
+	$features = array(
+		array(
+			'icon'  => 'performance',
+			'title' => __( 'Measure and speed up', 'wpoptimizing' ),
+			'desc'  => $home_speed_desc,
+		),
+		array(
+			'icon'  => 'search',
+			'title' => __( 'Smart attribution', 'wpoptimizing' ),
+			'desc'  => __( 'Every option, post meta, cron job and file is traced back to its owning plugin or theme using backtrace analysis, callback reflection and a community dataset.', 'wpoptimizing' ),
+		),
+		array(
+			'icon'  => 'trash',
+			'title' => __( 'Safe cleanup', 'wpoptimizing' ),
+			'desc'  => __( 'Attributed deletions, media cleanups and the general cleanup create a backup first, restorable from the Backups tab. Orphaned records (from uninstalled plugins) are separated from inactive ones so you always know the risk.', 'wpoptimizing' ),
+		),
+		array(
+			'icon'  => 'chart-bar',
+			// The count here is pinned to the real badge map by ConfidenceLevelsTest, so
+			// adding or removing a level cannot leave this claim (or the readme) stale.
+			'title' => __( '7-level confidence', 'wpoptimizing' ),
+			'desc'  => __( 'Each attributed record gets a confidence badge, from the Manual rules you set yourself down to Undetermined. Only Manual, Sure, Likely and Possible items are considered fully safe for automatic cleanup.', 'wpoptimizing' ),
+		),
+	);
+	foreach ( $features as $f ) {
+		echo '<div class="wpopt-wizard-feature">';
+		echo wpoptimizing_icon( $f['icon'], 'wpopt-wizard-feature-icon' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wpoptimizing_icon() escapes.
+		echo '<strong class="wpopt-wizard-feature-title">' . esc_html( $f['title'] ) . '</strong>';
+		echo '<p class="wpopt-wizard-feature-desc">' . esc_html( $f['desc'] ) . '</p>';
+		echo '</div>';
+	}
+	echo '</div>';
+
+	// Confidence badges legend — same hover tooltip (title + cursor:help) as the
+	// rest of the admin, instead of a separate text-below readout.
+	echo '<div class="wpopt-conf-block">';
+	echo '<p class="wpopt-conf-intro">'
+		. esc_html__( 'Confidence levels — hover to learn more:', 'wpoptimizing' ) . '</p>';
+	echo '<div class="wpopt-conf-legend" id="wpopt-wizard-badges">';
+	foreach ( $conf_levels as $c ) {
+		printf(
+			'<span class="wpopt-conf-badge wpopt-conf-%s" title="%s">%s</span>',
+			esc_attr( $c['cls'] ),
+			esc_attr( $c['tip'] ),
+			esc_html( $c['label'] )
+		);
+	}
+	echo '</div>';
+	echo '</div>';
+
+	// Data-sharing consent — shown prominently so the choice is informed. The box starts
+	// unticked: consent is only consent when the person gives it (wordpress.org guideline 7
+	// and the GDPR), so sharing stays off unless they tick it. Unless they already gave it:
+	// the wizard comes back on every reactivation and with «Replay welcome wizard», and
+	// finishing it saved the unticked box, switching off a site that was sharing.
+	echo '<div class="wpopt-wizard-panel">';
+	echo '<label class="wpopt-toggle wpopt-toggle--block">';
+	echo '<input type="checkbox" id="wpopt-wizard-consent" class="wpopt-toggle-input"' . checked( function_exists( 'wpoptimizing_has_share_consent' ) && wpoptimizing_has_share_consent(), true, false ) . ' />';
+	echo '<span class="wpopt-toggle-track" aria-hidden="true"><span class="wpopt-toggle-knob"></span></span>';
+	echo '<span class="wpopt-toggle-label">';
+	echo '<strong>' . esc_html__( 'Help improve attribution accuracy (recommended).', 'wpoptimizing' ) . '</strong> ';
+	echo esc_html__( 'Share attribution metadata with the WPOptimizing shared dataset and receive the community dataset in return. Only the names of options, meta keys, tables and files, their sizes and how often they are seen are sent, with your site’s domain — never option values, post or user content, or any record contents. It is reciprocal (off = the plugin keeps working with your local data only, but does not exchange the shared dataset) and you can change it anytime in Settings.', 'wpoptimizing' );
+	echo '</span></label>';
+	echo '</div>';
+
+	echo '</div>'; // step 1 (Welcome)
+
+	// ── Import from another plugin (only when one left settings here) ────────────
+	if ( $wiz_import && $network ) {
+		echo '<div class="wpopt-wizard-step" data-step="' . (int) ++$wiz_n . '">';
+		echo '<h3 class="wpopt-wizard-step-title">' . esc_html__( 'Import your current settings', 'wpoptimizing' ) . '</h3>';
+		echo '<p class="wpopt-wizard-step-lead">' . esc_html__( 'Other cache or performance plugins left their settings on some sites of the network. WPOptimizing can do the whole move on each site: bring over what has an equivalent here (after the choices of the next steps, so what is imported wins), deactivate the plugin without deleting it, remove what it left in .htaccess, wp-config.php and wp-content (backing each file up first) and switch the WPOptimizing page cache on wherever it was serving the pages. Passwords and API keys are never copied, and each site can undo the settings in its Settings.', 'wpoptimizing' ) . '</p>';
+		echo '<div class="wpopt-wizard-panel"><ul>';
+		foreach ( $wiz_net_imp as $wiz_label => $wiz_count ) {
+			echo '<li>' . esc_html(
+				sprintf(
+					/* translators: 1: plugin name, 2: number of sites. */
+					_n( '%1$s, on %2$d site', '%1$s, on %2$d sites', (int) $wiz_count, 'wpoptimizing' ),
+					$wiz_label,
+					(int) $wiz_count
+				)
+			) . '</li>';
+		}
+		echo '</ul>';
+		echo '<label><input type="radio" name="wpopt-wizard-import" value="network" checked /> <strong>' . esc_html__( 'Move each site from the plugin it has', 'wpoptimizing' ) . '</strong></label>';
+		echo '</div>';
+		echo '<div class="wpopt-wizard-panel"><label><input type="radio" name="wpopt-wizard-import" value="" /> ' . esc_html__( 'Do not import anything', 'wpoptimizing' ) . '</label></div>';
+		echo '</div>'; // step (Import, network)
+	} elseif ( $wiz_import ) {
+		echo '<div class="wpopt-wizard-step" data-step="' . (int) ++$wiz_n . '">';
+		echo '<h3 class="wpopt-wizard-step-title">' . esc_html__( 'Import your current settings', 'wpoptimizing' ) . '</h3>';
+		echo '<p class="wpopt-wizard-step-lead">' . esc_html__( 'Another cache or performance plugin left its settings on this site. WPOptimizing can do the whole move: bring over what has an equivalent here, deactivate the plugin without deleting it, remove what it left in .htaccess, wp-config.php and wp-content (backing each file up first) and, if it was serving your pages, switch the WPOptimizing page cache on in its place. It is done when the analysis starts, after the choices of the next steps, so what you bring over wins over their defaults. Passwords and API keys are never copied, and you can undo the settings in Settings.', 'wpoptimizing' ) . '</p>';
+		$wiz_first = true;
+		foreach ( $wiz_import as $wiz_src_id => $wiz_src ) {
+			$wiz_off = wpoptimizing_importer_deactivation( $wiz_src_id );
+			echo '<div class="wpopt-wizard-panel">';
+			echo '<label><input type="radio" name="wpopt-wizard-import" value="' . esc_attr( $wiz_src_id ) . '"' . checked( $wiz_first, true, false ) . ' /> <strong>' . esc_html(
+				sprintf(
+					/* translators: %s: plugin name. */
+					__( 'Import from %s', 'wpoptimizing' ),
+					$wiz_src['label']
+				)
+			) . '</strong></label>';
+			echo wpoptimizing_importer_summary_html( $wiz_src ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+			if ( 'denied' === $wiz_off['scope'] ) {
+				echo '<p class="description">' . esc_html(
+					sprintf(
+						/* translators: %s: plugin name. */
+						__( '%s is active for the whole network: only a network administrator can deactivate it.', 'wpoptimizing' ),
+						$wiz_src['label']
+					)
+				) . '</p>';
+			}
+			echo '</div>';
+			$wiz_first = false;
+		}
+		echo '<div class="wpopt-wizard-panel"><label><input type="radio" name="wpopt-wizard-import" value="" /> ' . esc_html__( 'Do not import anything', 'wpoptimizing' ) . '</label></div>';
+		echo '</div>'; // step (Import)
+	}
+
+
+	// ── Step 3 — Cleanup ─────────────────────────────────────────────
+	echo '<div class="wpopt-wizard-step" data-step="' . (int) ++$wiz_n . '">';
+	echo '<h3 class="wpopt-wizard-step-title">' . esc_html__( 'Database cleanup', 'wpoptimizing' ) . '</h3>';
+	echo '<p class="wpopt-wizard-step-lead">' . esc_html__( 'Choose how thorough the automatic cleanup should be. You can fine-tune everything later in Settings.', 'wpoptimizing' ) . '</p>';
+	// Cleanup preset chooser — applied when the first analysis starts.
+	if ( class_exists( 'WPOPT_General_Cleanup' ) ) {
+		$wiz_profiles    = WPOPT_General_Cleanup::cleanup_profiles();
+		$wiz_recommended = WPOPT_General_Cleanup::recommend_profile( WPOPT_General_Cleanup::detect_site_signals() );
+		echo '<div class="wpopt-wizard-panel">';
+		echo '<label for="wpopt-wizard-preset" class="wpopt-wizard-panel-label">' . esc_html__( 'Cleanup preset', 'wpoptimizing' ) . '</label>';
+		echo '<select id="wpopt-wizard-preset" class="wpopt-select2 wpopt-field-std">';
+		foreach ( $wiz_profiles as $wiz_pk => $wiz_pp ) {
+			$wiz_opt_label = ( $wiz_pk === $wiz_recommended )
+				/* translators: %s: cleanup profile label. */
+				? sprintf( __( '%s — recommended for your site', 'wpoptimizing' ), $wiz_pp['label'] )
+				: $wiz_pp['label'];
+			echo '<option value="' . esc_attr( $wiz_pk ) . '"' . selected( $wiz_pk, $wiz_recommended, false ) . '>' . esc_html( $wiz_opt_label ) . '</option>';
+		}
+		echo '</select>';
+		echo '<p class="description wpopt-desc-tight">' . esc_html__( 'Pre-selected based on the plugins we detected on your site. Applied when you start the analysis below; you can change it anytime in Settings.', 'wpoptimizing' ) . '</p>';
+		echo '</div>';
+	}
+
+	// Ongoing maintenance: schedule automatic cleanup by DB growth + the periodic
+	// email report. Both off by default; applied when the analysis starts.
+	echo '<div class="wpopt-wizard-panel">';
+	echo '<span class="wpopt-wizard-panel-label">' . esc_html__( 'Ongoing maintenance (optional)', 'wpoptimizing' ) . '</span>';
+	if ( function_exists( 'wpoptimizing_report_frequencies' ) ) {
+		echo '<p class="wpopt-wizard-inline-field"><label for="wpopt-wizard-report-freq">' . esc_html__( 'Email maintenance report', 'wpoptimizing' ) . '</label> ';
+		echo '<select id="wpopt-wizard-report-freq" class="wpopt-select2 wpopt-field-std">';
+		foreach ( wpoptimizing_report_frequencies() as $rf_key => $rf_label ) {
+			printf( '<option value="%s"%s>%s</option>', esc_attr( $rf_key ), selected( 'off', $rf_key, false ), esc_html( $rf_label ) );
+		}
+		echo '</select></p>';
+		echo '<p class="wpopt-wizard-inline-field"><label for="wpopt-wizard-notif-email">' . esc_html__( 'Send report to', 'wpoptimizing' ) . '</label> ';
+		echo '<input type="text" id="wpopt-wizard-notif-email" class="regular-text" value="" placeholder="' . esc_attr( (string) get_option( 'admin_email' ) ) . '" /></p>';
+		echo '<p class="description wpopt-desc-tight">' . esc_html__( 'For agencies: route the report to the maintainer instead of the site owner. Separate several addresses with commas; leave empty to use the site admin email.', 'wpoptimizing' ) . '</p>';
+	}
+	echo '</div>';
+
+	echo '</div>'; // step 3 (Cleanup)
+
+	// ── Step 4 — Performance ─────────────────────────────────────────
+	echo '<div class="wpopt-wizard-step" data-step="' . (int) ++$wiz_n . '">';
+	echo '<h3 class="wpopt-wizard-step-title">' . esc_html__( 'Performance', 'wpoptimizing' ) . '</h3>';
+	echo '<p class="wpopt-wizard-step-lead">' . esc_html__( 'Safe, reversible speed-ups. Sensible defaults are pre-selected; uncheck anything you would rather skip.', 'wpoptimizing' ) . '</p>';
+	// Object cache opt-in — on by default (native), installed when the first
+	// analysis starts. Only offered when no drop-in is present yet.
+	if ( ! defined( 'WPOPT_DROPIN_DEST' ) || ! file_exists( WPOPT_DROPIN_DEST ) ) {
+		echo '<div class="wpopt-wizard-panel">';
+		echo '<label class="wpopt-toggle wpopt-toggle--block">';
+		echo '<input type="checkbox" id="wpopt-wizard-cache" class="wpopt-toggle-input" checked />';
+		echo '<span class="wpopt-toggle-track" aria-hidden="true"><span class="wpopt-toggle-knob"></span></span>';
+		echo '<span class="wpopt-toggle-label"><strong>' . esc_html__( 'Enable the object cache (recommended).', 'wpoptimizing' ) . '</strong> '
+			. esc_html__( 'Speeds up the admin and the front end with a safe persistent object cache — no full-page caching, so it never serves stale pages. You can disable it anytime in Speed › Cache.', 'wpoptimizing' )
+			. '</span></label>';
+		echo '</div>';
+	}
+
+	// Query-deduplication opt-in — on by default, installed when the first
+	// analysis starts. Only offered when no db.php drop-in is present yet.
+	if ( ! defined( 'WPOPT_DB_DROPIN_DEST' ) || ! file_exists( WPOPT_DB_DROPIN_DEST ) ) {
+		echo '<div class="wpopt-wizard-panel">';
+		echo '<label class="wpopt-toggle wpopt-toggle--block">';
+		echo '<input type="checkbox" id="wpopt-wizard-dedup" class="wpopt-toggle-input" checked />';
+		echo '<span class="wpopt-toggle-track" aria-hidden="true"><span class="wpopt-toggle-knob"></span></span>';
+		echo '<span class="wpopt-toggle-label"><strong>' . esc_html__( 'Enable query deduplication (recommended).', 'wpoptimizing' ) . '</strong> '
+			. esc_html__( 'Stops the same database read query running twice within a request. Safe and reversible — any write clears it instantly, so results are never stale. You can disable it anytime in Speed › Cache.', 'wpoptimizing' )
+			. '</span></label>';
+		echo '</div>';
+	}
+
+	// Self-hosted Google Fonts + Heartbeat control — safe, reversible front-end
+	// speed-ups. Google Fonts on by default (privacy + one less third-party host);
+	// the localize step runs when the analysis starts.
+	echo '<div class="wpopt-wizard-panel">';
+	echo '<p class="wpopt-wizard-inline-field"><label for="wpopt-wizard-heartbeat">' . esc_html__( 'Heartbeat activity', 'wpoptimizing' ) . '</label> ';
+	echo '<select id="wpopt-wizard-heartbeat" class="wpopt-select2 wpopt-field-std">';
+	$wiz_hb = array(
+		'default' => __( 'Default (leave as-is)', 'wpoptimizing' ),
+		'slow'    => __( 'Slow it down (recommended)', 'wpoptimizing' ),
+		'off'     => __( 'Turn it off outside the editor', 'wpoptimizing' ),
+	);
+	foreach ( $wiz_hb as $hb_k => $hb_l ) {
+		printf( '<option value="%s"%s>%s</option>', esc_attr( $hb_k ), selected( 'slow', $hb_k, false ), esc_html( $hb_l ) );
+	}
+	echo '</select></p>';
+	echo '<p class="description wpopt-desc-tight">' . esc_html__( 'Heartbeat is the WordPress admin auto-save/notification ping. Slowing it down cuts admin CPU with no visible downside; you can change it in Diagnose › Performance › Server.', 'wpoptimizing' ) . '</p>';
+	echo '</div>';
+
+
+	// Advanced core tweaks — any tweak NOT enabled by a profile is offered here
+	// as an independent opt-in (off by default), so the wizard covers everything.
+	// Currently the "advanced" tier (disable feeds / sitemap), which change site
+	// behaviour and so are never part of a preset.
+	if ( class_exists( 'WPOPT_General_Cleanup' ) && function_exists( 'wpoptimizing_core_tweaks_registry' ) ) {
+		$wiz_adv = WPOPT_General_Cleanup::tweaks_not_in_any_profile();
+		if ( ! empty( $wiz_adv ) ) {
+			$wiz_reg = wpoptimizing_core_tweaks_offered();
+			echo '<div class="wpopt-wizard-panel">';
+			echo '<span class="wpopt-wizard-panel-label">' . esc_html__( 'Advanced (optional)', 'wpoptimizing' ) . '</span>';
+			echo '<p class="description wpopt-desc-tight">' . esc_html__( 'Not part of any preset because they change how the site behaves. Off by default — enable only if they apply to you.', 'wpoptimizing' ) . '</p>';
+			foreach ( $wiz_adv as $wiz_tid ) {
+				if ( empty( $wiz_reg[ $wiz_tid ] ) ) {
+					continue;
+				}
+				echo '<label class="wpopt-toggle wpopt-toggle--block">';
+				echo '<input type="checkbox" class="wpopt-toggle-input wpopt-wizard-tweak" data-wpopt-tweak="' . esc_attr( $wiz_tid ) . '" />';
+				echo '<span class="wpopt-toggle-track" aria-hidden="true"><span class="wpopt-toggle-knob"></span></span>';
+				echo '<span class="wpopt-toggle-label"><strong>' . esc_html( $wiz_reg[ $wiz_tid ]['label'] ) . '</strong> ' . esc_html( $wiz_reg[ $wiz_tid ]['desc'] ) . '</span></label>';
+			}
+			echo '</div>';
+		}
+	}
+
+	echo '</div>'; // step 4 (Performance)
+
+	// ── Step 5 — Images ──────────────────────────────────────────────
+	echo '<div class="wpopt-wizard-step" data-step="' . (int) ++$wiz_n . '">';
+	echo '<h3 class="wpopt-wizard-step-title">' . esc_html__( 'Image optimization', 'wpoptimizing' ) . '</h3>';
+	echo '<p class="wpopt-wizard-step-lead">' . esc_html__( 'Shrink images and serve modern formats. These feed the optimizer in the Media tab and can be changed anytime.', 'wpoptimizing' ) . '</p>';
+	$wiz_img = function_exists( 'wpoptimizing_image_settings' )
+		? wpoptimizing_image_settings()
+		: array(
+			'quality'        => 82,
+			'max_width'      => 2560,
+			'max_height'     => 2560,
+			'lossless'       => false,
+			'resize_uploads' => false,
+			'serve_nextgen'  => true,
+		);
+	// Serve next-gen on the front-end (default on).
+	echo '<div class="wpopt-wizard-panel">';
+	echo '<label class="wpopt-toggle wpopt-toggle--block">';
+	echo '<input type="checkbox" id="wpopt-wizard-img-serve" class="wpopt-toggle-input"' . checked( ! empty( $wiz_img['serve_nextgen'] ), true, false ) . ' />'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- checked() returns a safe literal.
+	echo '<span class="wpopt-toggle-track" aria-hidden="true"><span class="wpopt-toggle-knob"></span></span>';
+	// En Lite las copias no se generan en bloque desde Optimización de imágenes.
+	$serve_hint = __( 'Delivers lighter next-gen images, for every image that has a WebP or AVIF copy, with an automatic fallback to the original.', 'wpoptimizing' );
+	echo '<span class="wpopt-toggle-label"><strong>' . esc_html__( 'Serve WebP/AVIF on the front-end (recommended).', 'wpoptimizing' ) . '</strong> '
+		. esc_html( $serve_hint )
+		. '</span></label>';
+	echo '</div>';
+	// Resize on upload (default off).
+	echo '<div class="wpopt-wizard-panel">';
+	echo '<label class="wpopt-toggle wpopt-toggle--block">';
+	echo '<input type="checkbox" id="wpopt-wizard-img-resize" class="wpopt-toggle-input"' . checked( ! empty( $wiz_img['resize_uploads'] ), true, false ) . ' />'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- checked() returns a safe literal.
+	echo '<span class="wpopt-toggle-track" aria-hidden="true"><span class="wpopt-toggle-knob"></span></span>';
+	$wiz_resize_title = __( 'Scale down oversized uploads.', 'wpoptimizing' );
+	$wiz_resize_hint  = __( 'Uploads above the max size are scaled down; the full-size original is preserved.', 'wpoptimizing' );
+	echo '<span class="wpopt-toggle-label"><strong>' . esc_html( $wiz_resize_title ) . '</strong> '
+		. esc_html( $wiz_resize_hint )
+		. '</span></label>';
+	echo '</div>';
+	// Quality + max dimensions.
+	echo '<div class="wpopt-wizard-panel">';
+	$wiz_size_label = __( 'Max size', 'wpoptimizing' );
+	$wiz_size_hint  = __( '0 on an axis disables resizing.', 'wpoptimizing' );
+	echo '<label for="wpopt-wizard-img-maxw" class="wpopt-wizard-panel-label">' . esc_html( $wiz_size_label ) . '</label>';
+	printf( '<input type="number" id="wpopt-wizard-img-maxw" min="0" max="20000" step="10" value="%d" class="small-text" aria-label="%s"> &times; ', (int) $wiz_img['max_width'], esc_attr__( 'Max width in pixels', 'wpoptimizing' ) );
+	printf( '<input type="number" id="wpopt-wizard-img-maxh" min="0" max="20000" step="10" value="%d" class="small-text" aria-label="%s">', (int) $wiz_img['max_height'], esc_attr__( 'Max height in pixels', 'wpoptimizing' ) );
+	echo '<p class="description wpopt-desc-tight">' . esc_html( $wiz_size_hint ) . '</p>';
+	echo '</div>';
+	echo '</div>'; // step 5 (Images)
+
+	// ── Step 6 — Ready ───────────────────────────────────────────────
+	echo '<div class="wpopt-wizard-step" data-step="' . (int) ++$wiz_n . '">';
+	echo '<h3 class="wpopt-wizard-step-title">' . esc_html__( 'All set', 'wpoptimizing' ) . '</h3>';
+	echo '<p class="wpopt-wizard-step-lead">' . ( $network
+		? esc_html__( 'Apply your choices to every site of the network. Each site is queued for its first analysis, and everything stays adjustable site by site in its Settings.', 'wpoptimizing' )
+		: esc_html__( 'Start your first analysis. Your choices are saved when it begins, and everything stays adjustable in Settings.', 'wpoptimizing' ) ) . '</p>';
+	// CTA.
+	echo '<div class="wpopt-wizard-cta-row">';
+	printf(
+		'<a href="%s" id="wpopt-wizard-cta" class="button button-primary button-hero wpopt-wizard-cta">%s</a>',
+		esc_url( $scan_btn_url ),
+		$network ? esc_html__( 'Apply to every site', 'wpoptimizing' ) : esc_html__( 'Apply these settings and analyze', 'wpoptimizing' )
+	);
+	echo '<a href="#" id="wpopt-wizard-skip" class="wpopt-wizard-skip">'
+		. esc_html__( 'Set up later', 'wpoptimizing' ) . '</a>';
+	echo '</div>';
+
+	// Clarify that the chosen profile and options above are persisted at the
+	// moment the analysis is launched (the CTA carries them to the run handler,
+	// which saves the profile and installs the cache/dedup drop-ins).
+	echo '<p class="description wpopt-wizard-note">' . ( $network
+		? esc_html__( 'The object cache and query deduplication belong to the whole installation, so they are switched on once for every site. Sites created later get the same settings and, while the license has activations left, the license too.', 'wpoptimizing' )
+		: esc_html__( 'Your selection is saved and the options you ticked (persistent object cache, query deduplication) are switched on when the analysis starts. You can switch them off again in Speed › Cache.', 'wpoptimizing' ) ) . '</p>';
+	echo '</div>'; // step 6 (Ready)
+
+	// Step navigation (Back / Next). The final step shows the CTA above instead of Next.
+	echo '<div class="wpopt-wizard-nav">';
+	echo '<button type="button" id="wpopt-wizard-back" class="button button-secondary wpopt-wizard-back">' . esc_html__( 'Back', 'wpoptimizing' ) . '</button>';
+	echo '<button type="button" id="wpopt-wizard-next" class="button button-primary wpopt-wizard-next">' . esc_html__( 'Next', 'wpoptimizing' ) . '</button>';
+	echo '</div>';
+
+	echo '</div>'; // #wpopt-wizard
+	echo '</div>'; // #wpopt-wizard-overlay
+
+	// Wizard JS: dismiss + badge tooltips.
+	wp_print_inline_script_tag(
+		sprintf(
+			'
+(function(){
+	var ajax=%1$s, nonce=%2$s, cNonce=%3$s, dAction=%4$s, net=%5$s;
+	var consent=document.getElementById("wpopt-wizard-consent");
+	function saveConsent(enabled, beacon){
+	var d=new URLSearchParams();
+	d.set("action","wpoptimizing_set_share_consent");
+	d.set("nonce",cNonce);
+	d.set("enabled",enabled?"1":"0");
+	d.set("source","wizard");
+	if(beacon&&navigator.sendBeacon){navigator.sendBeacon(ajax,d);return;}
+	fetch(ajax,{method:"POST",credentials:"same-origin",keepalive:true,
+		headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},
+		body:d.toString()}).catch(function(){});
+	}
+	if(consent&&!net){consent.addEventListener("change",function(){saveConsent(consent.checked,false);});}
+	var cta=document.getElementById("wpopt-wizard-cta");
+	if(cta){cta.addEventListener("click",function(e){
+	var ps=document.getElementById("wpopt-wizard-preset");
+	var cc=document.getElementById("wpopt-wizard-cache");
+	var dd=document.getElementById("wpopt-wizard-dedup");
+	var sa=document.getElementById("wpopt-wizard-assets");
+	var saa=document.getElementById("wpopt-wizard-assets-auto");
+	var extra=[];
+	if(ps&&ps.value){extra.push("wpopt_wizard_profile="+encodeURIComponent(ps.value));}
+	if(cc&&cc.checked){extra.push("wpopt_wizard_cache=1");}
+	if(dd&&dd.checked){extra.push("wpopt_wizard_dedup=1");}
+	if(sa&&sa.checked){extra.push("wpopt_wizard_assets=1");}
+	if(saa&&saa.checked){extra.push("wpopt_wizard_assets_auto=1");}
+	var gf=document.getElementById("wpopt-wizard-gfonts");
+	if(gf&&gf.checked){extra.push("wpopt_wizard_gfonts=1");}
+	var hb=document.getElementById("wpopt-wizard-heartbeat");
+	if(hb&&hb.value){extra.push("wpopt_wizard_heartbeat="+encodeURIComponent(hb.value));}
+	var ac=document.getElementById("wpopt-wizard-autoclean");
+	if(ac&&ac.checked){
+		extra.push("wpopt_wizard_autoclean=1");
+		var acmb=document.getElementById("wpopt-wizard-autoclean-mb");
+		if(acmb&&acmb.value){extra.push("wpopt_wizard_autoclean_mb="+encodeURIComponent(acmb.value));}
+	}
+	var rf=document.getElementById("wpopt-wizard-report-freq");
+	if(rf&&rf.value){extra.push("wpopt_wizard_report_freq="+encodeURIComponent(rf.value));}
+	var ne=document.getElementById("wpopt-wizard-notif-email");
+	if(ne&&ne.value){extra.push("wpopt_wizard_notif_email="+encodeURIComponent(ne.value));}
+	var tw=document.querySelectorAll(".wpopt-wizard-tweak");
+	for(var ti=0;ti<tw.length;ti++){if(tw[ti].checked){extra.push("wpopt_wizard_tweaks[]="+encodeURIComponent(tw[ti].getAttribute("data-wpopt-tweak")));}}
+	var imp=document.querySelector("input[name=\"wpopt-wizard-import\"]:checked");
+	if(imp&&imp.value){extra.push("wpopt_wizard_import="+encodeURIComponent(imp.value));}
+	var iqv=document.getElementById("wpopt-wizard-img-quality");
+	var iwv=document.getElementById("wpopt-wizard-img-maxw");
+	var ihv=document.getElementById("wpopt-wizard-img-maxh");
+	var irv=document.getElementById("wpopt-wizard-img-resize");
+	var ilv=document.getElementById("wpopt-wizard-img-lossless");
+	var isv=document.getElementById("wpopt-wizard-img-serve");
+	extra.push("wpopt_wizard_img=1");
+	if(iqv&&iqv.value){extra.push("wpopt_wizard_img_quality="+encodeURIComponent(iqv.value));}
+	if(iwv&&iwv.value!==""){extra.push("wpopt_wizard_img_maxw="+encodeURIComponent(iwv.value));}
+	if(ihv&&ihv.value!==""){extra.push("wpopt_wizard_img_maxh="+encodeURIComponent(ihv.value));}
+	if(irv&&irv.checked){extra.push("wpopt_wizard_img_resize=1");}
+	if(ilv&&ilv.checked){extra.push("wpopt_wizard_img_lossless=1");}
+	if(isv&&isv.checked){extra.push("wpopt_wizard_img_serve=1");}
+	if(net){extra.push("wpopt_wizard_consent="+(consent&&consent.checked?"1":"0"));}else{saveConsent(consent?consent.checked:false,extra.length===0);}
+	if(extra.length){e.preventDefault();var u=cta.getAttribute("href");u+=(u.indexOf("?")>-1?"&":"?")+extra.join("&");window.location.href=u;}
+	});}
+	var ov=document.getElementById("wpopt-wizard-overlay");
+	if(ov){document.body.classList.add("wpopt-modal-open");var f0=ov.querySelector("button,a,input,select");if(f0){f0.focus();}}
+	function dismiss(){
+	if(ov){ov.hidden=true;}
+	document.body.classList.remove("wpopt-modal-open");
+	var d=new URLSearchParams();
+	d.set("action",dAction);
+	d.set("nonce",nonce);
+	var ps2=document.getElementById("wpopt-wizard-preset");
+	if(ps2&&ps2.value){d.set("profile",ps2.value);}
+	fetch(ajax,{method:"POST",credentials:"same-origin",
+		headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},
+		body:d.toString()}).catch(function(){});
+	}
+	var db=document.getElementById("wpopt-wizard-dismiss");
+	if(db)db.addEventListener("click",dismiss);
+	var sk=document.getElementById("wpopt-wizard-skip");
+	if(sk)sk.addEventListener("click",function(e){e.preventDefault();dismiss();});
+	var wiz=document.getElementById("wpopt-wizard");
+	var steps=wiz?wiz.querySelectorAll(".wpopt-wizard-step"):[];
+	var dots=wiz?wiz.querySelectorAll(".wpopt-wizard-dot"):[];
+	var back=document.getElementById("wpopt-wizard-back");
+	var next=document.getElementById("wpopt-wizard-next");
+	var cur=1, total=steps.length;
+	function showStep(n){
+	cur=Math.max(1,Math.min(total,n));
+	Array.prototype.forEach.call(steps,function(s){s.classList.toggle("is-active",parseInt(s.getAttribute("data-step"),10)===cur);});
+	Array.prototype.forEach.call(dots,function(d){var dn=parseInt(d.getAttribute("data-step"),10);d.classList.toggle("is-active",dn===cur);d.classList.toggle("is-done",dn<cur);});
+	if(back){back.style.visibility=(cur===1)?"hidden":"visible";}
+	if(next){next.style.display=(cur===total)?"none":"";}
+	if(wiz){wiz.setAttribute("data-step",String(cur));}
+	}
+	if(next){next.addEventListener("click",function(){showStep(cur+1);});}
+	if(back){back.addEventListener("click",function(){showStep(cur-1);});}
+	Array.prototype.forEach.call(dots,function(d){d.addEventListener("click",function(){showStep(parseInt(d.getAttribute("data-step"),10)||1);});});
+	if(total){showStep(1);}
+}());
+',
+			wp_json_encode( $ajax_url_w ),
+			wp_json_encode( $dismiss_nonce ),
+			wp_json_encode( $consent_nonce ),
+			wp_json_encode( $dismiss_action ),
+			$network ? 'true' : 'false'
+		)
+	);
+}
+
+/**
+ * Save what was chosen in the welcome wizard, on the current site.
+ *
+ * Taken out of the «Run analysis now» handler so the network wizard applies exactly the same
+ * choices on each site (switch_to_blog() + this). The caller has already checked the nonce and
+ * the capability.
+ *
+ * @since 0.1.0
+ * @param array $q    The wizard's parameters (wpopt_wizard_*), unslashed.
+ * @param array $opts 'dropins': install the object cache and the db.php drop-in, which belong to
+ *                    the whole installation (the network does it once, not per site);
+ *                    'import': import from another plugin here (the network imports per site
+ *                    with wpoptimizing_network_import_sites()).
+ * @return void
+ */
+function wpoptimizing_wizard_apply_choices( array $q, array $opts = array() ) {
+	$opts = array_merge(
+		array(
+			'dropins' => true,
+			'import'  => true,
+		),
+		$opts
+	);
+	// The first-run wizard can carry a chosen cleanup preset; apply it now (the
+	// async nonce verified above already authorised this request).
+	if ( isset( $q['wpopt_wizard_profile'] ) && class_exists( 'WPOPT_General_Cleanup' ) ) {
+		$wiz_profile = sanitize_key( $q['wpopt_wizard_profile'] );
+		if ( '' !== $wiz_profile ) {
+			( new WPOPT_General_Cleanup( wpoptimizing_cap() ) )->apply_profile( $wiz_profile );
+			// Self-hosted Google Fonts travels with the profile; run the one-time
+			// discovery + download here so the wizard sets it up end-to-end.
+			$wiz_perf = WPOPT_General_Cleanup::profile_performance_map();
+			if ( ! empty( $wiz_perf[ $wiz_profile ]['google_fonts'] ) && function_exists( 'wpoptimizing_gfonts_queue_prime' ) ) {
+				wpoptimizing_gfonts_queue_prime();
+			}
+		}
+	}
+	// Independent advanced tweaks picked in the wizard (those not part of any
+	// profile). Merge them on top of whatever the profile enabled; restricted to
+	// the unprofiled set, so this param can never toggle anything else.
+	if ( isset( $q['wpopt_wizard_tweaks'] ) && is_array( $q['wpopt_wizard_tweaks'] )
+		&& class_exists( 'WPOPT_General_Cleanup' ) && function_exists( 'wpoptimizing_core_tweaks_sanitize' ) ) {
+		$wiz_allowed = WPOPT_General_Cleanup::tweaks_not_in_any_profile();
+		$wiz_picked  = array_intersect( array_map( 'sanitize_key', $q['wpopt_wizard_tweaks'] ), $wiz_allowed );
+		if ( ! empty( $wiz_picked ) ) {
+			update_option(
+				'wpoptimizing_core_tweaks',
+				wpoptimizing_core_tweaks_sanitize( array_merge( wpoptimizing_core_tweaks_enabled_ids(), $wiz_picked ) ),
+				true
+			);
+		}
+	}
+	// The wizard offers the object cache and query deduplication, both on by
+	// default; install whichever the user kept checked.
+	$wiz_cache = isset( $q['wpopt_wizard_cache'] ) && '1' === sanitize_text_field( $q['wpopt_wizard_cache'] );
+	$wiz_dedup = isset( $q['wpopt_wizard_dedup'] ) && '1' === sanitize_text_field( $q['wpopt_wizard_dedup'] );
+	if ( $opts['dropins'] && ( $wiz_cache || $wiz_dedup ) ) {
+		if ( ! class_exists( 'WPOPT_Admin_UI' ) && function_exists( 'wpoptimizing_load_engine' ) ) {
+			wpoptimizing_load_engine();
+		}
+		if ( class_exists( 'WPOPT_Admin_UI' ) ) {
+			$wiz_ui = new WPOPT_Admin_UI();
+			if ( $wiz_cache ) {
+				$wiz_ui->wizard_install_object_cache();
+			}
+			if ( $wiz_dedup ) {
+				$wiz_ui->wizard_install_db_dropin();
+			}
+		}
+	}
+	// Image-optimization settings chosen in the wizard's Images step.
+	if ( isset( $q['wpopt_wizard_img'] ) ) {
+		$wiz_iq = isset( $q['wpopt_wizard_img_quality'] ) ? absint( $q['wpopt_wizard_img_quality'] ) : 82;
+		$wiz_iw = isset( $q['wpopt_wizard_img_maxw'] ) ? absint( $q['wpopt_wizard_img_maxw'] ) : 2560;
+		$wiz_ih = isset( $q['wpopt_wizard_img_maxh'] ) ? absint( $q['wpopt_wizard_img_maxh'] ) : 2560;
+		// Merged over what is saved: the wizard only asks about some settings, and writing just
+		// those dropped the rest (on-upload conversion, per-format quality, exclusions).
+		$wiz_prev = get_option( 'wpoptimizing_image_settings', array() );
+		update_option(
+			'wpoptimizing_image_settings',
+			array_merge(
+				is_array( $wiz_prev ) ? $wiz_prev : array(),
+				array(
+					'quality'        => max( 40, min( 100, $wiz_iq ) ),
+					'max_width'      => max( 0, min( 20000, $wiz_iw ) ),
+					'max_height'     => max( 0, min( 20000, $wiz_ih ) ),
+					'lossless'       => isset( $q['wpopt_wizard_img_lossless'] ) ? 1 : 0,
+					'strip_meta'     => 1,
+					'resize_uploads' => isset( $q['wpopt_wizard_img_resize'] ) ? 1 : 0,
+					'serve_nextgen'  => isset( $q['wpopt_wizard_img_serve'] ) ? 1 : 0,
+				)
+			),
+			true
+		);
+	}
+
+
+	// Heartbeat activity (default|slow|off) — safe partial update of cache settings.
+	if ( isset( $q['wpopt_wizard_heartbeat'] ) ) {
+		$wiz_hb_val = sanitize_key( $q['wpopt_wizard_heartbeat'] );
+		if ( in_array( $wiz_hb_val, array( 'default', 'slow', 'off' ), true ) ) {
+			$wiz_cs = (array) get_option( 'wpoptimizing_cache_settings', array() );
+			$wiz_cs = function_exists( 'wpoptimizing_heartbeat_with_preset' ) ? wpoptimizing_heartbeat_with_preset( $wiz_cs, $wiz_hb_val ) : array_merge( $wiz_cs, array( 'heartbeat' => $wiz_hb_val ) );
+			update_option( 'wpoptimizing_cache_settings', $wiz_cs, false );
+		}
+	}
+
+
+	// Periodic maintenance report: frequency + destination email.
+	if ( isset( $q['wpopt_wizard_report_freq'] ) && function_exists( 'wpoptimizing_report_frequencies' ) ) {
+		$wiz_rf = sanitize_key( $q['wpopt_wizard_report_freq'] );
+		if ( isset( wpoptimizing_report_frequencies()[ $wiz_rf ] ) ) {
+			update_option( WPOPT_REPORT_FREQ_OPTION, $wiz_rf, false );
+		}
+	}
+	if ( isset( $q['wpopt_wizard_notif_email'] ) ) {
+		$wiz_emails_raw = sanitize_text_field( $q['wpopt_wizard_notif_email'] );
+		$wiz_emails     = array();
+		foreach ( preg_split( '/[\s,;]+/', $wiz_emails_raw ) as $wiz_em ) {
+			$wiz_em = sanitize_email( (string) $wiz_em );
+			if ( '' !== $wiz_em && is_email( $wiz_em ) ) {
+				$wiz_emails[] = $wiz_em;
+			}
+		}
+		update_option( 'wpoptimizing_notification_email', implode( ', ', $wiz_emails ), false );
+	}
+
+	// Import from another plugin (and, if asked, deactivate it): last, so what is imported
+	// wins over the defaults of the wizard's other steps (see WPOPT_Admin_UI::wizard_import_from()).
+	if ( $opts['import'] && isset( $q['wpopt_wizard_import'] ) && function_exists( 'wpoptimizing_importer_sources' ) ) {
+		$wiz_import_id = sanitize_key( $q['wpopt_wizard_import'] );
+		if ( '' !== $wiz_import_id && isset( wpoptimizing_importer_sources()[ $wiz_import_id ] ) ) {
+			if ( ! class_exists( 'WPOPT_Admin_UI' ) && function_exists( 'wpoptimizing_load_engine' ) ) {
+				wpoptimizing_load_engine();
+			}
+			if ( class_exists( 'WPOPT_Admin_UI' ) ) {
+				$wiz_imported = ( new WPOPT_Admin_UI() )->wizard_import_from( $wiz_import_id );
+				if ( '' !== $wiz_imported['msg'] ) {
+					set_transient(
+						'wpoptimizing_flash',
+						array(
+							'code' => 'wpoptimizing_wizard_import',
+							'msg'  => $wiz_imported['msg'],
+							'type' => $wiz_imported['type'],
+						),
+						120
+					);
+				}
+			}
+		}
+	}
 }

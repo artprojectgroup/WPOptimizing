@@ -890,6 +890,7 @@ trait WPOptimizing_Cache_Trait {
 	}
 
 
+
 	/**
 	 * Enable the page cache (install advanced-cache.php + WP_CACHE), refusing to run
 	 * alongside a third-party page cache. The basic page cache is in both editions (24/11/2026).
@@ -1497,13 +1498,15 @@ trait WPOptimizing_Cache_Trait {
 			echo '<p class="description wpopt-prose">' . esc_html( $pc_note ) . '</p>';
 		}
 		if ( 'page' === $csec && ! $pc_unsupported ) {
-			$pc     = function_exists( 'wpoptimizing_page_cache_status' ) ? wpoptimizing_page_cache_status() : array();
-			$co     = isset( $pc['coexistence'] ) ? $pc['coexistence'] : array(
+			$pc = function_exists( 'wpoptimizing_page_cache_status' ) ? wpoptimizing_page_cache_status() : array();
+			$co = isset( $pc['coexistence'] ) ? $pc['coexistence'] : array(
 				'conflict'       => false,
 				'caches'         => array(),
 				'foreign_dropin' => false,
 			);
-			$active = ! empty( $pc['installed'] ) && ! empty( $pc['ours'] );
+			// Ours installed is not on for this site: on a network the file serves every site, and
+			// each one switches its own (it said «Active» on a site whose cache was off).
+			$active = ! empty( $pc['installed'] ) && ! empty( $pc['ours'] ) && wpoptimizing_page_cache_is_active();
 
 			$this->render_section_header(
 				__( 'Page cache', 'wpoptimizing' ),

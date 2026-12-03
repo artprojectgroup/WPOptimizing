@@ -302,23 +302,69 @@ class WPOPT_Code_Scanner {
 	 * @return void
 	 */
 	public function run() {
+		$this->run_slice( '', 0 );
+	}
+
+	/**
+	 * Scan the projects in name order after a given one, until a time limit.
+	 *
+	 * A folder of hundreds of plugins took longer than a request, died part way and started again
+	 * from the first plugin next time, for ever. This lets the scan stage stop between projects
+	 * and go on from there in the next request (wpoptimizing_scan_code_stage()).
+	 *
+	 * @param string $after Last project scanned ('' = from the start).
+	 * @param float  $until Stop after the project that passes this microtime (0 = to the end).
+	 * @return string The last project scanned when it stopped early; '' when it got to the end.
+	 */
+	public function run_slice( $after, $until ) {
 		$this->maybe_init_csv( WPOPT_CSV_DB, array( 'type', 'origin', 'project_slug', 'status', 'extracted_value' ) );
 		$this->maybe_init_csv( WPOPT_CSV_FS_CODE, array( 'type', 'origin', 'project_slug', 'status', 'relative_file' ) );
 
-		$dirs = glob( $this->base_path . '/*', GLOB_ONLYDIR );
-		foreach ( (array) $dirs as $dir ) {
-			$this->scan_item( $dir );
+		$items = $this->slice_items();
+		$after = (string) $after;
+		$last  = count( $items ) - 1;
+		foreach ( array_keys( $items ) as $i ) {
+			list( $id, $dir, $files, $slug ) = $items[ $i ];
+			if ( '' !== $after && strcmp( $id, $after ) <= 0 ) {
+				continue; // Scanned in an earlier request.
+			}
+			if ( null === $files ) {
+				$this->scan_item( $dir );
+			} else {
+				$this->scan_item( $dir, $files, $slug );
+			}
+			if ( $until > 0 && $i < $last && microtime( true ) >= $until ) {
+				return $id;
+			}
 		}
+		return '';
+	}
 
-		// Most must-use plugins are a single file in mu-plugins/, which the folder walk above
-		// never sees. Each one is its own owner, named like get_mu_plugins() names it.
+	/**
+	 * The projects of this folder in a fixed order: each folder, and on mu-plugins each loose
+	 * file, which is its own owner, named like get_mu_plugins() names it.
+	 *
+	 * @return array<int,array{0:string,1:string,2:string[]|null,3:string|null}> Id, folder, files, slug.
+	 */
+	protected function slice_items() {
+		$items = array();
+		foreach ( (array) glob( $this->base_path . '/*', GLOB_ONLYDIR ) as $dir ) {
+			$items[] = array( 'd:' . basename( (string) $dir ), (string) $dir, null, null );
+		}
 		if ( $this->is_mu_base() ) {
 			foreach ( (array) glob( $this->base_path . '/*.php' ) as $file ) {
 				if ( 'index.php' !== basename( (string) $file ) ) {
-					$this->scan_item( dirname( (string) $file ), array( (string) $file ), strtolower( basename( (string) $file, '.php' ) ) );
+					$items[] = array( 'f:' . basename( (string) $file ), dirname( (string) $file ), array( (string) $file ), strtolower( basename( (string) $file, '.php' ) ) );
 				}
 			}
 		}
+		usort(
+			$items,
+			static function ( $a, $b ) {
+				return strcmp( $a[0], $b[0] );
+			}
+		);
+		return $items;
 	}
 
 	/**

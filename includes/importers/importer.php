@@ -39,6 +39,12 @@ require_once dirname( __DIR__ ) . '/content-purge.php';
 const WPOPTIMIZING_IMPORTER_UNDO_OPTION = 'wpoptimizing_importer_undo';
 
 /**
+ * Option holding the second half of a migration (wpoptimizing_importer_finish()): what the
+ * deactivated plugin left behind, and whether to switch our page cache on in its place.
+ */
+const WPOPTIMIZING_IMPORTER_FINISH_OPTION = 'wpoptimizing_importer_finish';
+
+/**
  * The sources, in the order they are offered, each with the folder names its plugin is
  * installed under (to offer deactivating it after importing).
  *
@@ -90,6 +96,10 @@ function wpoptimizing_importer_sources() {
 			'label' => 'Powered Cache',
 			'slugs' => array( 'powered-cache' ),
 		),
+		'xspeed'           => array(
+			'label' => 'xSpeed',
+			'slugs' => array( 'xspeed' ),
+		),
 		'hummingbird'      => array(
 			'label' => 'Hummingbird',
 			'slugs' => array( 'hummingbird-performance', 'wp-hummingbird' ),
@@ -97,6 +107,38 @@ function wpoptimizing_importer_sources() {
 		'autoptimize'      => array(
 			'label' => 'Autoptimize',
 			'slugs' => array( 'autoptimize' ),
+		),
+		'cache-enabler'    => array(
+			'label' => 'Cache Enabler',
+			'slugs' => array( 'cache-enabler' ),
+		),
+		'comet-cache'      => array(
+			'label' => 'Comet Cache',
+			'slugs' => array( 'comet-cache', 'comet-cache-pro' ),
+		),
+		'swift'            => array(
+			'label' => 'Swift Performance',
+			'slugs' => array( 'swift-performance-lite', 'swift-performance' ),
+		),
+		'speedycache'      => array(
+			'label' => 'SpeedyCache',
+			'slugs' => array( 'speedycache', 'speedycache-pro' ),
+		),
+		'jetpack-boost'    => array(
+			'label' => 'Jetpack Boost',
+			'slugs' => array( 'jetpack-boost' ),
+		),
+		'super-page-cache' => array(
+			'label' => 'Super Page Cache',
+			'slugs' => array( 'wp-cloudflare-page-cache' ),
+		),
+		'asset-cleanup'    => array(
+			'label' => 'Asset CleanUp',
+			'slugs' => array( 'wp-asset-clean-up', 'wp-asset-clean-up-pro' ),
+		),
+		'redis-cache'      => array(
+			'label' => 'Redis Object Cache',
+			'slugs' => array( 'redis-cache' ),
 		),
 	);
 	$out     = array();
@@ -274,6 +316,20 @@ function wpoptimizing_importer_value_text( $v, $target = '' ) {
 		/* translators: %d: number of seconds. */
 		return sprintf( _n( '%d second', '%d seconds', (int) $v, 'wpoptimizing' ), (int) $v );
 	}
+	if ( 'wpoptimizing_assets_rules.' === $target && is_array( $v ) ) {
+		$kinds = array(
+			'style'  => 'CSS',
+			'script' => 'JS',
+		);
+		$names = array();
+		foreach ( $v as $rule ) {
+			if ( is_array( $rule ) && isset( $rule['handle'] ) ) {
+				$names[] = (string) $rule['handle'] . ' (' . ( $kinds[ (string) ( $rule['kind'] ?? '' ) ] ?? 'JS' ) . ')';
+			}
+		}
+		/* translators: 1: number of rules, 2: some of them. */
+		return sprintf( _n( '%1$d rule: %2$s', '%1$d rules: %2$s', count( $names ), 'wpoptimizing' ), count( $names ), implode( ', ', array_slice( $names, 0, 6 ) ) . ( count( $names ) > 6 ? ' …' : '' ) );
+	}
 	if ( is_bool( $v ) || 0 === $v || 1 === $v ) {
 		return $v ? __( 'On', 'wpoptimizing' ) : __( 'Off', 'wpoptimizing' );
 	}
@@ -308,86 +364,90 @@ function wpoptimizing_importer_target_labels() {
 		return $section . ' › ' . $label;
 	};
 	return array(
-		'wpoptimizing_asset_optimize.minify_css'                       => __( 'Minify CSS', 'wpoptimizing' ),
-		'wpoptimizing_asset_optimize.minify_js'                        => __( 'Minify JavaScript', 'wpoptimizing' ),
-		'wpoptimizing_asset_optimize.exclude'                          => __( 'Exclude these handles or URL fragments (one per line)', 'wpoptimizing' ),
-		'wpoptimizing_asset_optimize.defer_js'                         => __( 'Defer JavaScript (load local scripts after the page renders; jQuery stays eager)', 'wpoptimizing' ),
-		'wpoptimizing_asset_optimize.defer_exclude'                    => __( 'Do not defer these handles or URL fragments (one per line)', 'wpoptimizing' ),
-		'wpoptimizing_asset_optimize.async_css'                        => __( 'Load CSS asynchronously (non-blocking render; only on pages that have critical CSS, so they never paint unstyled)', 'wpoptimizing' ),
-		'wpoptimizing_asset_optimize.critical_css'                     => __( 'Critical CSS (inlined in the head, before the async stylesheets, to remove the flash)', 'wpoptimizing' ),
-		'wpoptimizing_cache_settings.backend'                          => __( 'Backend', 'wpoptimizing' ),
-		'wpoptimizing_cache_settings.redis_host'                       => $in( __( 'Redis host / port', 'wpoptimizing' ), __( 'Host', 'wpoptimizing' ) ),
-		'wpoptimizing_cache_settings.redis_port'                       => $in( __( 'Redis host / port', 'wpoptimizing' ), __( 'Port', 'wpoptimizing' ) ),
-		'wpoptimizing_cache_settings.redis_database'                   => __( 'Redis database', 'wpoptimizing' ),
-		'wpoptimizing_cache_settings.memcached_host'                   => $in( __( 'Memcached host / port', 'wpoptimizing' ), __( 'Host', 'wpoptimizing' ) ),
-		'wpoptimizing_cache_settings.memcached_port'                   => $in( __( 'Memcached host / port', 'wpoptimizing' ), __( 'Port', 'wpoptimizing' ) ),
-		'wpoptimizing_cache_settings.heartbeat_admin'                  => $in( __( 'Heartbeat by area', 'wpoptimizing' ), __( 'Admin screens', 'wpoptimizing' ) ),
-		'wpoptimizing_cache_settings.heartbeat_editor'                 => $in( __( 'Heartbeat by area', 'wpoptimizing' ), __( 'Editor (posts, pages and Site Editor)', 'wpoptimizing' ) ),
-		'wpoptimizing_cache_settings.heartbeat_front'                  => $in( __( 'Heartbeat by area', 'wpoptimizing' ), __( 'Front end (logged-in users)', 'wpoptimizing' ) ),
-		'wpoptimizing_cdn.enabled'                                     => __( 'Serve static files (images, CSS, JS) from a CDN', 'wpoptimizing' ),
-		'wpoptimizing_cdn.host'                                        => $in( __( 'CDN rewriting', 'wpoptimizing' ), __( 'Host', 'wpoptimizing' ) ),
-		'wpoptimizing_cdn.dirs'                                        => __( 'CDN rewriting', 'wpoptimizing' ),
-		'wpoptimizing_core_tweaks.emojis'                              => __( 'Disable emojis', 'wpoptimizing' ),
-		'wpoptimizing_core_tweaks.generator'                           => __( 'Remove WordPress version meta', 'wpoptimizing' ),
-		'wpoptimizing_core_tweaks.rsd_link'                            => __( 'Remove RSD link', 'wpoptimizing' ),
-		'wpoptimizing_core_tweaks.shortlink'                           => __( 'Remove shortlink tag', 'wpoptimizing' ),
-		'wpoptimizing_core_tweaks.self_pingbacks'                      => __( 'Disable self-pingbacks', 'wpoptimizing' ),
-		'wpoptimizing_core_tweaks.jquery_migrate'                      => __( 'Remove jQuery Migrate', 'wpoptimizing' ),
-		'wpoptimizing_core_tweaks.dashicons_frontend'                  => __( 'Remove Dashicons on the front end', 'wpoptimizing' ),
-		'wpoptimizing_core_tweaks.embeds'                              => __( 'Disable oEmbed extras', 'wpoptimizing' ),
-		'wpoptimizing_core_tweaks.rest_head_links'                     => __( 'Remove REST API head links', 'wpoptimizing' ),
-		'wpoptimizing_core_tweaks.cart_fragments'                      => __( 'Load WooCommerce cart fragments only with a cart', 'wpoptimizing' ),
-		'wpoptimizing_delay_js.enabled'                                => __( 'Delay JavaScript', 'wpoptimizing' ),
-		'wpoptimizing_delay_js.test_mode'                              => __( 'Test mode: apply only for logged-in administrators', 'wpoptimizing' ),
-		'wpoptimizing_delay_js.profile'                                => __( 'What to delay', 'wpoptimizing' ),
-		'wpoptimizing_delay_js.timeout'                                => __( 'Run anyway after', 'wpoptimizing' ),
-		'wpoptimizing_delay_js.exclude'                                => __( 'Never delay these (one handle or URL fragment per line)', 'wpoptimizing' ),
-		'wpoptimizing_delay_js.include'                                => __( 'Also delay these (one handle or URL fragment per line)', 'wpoptimizing' ),
-		'wpoptimizing_frontend_perf.speculation'                       => __( 'Speculative loading', 'wpoptimizing' ),
-		'wpoptimizing_frontend_perf.image_opt'                         => __( 'Image loading', 'wpoptimizing' ),
-		'wpoptimizing_frontend_perf.image_eager'                       => __( 'Images never lazy-loaded at the top of the page', 'wpoptimizing' ),
-		'wpoptimizing_frontend_perf.lazy_exclude'                      => __( 'Never lazy-load images whose class or file name contains (one per line)', 'wpoptimizing' ),
-		'wpoptimizing_frontend_perf.resource_hints'                    => __( 'Resource hints', 'wpoptimizing' ),
-		'wpoptimizing_frontend_perf.preload'                           => __( 'Preload key resources', 'wpoptimizing' ),
-		'wpoptimizing_frontend_perf.preload_urls'                      => __( 'Also preload these URLs (one per line): above-the-fold fonts or a hero image', 'wpoptimizing' ),
-		'wpoptimizing_frontend_perf.lazy_embeds'                       => __( 'Lazy embeds', 'wpoptimizing' ),
-		'wpoptimizing_frontend_perf.google_fonts'                      => __( 'Google Fonts', 'wpoptimizing' ),
-		'wpoptimizing_general_cleanup_schedule.'                       => __( 'Automatic maintenance', 'wpoptimizing' ),
-		'wpoptimizing_general_cleanup_settings.keep_revisions'         => __( 'Revisions to keep per post', 'wpoptimizing' ),
+		'wpoptimizing_asset_optimize.minify_css'        => __( 'Minify CSS', 'wpoptimizing' ),
+		'wpoptimizing_asset_optimize.minify_js'         => __( 'Minify JavaScript', 'wpoptimizing' ),
+		'wpoptimizing_asset_optimize.exclude'           => __( 'Exclude these handles or URL fragments (one per line)', 'wpoptimizing' ),
+		'wpoptimizing_asset_optimize.defer_js'          => __( 'Defer JavaScript (load local scripts after the page renders; jQuery stays eager)', 'wpoptimizing' ),
+		'wpoptimizing_asset_optimize.defer_exclude'     => __( 'Do not defer these handles or URL fragments (one per line)', 'wpoptimizing' ),
+		'wpoptimizing_asset_optimize.async_css'         => __( 'Load CSS asynchronously (non-blocking render; only on pages that have critical CSS, so they never paint unstyled)', 'wpoptimizing' ),
+		'wpoptimizing_asset_optimize.critical_css'      => __( 'Critical CSS (inlined in the head, before the async stylesheets, to remove the flash)', 'wpoptimizing' ),
+		'wpoptimizing_assets_unload_enabled.'           => __( 'Stop loading the ticked assets on the front-end (applies site-wide)', 'wpoptimizing' ),
+		'wpoptimizing_assets_rules.'                    => __( 'Manual unloading', 'wpoptimizing' ),
+		'wpoptimizing_assets_test_mode.'                => $in( __( 'Manual unloading', 'wpoptimizing' ), __( 'Test mode', 'wpoptimizing' ) ),
+		'wpoptimizing_cache_settings.backend'           => __( 'Backend', 'wpoptimizing' ),
+		'wpoptimizing_cache_settings.redis_host'        => $in( __( 'Redis host / port', 'wpoptimizing' ), __( 'Host', 'wpoptimizing' ) ),
+		'wpoptimizing_cache_settings.redis_port'        => $in( __( 'Redis host / port', 'wpoptimizing' ), __( 'Port', 'wpoptimizing' ) ),
+		'wpoptimizing_cache_settings.redis_database'    => __( 'Redis database', 'wpoptimizing' ),
+		'wpoptimizing_cache_settings.memcached_host'    => $in( __( 'Memcached host / port', 'wpoptimizing' ), __( 'Host', 'wpoptimizing' ) ),
+		'wpoptimizing_cache_settings.memcached_port'    => $in( __( 'Memcached host / port', 'wpoptimizing' ), __( 'Port', 'wpoptimizing' ) ),
+		'wpoptimizing_cache_settings.heartbeat_admin'   => $in( __( 'Heartbeat by area', 'wpoptimizing' ), __( 'Admin screens', 'wpoptimizing' ) ),
+		'wpoptimizing_cache_settings.heartbeat_editor'  => $in( __( 'Heartbeat by area', 'wpoptimizing' ), __( 'Editor (posts, pages and Site Editor)', 'wpoptimizing' ) ),
+		'wpoptimizing_cache_settings.heartbeat_front'   => $in( __( 'Heartbeat by area', 'wpoptimizing' ), __( 'Front end (logged-in users)', 'wpoptimizing' ) ),
+		'wpoptimizing_cdn.enabled'                      => __( 'Serve static files (images, CSS, JS) from a CDN', 'wpoptimizing' ),
+		'wpoptimizing_cdn.host'                         => $in( __( 'CDN rewriting', 'wpoptimizing' ), __( 'Host', 'wpoptimizing' ) ),
+		'wpoptimizing_cdn.dirs'                         => __( 'CDN rewriting', 'wpoptimizing' ),
+		'wpoptimizing_core_tweaks.emojis'               => __( 'Disable emojis', 'wpoptimizing' ),
+		'wpoptimizing_core_tweaks.generator'            => __( 'Remove WordPress version meta', 'wpoptimizing' ),
+		'wpoptimizing_core_tweaks.rsd_link'             => __( 'Remove RSD link', 'wpoptimizing' ),
+		'wpoptimizing_core_tweaks.wlwmanifest'          => __( 'Remove WLW manifest link', 'wpoptimizing' ),
+		'wpoptimizing_core_tweaks.shortlink'            => __( 'Remove shortlink tag', 'wpoptimizing' ),
+		'wpoptimizing_core_tweaks.self_pingbacks'       => __( 'Disable self-pingbacks', 'wpoptimizing' ),
+		'wpoptimizing_core_tweaks.jquery_migrate'       => __( 'Remove jQuery Migrate', 'wpoptimizing' ),
+		'wpoptimizing_core_tweaks.dashicons_frontend'   => __( 'Remove Dashicons on the front end', 'wpoptimizing' ),
+		'wpoptimizing_core_tweaks.embeds'               => __( 'Disable oEmbed extras', 'wpoptimizing' ),
+		'wpoptimizing_core_tweaks.rest_head_links'      => __( 'Remove REST API head links', 'wpoptimizing' ),
+		'wpoptimizing_core_tweaks.cart_fragments'       => __( 'Load WooCommerce cart fragments only with a cart', 'wpoptimizing' ),
+		'wpoptimizing_delay_js.enabled'                 => __( 'Delay JavaScript', 'wpoptimizing' ),
+		'wpoptimizing_delay_js.test_mode'               => __( 'Test mode: apply only for logged-in administrators', 'wpoptimizing' ),
+		'wpoptimizing_delay_js.profile'                 => __( 'What to delay', 'wpoptimizing' ),
+		'wpoptimizing_delay_js.timeout'                 => __( 'Run anyway after', 'wpoptimizing' ),
+		'wpoptimizing_delay_js.exclude'                 => __( 'Never delay these (one handle or URL fragment per line)', 'wpoptimizing' ),
+		'wpoptimizing_delay_js.include'                 => __( 'Also delay these (one handle or URL fragment per line)', 'wpoptimizing' ),
+		'wpoptimizing_frontend_perf.speculation'        => __( 'Speculative loading', 'wpoptimizing' ),
+		'wpoptimizing_frontend_perf.image_opt'          => __( 'Image loading', 'wpoptimizing' ),
+		'wpoptimizing_frontend_perf.image_eager'        => __( 'Images never lazy-loaded at the top of the page', 'wpoptimizing' ),
+		'wpoptimizing_frontend_perf.lazy_exclude'       => __( 'Never lazy-load images whose class or file name contains (one per line)', 'wpoptimizing' ),
+		'wpoptimizing_frontend_perf.resource_hints'     => __( 'Resource hints', 'wpoptimizing' ),
+		'wpoptimizing_frontend_perf.preload'            => __( 'Preload key resources', 'wpoptimizing' ),
+		'wpoptimizing_frontend_perf.preload_urls'       => __( 'Also preload these URLs (one per line): above-the-fold fonts or a hero image', 'wpoptimizing' ),
+		'wpoptimizing_frontend_perf.lazy_embeds'        => __( 'Lazy embeds', 'wpoptimizing' ),
+		'wpoptimizing_frontend_perf.google_fonts'       => __( 'Google Fonts', 'wpoptimizing' ),
+		'wpoptimizing_general_cleanup_schedule.'        => __( 'Automatic maintenance', 'wpoptimizing' ),
+		'wpoptimizing_general_cleanup_settings.keep_revisions' => __( 'Revisions to keep per post', 'wpoptimizing' ),
 		'wpoptimizing_general_cleanup_settings.revisions_max_age_days' => __( 'Delete revisions older than (days)', 'wpoptimizing' ),
-		'wpoptimizing_general_cleanup_settings.delete_auto_drafts'     => __( 'Delete auto-drafts', 'wpoptimizing' ),
-		'wpoptimizing_general_cleanup_settings.delete_trashed_posts'   => __( 'Delete trashed posts', 'wpoptimizing' ),
-		'wpoptimizing_general_cleanup_settings.delete_spam_comments'   => __( 'Delete spam comments', 'wpoptimizing' ),
+		'wpoptimizing_general_cleanup_settings.delete_auto_drafts' => __( 'Delete auto-drafts', 'wpoptimizing' ),
+		'wpoptimizing_general_cleanup_settings.delete_trashed_posts' => __( 'Delete trashed posts', 'wpoptimizing' ),
+		'wpoptimizing_general_cleanup_settings.delete_spam_comments' => __( 'Delete spam comments', 'wpoptimizing' ),
 		'wpoptimizing_general_cleanup_settings.delete_trashed_comments' => __( 'Delete trashed comments', 'wpoptimizing' ),
 		'wpoptimizing_general_cleanup_settings.delete_unapproved_comments' => __( 'Delete unapproved comments (includes those awaiting moderation, not just spam)', 'wpoptimizing' ),
-		'wpoptimizing_general_cleanup_settings.delete_pingbacks'       => __( 'Delete pingbacks', 'wpoptimizing' ),
-		'wpoptimizing_general_cleanup_settings.delete_trackbacks'      => __( 'Delete trackbacks', 'wpoptimizing' ),
+		'wpoptimizing_general_cleanup_settings.delete_pingbacks' => __( 'Delete pingbacks', 'wpoptimizing' ),
+		'wpoptimizing_general_cleanup_settings.delete_trackbacks' => __( 'Delete trackbacks', 'wpoptimizing' ),
 		'wpoptimizing_general_cleanup_settings.delete_expired_transients' => __( 'Delete expired transients', 'wpoptimizing' ),
-		'wpoptimizing_general_cleanup_settings.delete_all_transients'  => __( 'Delete all transients, including those that have not expired yet', 'wpoptimizing' ),
-		'wpoptimizing_general_cleanup_settings.delete_oembed_cache'    => __( 'Delete oEmbed cache', 'wpoptimizing' ),
-		'wpoptimizing_general_cleanup_settings.delete_unused_tags'     => __( 'Delete unused tags', 'wpoptimizing' ),
+		'wpoptimizing_general_cleanup_settings.delete_all_transients' => __( 'Delete all transients, including those that have not expired yet', 'wpoptimizing' ),
+		'wpoptimizing_general_cleanup_settings.delete_oembed_cache' => __( 'Delete oEmbed cache', 'wpoptimizing' ),
+		'wpoptimizing_general_cleanup_settings.delete_unused_tags' => __( 'Delete unused tags', 'wpoptimizing' ),
 		'wpoptimizing_general_cleanup_settings.delete_orphan_elements' => __( 'Delete orphan elements', 'wpoptimizing' ),
-		'wpoptimizing_general_cleanup_settings.delete_duplicate_meta'  => __( 'Delete duplicate metadata (keeps the oldest copy)', 'wpoptimizing' ),
+		'wpoptimizing_general_cleanup_settings.delete_duplicate_meta' => __( 'Delete duplicate metadata (keeps the oldest copy)', 'wpoptimizing' ),
 		'wpoptimizing_general_cleanup_settings.delete_action_scheduler' => __( 'Delete finished Action Scheduler logs (completed/failed/cancelled, 30+ days)', 'wpoptimizing' ),
-		'wpoptimizing_general_cleanup_settings.delete_wc_sessions'     => __( 'WooCommerce: delete expired customer sessions', 'wpoptimizing' ),
+		'wpoptimizing_general_cleanup_settings.delete_wc_sessions' => __( 'WooCommerce: delete expired customer sessions', 'wpoptimizing' ),
 		'wpoptimizing_general_cleanup_settings.delete_wc_orphan_variations' => __( 'WooCommerce: delete orphaned product variations (their product no longer exists)', 'wpoptimizing' ),
-		'wpoptimizing_general_cleanup_settings.optimize_tables'        => __( 'Optimize database tables', 'wpoptimizing' ),
-		'wpoptimizing_gc_task_schedules.revisions'                     => $in( __( 'Per-task frequency (advanced)', 'wpoptimizing' ), __( 'Post revisions', 'wpoptimizing' ) ),
-		'wpoptimizing_image_settings.max_width'                        => __( 'Max dimensions (px)', 'wpoptimizing' ),
-		'wpoptimizing_image_settings.resize_uploads'                   => __( 'Scale down oversized uploads to the max dimensions — the full-size original is preserved', 'wpoptimizing' ),
-		'wpoptimizing_image_settings.serve_nextgen'                    => __( 'Serve WebP/AVIF on the front-end (as <picture> sources, falling back to the original)', 'wpoptimizing' ),
-		'wpoptimizing_image_settings.nextgen_on_upload'                => __( 'Generate a WebP copy on upload — new images get their copy immediately, without waiting for the bulk pass. AVIF stays a bulk action (too slow per upload).', 'wpoptimizing' ),
-		'wpoptimizing_page_cache.ttl'                                  => __( 'Rebuild cached pages after', 'wpoptimizing' ),
-		'wpoptimizing_page_cache.gzip'                                 => __( 'Store compressed copies (gzip)', 'wpoptimizing' ),
-		'wpoptimizing_page_cache.purge_always'                         => __( 'Purge also these URLs every time any page is purged', 'wpoptimizing' ),
-		'wpoptimizing_page_cache.preload'                              => __( 'Rebuild pages automatically after they are cleared', 'wpoptimizing' ),
-		'wpoptimizing_page_cache.reject_uri'                           => __( 'Never cache these URL paths', 'wpoptimizing' ),
-		'wpoptimizing_page_cache.reject_cookies'                       => __( 'Never cache when these cookies are present', 'wpoptimizing' ),
-		'wpoptimizing_page_cache.query_whitelist'                      => __( 'Still cache with these query parameters', 'wpoptimizing' ),
-		'wpoptimizing_page_cache.ignored_query'                        => __( 'Also ignore these tracking parameters (the page is cached as if they were not there)', 'wpoptimizing' ),
-		'wpoptimizing_page_cache.reject_ua'                            => __( 'Never cache for these browsers or bots', 'wpoptimizing' ),
-		'wpoptimizing_page_cache.mobile_separate'                      => __( 'Separate cache for mobile devices', 'wpoptimizing' ),
-		'wpoptimizing_page_cache.minify_html'                          => __( 'Minify the HTML of cached pages', 'wpoptimizing' ),
+		'wpoptimizing_general_cleanup_settings.optimize_tables' => __( 'Optimize database tables', 'wpoptimizing' ),
+		'wpoptimizing_gc_task_schedules.revisions'      => $in( __( 'Per-task frequency (advanced)', 'wpoptimizing' ), __( 'Post revisions', 'wpoptimizing' ) ),
+		'wpoptimizing_image_settings.max_width'         => __( 'Max dimensions (px)', 'wpoptimizing' ),
+		'wpoptimizing_image_settings.resize_uploads'    => __( 'Scale down oversized uploads to the max dimensions — the full-size original is preserved', 'wpoptimizing' ),
+		'wpoptimizing_image_settings.serve_nextgen'     => __( 'Serve WebP/AVIF on the front-end (as <picture> sources, falling back to the original)', 'wpoptimizing' ),
+		'wpoptimizing_image_settings.nextgen_on_upload' => __( 'Generate a WebP copy on upload — new images get their copy immediately, without waiting for the bulk pass. AVIF stays a bulk action (too slow per upload).', 'wpoptimizing' ),
+		'wpoptimizing_page_cache.ttl'                   => __( 'Rebuild cached pages after', 'wpoptimizing' ),
+		'wpoptimizing_page_cache.gzip'                  => __( 'Store compressed copies (gzip)', 'wpoptimizing' ),
+		'wpoptimizing_page_cache.purge_always'          => __( 'Purge also these URLs every time any page is purged', 'wpoptimizing' ),
+		'wpoptimizing_page_cache.preload'               => __( 'Rebuild pages automatically after they are cleared', 'wpoptimizing' ),
+		'wpoptimizing_page_cache.reject_uri'            => __( 'Never cache these URL paths', 'wpoptimizing' ),
+		'wpoptimizing_page_cache.reject_cookies'        => __( 'Never cache when these cookies are present', 'wpoptimizing' ),
+		'wpoptimizing_page_cache.query_whitelist'       => __( 'Still cache with these query parameters', 'wpoptimizing' ),
+		'wpoptimizing_page_cache.ignored_query'         => __( 'Also ignore these tracking parameters (the page is cached as if they were not there)', 'wpoptimizing' ),
+		'wpoptimizing_page_cache.reject_ua'             => __( 'Never cache for these browsers or bots', 'wpoptimizing' ),
+		'wpoptimizing_page_cache.mobile_separate'       => __( 'Separate cache for mobile devices', 'wpoptimizing' ),
+		'wpoptimizing_page_cache.minify_html'           => __( 'Minify the HTML of cached pages', 'wpoptimizing' ),
 	);
 }
 
@@ -553,19 +613,535 @@ function wpoptimizing_importer_deactivate( $id ) {
  */
 function wpoptimizing_importer_deactivated_message( $id ) {
 	$label = (string) ( wpoptimizing_importer_sources()[ (string) $id ]['label'] ?? $id );
-	$msg   = sprintf(
-		/* translators: %s: plugin name. */
-		__( '%s has been deactivated (not deleted): its page cache no longer serves your pages. Switch on the WPOptimizing page cache in Speed › Cache; an import never switches it on by itself.', 'wpoptimizing' ),
-		$label
+	/* translators: %s: plugin name. */
+	return sprintf( __( '%s has been deactivated (not deleted): you can switch it on again from Plugins.', 'wpoptimizing' ), $label );
+}
+
+/**
+ * Does the source's plugin serve the pages right now? Read BEFORE deactivating it: that is
+ * what tells whether our page cache has to take its place, or the site would be left without one.
+ *
+ * @param string $id Source id.
+ * @return bool
+ */
+function wpoptimizing_importer_serves_pages( $id ) {
+	if ( ! function_exists( 'wpoptimizing_compat_providers' ) || ! function_exists( 'wpoptimizing_compat_registry' ) ) {
+		return false;
+	}
+	$slugs     = (array) ( wpoptimizing_importer_sources()[ (string) $id ]['slugs'] ?? array() );
+	$providers = wpoptimizing_compat_providers( 'page_cache' );
+	foreach ( wpoptimizing_compat_registry() as $cid => $def ) {
+		if ( isset( $providers[ $cid ] ) && in_array( (string) ( $def['slug'] ?? '' ), $slugs, true ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
+ * Move from a source in one go (02/12/2026: «pulsar importar y que haga todo»): import its
+ * settings, deactivate its plugin, and leave for the next load the rest — taking out what it
+ * left behind and switching our page cache on when it was serving the pages.
+ *
+ * WHY IN TWO LOADS. In the request that deactivates it the plugin is still loaded: its
+ * constants are defined and WordPress counts it among the active plugins until the next request,
+ * so its .htaccess rules and its advanced-cache.php do not read as leftovers yet, and our page
+ * cache would refuse to start next to it. Every caller ends in a redirect, and the page it lands
+ * on runs wpoptimizing_importer_finish() on admin_init.
+ *
+ * @param string    $id                Source id.
+ * @param bool|null $can_manage_dropin Whether the person may change what the whole network shares
+ *                                     (.htaccess, wp-config.php, the drop-ins). Without it the
+ *                                     second half is not left pending.
+ * @param bool      $deactivate        Deactivate its plugin (false when a caller does it once for
+ *                                     a whole network).
+ * @return array{import:array,serves_pages:bool,off:array{done:bool,scope:string},pending:bool}
+ */
+function wpoptimizing_importer_migrate( $id, $can_manage_dropin = null, $deactivate = true ) {
+	$serves = wpoptimizing_importer_serves_pages( $id );
+	$import = wpoptimizing_importer_apply( $id, $can_manage_dropin );
+	$off    = array(
+		'done'  => false,
+		'scope' => 'inactive',
 	);
-	if ( 'litespeed' === $id ) {
-		// Checked in its code (src/activation.cls.php, register_deactivation(), 7.x): it purges,
-		// takes WP_CACHE out of wp-config.php, deletes its own object-cache.php and clears its
-		// .htaccess rules, but on a network only when no other site still has it active.
-		$msg .= ' ' . __( 'LiteSpeed Cache cleans up after itself when it is deactivated: its rules in .htaccess, its object-cache.php and the WP_CACHE line in wp-config.php (WPOptimizing writes its own back if its page cache is installed). On a network it only does so when no other site still has it active.', 'wpoptimizing' );
+	if ( $import['ok'] && $deactivate ) {
+		$off = wpoptimizing_importer_deactivate( $id );
+	}
+	$pending = false;
+	if ( $import['ok'] && false !== $can_manage_dropin && ( $off['done'] || 'inactive' === $off['scope'] ) ) {
+		wpoptimizing_importer_finish_later( $id, $serves, wpoptimizing_importer_cache_dir_paths( $id ) );
+		$pending = true;
+	}
+	return array(
+		'import'       => $import,
+		'serves_pages' => $serves,
+		'off'          => $off,
+		'pending'      => $pending,
+	);
+}
+
+/**
+ * Leave the second half of a migration for the next load. Kept for the network (a site option):
+ * .htaccess, wp-config.php and advanced-cache.php are the network's, and only someone who manages
+ * the network gets this far (see wpoptimizing_importer_migrate()). Several sites of a network
+ * migrated in one go add up.
+ *
+ * @param string   $id     Source id.
+ * @param bool     $serves Whether it was serving this site's pages.
+ * @param string[] $dirs   Its cache folders on this site (wpoptimizing_importer_cache_dir_paths()).
+ * @return void
+ */
+function wpoptimizing_importer_finish_later( $id, $serves, array $dirs = array() ) {
+	$prev  = get_site_option( WPOPTIMIZING_IMPORTER_FINISH_OPTION );
+	$fresh = is_array( $prev ) && (int) ( $prev['when'] ?? 0 ) > time() - HOUR_IN_SECONDS;
+	$sites = $fresh && isset( $prev['sites'] ) ? (array) $prev['sites'] : array();
+	$all   = $fresh && isset( $prev['dirs'] ) ? (array) $prev['dirs'] : array();
+	if ( $serves ) {
+		$sites[] = (int) get_current_blog_id();
+	}
+	foreach ( $dirs as $dir ) {
+		$all[ (string) $dir ] = (string) $id;
+	}
+	update_site_option(
+		WPOPTIMIZING_IMPORTER_FINISH_OPTION,
+		array(
+			'source' => (string) $id,
+			'sites'  => array_values( array_unique( array_map( 'intval', $sites ) ) ),
+			'dirs'   => $all,
+			'when'   => time(),
+		)
+	);
+}
+
+/**
+ * The cache folders each source writes, checked in its code (corpus, 02/12/2026). Relative to
+ * wp-content, or to the site's uploads folder with «uploads:». Only what the plugin rebuilds by
+ * itself: never its configuration, its logs, its backups or the images it converted.
+ *
+ * @return array<string,string[]>
+ */
+function wpoptimizing_importer_cache_dirs() {
+	$dirs = array(
+		'wp-rocket'        => array( 'cache/wp-rocket', 'cache/min', 'cache/busting', 'cache/critical-css', 'cache/used-css', 'cache/fonts', 'cache/background-css' ),
+		'litespeed'        => array( 'litespeed/css', 'litespeed/js', 'litespeed/ccss', 'litespeed/ucss', 'litespeed/lqip', 'litespeed/vpi', 'litespeed/avatar', 'litespeed/localres', 'litespeed/optimax' ),
+		'w3tc'             => array( 'cache/page_enhanced', 'cache/page', 'cache/minify', 'cache/object', 'cache/db', 'cache/fragment' ),
+		'wp-super-cache'   => array( 'cache/supercache', 'cache/blogs', 'cache/meta' ),
+		'wp-fastest-cache' => array( 'cache/all', 'cache/wpfc-minified', 'cache/wpfc-mobile-cache', 'cache/wpfc-widget-cache', 'cache/tmpWpfc', 'cache/testWpFc' ),
+		'siteground'       => array( 'cache/sgo-cache', 'uploads:siteground-optimizer-assets' ),
+		'perfmatters'      => array( 'cache/perfmatters' ),
+		'flyingpress'      => array( 'cache/flying-press' ),
+		'breeze'           => array( 'cache/breeze', 'cache/breeze-minification', 'cache/breeze-extra', 'uploads:breeze' ),
+		'wp-optimize'      => array( 'cache/wpo-cache', 'cache/wpo-minify', 'cache/wpo-fonts', 'cache/gtag', 'cache/wpo-gravatars', 'cache/wpo-youtube-thumbnails' ),
+		'powered-cache'    => array( 'cache/powered-cache', 'cache/min' ),
+		'xspeed'           => array( 'cache/xspeed', 'cache/xspeed-static' ),
+		'hummingbird'      => array( 'wphb-cache/cache', 'wphb-cache/gravatar', 'wphb-cache/critical-css', 'uploads:hummingbird-assets' ),
+		'autoptimize'      => array( 'cache/autoptimize', 'uploads/ao_ccss' ), // ao_ccss is always under wp-content/uploads.
+		'cache-enabler'    => array( 'cache/cache-enabler' ),
+		'comet-cache'      => array( 'cache/comet-cache' ),
+		'swift'            => array( 'cache/swift-performance' ),
+		'speedycache'      => array( 'cache/speedycache' ),
+		'jetpack-boost'    => array( 'boost-cache/cache', 'boost-cache/static' ),
+		'super-page-cache' => array( 'wp-cloudflare-super-page-cache/*/fallback_cache', 'wp-cloudflare-super-page-cache/*/cached_html_pages', 'wp-cloudflare-super-page-cache/*/purge_cache_queue', 'wp-cloudflare-super-page-cache/*/fonts' ),
+		'asset-cleanup'    => array( 'cache/asset-cleanup' ),
+	);
+	/**
+	 * Filters the cache folders deleted when moving from each source.
+	 *
+	 * @since 0.1.0
+	 * @param array<string,string[]> $dirs Source id => folders («cache/x», or «uploads:x»).
+	 */
+	return (array) apply_filters( 'wpoptimizing_importer_cache_dirs', $dirs );
+}
+
+/**
+ * A source's cache folders on the current site, as absolute paths, only those that exist.
+ *
+ * @param string $id Source id.
+ * @return string[]
+ */
+function wpoptimizing_importer_cache_dir_paths( $id ) {
+	$all     = wpoptimizing_importer_cache_dirs();
+	$out     = array();
+	$uploads = function_exists( 'wp_upload_dir' ) ? (string) ( wp_upload_dir( null, false )['basedir'] ?? '' ) : '';
+	foreach ( (array) ( $all[ (string) $id ] ?? array() ) as $rel ) {
+		$rel = (string) $rel;
+		if ( wpoptimizing_importer_dir_in_use( $rel, (string) $id, $all ) ) {
+			continue; // cache/min is WP Rocket's and Powered Cache's: it stays while the other one runs.
+		}
+		$base = WP_CONTENT_DIR;
+		if ( 0 === strpos( $rel, 'uploads:' ) ) {
+			$base = $uploads;
+			$rel  = substr( $rel, 8 );
+		}
+		if ( '' === $base || '' === trim( $rel, '/*' ) ) {
+			continue;
+		}
+		$path  = rtrim( $base, '/' ) . '/' . trim( $rel, '/' );
+		$found = false !== strpos( $path, '*' ) ? (array) glob( $path, GLOB_ONLYDIR ) : array( $path );
+		foreach ( $found as $dir ) {
+			// Perfmatters kept its users' code snippets in cache/perfmatters/<host>/ before 2.5.4.
+			if ( is_dir( (string) $dir ) && ! glob( $dir . '/*/code-snippets', GLOB_ONLYDIR ) ) {
+				$out[] = (string) $dir;
+			}
+		}
+	}
+	return $out;
+}
+
+/**
+ * Does another source still running write in the same folder?
+ *
+ * @param string                 $rel The folder, as wpoptimizing_importer_cache_dirs() lists it.
+ * @param string                 $id  The source being left.
+ * @param array<string,string[]> $all wpoptimizing_importer_cache_dirs().
+ * @return bool
+ */
+function wpoptimizing_importer_dir_in_use( $rel, $id, array $all ) {
+	foreach ( $all as $other => $dirs ) {
+		if ( (string) $other !== $id && in_array( $rel, (array) $dirs, true ) && ! wpoptimizing_importer_off_everywhere( (string) $other ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
+ * Pure: may this folder be deleted as another plugin's cache? Only a real folder (not a link)
+ * strictly inside wp-content, and never one of the folders WordPress or other plugins share:
+ * wp-content itself, cache/, uploads/, plugins/, themes/, mu-plugins/, languages/, upgrade/.
+ *
+ * @param string   $real      realpath() of the folder ('' or false when it does not resolve).
+ * @param bool     $is_link   Whether the given path is a symbolic link.
+ * @param string   $content   realpath() of wp-content.
+ * @param string[] $protected realpath() of the shared folders.
+ * @return bool
+ */
+function wpoptimizing_importer_dir_is_safe( $real, $is_link, $content, array $protected ) {
+	$real    = rtrim( (string) $real, '/' );
+	$content = rtrim( (string) $content, '/' );
+	if ( '' === $real || '' === $content || $is_link || 0 !== strpos( $real . '/', $content . '/' ) || $real === $content ) {
+		return false;
+	}
+	foreach ( $protected as $p ) {
+		if ( '' !== (string) $p && rtrim( (string) $p, '/' ) === $real ) {
+			return false;
+		}
+	}
+	return true;
+}
+
+/**
+ * Is a source's plugin switched off everywhere? A cache folder in wp-content is shared by every
+ * site of a network, so it goes only once no site uses the plugin any more.
+ *
+ * @param string $id Source id.
+ * @return bool
+ */
+function wpoptimizing_importer_off_everywhere( $id ) {
+	$file = wpoptimizing_importer_plugin_file( $id );
+	if ( '' === $file ) {
+		return true; // Not even installed.
+	}
+	if ( ! function_exists( 'is_plugin_active' ) ) {
+		require_once ABSPATH . 'wp-admin/includes/plugin.php';
+	}
+	if ( ! is_multisite() ) {
+		return ! is_plugin_active( $file );
+	}
+	if ( is_plugin_active_for_network( $file ) ) {
+		return false;
+	}
+	foreach ( get_sites(
+		array(
+			'number' => 0,
+			'fields' => 'ids',
+		)
+	) as $blog_id ) {
+		if ( in_array( $file, (array) get_blog_option( (int) $blog_id, 'active_plugins', array() ), true ) ) {
+			return false;
+		}
+	}
+	return true;
+}
+
+/**
+ * Delete cache folders, a few seconds at a time. Cache only, so no backup: the plugin they
+ * belong to rebuilds them if it is switched on again, and copying gigabytes of cached pages
+ * first would cost more than it protects. Whatever is left when the time is up goes on in the
+ * background (WPOPTIMIZING_IMPORTER_DIRS_OPTION), and never while the server is busy.
+ *
+ * @param array<string,string> $dirs   Path => source id.
+ * @param float                $budget Seconds.
+ * @return array{deleted:string[],left:array<string,string>,refused:string[]}
+ */
+function wpoptimizing_importer_delete_dirs( array $dirs, $budget = 15.0 ) {
+	$until     = microtime( true ) + (float) $budget;
+	$content   = (string) realpath( WP_CONTENT_DIR );
+	$uploads   = function_exists( 'wp_upload_dir' ) ? (string) ( wp_upload_dir( null, false )['basedir'] ?? '' ) : '';
+	$protected = array();
+	foreach ( array( WP_CONTENT_DIR . '/cache', $uploads, WP_PLUGIN_DIR, get_theme_root(), WPMU_PLUGIN_DIR, WP_CONTENT_DIR . '/languages', WP_CONTENT_DIR . '/upgrade' ) as $p ) {
+		$r = '' !== (string) $p ? realpath( (string) $p ) : false;
+		if ( false !== $r ) {
+			$protected[] = $r;
+		}
+	}
+	$out = array(
+		'deleted' => array(),
+		'left'    => array(),
+		'refused' => array(),
+	);
+	$off = array();
+	foreach ( $dirs as $dir => $source ) {
+		$dir = (string) $dir;
+		if ( ! file_exists( $dir ) && ! is_link( $dir ) ) {
+			continue; // Gone already.
+		}
+		if ( ! isset( $off[ $source ] ) ) {
+			$off[ $source ] = wpoptimizing_importer_off_everywhere( (string) $source );
+		}
+		if ( ! $off[ $source ] || ! wpoptimizing_importer_dir_is_safe( (string) realpath( $dir ), is_link( $dir ), $content, $protected ) ) {
+			$out['refused'][] = $dir;
+			continue;
+		}
+		if ( microtime( true ) >= $until ) {
+			$out['left'][ $dir ] = (string) $source;
+			continue;
+		}
+		$done = true;
+		try {
+			$it = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $dir, RecursiveDirectoryIterator::SKIP_DOTS ), RecursiveIteratorIterator::CHILD_FIRST, RecursiveIteratorIterator::CATCH_GET_CHILD );
+			foreach ( $it as $item ) {
+				if ( microtime( true ) >= $until ) {
+					$done = false;
+					break;
+				}
+				$p = $item->getPathname();
+				if ( $item->isLink() || ! $item->isDir() ) {
+					wp_delete_file( $p ); // A link goes, never what it points to.
+				} else {
+					@rmdir( $p ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- Emptied just above; a folder that will not go is left.
+				}
+			}
+		} catch ( Exception $e ) {
+			$done = false;
+		}
+		if ( $done ) {
+			@rmdir( $dir ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- Emptied just above.
+		}
+		if ( is_dir( $dir ) ) {
+			$out['left'][ $dir ] = (string) $source;
+		} else {
+			$out['deleted'][] = $dir;
+		}
+	}
+	return $out;
+}
+
+/** What is left of the cache folders of a migration, for the background passes. */
+const WPOPTIMIZING_IMPORTER_DIRS_OPTION = 'wpoptimizing_importer_dirs';
+
+/**
+ * Background pass over the cache folders a migration could not finish deleting. Waits while the
+ * server is busy (the same limit as the automatic cleanup) and gives up after a day.
+ *
+ * @return void
+ */
+function wpoptimizing_importer_delete_dirs_pass() {
+	$state = get_site_option( WPOPTIMIZING_IMPORTER_DIRS_OPTION );
+	if ( ! is_array( $state ) || empty( $state['dirs'] ) || (int) ( $state['since'] ?? 0 ) < time() - DAY_IN_SECONDS ) {
+		delete_site_option( WPOPTIMIZING_IMPORTER_DIRS_OPTION );
+		return;
+	}
+	if ( class_exists( 'WPOPT_General_Cleanup' ) && WPOPT_General_Cleanup::load_blocks( WPOPT_General_Cleanup::server_load_pct(), WPOPT_General_Cleanup::max_load(), true ) ) {
+		wp_schedule_single_event( time() + MINUTE_IN_SECONDS, 'wpoptimizing_importer_delete_dirs' );
+		return;
+	}
+	$r = wpoptimizing_importer_delete_dirs( (array) $state['dirs'] );
+	wpoptimizing_importer_dirs_continue( $r['left'], (int) $state['since'] );
+}
+add_action( 'wpoptimizing_importer_delete_dirs', 'wpoptimizing_importer_delete_dirs_pass' );
+
+/**
+ * Keep what is left for the next background pass, or forget it.
+ *
+ * @param array<string,string> $left  Path => source id.
+ * @param int                  $since When the deleting started.
+ * @return void
+ */
+function wpoptimizing_importer_dirs_continue( array $left, $since ) {
+	if ( empty( $left ) ) {
+		delete_site_option( WPOPTIMIZING_IMPORTER_DIRS_OPTION );
+		return;
+	}
+	update_site_option(
+		WPOPTIMIZING_IMPORTER_DIRS_OPTION,
+		array(
+			'dirs'  => $left,
+			'since' => (int) $since,
+		)
+	);
+	if ( ! wp_next_scheduled( 'wpoptimizing_importer_delete_dirs' ) ) {
+		wp_schedule_single_event( time() + MINUTE_IN_SECONDS, 'wpoptimizing_importer_delete_dirs' );
+	}
+}
+
+/**
+ * What the importer tells after a migration, without the second half (which adds its own).
+ *
+ * @param string $id  Source id.
+ * @param array  $res wpoptimizing_importer_migrate().
+ * @return string
+ */
+function wpoptimizing_importer_migrate_message( $id, array $res ) {
+	$label = (string) ( wpoptimizing_importer_sources()[ (string) $id ]['label'] ?? $id );
+	/* translators: %s: plugin name. */
+	$msg = sprintf( __( 'Settings imported from %s. You can undo the import in Settings.', 'wpoptimizing' ), $label );
+	if ( $res['off']['done'] ) {
+		$msg .= ' ' . wpoptimizing_importer_deactivated_message( $id );
+	} elseif ( 'denied' === $res['off']['scope'] ) {
+		$msg .= ' ' . sprintf(
+			/* translators: %s: plugin name. */
+			__( '%s was not deactivated: only a network administrator can do it, because it is active for the whole network.', 'wpoptimizing' ),
+			$label
+		);
+	}
+	if ( ! $res['pending'] && ( $res['off']['done'] || 'inactive' === $res['off']['scope'] ) ) {
+		$msg .= ' ' . __( 'What it left in .htaccess, wp-config.php or wp-content, and switching the WPOptimizing page cache on, are for whoever manages the network: Speed › Cache.', 'wpoptimizing' );
 	}
 	return $msg;
 }
+
+/**
+ * Pure: what the second half of a migration has to do.
+ *
+ * @param array|mixed $pending   The FINISH option.
+ * @param int         $now       Current time.
+ * @param bool        $leftovers Whether something was left behind.
+ * @return array{run:bool,clean:bool,sites:int[],dirs:array<string,string>} sites: where our page cache
+ *         takes over; dirs: cache folders to delete (path => source id).
+ */
+function wpoptimizing_importer_finish_plan( $pending, $now, $leftovers ) {
+	// An hour: a migration whose redirect never landed is not finished days later by surprise.
+	$run = is_array( $pending ) && (int) ( $pending['when'] ?? 0 ) > (int) $now - HOUR_IN_SECONDS;
+	return array(
+		'run'   => $run,
+		'clean' => $run && (bool) $leftovers,
+		'sites' => $run ? array_values( array_unique( array_map( 'intval', (array) ( $pending['sites'] ?? array() ) ) ) ) : array(),
+		'dirs'  => $run ? array_map( 'strval', (array) ( $pending['dirs'] ?? array() ) ) : array(),
+	);
+}
+
+/**
+ * Switch our page cache on for one site, unless it is on already. On a network the drop-in and
+ * the WP_CACHE block are written once and every other call only adds the site's own sidecar.
+ *
+ * @return string|null null when it was on already; '' done; otherwise why it could not.
+ */
+function wpoptimizing_importer_page_cache_takeover() {
+	if ( ! function_exists( 'wpoptimizing_page_cache_install' ) || ! function_exists( 'wpoptimizing_page_cache_is_active' ) ) {
+		return 'unavailable';
+	}
+	if ( wpoptimizing_page_cache_is_active() ) {
+		return null;
+	}
+	$r = wpoptimizing_page_cache_install( false );
+	return ! empty( $r['ok'] ) ? '' : (string) ( $r['code'] ?? 'failed' );
+}
+
+/**
+ * The second half of a migration, on the page the import redirected to: take out what the
+ * deactivated plugin left behind (each file backed up first, see cache-leftovers.php) and, on
+ * every site where it was serving the pages, switch our page cache on. What it did is added to
+ * the import's notice (on the network screen, to the network wizard's).
+ *
+ * @return void
+ */
+function wpoptimizing_importer_finish() {
+	$pending = get_site_option( WPOPTIMIZING_IMPORTER_FINISH_OPTION );
+	if ( ! is_array( $pending ) ) {
+		return;
+	}
+	if ( ! current_user_can( is_multisite() ? 'manage_network_options' : 'manage_options' ) ) {
+		return; // Somebody else's page load: it waits for the person who imported.
+	}
+	delete_site_option( WPOPTIMIZING_IMPORTER_FINISH_OPTION );
+	$state = function_exists( 'wpoptimizing_cache_leftovers' ) ? wpoptimizing_cache_leftovers() : array();
+	$plan  = wpoptimizing_importer_finish_plan( $pending, time(), function_exists( 'wpoptimizing_cache_leftovers_any' ) && wpoptimizing_cache_leftovers_any( $state ) );
+	if ( ! $plan['run'] ) {
+		return;
+	}
+	$said = array();
+	if ( $plan['clean'] ) {
+		$r      = wpoptimizing_cache_leftovers_clean();
+		$said[] = ! empty( $r['ok'] )
+			? __( 'What the old plugin left behind (rules in .htaccess, its advanced-cache.php, a WP_CACHE line) has been removed; the previous files are in Backups.', 'wpoptimizing' )
+			: __( 'Part of what the old plugin left behind could not be removed (a file not writable, or its backup failed), so it was left as it was: see Speed › Cache.', 'wpoptimizing' );
+	}
+	if ( $plan['dirs'] ) {
+		$d = wpoptimizing_importer_delete_dirs( $plan['dirs'] );
+		wpoptimizing_importer_dirs_continue( $d['left'], time() );
+		if ( $d['deleted'] || $d['left'] ) {
+			$said[] = $d['left']
+				? __( 'Its cache folders are being deleted; the largest ones go on in the background.', 'wpoptimizing' )
+				: __( 'Its cache folders have been deleted.', 'wpoptimizing' );
+		}
+	}
+	$on     = 0;
+	$failed = array();
+	foreach ( $plan['sites'] as $blog_id ) {
+		$switched = is_multisite() && (int) get_current_blog_id() !== $blog_id;
+		if ( $switched ) {
+			switch_to_blog( $blog_id );
+		}
+		try {
+			$code = wpoptimizing_importer_page_cache_takeover();
+		} finally {
+			if ( $switched ) {
+				restore_current_blog();
+			}
+		}
+		if ( '' === $code ) {
+			++$on;
+		} elseif ( 'unsupported' === $code ) {
+			// A site of a network without its own Pro licence (wpoptimizing_page_cache_unsupported()).
+			$failed[] = __( 'that site has no Pro licence', 'wpoptimizing' );
+		} elseif ( null !== $code ) {
+			$failed[] = $code;
+		}
+	}
+	if ( $on > 0 ) {
+		$said[] = is_multisite()
+			/* translators: %d: number of sites. */
+			? sprintf( _n( 'The old plugin was serving the pages, so the WPOptimizing page cache has been switched on in its place on %d site.', 'The old plugin was serving the pages, so the WPOptimizing page cache has been switched on in its place on %d sites.', $on, 'wpoptimizing' ), $on )
+			: __( 'The old plugin was serving your pages, so the WPOptimizing page cache has been switched on in its place.', 'wpoptimizing' );
+	}
+	if ( $failed ) {
+		/* translators: %s: reason code(s). */
+		$said[] = sprintf( __( 'The WPOptimizing page cache could not be switched on in place of the old plugin (%s): see Speed › Cache.', 'wpoptimizing' ), implode( ', ', array_unique( $failed ) ) );
+	}
+	if ( ( $plan['clean'] || $on > 0 ) && function_exists( 'wpoptimizing_load_lib' ) ) {
+		wpoptimizing_load_lib( 'includes/host-cache.php' );
+		if ( function_exists( 'wpoptimizing_flush_all_caches' ) ) {
+			wpoptimizing_flush_all_caches();
+		}
+	}
+	if ( empty( $said ) ) {
+		return;
+	}
+	if ( is_network_admin() ) {
+		set_site_transient( 'wpoptimizing_importer_said', implode( ' ', $said ), 120 );
+		return;
+	}
+	$flash        = get_transient( 'wpoptimizing_flash' );
+	$flash        = is_array( $flash ) ? $flash : array(
+		'code' => 'wpoptimizing_importer_finish',
+		'msg'  => '',
+		'type' => 'updated',
+	);
+	$flash['msg'] = trim( (string) $flash['msg'] . ' ' . implode( ' ', $said ) );
+	set_transient( 'wpoptimizing_flash', $flash, 120 );
+}
+add_action( 'admin_init', 'wpoptimizing_importer_finish', 20 );
 
 /**
  * One change: set $key of our option $option to $value. Pure.
@@ -744,6 +1320,61 @@ function wpoptimizing_importer_patterns( $patterns, $what, array &$notes ) {
 		);
 	}
 	return array_values( array_unique( $out ) );
+}
+
+/**
+ * The alternatives of one regular expression written as a single string. Pure.
+ *
+ * Cache Enabler keeps each exclusion list as ONE expression (`/^(\/shop\/|\/cart\/)/`,
+ * validate_regex() in its cache_enabler.class.php), where the others keep one pattern per line.
+ * The delimiters and flags go, and a top-level alternation, bare or wrapped in one group, is
+ * split into its branches: each one then goes through wpoptimizing_importer_patterns() like
+ * any other list, and what is still a real expression is noted there, never guessed.
+ *
+ * @param string $regex Expression, with or without delimiters.
+ * @return string[] Branches.
+ */
+function wpoptimizing_importer_regex_alternatives( $regex ) {
+	$r = trim( (string) $regex );
+	if ( '' === $r ) {
+		return array();
+	}
+	if ( preg_match( '#^([/~@!%\#|])(.*)\1[a-zA-Z]*$#s', $r, $m ) ) {
+		$r = $m[2];
+	}
+	$split = static function ( $expr ) {
+		$out   = array();
+		$depth = 0;
+		$cur   = '';
+		$len   = strlen( $expr );
+		for ( $i = 0; $i < $len; $i++ ) {
+			$ch = $expr[ $i ];
+			if ( '\\' === $ch && $i + 1 < $len ) {
+				$cur .= $ch . $expr[ ++$i ];
+				continue;
+			}
+			if ( '(' === $ch || '[' === $ch ) {
+				++$depth;
+			} elseif ( ( ')' === $ch || ']' === $ch ) && $depth > 0 ) {
+				--$depth;
+			} elseif ( '|' === $ch && 0 === $depth ) {
+				$out[] = $cur;
+				$cur   = '';
+				continue;
+			}
+			$cur .= $ch;
+		}
+		$out[] = $cur;
+		return $out;
+	};
+	$parts = $split( $r );
+	if ( 1 === count( $parts ) && preg_match( '#^(\^?)\((?:\?:)?(.*)\)(\$?)$#s', $r, $m ) && count( $split( $m[2] ) ) > 1 ) {
+		$parts = array();
+		foreach ( $split( $m[2] ) as $branch ) {
+			$parts[] = $m[1] . $branch . $m[3];
+		}
+	}
+	return array_values( array_filter( array_map( 'trim', $parts ), 'strlen' ) );
 }
 
 /**

@@ -32,11 +32,19 @@ function wpoptimizing_uninstall_cron_hooks() {
 		'wpoptimizing_data_flush',
 		'wpoptimizing_general_cleanup_cron',
 		'wpoptimizing_general_cleanup_resume',
+		'wpoptimizing_general_cleanup_load_wait',
+		'wpoptimizing_importer_delete_dirs',
+		'wpoptimizing_image_job_step',
+		'wpoptimizing_image_job_watchdog',
+		'wpoptimizing_bgjob_step',
+		'wpoptimizing_bgjob_watchdog',
 		'wpoptimizing_gfonts_prime',
 		'wpoptimizing_history_prune',
 		'wpoptimizing_kb_sync_cron',
 		'wpoptimizing_license_heartbeat',
+		'wpoptimizing_licencia_reintento',
 		'wpoptimizing_page_cache_gc',
+		'wpoptimizing_page_cache_gc_more',
 		'wpoptimizing_page_cache_refresh_dropin',
 		'wpoptimizing_page_cache_text_refresh',
 		'wpoptimizing_page_cache_gc_hourly',
@@ -44,18 +52,24 @@ function wpoptimizing_uninstall_cron_hooks() {
 		'wpoptimizing_attr_suggest_auto',
 		'wpoptimizing_ccss_auto_check',
 		'wpoptimizing_ccss_auto_hourly',
+		'wpoptimizing_psi_monitor_tick',
+		'wpoptimizing_psi_monitor_sweep',
 		'wpoptimizing_ccss_force',
+		'wpoptimizing_ucss_generate',
+		'wpoptimizing_ucss_hourly',
 		'wpoptimizing_maintenance_report',
 		'wpoptimizing_manual_attribution_added',
 		'wpoptimizing_manual_lead_flush',
 		'wpoptimizing_manual_lead_send',
 		'wpoptimizing_network_alert_check',
 		'wpoptimizing_rebuild_tables',
+		'wpoptimizing_ns_batch', // Common settings on a network: a job over the sites in batches.
 		'wpoptimizing_refresh_csv_cache',
 		'wpoptimizing_resolve_ext_names',
 		'wpoptimizing_scan_cron',
 		'wpoptimizing_unified_daily',
 		'wpoptimizing_update_token_refresh',
+		'wpoptimizing_cf_text_check_event', // llms.txt through Cloudflare: the first check.
 	);
 }
 
@@ -164,6 +178,46 @@ function wpoptimizing_uninstall_blog_data_dir() {
 		$base .= '/sites/' . (int) get_current_blog_id();
 	}
 	return $base;
+}
+
+/**
+ * The current site's folder of generated assets: the minified copies, the critical CSS and the
+ * used-CSS copies. Mirrors wpoptimizing_assetmin_base(), which is not loaded here: a site with
+ * its own uploads (uploads/sites/<id>) or the main site has uploads/…/wpopt-assets; a site that
+ * shares the main site's uploads (a shared media library) has wpopt-assets/site-<id>, so its
+ * removal never takes the other sites' files. '' when it cannot be placed safely inside uploads.
+ *
+ * @return string
+ */
+function wpoptimizing_uninstall_assets_dir() {
+	if ( ! function_exists( 'wp_get_upload_dir' ) ) {
+		return '';
+	}
+	$up    = wp_get_upload_dir();
+	$multi = function_exists( 'is_multisite' ) && is_multisite();
+	$main  = ! $multi || ! function_exists( 'is_main_site' ) || is_main_site();
+	return wpoptimizing_uninstall_assets_dir_for( (string) ( $up['basedir'] ?? '' ), $multi, $main, $multi ? (int) get_current_blog_id() : 1 );
+}
+
+/**
+ * The folder of generated assets for a site, from its uploads folder. Pure but for the path guard.
+ *
+ * @param string $basedir Uploads folder of the site.
+ * @param bool   $multi   Network.
+ * @param bool   $main    Main site.
+ * @param int    $blog_id Site.
+ * @return string
+ */
+function wpoptimizing_uninstall_assets_dir_for( $basedir, $multi, $main, $blog_id ) {
+	$basedir = untrailingslashit( wp_normalize_path( (string) $basedir ) );
+	if ( '' === $basedir ) {
+		return '';
+	}
+	$dir = $basedir . '/wpopt-assets';
+	if ( $multi && ! $main && 1 !== preg_match( '#/sites/' . (int) $blog_id . '$#', $basedir ) ) {
+		$dir .= '/site-' . (int) $blog_id;
+	}
+	return 0 === strpos( $dir, $basedir . '/' ) && wpoptimizing_uninstall_path_is_safe( $dir ) ? $dir : '';
 }
 
 /**
@@ -302,6 +356,12 @@ function wpoptimizing_uninstall_purge_blog() {
 	wpoptimizing_uninstall_delete_generated_images( $data_dir );
 	wpoptimizing_uninstall_remove_nextgen_rules();
 	wpoptimizing_uninstall_rrmdir( $data_dir );
+
+	// Minified copies, critical CSS and used-CSS copies (uploads/wpopt-assets).
+	$assets_dir = wpoptimizing_uninstall_assets_dir();
+	if ( '' !== $assets_dir && is_dir( $assets_dir ) ) {
+		wpoptimizing_uninstall_rrmdir( $assets_dir );
+	}
 
 	// Self-hosted Google Fonts cache (downloaded CSS + woff2) lives in uploads.
 	if ( function_exists( 'wp_get_upload_dir' ) ) {

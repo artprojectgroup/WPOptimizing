@@ -246,7 +246,9 @@ function wpoptimizing_ccss_selector_applies( $selector, array $tokens ) {
 	if ( wpoptimizing_ccss_always_keep_selector( $selector ) ) {
 		return true;
 	}
-	if ( wpoptimizing_ccss_interaction_only( $selector ) ) {
+	// The used CSS (css-used.php) replaces the sheets for the whole visit, not only for the first
+	// paint: a :hover on a button that is there has to stay.
+	if ( empty( $tokens['used'] ) && wpoptimizing_ccss_interaction_only( $selector ) ) {
 		return false;
 	}
 
@@ -273,7 +275,7 @@ function wpoptimizing_ccss_selector_applies( $selector, array $tokens ) {
 
 		if ( preg_match_all( '/\.(-?[A-Za-z_][A-Za-z0-9_-]*)/', $compound, $cm ) ) {
 			foreach ( $cm[1] as $class ) {
-				if ( ! isset( $tokens['classes'][ $class ] ) ) {
+				if ( ! isset( $tokens['classes'][ $class ] ) && ! wpoptimizing_ccss_runtime_class( $class, $tokens ) ) {
 					return false;
 				}
 			}
@@ -294,6 +296,34 @@ function wpoptimizing_ccss_selector_applies( $selector, array $tokens ) {
 	}
 
 	return true;
+}
+
+/**
+ * Is this a class a script adds to the page after it loads? Pure.
+ *
+ * Only for the used CSS ($tokens['runtime']): the crawler reads the HTML a script has not touched
+ * yet, so the classes a slider, a menu or a lightbox adds at load are not in it, and their rules
+ * would be dropped. Exact names and prefixes, from wpoptimizing_ucss_runtime_classes().
+ *
+ * @since 0.1.0
+ * @param string $class  Class name.
+ * @param array  $tokens Document tokens.
+ * @return bool
+ */
+function wpoptimizing_ccss_runtime_class( $class, array $tokens ) {
+	if ( empty( $tokens['runtime'] ) ) {
+		return false;
+	}
+	$class = (string) $class;
+	if ( isset( $tokens['runtime']['names'][ $class ] ) ) {
+		return true;
+	}
+	foreach ( (array) ( $tokens['runtime']['prefixes'] ?? array() ) as $prefix ) {
+		if ( '' !== $prefix && 0 === strpos( $class, $prefix ) ) {
+			return true;
+		}
+	}
+	return false;
 }
 
 /**
@@ -686,6 +716,167 @@ function wpoptimizing_ccss_prune_font_faces( $css ) {
 		$css
 	);
 	return $marked;
+}
+
+/**
+ * Icon fonts the first screen does not use: their @font-face leaves the critical CSS. Pure.
+ *
+ * A font is downloaded as soon as any element on the page uses it, visible or not, so an
+ * @font-face in the critical CSS starts that download with the first paint. Font Awesome's solid
+ * face (77 KB) was in the critical chain of artprojectgroup.com's front page on a phone for three
+ * arrows on buttons 3,000 px down (02/12/2026). Without its @font-face here, the download starts
+ * when the full stylesheets arrive, out of the way of the hero image.
+ *
+ * Only icon fonts, recognised by name, and only when no rule that sets that family applies to the
+ * first screen ($tokens: the header and the start of the content). With the face go the rules
+ * that draw one of its glyphs (content in the Private Use Area) for classes of that set, so an
+ * icon further down paints nothing until its sheet arrives instead of a placeholder box.
+ *
+ * @since 0.1.0
+ * @param string $css    Reduced stylesheet.
+ * @param array  $tokens Tokens of the first screen (wpoptimizing_ccss_document_tokens()).
+ * @return string
+ */
+function wpoptimizing_ccss_defer_icon_fonts( $css, array $tokens ) {
+	$css = (string) $css;
+	if ( false === stripos( $css, '@font-face' ) ) {
+		return $css;
+	}
+	/**
+	 * Font family names treated as icon fonts by the critical CSS (a regular expression).
+	 *
+	 * @since 0.1.0
+	 * @param string $pattern Default: Font Awesome, icomoon, dashicons, *icons… .
+	 */
+	$icon_re = (string) apply_filters( 'wpoptimizing_ccss_icon_font_pattern', '/awesome|icon|glyph|fontello|themify|feather|eicons|genericons/i' );
+
+	$families = array();
+	if ( preg_match_all( '/@font-face\s*\{([^{}]*)\}/i', $css, $faces ) ) {
+		foreach ( $faces[1] as $body ) {
+			$family = wpoptimizing_ccss_font_family_name( $body );
+			if ( '' !== $family && @preg_match( $icon_re, $family ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- A filtered pattern may be invalid; it then matches nothing.
+				$families[ strtolower( $family ) ] = $family;
+			}
+		}
+	}
+	if ( ! $families ) {
+		return $css;
+	}
+
+	// Every plain rule (no braces inside), with its selector list.
+	preg_match_all( '/(?<=^|[{};])\s*([^{}@;][^{}]*?)\s*\{([^{}]*)\}/', $css, $rules, PREG_SET_ORDER );
+
+	foreach ( $families as $key => $family ) {
+		$users    = array();
+		$on_first = false;
+		foreach ( $rules as $r ) {
+			if ( ! preg_match( '/font(?:-family)?\s*:[^;]*' . preg_quote( $key, '/' ) . '/i', $r[2] ) ) {
+				continue;
+			}
+			foreach ( wpoptimizing_ccss_split_selectors( $r[1] ) as $sel ) {
+				$users[] = trim( $sel );
+				if ( wpoptimizing_ccss_selector_applies( $sel, $tokens ) ) {
+					$on_first = true;
+				}
+			}
+		}
+		if ( $on_first || ! $users ) {
+			continue; // Used on the first screen, or named only somewhere this cannot read: kept.
+		}
+
+		// The class prefixes of the set: «.fas» gives fas, «[class*=" awb-icon-"]» awb-icon-.
+		$prefixes = array();
+		foreach ( $users as $sel ) {
+			if ( preg_match_all( '/\.(-?[A-Za-z_][A-Za-z0-9_-]*)/', $sel, $cm ) ) {
+				foreach ( $cm[1] as $c ) {
+					$prefixes[ $c ] = true;
+				}
+			}
+			if ( preg_match_all( '/\[class[*^]?=\s*["\']?\s*([A-Za-z_][A-Za-z0-9_-]*)/', $sel, $am ) ) {
+				foreach ( $am[1] as $c ) {
+					$prefixes[ $c ] = true;
+				}
+			}
+		}
+
+		// Font Awesome sets its family on .fa/.fas/.far/.fab and draws with .fa-<name>.
+		if ( false !== stripos( $family, 'awesome' ) ) {
+			$prefixes['fa'] = true;
+		}
+
+		// Its face goes.
+		$css = (string) preg_replace_callback(
+			'/@font-face\s*\{([^{}]*)\}/i',
+			static function ( $m ) use ( $key ) {
+				return strtolower( wpoptimizing_ccss_font_family_name( $m[1] ) ) === $key ? '' : $m[0];
+			},
+			$css
+		);
+		// And the glyphs of its classes that the first screen does not use.
+		$css = (string) preg_replace_callback(
+			'/(?<=^|[{};])(\s*)([^{}@;][^{}]*?)(\s*\{)([^{}]*)\}/',
+			static function ( $m ) use ( $prefixes, $tokens ) {
+				if ( ! preg_match( '/content\s*:\s*["\'](?:\\\\(?:e[0-9a-f]{3}|f[0-8][0-9a-f]{2})|[\x{E000}-\x{F8FF}])/iu', $m[4] ) ) {
+					return $m[0];
+				}
+				$mine = false;
+				foreach ( wpoptimizing_ccss_split_selectors( $m[2] ) as $sel ) {
+					if ( wpoptimizing_ccss_selector_applies( $sel, $tokens ) ) {
+						return $m[0]; // Something on the first screen draws with it.
+					}
+					$mine = $mine || wpoptimizing_ccss_icon_selector_of( $sel, $prefixes );
+				}
+				return $mine ? $m[1] : $m[0];
+			},
+			$css
+		);
+	}
+	return wpoptimizing_ccss_drop_empty_rules( $css );
+}
+
+/**
+ * The family an @font-face declares. Pure.
+ *
+ * @since 0.1.0
+ * @param string $body The block's declarations.
+ * @return string
+ */
+function wpoptimizing_ccss_font_family_name( $body ) {
+	if ( ! preg_match( '/font-family\s*:\s*(?:"([^"]+)"|\'([^\']+)\'|([^;}]+))/i', (string) $body, $f ) ) {
+		return '';
+	}
+	foreach ( array( 1, 2, 3 ) as $i ) {
+		if ( isset( $f[ $i ] ) && '' !== trim( $f[ $i ] ) ) {
+			return trim( $f[ $i ] );
+		}
+	}
+	return '';
+}
+
+/**
+ * Does a selector name a class of an icon set, by its prefix? Pure.
+ *
+ * «fa» matches .fa and .fa-arrow-right, «awb-icon-» matches .awb-icon-bars.
+ *
+ * @since 0.1.0
+ * @param string $selector One selector.
+ * @param array  $prefixes Class prefixes as keys.
+ * @return bool
+ */
+function wpoptimizing_ccss_icon_selector_of( $selector, array $prefixes ) {
+	if ( ! preg_match_all( '/\.(-?[A-Za-z_][A-Za-z0-9_-]*)/', (string) $selector, $cm ) ) {
+		return false;
+	}
+	foreach ( $cm[1] as $class ) {
+		foreach ( array_keys( $prefixes ) as $p ) {
+			$p    = (string) $p;
+			$stem = '-' === substr( $p, -1 ) ? $p : $p . '-';
+			if ( $p === $class || 0 === strpos( $class, $stem ) ) {
+				return true;
+			}
+		}
+	}
+	return false;
 }
 
 /**

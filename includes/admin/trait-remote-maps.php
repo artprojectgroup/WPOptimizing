@@ -793,8 +793,11 @@ trait WPOptimizing_Remote_Maps_Trait {
 			 * en datos de otro, no.
 			 */
 			if ( function_exists( 'wpoptimizing_attribution_shield' ) ) {
+				// A table has no runtime-map bucket ($tipo stays null so the map is not asked
+				// for it below), but the shields do know tables: the core ones and a platform's
+				// own (wc_orders, which an add-on that queries it got as «Likely» owner).
 				$escudo = wpoptimizing_attribution_shield(
-					(string) $tipo,
+					(string) ( $tipo ?? ( 'table' === $type ? 'table' : '' ) ),
 					$value,
 					array(
 						'active'    => $active_slugs_index,
@@ -1101,16 +1104,16 @@ trait WPOptimizing_Remote_Maps_Trait {
 			$type = strtolower( trim( (string) ( $r['type'] ?? '' ) ) );
 			return (string) ( $type_to_tipo[ $type ] ?? $type );
 		};
-		$rank = static function ( array $r ) {
+		$rank   = static function ( array $r ) {
 			return '' === trim( (string) ( $r['project_slugs'] ?? '' ) ) ? -1 : wpoptimizing_confidence_rank( (string) ( $r['confianza'] ?? '' ) );
 		};
 
 		// Families: every row of a key and of its copies, under the key they copy.
 		$familias = array();
 		foreach ( $rows as $i => $r ) {
-			$value = strtolower( trim( (string) ( $r['value'] ?? '' ) ) );
-			$copia = wpoptimizing_language_variant_base( $value, $langs );
-			$base  = null !== $copia ? $copia['base'] : $value;
+			$value                                     = strtolower( trim( (string) ( $r['value'] ?? '' ) ) );
+			$copia                                     = wpoptimizing_language_variant_base( $value, $langs );
+			$base                                      = null !== $copia ? $copia['base'] : $value;
 			$familias[ $bucket( $r ) . '|' . $base ][] = array(
 				'i'    => $i,
 				'lang' => null !== $copia ? $copia['lang'] : null,

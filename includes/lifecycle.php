@@ -157,14 +157,20 @@ function wpoptimizing_deactivate() {
 	if ( $timestamp ) {
 		wp_unschedule_event( $timestamp, 'wpoptimizing_license_heartbeat' );
 	}
+	wp_clear_scheduled_hook( 'wpoptimizing_licencia_reintento' );
 	wp_clear_scheduled_hook( 'wpoptimizing_page_cache_gc' );
+	wp_clear_scheduled_hook( 'wpoptimizing_page_cache_gc_more' );
 	wp_clear_scheduled_hook( 'wpoptimizing_page_cache_text_refresh' );
 	wp_clear_scheduled_hook( 'wpoptimizing_page_cache_gc_hourly' );
 	wp_clear_scheduled_hook( 'wpoptimizing_page_cache_preload' );
 	wp_clear_scheduled_hook( 'wpoptimizing_attr_suggest_auto' );
 	wp_clear_scheduled_hook( 'wpoptimizing_ccss_auto_check' );
 	wp_clear_scheduled_hook( 'wpoptimizing_ccss_auto_hourly' );
+	wp_clear_scheduled_hook( 'wpoptimizing_psi_monitor_tick' );
+	wp_clear_scheduled_hook( 'wpoptimizing_psi_monitor_sweep' );
 	wp_clear_scheduled_hook( 'wpoptimizing_ccss_force' );
+	wp_clear_scheduled_hook( 'wpoptimizing_ucss_generate' );
+	wp_clear_scheduled_hook( 'wpoptimizing_ucss_hourly' );
 	// HTML at Cloudflare's edge: without the plugin no edit purges it, so the rule goes too.
 	if ( function_exists( 'wpoptimizing_cf_edge_disable' ) && function_exists( 'wpoptimizing_cf_active' ) && wpoptimizing_cf_active( WPOPTIMIZING_CF_BIT_EDGE ) ) {
 		wpoptimizing_cf_edge_disable();
@@ -221,6 +227,12 @@ function wpoptimizing_on_deactivation( $network_wide = false ) {
 		$rs_ts = wp_next_scheduled( $recurring_scan );
 	}
 	wp_clear_scheduled_hook( 'wpoptimizing_general_cleanup_resume' ); // The next pass of a cleanup cut short.
+	wp_clear_scheduled_hook( 'wpoptimizing_general_cleanup_load_wait' ); // A cleanup waiting for the server to calm down.
+	wp_clear_scheduled_hook( 'wpoptimizing_importer_delete_dirs' ); // Cache folders of a migration still being deleted.
+	wp_clear_scheduled_hook( 'wpoptimizing_image_job_step' ); // Bulk image optimization in the background.
+	wp_clear_scheduled_hook( 'wpoptimizing_image_job_watchdog' );
+	wp_unschedule_hook( 'wpoptimizing_bgjob_step' ); // Background jobs (the job type travels as an argument).
+	wp_clear_scheduled_hook( 'wpoptimizing_bgjob_watchdog' );
 	wp_clear_scheduled_hook( 'wpoptimizing_rebuild_tables' ); // Large tables waiting to be rebuilt.
 	$cleanup_hook = 'wpoptimizing_general_cleanup_cron';
 	$cleanup_ts   = wp_next_scheduled( $cleanup_hook );

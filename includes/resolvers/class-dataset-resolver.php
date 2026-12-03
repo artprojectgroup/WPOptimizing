@@ -57,11 +57,15 @@ class WPOPT_Dataset_Resolver {
 		}
 
 		$map = array(
-			'option'    => array(),
-			'post_type' => array(),
-			'taxonomy'  => array(),
-			'role'      => array(),
-			'table'     => array(),
+			'option'      => array(),
+			'post_type'   => array(),
+			'taxonomy'    => array(),
+			'role'        => array(),
+			'table'       => array(),
+			// Prefijos literales de ganchos armados (`rank_math/{$job}` → `rank_math/`) y de los
+			// eventos cron que un plugin limpia por prefijo. Los publica el alimentador desde el
+			// 02/12/2026 como `hook_prefijo` y `cron_clear_prefijo`; ver self::prefix_owners().
+			'hook_prefix' => array(),
 		);
 
 		// NOT wp-db-unificado.csv / wp-files-unificado.csv: those are the names of the files
@@ -252,6 +256,9 @@ class WPOPT_Dataset_Resolver {
 			return;
 		}
 		$key = strtolower( trim( (string) $value ) );
+		if ( 'hook_prefix' === $mapped && ! self::prefix_allowed( $key, $slug ) ) {
+			return;
+		}
 		// Una marca interna del alimentador no es el nombre de una extensión: ver wpoptimizing_non_extension_slugs().
 		$slug = sanitize_key( wpoptimizing_shared_slug( $slug ) );
 		if ( '' === $key || '' === $slug ) {
@@ -325,6 +332,78 @@ class WPOPT_Dataset_Resolver {
 		if ( 'table' === $type_rastreo || 'tables' === $type_rastreo || 'tablas' === $type_rastreo ) {
 			return 'table';
 		}
+		if ( 'hook_prefijo' === $type_rastreo || 'cron_clear_prefijo' === $type_rastreo ) {
+			return 'hook_prefix';
+		}
 		return null;
+	}
+
+	/**
+	 * Whether a published hook prefix may attribute anything to this slug. Pure.
+	 *
+	 * A prefix is a claim on every name that starts with it, so a short or shared one is a
+	 * claim on other people's hooks: `wp_` would hand half of core to whoever published it, and
+	 * a WooCommerce add-on publishing `woocommerce_` would take WooCommerce's own events. So:
+	 * at least four characters, never a core namespace, and a platform namespace only for the
+	 * platform itself.
+	 *
+	 * @param string $prefix Prefix, lowercase.
+	 * @param string $slug   Publishing slug, lowercase.
+	 * @return bool
+	 */
+	public static function prefix_allowed( $prefix, $slug ) {
+		$prefix = strtolower( trim( (string) $prefix ) );
+		$slug   = strtolower( trim( (string) $slug ) );
+		if ( strlen( $prefix ) < 4 || '' === $slug ) {
+			return false;
+		}
+		// Nothing but separators and a short word: `wp_`, `wc_`, `the_`…
+		if ( 1 !== preg_match( '/[a-z0-9]{3,}/', $prefix ) ) {
+			return false;
+		}
+		// Core's own namespaces never become a plugin's.
+		foreach ( array( 'wp_', 'wp-', 'wp/', 'admin_', 'init', 'save_', 'delete_', 'update_', 'do_', 'get_', 'the_', 'pre_', 'post_', 'user_', 'term_', 'comment_', 'action_scheduler', 'cron_', 'schedule_', 'scheduled_', 'daily', 'hourly', 'twicedaily', 'weekly' ) as $core ) {
+			if ( 0 === strpos( $prefix, $core ) && strlen( $prefix ) <= strlen( $core ) + 3 ) {
+				return false;
+			}
+		}
+		// A platform's namespace, only for the platform.
+		$platforms = array(
+			'woocommerce' => array( 'woocommerce_', 'woocommerce-', 'woocommerce/', 'wc_', 'wc-', 'wc/', 'wc_admin' ),
+			'jetpack'     => array( 'jetpack_', 'jetpack-', 'jetpack/' ),
+			'elementor'   => array( 'elementor_', 'elementor/', 'elementor-' ),
+		);
+		foreach ( $platforms as $owner => $spaces ) {
+			foreach ( $spaces as $space ) {
+				if ( 0 === strpos( $prefix, $space ) && strlen( $prefix ) <= strlen( $space ) + 3 && $owner !== $slug ) {
+					return false;
+				}
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * Owners of a hook name by the longest published prefix it starts with. Pure.
+	 *
+	 * @param string                                               $hook     Hook or cron event name.
+	 * @param array<string,array{origins:string,slugs:string}|array> $prefixes get_map()['hook_prefix'].
+	 * @return string[] Slugs; empty when no prefix matches.
+	 */
+	public static function prefix_owners( $hook, array $prefixes ) {
+		$hook = strtolower( trim( (string) $hook ) );
+		$best = '';
+		foreach ( array_keys( $prefixes ) as $prefix ) {
+			$prefix = (string) $prefix;
+			if ( strlen( $prefix ) > strlen( $best ) && strlen( $prefix ) < strlen( $hook ) && 0 === strpos( $hook, $prefix ) ) {
+				$best = $prefix;
+			}
+		}
+		if ( '' === $best ) {
+			return array();
+		}
+		$slugs = $prefixes[ $best ]['slugs'] ?? array();
+		$slugs = is_array( $slugs ) ? $slugs : explode( '|', (string) $slugs );
+		return array_values( array_unique( array_filter( array_map( 'strval', $slugs ) ) ) );
 	}
 }

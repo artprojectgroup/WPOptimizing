@@ -47,6 +47,10 @@ function wpoptimizing_admin_bar_menu_node( $bar ) {
 	if ( wpoptimizing_object_cache_active() || ( function_exists( 'wpoptimizing_detect_host_cache' ) && wpoptimizing_detect_host_cache() ) ) {
 		$items['flush-cache'] = array( 'update', 'update', __( 'Flush all caches', 'wpoptimizing' ), '#', __( 'Flush the object cache and any detected host/plugin page cache', 'wpoptimizing' ) );
 	}
+	$page = function_exists( 'wpoptimizing_page_cache_admin_bar_purge_href' ) ? wpoptimizing_page_cache_admin_bar_purge_href() : '';
+	if ( '' !== $page ) {
+		$items['purge-page'] = array( 'image-rotate', '', __( "Flush this page's cache", 'wpoptimizing' ), $page, __( 'Delete the cached copy of this page here, at Cloudflare and in Varnish', 'wpoptimizing' ) );
+	}
 	$items['dashboard'] = array( 'dashboard', 'dashboard', __( 'Go to dashboard', 'wpoptimizing' ), $dashboard, '' );
 	foreach ( $items as $id => $it ) {
 		$bar->add_node(

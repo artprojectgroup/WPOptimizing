@@ -186,10 +186,10 @@ trait WPOptimizing_Media_Trait {
 
 		// Optimizing is Pro: Lite keeps this diagnostic list and says so; the engine is not in it.
 		$can_optimize = false;
-		$webp_ok     = function_exists( 'wpoptimizing_image_webp_supported' ) && wpoptimizing_image_webp_supported();
-		$avif_ok     = function_exists( 'wpoptimizing_image_avif_supported' ) && wpoptimizing_image_avif_supported();
-		$comp_ok     = function_exists( 'wpoptimizing_image_compress_supported' ) && wpoptimizing_image_compress_supported();
-		$actionable  = $can_optimize && ( $comp_ok || $webp_ok || $avif_ok );
+		$webp_ok    = function_exists( 'wpoptimizing_image_webp_supported' ) && wpoptimizing_image_webp_supported();
+		$avif_ok    = function_exists( 'wpoptimizing_image_avif_supported' ) && wpoptimizing_image_avif_supported();
+		$comp_ok    = function_exists( 'wpoptimizing_image_compress_supported' ) && wpoptimizing_image_compress_supported();
+		$actionable = $can_optimize && ( $comp_ok || $webp_ok || $avif_ok );
 
 		if ( ! $can_optimize ) {
 			// Lite: qué no trae, sin candado; pro_hint() añade el enlace a Pro.
@@ -337,6 +337,111 @@ trait WPOptimizing_Media_Trait {
 	}
 
 	/**
+	 * Image settings, on their own: quality, maximum size, what happens on upload, the sizes
+	 * WordPress generates and how the WebP/AVIF copies are served. Shown whether or not the
+	 * library has been analysed — they used to sit at the bottom of the analysis, which hid them
+	 * until the first scan and buried them under the report after it.
+	 *
+	 * @return void
+	 */
+	protected function render_image_settings() {
+		$this->render_section_header(
+			__( 'Image settings', 'wpoptimizing' ),
+			__( 'How images are compressed and resized, what happens when one is uploaded, which sizes WordPress generates and how the WebP/AVIF copies reach the visitor. Lazy loading and the size attributes of the images on the page are in Page & browser › Loading & delivery.', 'wpoptimizing' ),
+			array(
+				'icon' => 'admin-generic',
+				'doc'  => 'wpopt-doc-image',
+			)
+		);
+		if ( ! function_exists( 'wpoptimizing_image_settings' ) && is_file( dirname( __DIR__ ) . '/scanners/image-optim.php' ) ) {
+			require_once dirname( __DIR__ ) . '/scanners/image-optim.php';
+		}
+
+		// Save the image settings form (self-POST). Dies on a bad nonce.
+		if ( isset( $_POST['wpopt_img_settings'] ) ) {
+			check_admin_referer( 'wpopt_img_settings' );
+			if ( current_user_can( wpoptimizing_cap() ) && function_exists( 'wpoptimizing_image_settings' ) ) {
+				$page_pass_before = ! empty( wpoptimizing_image_settings()['serve_nextgen_page'] );
+				$q                = isset( $_POST['wpopt_img_quality'] ) ? absint( wp_unslash( $_POST['wpopt_img_quality'] ) ) : 82;
+				$mw               = isset( $_POST['wpopt_img_max_width'] ) ? absint( wp_unslash( $_POST['wpopt_img_max_width'] ) ) : 2560;
+				$mh               = isset( $_POST['wpopt_img_max_height'] ) ? absint( wp_unslash( $_POST['wpopt_img_max_height'] ) ) : 2560;
+				update_option(
+					'wpoptimizing_image_settings',
+					array(
+						'quality'            => max( 40, min( 100, $q ) ),
+						'max_width'          => max( 0, min( 20000, $mw ) ),
+						'max_height'         => max( 0, min( 20000, $mh ) ),
+						'lossless'           => isset( $_POST['wpopt_img_lossless'] ) ? 1 : 0,
+						'strip_meta'         => isset( $_POST['wpopt_img_strip_meta'] ) ? 1 : 0,
+						'resize_uploads'     => isset( $_POST['wpopt_img_resize_uploads'] ) ? 1 : 0,
+						'serve_nextgen'      => isset( $_POST['wpopt_img_serve_nextgen'] ) ? 1 : 0,
+						'serve_nextgen_page' => isset( $_POST['wpopt_img_serve_nextgen_page'] ) ? 1 : 0,
+						'webp_quality'       => isset( $_POST['wpopt_img_webp_quality'] ) ? absint( wp_unslash( $_POST['wpopt_img_webp_quality'] ) ) : 0,
+						'avif_quality'       => isset( $_POST['wpopt_img_avif_quality'] ) ? absint( wp_unslash( $_POST['wpopt_img_avif_quality'] ) ) : 0,
+						'exclude'            => wpoptimizing_image_exclude_normalize( isset( $_POST['wpopt_img_exclude'] ) ? sanitize_textarea_field( wp_unslash( $_POST['wpopt_img_exclude'] ) ) : '' ), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- Our image exclusion list, not a query argument.
+						'disabled_sizes'     => wpoptimizing_image_disabled_sizes_normalize( isset( $_POST['wpopt_img_disabled_sizes'] ) ? array_map( 'sanitize_key', (array) wp_unslash( $_POST['wpopt_img_disabled_sizes'] ) ) : array() ),
+					),
+					true
+				);
+				// Pages already cached were stored without (or with) the page pass: start over.
+				if ( isset( $_POST['wpopt_img_serve_nextgen_page'] ) !== $page_pass_before && function_exists( 'wpoptimizing_page_cache_clear' ) ) {
+					wpoptimizing_page_cache_clear();
+				}
+				echo '<div class="notice notice-success inline wpopt-notice"><p>' . esc_html__( 'Image settings saved.', 'wpoptimizing' ) . '</p></div>';
+			}
+		}
+		$this->maybe_nextgen_rewrite_action();
+
+		// Settings — quality, separate max width/height, lossless/metadata, Imsanity-style
+		// resize on upload, and front-end serving. These drive both the recompression engine
+		// and WordPress' native upload down-scaling.
+		$img_cfg = function_exists( 'wpoptimizing_image_settings' )
+			? wpoptimizing_image_settings()
+			: array(
+				'quality'           => 82,
+				'max_width'         => 2560,
+				'max_height'        => 2560,
+				'lossless'          => false,
+				'strip_meta'        => true,
+				'resize_uploads'    => false,
+				'serve_nextgen'     => true,
+				'nextgen_on_upload' => false,
+			);
+		echo '<form method="post" class="wpopt-img-settings">';
+		wp_nonce_field( 'wpopt_img_settings' );
+		echo '<input type="hidden" name="wpopt_img_settings" value="1">';
+		echo '<table class="form-table" role="presentation"><tbody>';
+		// Max dimensions (separate width and height for finer control).
+		echo '<tr><th scope="row"><label for="wpopt-img-max-width">' . esc_html__( 'Max dimensions (px)', 'wpoptimizing' ) . '</label></th><td>';
+		printf(
+			'<input name="wpopt_img_max_width" id="wpopt-img-max-width" type="number" min="0" max="20000" step="10" value="%d" class="small-text" aria-label="%s"> &times; ',
+			(int) $img_cfg['max_width'],
+			esc_attr__( 'Max width in pixels', 'wpoptimizing' )
+		);
+		printf(
+			'<input name="wpopt_img_max_height" id="wpopt-img-max-height" type="number" min="0" max="20000" step="10" value="%d" class="small-text" aria-label="%s"> ',
+			(int) $img_cfg['max_height'],
+			esc_attr__( 'Max height in pixels', 'wpoptimizing' )
+		);
+		$img_dims_desc = __( 'Uploads larger than this (width × height) are scaled down when they are uploaded; the full-size original is kept. 0 on an axis disables it.', 'wpoptimizing' );
+		echo '<span class="description">' . esc_html( $img_dims_desc ) . '</span>';
+		echo '</td></tr>';
+		// On/off options as toggles (shared .wpopt-toggle component, not checkboxes).
+		$this->render_image_sizes_row( (array) ( $img_cfg['disabled_sizes'] ?? array() ) );
+		echo '<tr><th scope="row">' . esc_html__( 'Options', 'wpoptimizing' ) . '</th><td>';
+		echo '<div class="wpopt-toggle-grid" role="group" aria-label="' . esc_attr__( 'Image options', 'wpoptimizing' ) . '">';
+		$img_resize_label = __( 'Scale down oversized uploads to the max dimensions — the full-size original is preserved', 'wpoptimizing' );
+		$this->image_toggle( 'wpopt_img_resize_uploads', ! empty( $img_cfg['resize_uploads'] ), $img_resize_label );
+		$this->image_toggle( 'wpopt_img_serve_nextgen', ! empty( $img_cfg['serve_nextgen'] ), __( 'Serve WebP/AVIF on the front-end (as <picture> sources, falling back to the original)', 'wpoptimizing' ) );
+		echo '</div>';
+		echo '</td></tr>';
+		echo '</tbody></table>';
+		submit_button( __( 'Save settings', 'wpoptimizing' ), 'secondary', '', false );
+		echo '</form>';
+		$this->render_nextgen_rewrite();
+	}
+
+	/**
 	 * The "Serve WebP/AVIF from the server" box: state, buttons, last check and its warnings,
 	 * or the Nginx configuration.
 	 *
@@ -403,41 +508,6 @@ trait WPOptimizing_Media_Trait {
 		if ( ! function_exists( 'wpoptimizing_image_opt_scan' ) ) {
 			return;
 		}
-
-		// Save the image settings form (self-POST). Dies on a bad nonce.
-		if ( isset( $_POST['wpopt_img_settings'] ) ) {
-			check_admin_referer( 'wpopt_img_settings' );
-			if ( current_user_can( wpoptimizing_cap() ) ) {
-				$page_pass_before = ! empty( wpoptimizing_image_settings()['serve_nextgen_page'] );
-				$q                = isset( $_POST['wpopt_img_quality'] ) ? absint( wp_unslash( $_POST['wpopt_img_quality'] ) ) : 82;
-				$mw               = isset( $_POST['wpopt_img_max_width'] ) ? absint( wp_unslash( $_POST['wpopt_img_max_width'] ) ) : 2560;
-				$mh               = isset( $_POST['wpopt_img_max_height'] ) ? absint( wp_unslash( $_POST['wpopt_img_max_height'] ) ) : 2560;
-				update_option(
-					'wpoptimizing_image_settings',
-					array(
-						'quality'            => max( 40, min( 100, $q ) ),
-						'max_width'          => max( 0, min( 20000, $mw ) ),
-						'max_height'         => max( 0, min( 20000, $mh ) ),
-						'lossless'           => isset( $_POST['wpopt_img_lossless'] ) ? 1 : 0,
-						'strip_meta'         => isset( $_POST['wpopt_img_strip_meta'] ) ? 1 : 0,
-						'resize_uploads'     => isset( $_POST['wpopt_img_resize_uploads'] ) ? 1 : 0,
-						'serve_nextgen'      => isset( $_POST['wpopt_img_serve_nextgen'] ) ? 1 : 0,
-						'serve_nextgen_page' => isset( $_POST['wpopt_img_serve_nextgen_page'] ) ? 1 : 0,
-						'webp_quality'       => isset( $_POST['wpopt_img_webp_quality'] ) ? absint( wp_unslash( $_POST['wpopt_img_webp_quality'] ) ) : 0,
-						'avif_quality'       => isset( $_POST['wpopt_img_avif_quality'] ) ? absint( wp_unslash( $_POST['wpopt_img_avif_quality'] ) ) : 0,
-						'exclude'            => wpoptimizing_image_exclude_normalize( isset( $_POST['wpopt_img_exclude'] ) ? sanitize_textarea_field( wp_unslash( $_POST['wpopt_img_exclude'] ) ) : '' ), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- Our image exclusion list, not a query argument.
-						'disabled_sizes'     => wpoptimizing_image_disabled_sizes_normalize( isset( $_POST['wpopt_img_disabled_sizes'] ) ? array_map( 'sanitize_key', (array) wp_unslash( $_POST['wpopt_img_disabled_sizes'] ) ) : array() ),
-					),
-					true
-				);
-				// Pages already cached were stored without (or with) the page pass: start over.
-				if ( isset( $_POST['wpopt_img_serve_nextgen_page'] ) !== $page_pass_before && function_exists( 'wpoptimizing_page_cache_clear' ) ) {
-					wpoptimizing_page_cache_clear();
-				}
-				echo '<div class="notice notice-success inline wpopt-notice"><p>' . esc_html__( 'Image settings saved.', 'wpoptimizing' ) . '</p></div>';
-			}
-		}
-		$this->maybe_nextgen_rewrite_action();
 
 		$force = false;
 		if ( isset( $_GET['wpopt_img_rescan'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- nonce checked next.
@@ -528,9 +598,9 @@ trait WPOptimizing_Media_Trait {
 		// Optimization actions (Pro). Recompress first (backup-first; modifies originals),
 		// then generate next-gen copies from the optimized originals.
 		$can_optimize = false;
-		$webp_ok      = function_exists( 'wpoptimizing_image_webp_supported' ) && wpoptimizing_image_webp_supported();
-		$avif_ok      = function_exists( 'wpoptimizing_image_avif_supported' ) && wpoptimizing_image_avif_supported();
-		$comp_ok      = function_exists( 'wpoptimizing_image_compress_supported' ) && wpoptimizing_image_compress_supported();
+		$webp_ok = function_exists( 'wpoptimizing_image_webp_supported' ) && wpoptimizing_image_webp_supported();
+		$avif_ok = function_exists( 'wpoptimizing_image_avif_supported' ) && wpoptimizing_image_avif_supported();
+		$comp_ok = function_exists( 'wpoptimizing_image_compress_supported' ) && wpoptimizing_image_compress_supported();
 
 		echo '<div class="wpopt-img-actions">';
 		if ( ! $webp_ok && ! $avif_ok && ! $comp_ok ) {
@@ -549,54 +619,22 @@ trait WPOptimizing_Media_Trait {
 		}
 		echo '</div>';
 
-		// Settings — quality, separate max width/height, lossless/metadata, Imsanity-style
-		// resize on upload, and front-end serving. These drive both the recompression engine
-		// and WordPress' native upload down-scaling.
-		$img_cfg = function_exists( 'wpoptimizing_image_settings' )
-			? wpoptimizing_image_settings()
-			: array(
-				'quality'           => 82,
-				'max_width'         => 2560,
-				'max_height'        => 2560,
-				'lossless'          => false,
-				'strip_meta'        => true,
-				'resize_uploads'    => false,
-				'serve_nextgen'     => true,
-				'nextgen_on_upload' => false,
-			);
-		echo '<form method="post" class="wpopt-img-settings">';
-		wp_nonce_field( 'wpopt_img_settings' );
-		echo '<input type="hidden" name="wpopt_img_settings" value="1">';
-		echo '<h3 class="wpopt-img-group-title">' . esc_html__( 'Settings', 'wpoptimizing' ) . '</h3>';
-		echo '<table class="form-table" role="presentation"><tbody>';
-		// Max dimensions (separate width and height for finer control).
-		echo '<tr><th scope="row"><label for="wpopt-img-max-width">' . esc_html__( 'Max dimensions (px)', 'wpoptimizing' ) . '</label></th><td>';
+		// The settings have their own view (msec=imgset): here, at the end of a long report and
+		// only once the library had been analysed, nobody found them.
 		printf(
-			'<input name="wpopt_img_max_width" id="wpopt-img-max-width" type="number" min="0" max="20000" step="10" value="%d" class="small-text" aria-label="%s"> &times; ',
-			(int) $img_cfg['max_width'],
-			esc_attr__( 'Max width in pixels', 'wpoptimizing' )
+			'<p><a href="%1$s" class="button">%2$s</a></p>',
+			esc_url(
+				add_query_arg(
+					array(
+						'page' => 'wpoptimizing',
+						'tab'  => 'media',
+						'msec' => 'imgset',
+					),
+					admin_url( 'admin.php' )
+				)
+			),
+			esc_html__( 'Image settings →', 'wpoptimizing' )
 		);
-		printf(
-			'<input name="wpopt_img_max_height" id="wpopt-img-max-height" type="number" min="0" max="20000" step="10" value="%d" class="small-text" aria-label="%s"> ',
-			(int) $img_cfg['max_height'],
-			esc_attr__( 'Max height in pixels', 'wpoptimizing' )
-		);
-		$img_dims_desc = __( 'Uploads larger than this (width × height) are scaled down when they are uploaded; the full-size original is kept. 0 on an axis disables it.', 'wpoptimizing' );
-		echo '<span class="description">' . esc_html( $img_dims_desc ) . '</span>';
-		echo '</td></tr>';
-		// On/off options as toggles (shared .wpopt-toggle component, not checkboxes).
-		$this->render_image_sizes_row( (array) ( $img_cfg['disabled_sizes'] ?? array() ) );
-		echo '<tr><th scope="row">' . esc_html__( 'Options', 'wpoptimizing' ) . '</th><td>';
-		echo '<div class="wpopt-toggle-grid" role="group" aria-label="' . esc_attr__( 'Image options', 'wpoptimizing' ) . '">';
-		$img_resize_label = __( 'Scale down oversized uploads to the max dimensions — the full-size original is preserved', 'wpoptimizing' );
-		$this->image_toggle( 'wpopt_img_resize_uploads', ! empty( $img_cfg['resize_uploads'] ), $img_resize_label );
-		$this->image_toggle( 'wpopt_img_serve_nextgen', ! empty( $img_cfg['serve_nextgen'] ), __( 'Serve WebP/AVIF on the front-end (as <picture> sources, falling back to the original)', 'wpoptimizing' ) );
-		echo '</div>';
-		echo '</td></tr>';
-		echo '</tbody></table>';
-		submit_button( __( 'Save settings', 'wpoptimizing' ), 'secondary', '', false );
-		echo '</form>';
-		$this->render_nextgen_rewrite();
 
 		$rescan = wp_nonce_url(
 			add_query_arg(
@@ -978,7 +1016,7 @@ trait WPOptimizing_Media_Trait {
 
 		// Subsection navigation (WP-native subsubsub) so the tables aren't stacked.
 		$msec = isset( $_GET['msec'] ) ? sanitize_key( wp_unslash( $_GET['msec'] ) ) : 'files'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		if ( ! in_array( $msec, array( 'files', 'thumbs', 'other', 'renamed', 'duplicates', 'unused', 'optimize', 'heavy', 'trash', 'audit' ), true ) ) {
+		if ( ! in_array( $msec, array( 'files', 'thumbs', 'other', 'renamed', 'duplicates', 'unused', 'optimize', 'heavy', 'imgset', 'trash', 'audit' ), true ) ) {
 			$msec = 'files';
 		}
 		/*
@@ -997,7 +1035,7 @@ trait WPOptimizing_Media_Trait {
 		echo ' | ';
 		$this->media_menu_link( 'unused', __( 'Unused attachments', 'wpoptimizing' ), $msec, (int) $un['count'] );
 		echo ' | ';
-		$this->media_menu_link( 'optimize', __( 'Image optimization', 'wpoptimizing' ), $msec, 0, array( 'optimize', 'heavy' ) );
+		$this->media_menu_link( 'optimize', __( 'Image optimization', 'wpoptimizing' ), $msec, 0, array( 'optimize', 'heavy', 'imgset' ) );
 		echo ' | ';
 		$this->media_menu_link( 'trash', __( 'Trash', 'wpoptimizing' ), $msec, $this->media_trash_group_count() );
 		echo ' | ';
@@ -1016,17 +1054,20 @@ trait WPOptimizing_Media_Trait {
 			return;
 		}
 
-		if ( 'optimize' === $msec || 'heavy' === $msec ) {
+		if ( 'optimize' === $msec || 'heavy' === $msec || 'imgset' === $msec ) {
 			$this->render_media_chips(
 				array(
 					'optimize' => array( __( 'Summary', 'wpoptimizing' ), 'info', null ),
 					'heavy'    => array( __( 'Heaviest images', 'wpoptimizing' ), 'info', null ),
+					'imgset'   => array( __( 'Settings', 'wpoptimizing' ), 'info', null ),
 				),
 				$msec,
 				__( 'Image optimization views', 'wpoptimizing' )
 			);
 			if ( 'optimize' === $msec ) {
 				$this->render_image_optimization();
+			} elseif ( 'imgset' === $msec ) {
+				$this->render_image_settings();
 			} else {
 				$this->render_image_detective();
 			}
@@ -1240,6 +1281,11 @@ trait WPOptimizing_Media_Trait {
 			if ( empty( $sample ) ) {
 				$this->render_empty_section_notice();
 			} else {
+				// A report written before the analysis named the library twin of each leftover
+				// gets it looked up now, once, so the old copies are told apart without a rescan.
+				if ( 'other' !== $msec && empty( $report['twins'] ) ) {
+					$sample = $this->media_fill_twins( $sample, (string) ( $report['generated_at'] ?? '' ) . $msec );
+				}
 				$rows = $this->filter_media_rows( $sample, 'file' );
 
 				// "Other files" live in named (plugin-like) folders, so offer a second
@@ -1247,6 +1293,36 @@ trait WPOptimizing_Media_Trait {
 				// generic second-filter control (named "{scope}_ext" → media_ext).
 				$owner_choices = array();
 				$owner_filter  = '';
+				$owner_label   = __( 'All owners', 'wpoptimizing' );
+				if ( 'other' === $msec ) {
+					// What belongs to an active plugin or theme can be seen, not deleted.
+					foreach ( $rows as $i => $orow ) {
+						$rows[ $i ]['in_use'] = $this->media_file_in_use( (string) ( $orow['file'] ?? '' ) );
+					}
+				} else {
+					// Orphan files and thumbnails: the same second filter, by why the file is
+					// there — the old copy of an image the library still has is the case that
+					// reads like the library image itself.
+					$owner_label   = __( 'All reasons', 'wpoptimizing' );
+					$owner_choices = $this->media_orphan_reasons();
+					$owner_filter  = isset( $_REQUEST['media_ext'] ) ? sanitize_key( wp_unslash( $_REQUEST['media_ext'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list filter.
+					if ( ! isset( $owner_choices[ $owner_filter ] ) ) {
+						$owner_filter = '';
+					}
+					foreach ( $rows as $i => $orow ) {
+						$rows[ $i ]['reason'] = $this->media_orphan_reason( (array) $orow );
+					}
+					if ( '' !== $owner_filter ) {
+						$rows = array_values(
+							array_filter(
+								$rows,
+								static function ( $r ) use ( $owner_filter ) {
+									return $owner_filter === $r['reason'];
+								}
+							)
+						);
+					}
+				}
 				if ( 'other' === $msec ) {
 					foreach ( $sample as $orow ) {
 						$own = $this->media_suspected_owner( (string) ( $orow['file'] ?? '' ) );
@@ -1285,10 +1361,11 @@ trait WPOptimizing_Media_Trait {
 						'type_choices'      => $this->media_ext_choices( $sample, 'file' ),
 						'project_filter'    => $owner_filter,
 						'project_choices'   => $owner_choices,
-						'project_all_label' => __( 'All owners', 'wpoptimizing' ),
+						'project_all_label' => $owner_label,
 						'delete_prefix'     => $delete_prefix,
 						'baseurl'           => $baseurl,
 						'show_owner'        => ( 'other' === $msec ),
+						'show_reason'       => ( 'other' !== $msec ),
 						'can_delete'        => $can_delete,
 					)
 				);
@@ -1662,6 +1739,161 @@ trait WPOptimizing_Media_Trait {
 	}
 
 	/**
+	 * Whether a file under "Other files" belongs to something running right now — an active
+	 * plugin (on its own or network-wide) or the active theme — or is a PHP file.
+	 *
+	 * Those folders are not leftovers: they are the live data of the site (Avada's icon fonts
+	 * and compiled scripts, the consent banner's snapshots, a licence server's encryption key).
+	 * They were listed with "Delete all" like any other. They stay listed, so the user sees
+	 * where the space goes, but they can be neither ticked nor swept by "Delete all". A PHP
+	 * file in uploads is either a plugin's own file or something that should not be there;
+	 * neither is a call a bulk button gets to make.
+	 *
+	 * @param string $rel Path relative to uploads.
+	 * @return bool
+	 */
+	public function media_file_in_use( $rel ) {
+		$rel = (string) $rel;
+		if ( 'php' === strtolower( (string) pathinfo( $rel, PATHINFO_EXTENSION ) ) ) {
+			return true;
+		}
+		if ( false === strpos( $rel, '/' ) ) {
+			return false; // A loose file in the uploads root has no folder to belong to.
+		}
+		$top = strtolower( (string) strtok( $rel, '/' ) );
+		if ( '' === $top ) {
+			return false;
+		}
+		static $cache  = array();
+		static $active = null;
+		if ( isset( $cache[ $top ] ) ) {
+			return $cache[ $top ];
+		}
+		if ( null === $active ) {
+			$active = array();
+			$files  = (array) get_option( 'active_plugins', array() );
+			if ( is_multisite() ) {
+				$files = array_merge( $files, array_keys( (array) get_site_option( 'active_sitewide_plugins', array() ) ) );
+			}
+			foreach ( $files as $file ) {
+				$file = (string) $file;
+				$dir  = dirname( $file );
+				$slug = strtolower( '.' === $dir ? basename( $file, '.php' ) : $dir );
+				// Slug => main-file basename (uploads/apg-city ← wc-apg-city/apg-city.php).
+				$active[ $slug ] = strtolower( basename( $file, '.php' ) );
+			}
+			foreach ( array_unique( array( get_stylesheet(), get_template() ) ) as $theme ) {
+				$active[ strtolower( (string) $theme ) ] = strtolower( (string) $theme );
+			}
+		}
+
+		// The knowledge base first: the folder was attributed by the analysis.
+		$slug = strtolower( (string) ( $this->media_owner_map()[ $top ] ?? '' ) );
+		if ( '' !== $slug && isset( $active[ $slug ] ) ) {
+			return $cache[ $top ] = true;
+		}
+		foreach ( $active as $active_slug => $main ) {
+			if ( $main === $top || $this->slug_segment_related( $top, (string) $active_slug ) ) {
+				return $cache[ $top ] = true;
+			}
+			// Same first word, five letters or more: fusion-icons, fusion-scripts and
+			// fusion-gfonts are Avada's (fusion-builder, fusion-core).
+			$a = (string) strtok( $top, '-_' );
+			$b = (string) strtok( (string) $active_slug, '-_' );
+			if ( strlen( $a ) >= 5 && $a === $b ) {
+				return $cache[ $top ] = true;
+			}
+		}
+		return $cache[ $top ] = false;
+	}
+
+	/**
+	 * Add the library twin (see WPOPT_Media_Analysis_Job::registered_twin()) to the rows of a
+	 * report that predates it, from the attachments' own files. Cached for the report.
+	 *
+	 * @param array  $sample Report rows ({file, …}).
+	 * @param string $stamp  What identifies this report and list.
+	 * @return array The rows, with 'twin' where one was found.
+	 */
+	protected function media_fill_twins( array $sample, $stamp ) {
+		global $wpdb;
+		if ( ! class_exists( 'WPOPT_Media_Analyzer' ) || empty( $sample ) ) {
+			return $sample;
+		}
+		$cache_key = 'wpoptimizing_media_twins_' . md5( (string) $stamp );
+		$twins     = get_transient( $cache_key );
+		if ( ! is_array( $twins ) ) {
+			$twins      = array();
+			$candidates = array();
+			foreach ( $sample as $row ) {
+				$key = WPOPT_Media_Analyzer::usage_key( (string) ( $row['file'] ?? '' ) );
+				if ( '' === $key ) {
+					continue;
+				}
+				foreach ( array( 'webp', 'avif', 'jpg', 'jpeg', 'png', 'gif' ) as $ext ) {
+					$candidates[ $key . '.' . $ext ]        = true;
+					$candidates[ $key . '-scaled.' . $ext ] = true;
+				}
+			}
+			foreach ( array_chunk( array_keys( $candidates ), 500 ) as $chunk ) {
+				$in    = implode( ',', array_fill( 0, count( $chunk ), '%s' ) );
+				$found = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- one lookup per report, cached below.
+					$wpdb->prepare( "SELECT meta_value FROM {$wpdb->postmeta} WHERE meta_key = '_wp_attached_file' AND meta_value IN ( {$in} )", $chunk ) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- $in holds only %s placeholders.
+				);
+				foreach ( (array) $found as $file ) {
+					$key = WPOPT_Media_Analyzer::usage_key( (string) $file );
+					if ( '' !== $key ) {
+						$twins[ $key ] = (string) $file;
+					}
+				}
+			}
+			set_transient( $cache_key, $twins, DAY_IN_SECONDS );
+		}
+		foreach ( $sample as $i => $row ) {
+			$file = (string) ( $row['file'] ?? '' );
+			$key  = WPOPT_Media_Analyzer::usage_key( $file );
+			if ( empty( $row['twin'] ) && '' !== $key && isset( $twins[ $key ] ) && $twins[ $key ] !== $file ) {
+				$sample[ $i ]['twin'] = $twins[ $key ];
+			}
+		}
+		return $sample;
+	}
+
+	/**
+	 * Why an orphan file or thumbnail is where it is, as a filter key.
+	 *
+	 * @param array $row Report row ({file, twin?}).
+	 * @return string replaced|renamed|nextgen|none
+	 */
+	public function media_orphan_reason( array $row ) {
+		$name = basename( (string) ( $row['file'] ?? '' ) );
+		if ( class_exists( 'WPOPT_Media_Analyzer' ) && WPOPT_Media_Analyzer::is_rename_leftover( $name ) ) {
+			return 'renamed';
+		}
+		if ( ! empty( $row['twin'] ) ) {
+			return 'replaced';
+		}
+		if ( 1 === preg_match( '/\.(?:jpe?g|png|gif|bmp|tiff?)\.(?:webp|avif)$/i', $name ) ) {
+			return 'nextgen';
+		}
+		return 'none';
+	}
+
+	/**
+	 * The labels of media_orphan_reason(), for the filter and the column.
+	 *
+	 * @return array<string,string>
+	 */
+	public function media_orphan_reasons() {
+		return array(
+			'replaced' => __( 'Old copy of a library image', 'wpoptimizing' ),
+			'renamed'  => __( 'Left by a rename plugin', 'wpoptimizing' ),
+			'nextgen'  => __( 'WebP/AVIF copy of a deleted image', 'wpoptimizing' ),
+			'none'     => __( 'No record anywhere', 'wpoptimizing' ),
+		);
+	}
+
+	/**
 	 * Best-effort owner of an unattributed uploads folder, matched against the
 	 * currently installed plugins/themes. Two signals, strongest first:
 	 *  1. A plugin whose main-file basename equals the folder
@@ -1885,7 +2117,8 @@ trait WPOptimizing_Media_Trait {
 		echo '<span id="wpopt-media-modal-meta" class="wpopt-media-modal-meta"></span>';
 		echo '<a id="wpopt-media-modal-edit" class="button button-primary wpopt-media-modal-edit" href="#" target="_blank" rel="noopener" hidden>' . esc_html__( 'Edit attachment', 'wpoptimizing' ) . '</a>';
 		echo '</div></div></div>';
-		wp_print_inline_script_tag( '
+		wp_print_inline_script_tag(
+			'
 (function(){
 	var m=document.getElementById("wpopt-media-modal"),im=document.getElementById("wpopt-media-modal-img");
 	if(!m||m.dataset.bound)return; m.dataset.bound="1";
@@ -1908,7 +2141,8 @@ trait WPOptimizing_Media_Trait {
 	});
 	document.addEventListener("keydown",function(e){if(e.key==="Escape"){close();}});
 })();
-' );
+'
+		);
 	}
 
 
@@ -2068,6 +2302,14 @@ trait WPOptimizing_Media_Trait {
 					++$skipped;
 					continue;
 				}
+			}
+			// Same veto as every other delete: protected items, and whoever shares this
+			// library (a network with one media library deletes the copies on the other
+			// sites too, and only that plugin knows whether they are used there). Asked
+			// before the backup, so nothing is copied for an item that stays.
+			if ( ! apply_filters( 'wpoptimizing_can_delete_item', true, 'attachment', (string) $id, 'attachment::' . $id ) ) {
+				++$skipped;
+				continue;
 			}
 			// Backup-first is MANDATORY: if the files cannot be resolved/copied (e.g. the
 			// uploads dir is outside wp-content), SKIP — never delete without a verified

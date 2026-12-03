@@ -214,7 +214,7 @@ function wpoptimizing_manual_attribution_match_all( $value, $path = '' ) {
 	$seen      = array();
 	foreach ( $rules as $r ) {
 		$needle = strtolower( $r['match'] );
-		$owner = ( $r['type'] ?? 'plugin' ) . ':' . $r['slug'];
+		$owner  = ( $r['type'] ?? 'plugin' ) . ':' . $r['slug'];
 		if ( '' === $needle || isset( $seen[ $owner ] ) ) {
 			continue;
 		}
@@ -228,7 +228,7 @@ function wpoptimizing_manual_attribution_match_all( $value, $path = '' ) {
 			continue;
 		}
 		$seen[ $owner ] = true;
-		$entry              = array(
+		$entry          = array(
 			'origin' => $r['type'],
 			'slug'   => $r['slug'],
 			'name'   => $r['name'],

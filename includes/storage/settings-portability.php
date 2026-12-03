@@ -407,7 +407,8 @@ function wpoptimizing_portable_option_sanitizers() {
 	// Automatic background-analysis schedule + off-peak window (re-armed after import).
 	$map['wpoptimizing_scan_schedule']      = static function ( $value ) {
 		$value = is_scalar( $value ) ? (string) $value : '';
-		return in_array( $value, array( 'off', 'daily', 'weekly' ), true ) ? $value : 'daily';
+		// Literal, not wpoptimizing_scan_schedules(): this file is loaded on its own by the tests.
+		return in_array( $value, array( 'off', 'daily', 'weekly', 'monthly' ), true ) ? $value : 'daily';
 	};
 	$map['wpoptimizing_scan_offpeak_start'] = $int_clamp( 0, 23 );
 	$map['wpoptimizing_scan_offpeak_end']   = $int_clamp( 0, 23 );
@@ -633,6 +634,20 @@ function wpoptimizing_portable_option_sanitizers() {
 			'templates'   => array(),
 		);
 	};
+
+	// PageSpeed measuring: whether and how often. The key never travels (a credential), and the
+	// measurements are each site's own state. The watch after an optimization is Pro.
+	$map['wpoptimizing_psi_monitor_settings'] = static function ( $value ) use ( $as_array ) {
+		$value = $as_array( $value );
+		$freq  = is_scalar( $value['freq'] ?? null ) ? (string) $value['freq'] : 'weekly';
+		$out   = array(
+			'auto'  => ! empty( $value['auto'] ),
+			'freq'  => in_array( $freq, array( 'daily', 'weekly' ), true ) ? $freq : 'weekly',
+			'watch' => false,
+		);
+		return $out;
+	};
+
 
 	// Attribution and compatibility.
 	$map['wpoptimizing_manual_attributions'] = static function ( $value ) use ( $as_array ) {

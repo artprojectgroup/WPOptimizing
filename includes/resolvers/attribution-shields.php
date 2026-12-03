@@ -15,8 +15,8 @@
  *      librería salen como huérfanas seguras de un plugin que ya no está, mientras WooCommerce
  *      sigue usando esas mismas filas para su cola. Nadie puede contestar de quién es una
  *      librería empotrada, así que se contesta lo que SÍ es decidible: si sigue instalada.
- *   4. LOS METADATOS DE PLATAFORMA. `_sku` lo registra WooCommerce; un complemento que
- *      sólo lo LEE no es su dueño.
+ *   4. LOS METADATOS Y LAS TABLAS DE PLATAFORMA. `_sku` lo registra WooCommerce y
+ *      `wc_orders` la crea WooCommerce; un complemento que sólo los LEE no es su dueño.
  *
  * EL PROBLEMA ERA DÓNDE ESTABAN. El escáner —que es quien escribe el CSV— tenía el escudo
  * propio y el del núcleo, y NO los otros dos. Y ese CSV no sólo lo lee la pantalla, que
@@ -91,7 +91,11 @@ function wpoptimizing_attribution_shield( $tipo, $value, array $slugs = array() 
 	// 4. Metadato de plataforma: el dueño es quien lo registra, si está en este sitio. Si la
 	// plataforma no está instalada no se fuerza nada: entonces sí puede ser un huérfano real.
 	if ( '' !== $tipo && class_exists( 'WPOPT_WP_Core_Registry' ) ) {
-		$plataforma = (string) WPOPT_WP_Core_Registry::known_platform_meta_owner( $tipo, $value );
+		// And a table the platform creates itself (wc_orders): an add-on that queries it is
+		// not its owner either.
+		$plataforma = 'table' === $tipo
+			? (string) WPOPT_WP_Core_Registry::known_platform_table_owner( $value )
+			: (string) WPOPT_WP_Core_Registry::known_platform_meta_owner( $tipo, $value );
 		if ( '' !== $plataforma ) {
 			$clave = strtolower( $plataforma );
 			if ( isset( $activos[ $clave ] ) ) {
@@ -134,7 +138,7 @@ function wpoptimizing_attribution_shield( $tipo, $value, array $slugs = array() 
  */
 function wpoptimizing_is_wpdb_replacer_artifact( $slug, $tipo, $value ) {
 	if ( ! function_exists( 'apg_wpopt_rtmap_is_wpdb_artifact' ) ) {
-		$own = array(
+		$own   = array(
 			'query-monitor'               => array( 'qm_', 'qm-', 'query_monitor', 'query-monitor' ),
 			'w3-total-cache'              => array( 'w3tc' ),
 			'ludicrousdb'                 => array( 'ludicrousdb' ),

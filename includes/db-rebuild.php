@@ -20,7 +20,13 @@
  * database cannot do it online, it says so and the table is left alone rather than locked.
  *
  * A run killed by the host (time limit, restart) leaves the table as it was: MySQL rolls the
- * rebuild back. The queue notices it on the next run and reports it instead of retrying forever.
+ * rebuild back. The queue notices it on the next run and tries it once more; a second death is
+ * reported instead of retried forever.
+ *
+ * MyISAM tables too big to convert from a click go to the same queue as "convert:<table>". The
+ * conversion copies the table and writes to it wait meanwhile, so it only starts inside the
+ * off-peak window of the analysis (02:00-06:00 by default). Nothing starts while the server is
+ * over the CPU limit of the unattended cleanup: the queue waits and looks again.
  *
  * @package WPOptimizing
  */
@@ -28,7 +34,8 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Option holding the queue: {queue: string[], running: {table, since}|null, done: list}.
+ * Option holding the queue: {queue: string[], running: {table, since, entry}|null, done: list,
+ * tries: entry => runs that died}. An entry is a table name, or "convert:<table>".
  */
 const WPOPTIMIZING_REBUILD_OPTION = 'wpoptimizing_rebuild_queue';
 
@@ -81,7 +88,43 @@ function wpoptimizing_rebuild_state() {
 		'queue'   => array_values( array_filter( array_map( 'strval', (array) ( $s['queue'] ?? array() ) ) ) ),
 		'running' => is_array( $s['running'] ?? null ) ? $s['running'] : null,
 		'done'    => array_values( (array) ( $s['done'] ?? array() ) ),
+		'tries'   => (array) ( $s['tries'] ?? array() ),
 	);
+}
+
+/**
+ * The table an entry of the queue is about, and what is done to it. Pure.
+ *
+ * @param string $entry Table name, or "convert:<table>".
+ * @return array{0:string,1:string} [ table, rebuild|convert ]
+ */
+function wpoptimizing_rebuild_entry( $entry ) {
+	$entry = (string) $entry;
+	return 0 === strpos( $entry, 'convert:' ) ? array( substr( $entry, 8 ), 'convert' ) : array( $entry, 'rebuild' );
+}
+
+/**
+ * Whether an entry may start now: a rebuild always (it is online), a conversion only inside
+ * the off-peak window, because writes to the table wait until it ends.
+ *
+ * @param string $entry Entry.
+ * @return bool
+ */
+function wpoptimizing_rebuild_may_start( $entry ) {
+	[ , $mode ] = wpoptimizing_rebuild_entry( $entry );
+	return 'convert' !== $mode || ! function_exists( 'wpoptimizing_is_offpeak_now' ) || wpoptimizing_is_offpeak_now();
+}
+
+/**
+ * Make WP-Cron run the queue now instead of waiting for a visit: on a quiet site the next
+ * request may be hours away.
+ *
+ * @return void
+ */
+function wpoptimizing_rebuild_kick() {
+	if ( function_exists( 'spawn_cron' ) && ! wp_doing_cron() && ! ( defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON ) ) {
+		spawn_cron();
+	}
 }
 
 /**
@@ -183,12 +226,12 @@ function wpoptimizing_rebuild_table_info( $table ) {
  *
  * The caller has already checked that each table exists and belongs to this site.
  *
- * @param string[] $tables Table names.
+ * @param string[] $tables Entries: table names to rebuild, "convert:<table>" to convert.
  * @return void
  */
 function wpoptimizing_rebuild_enqueue( array $tables ) {
 	$s       = wpoptimizing_rebuild_state();
-	$running = (string) ( $s['running']['table'] ?? '' );
+	$running = (string) ( $s['running']['entry'] ?? ( $s['running']['table'] ?? '' ) );
 	foreach ( $tables as $t ) {
 		$t = (string) $t;
 		if ( '' !== $t && $t !== $running && ! in_array( $t, $s['queue'], true ) ) {
@@ -198,6 +241,7 @@ function wpoptimizing_rebuild_enqueue( array $tables ) {
 	wpoptimizing_rebuild_save( $s );
 	if ( ! empty( $s['queue'] ) && ! wp_next_scheduled( WPOPTIMIZING_REBUILD_HOOK ) ) {
 		wp_schedule_single_event( time() + 5, WPOPTIMIZING_REBUILD_HOOK );
+		wpoptimizing_rebuild_kick();
 	}
 }
 
@@ -221,45 +265,82 @@ function wpoptimizing_rebuild_in_progress( $table ) {
  * @return void
  */
 function wpoptimizing_run_rebuild_tables() {
-	global $wpdb;
 	$s = wpoptimizing_rebuild_state();
 
 	if ( null !== $s['running'] ) {
 		$table = (string) ( $s['running']['table'] ?? '' );
+		$entry = (string) ( $s['running']['entry'] ?? $table );
 		if ( '' !== $table && wpoptimizing_rebuild_in_progress( $table ) ) {
 			// Still at it in another process: look again later.
 			wp_schedule_single_event( time() + 10 * MINUTE_IN_SECONDS, WPOPTIMIZING_REBUILD_HOOK );
 			return;
 		}
 		// The process that was rebuilding it died without saying so. MySQL undid the half-done
-		// rebuild, so the table is intact; report it and do not try again.
-		$s['done'][]  = array(
-			'table' => $table,
-			'ok'    => false,
-			'code'  => 'interrupted',
-			'ts'    => time(),
-		);
-		$s['running'] = null;
+		// rebuild, so the table is intact. One more try (a restart or a deploy kills a run that
+		// would have finished); a second death is reported and not tried again.
+		$tries                = (int) ( $s['tries'][ $entry ] ?? 0 ) + 1;
+		$s['tries'][ $entry ] = $tries;
+		$s['running']         = null;
+		if ( $tries < 2 && '' !== $entry ) {
+			array_unshift( $s['queue'], $entry );
+		} else {
+			unset( $s['tries'][ $entry ] );
+			$s['done'][] = array(
+				'table' => $table,
+				'ok'    => false,
+				'code'  => 'interrupted',
+				'ts'    => time(),
+			);
+		}
 	}
 
-	$table = array_shift( $s['queue'] );
-	if ( null === $table ) {
+	if ( empty( $s['queue'] ) ) {
 		wpoptimizing_rebuild_save( $s );
 		return;
 	}
-	$s['running'] = array(
+
+	// The server is busy: no rebuild starts until it is under the limit again.
+	if ( class_exists( 'WPOPT_General_Cleanup' ) ) {
+		$pct = WPOPT_General_Cleanup::server_load_pct();
+		if ( null !== $pct && WPOPT_General_Cleanup::load_blocks( $pct, WPOPT_General_Cleanup::max_load(), false ) ) {
+			wpoptimizing_rebuild_save( $s );
+			wp_schedule_single_event( time() + 5 * MINUTE_IN_SECONDS, WPOPTIMIZING_REBUILD_HOOK );
+			return;
+		}
+	}
+
+	// The first entry that may start now; conversions wait for the off-peak window.
+	$pick = null;
+	foreach ( $s['queue'] as $i => $candidate ) {
+		if ( wpoptimizing_rebuild_may_start( $candidate ) ) {
+			$pick = $i;
+			break;
+		}
+	}
+	if ( null === $pick ) {
+		wpoptimizing_rebuild_save( $s );
+		wp_schedule_single_event( time() + 30 * MINUTE_IN_SECONDS, WPOPTIMIZING_REBUILD_HOOK );
+		return;
+	}
+	$entry = (string) $s['queue'][ $pick ];
+	array_splice( $s['queue'], $pick, 1 );
+	[ $table, $mode ] = wpoptimizing_rebuild_entry( $entry );
+	$s['running']     = array(
 		'table' => $table,
+		'entry' => $entry,
+		'mode'  => $mode,
 		'since' => time(),
 	);
 	wpoptimizing_rebuild_save( $s );
 	// If this process dies, this run finds out what happened and carries on with the rest.
 	wp_schedule_single_event( time() + 15 * MINUTE_IN_SECONDS, WPOPTIMIZING_REBUILD_HOOK );
 
-	$result = wpoptimizing_rebuild_one( $table );
+	$result = 'convert' === $mode ? wpoptimizing_rebuild_convert_one( $table ) : wpoptimizing_rebuild_one( $table );
 
 	$s            = wpoptimizing_rebuild_state();
 	$s['running'] = null;
-	$s['done'][]  = $result + array(
+	unset( $s['tries'][ $entry ] );
+	$s['done'][] = $result + array(
 		'table' => $table,
 		'ts'    => time(),
 	);
@@ -268,6 +349,50 @@ function wpoptimizing_run_rebuild_tables() {
 	if ( ! empty( $s['queue'] ) ) {
 		wp_schedule_single_event( time() + 5, WPOPTIMIZING_REBUILD_HOOK );
 	}
+}
+
+/**
+ * Convert one MyISAM table to InnoDB. A copy of the table: reads go on, writes to it wait.
+ *
+ * @param string $table Table name.
+ * @return array{ok:bool,code:string,msg?:string}
+ */
+function wpoptimizing_rebuild_convert_one( $table ) {
+	global $wpdb;
+	$info = wpoptimizing_rebuild_table_info( $table );
+	if ( null === $info ) {
+		return array(
+			'ok'   => false,
+			'code' => 'gone',
+		);
+	}
+	if ( 'myisam' !== $info['engine'] ) {
+		return array(
+			'ok'   => true,
+			'code' => 'already_innodb',
+		);
+	}
+	if ( function_exists( 'set_time_limit' ) ) {
+		set_time_limit( 0 ); // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- A copy of gigabytes.
+	}
+	ignore_user_abort( true );
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- Identifier checked against information_schema.
+	$ok  = $wpdb->query( $wpdb->prepare( 'ALTER TABLE %i ENGINE=InnoDB', $table ) );
+	$err = (string) $wpdb->last_error;
+	if ( false === $ok || '' !== $err ) {
+		return array(
+			'ok'   => false,
+			'code' => 'db',
+			'msg'  => $err,
+		);
+	}
+	if ( function_exists( 'wpoptimizing_audit_log' ) ) {
+		wpoptimizing_audit_log( 'tables_convert_innodb', array( 'table' => $table ) );
+	}
+	return array(
+		'ok'   => true,
+		'code' => 'converted',
+	);
 }
 
 /**
@@ -348,6 +473,10 @@ function wpoptimizing_rebuild_reason( array $d ) {
 			return __( 'nothing worth recovering any more; skipped', 'wpoptimizing' );
 		case 'not_innodb':
 			return __( 'only InnoDB tables are rebuilt in the background, because others would be locked meanwhile', 'wpoptimizing' );
+		case 'converted':
+			return __( 'converted to InnoDB', 'wpoptimizing' );
+		case 'already_innodb':
+			return __( 'it was no longer MyISAM; nothing to convert', 'wpoptimizing' );
 	}
 	return '' !== (string) ( $d['msg'] ?? '' ) ? (string) $d['msg'] : __( 'rejected by the database', 'wpoptimizing' );
 }

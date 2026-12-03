@@ -38,7 +38,7 @@ trait WPOptimizing_Docs_Trait {
 			),
 			'tools'       => array(
 				'label'    => __( 'Tools & data', 'wpoptimizing' ),
-				'sections' => array( 'wpopt-doc-history', 'wpopt-doc-activity', 'wpopt-doc-backups', 'wpopt-doc-settings', 'wpopt-doc-webhooks', 'wpopt-doc-dataset' ),
+				'sections' => array( 'wpopt-doc-history', 'wpopt-doc-activity', 'wpopt-doc-backups', 'wpopt-doc-settings', 'wpopt-doc-webhooks', 'wpopt-doc-mainwp', 'wpopt-doc-dataset' ),
 			),
 		);
 
@@ -165,17 +165,19 @@ trait WPOptimizing_Docs_Trait {
 			'settings_summary'  => __( 'Quick Profiles apply a full recommended configuration (cleanup tasks plus object cache, query deduplication and heartbeat) with a single click. Individual cleanup options and backup retention are configured here.', 'wpoptimizing' ),
 			'settings_notify'   => __( 'Notification email and maintenance report: the notification address is where WPOptimizing sends the periodic report; for agencies, point it at the maintainer instead of the site owner. Network alerts go to the network administrator instead. The maintenance report is a recurring email summary you can set to daily, weekly, fortnightly or monthly (off by default): it includes the Health Score and its trend, key database and media metrics, any unusual table growth, and the scans and cleanups done since the last report. Use "Send a test now" to check delivery without changing the schedule.', 'wpoptimizing' ),
 			'settings_export'   => __( 'Import / export: download the whole configuration as a JSON file and restore it here or on another site — handy to replicate your setup across a fleet. The export covers the settings for cleanup, cache, media and images, backups and attribution. For safety it never includes keys, passwords, the data-sharing consent, branding or measured runtime state (scan results, baselines, cached sizes), so importing onto another site only carries configuration. On import, existing settings are overwritten and any unrecognized keys are ignored.', 'wpoptimizing' ),
-			'cache_minify' => __( 'CSS and JavaScript minification (opt-in, off by default): under Speed › Page & browser › Minification WPOptimizing can serve minified copies of your own local CSS and JS, stripping comments and whitespace so they download faster. It is deliberately conservative: files that are already minified, hosted on another domain, or listed in your exclusions are left untouched; the minified copies live in wp-content/uploads/wpopt-assets/ and are rebuilt automatically when the source changes or a cache is flushed. A test mode lets administrators preview the result before exposing it to visitors, and it refuses to run alongside another asset optimizer (Autoptimize, WP Rocket, Perfmatters, LiteSpeed) to avoid double-processing.', 'wpoptimizing' ),
-			'fe_summary' => __( 'Optional speed features for the public site, configured in Speed › Page & browser: speculative loading (prefetch/prerender the next page), content image loading optimization, resource hints and a Server-Timing diagnostic header. All opt-in and reversible; none cache full HTML pages.', 'wpoptimizing' ),
-			'img_settings' => __( 'Settings: Max dimensions set separate width and height limits (0 on an axis disables it). Scale down oversized uploads applies them to new uploads through WordPress\' native handling, which keeps the full-size original.', 'wpoptimizing' ),
-			'gen_summary' => __( 'Removes database clutter: post revisions, auto-drafts, trashed posts, spam comments, and expired transients. Runs from a single button. A detailed log is saved after every run.', 'wpoptimizing' ),
-			'gen_backup' => __( 'Every batch the cleanup deletes is backed up first, into one Backups entry per run. If that backup cannot be written, the run stops with the status “Stopped: backup failed” and deletes nothing more. Table optimization changes no data and needs no backup.', 'wpoptimizing' ),
-			'media_summary' => __( 'Scans your uploads for files with no database attachment record, orphaned thumbnail sizes and potentially unused attachments, and counts the exact-content duplicates.', 'wpoptimizing' ),
-			'backups_summary' => __( 'Every change WPOptimizing makes to your data is backed up first: deletions (orphans, empty rows, media and the general cleanup) and changes (autoload flags, scheduled tasks, .htaccess and wp-config.php edits). Backups are grouped by operation so you can find and restore exactly what a specific action changed. Manual backups can also be created at any time.', 'wpoptimizing' ),
+			'cache_minify'      => __( 'CSS and JavaScript minification (opt-in, off by default): under Speed › Page & browser › Minification WPOptimizing can serve minified copies of your own local CSS and JS, stripping comments and whitespace so they download faster. It is deliberately conservative: files that are already minified, hosted on another domain, or listed in your exclusions are left untouched; the minified copies live in wp-content/uploads/wpopt-assets/ and are rebuilt automatically when the source changes or a cache is flushed. A test mode lets administrators preview the result before exposing it to visitors, and it refuses to run alongside another asset optimizer (Autoptimize, WP Rocket, Perfmatters, LiteSpeed) to avoid double-processing.', 'wpoptimizing' ),
+			'fe_summary'        => __( 'Optional speed features for the public site, configured in Speed › Page & browser: speculative loading (prefetch/prerender the next page), content image loading optimization, resource hints and a Server-Timing diagnostic header. All opt-in and reversible; none cache full HTML pages.', 'wpoptimizing' ),
+			'img_settings'      => __( 'Settings: Max dimensions set separate width and height limits (0 on an axis disables it). Scale down oversized uploads applies them to new uploads through WordPress\' native handling, which keeps the full-size original.', 'wpoptimizing' ),
+			'gen_summary'       => __( 'Removes database clutter: post revisions, auto-drafts, trashed posts, spam comments, and expired transients. Runs from a single button. A detailed log is saved after every run.', 'wpoptimizing' ),
+			'gen_backup'        => __( 'Every batch the cleanup deletes is backed up first, into one Backups entry per run. If that backup cannot be written, the run stops with the status “Stopped: backup failed” and deletes nothing more. Table optimization changes no data and needs no backup.', 'wpoptimizing' ),
+			'media_summary'     => __( 'Scans your uploads for files with no database attachment record, orphaned thumbnail sizes and potentially unused attachments, and counts the exact-content duplicates.', 'wpoptimizing' ),
+			'backups_summary'   => __( 'Every change WPOptimizing makes to your data is backed up first: deletions (orphans, empty rows, media and the general cleanup) and changes (autoload flags, scheduled tasks, .htaccess and wp-config.php edits). Backups are grouped by operation so you can find and restore exactly what a specific action changed. Manual backups can also be created at any time.', 'wpoptimizing' ),
 			'dataset_optout'    => __( 'You can opt out at any time from the Settings tab. Your cleanup features keep working, but sharing is strictly reciprocal: if your site does not contribute, it does not receive the shared dataset either — the community knowledge base only flows to sites that take part. With sharing off, attribution falls back to what your own site captures locally.', 'wpoptimizing' ),
-			'media_backup' => __( 'Every media deletion is backed up first, so it is reversible: WPOptimizing copies each file before removing anything. If you ever need to undo a deletion, the Media tab shows how many file backups are available and links straight to the Backups tab, where you restore a whole operation in one click. Nothing is deleted that was not fully backed up.', 'wpoptimizing' ),
-			'media_imgopt' => __( 'Image optimization (front-end WebP/AVIF serving, scaling down oversized uploads and the analysis of the library) has its own sub-section, documented separately under Image optimization.', 'wpoptimizing' ),
-			'media_entries' => __( 'Media has six entries: Orphans (with a filter for orphan files, orphan thumbnails and other files), Duplicate sets, Unused attachments, Image optimization (Summary and Heaviest images), Trash and Library audit. Merging duplicates and the library audit are not included in this plugin: their entries only say so.', 'wpoptimizing' ),
+			'media_backup'      => __( 'Every media deletion is backed up first, so it is reversible: WPOptimizing copies each file before removing anything. If you ever need to undo a deletion, the Media tab shows how many file backups are available and links straight to the Backups tab, where you restore a whole operation in one click. Nothing is deleted that was not fully backed up.', 'wpoptimizing' ),
+			'media_imgopt'      => __( 'Image optimization (front-end WebP/AVIF serving, scaling down oversized uploads and the analysis of the library) has its own sub-section, documented separately under Image optimization.', 'wpoptimizing' ),
+			'media_entries'     => __( 'Media has six entries: Orphans (with a filter for orphan files, orphan thumbnails and other files), Duplicate sets, Unused attachments, Image optimization (Summary and Heaviest images), Trash and Library audit. Merging duplicates and the library audit are not included in this plugin: their entries only say so.', 'wpoptimizing' ),
+			'mainwp_summary'    => __( 'With the MainWP Child plugin on this site and the free WPOptimizing for MainWP extension on your MainWP Dashboard, the site shows its WPOptimizing status in the Dashboard, which can analyse it and flush its caches from there.', 'wpoptimizing' ),
+			'mainwp_actions'    => __( 'From the Dashboard you can queue an analysis, which runs in the background like the automatic one, and flush the page caches or every cache, exactly as “Flush all caches” in the toolbar does. Each action sent from MainWP is recorded in the Activity log as a remote action, with MainWP as its origin.', 'wpoptimizing' ),
 		);
 
 		$sections = array(
@@ -195,11 +197,13 @@ trait WPOptimizing_Docs_Trait {
 			'wpopt-doc-pagespeed'     => array(
 				'title'   => 'PageSpeed Insights',
 				'icon'    => 'chart-line',
-				'summary' => __( 'Fetches your Google PageSpeed score and Core Web Vitals for the home page, on demand. It sends only the public URL of your site to Google’s public API and changes nothing here. The optional free API key simply raises the request quota.', 'wpoptimizing' ),
+				'summary' => __( 'Measures your pages with Google PageSpeed, on demand or automatically, in performance, accessibility, best practices and SEO, and says what fails and which setting fixes it. Only the public address of each page is sent, and only to Google.', 'wpoptimizing' ),
 				'modal'   => self::psi_key_steps_html(),
 				'body'    => '<p>' . esc_html__( 'PageSpeed Insights is Google’s own measurement of how fast your site loads. WPOptimizing asks for it on demand — one outbound HTTPS request carrying only the public URL of your home page — and shows the performance score plus the Core Web Vitals (LCP, INP, CLS, FCP, TBT and Speed Index). Nothing is installed, changed or stored on your site beyond the last result.', 'wpoptimizing' ) . '</p>'
 					. '<p>' . esc_html__( 'Lab metrics come from a simulated load and are always available. Field data (what real visitors experienced over the last 28 days) is only included when Google has enough traffic for your site, which is why it can be missing on smaller sites. Test both mobile and desktop: mobile is the stricter of the two and the one Google ranks on.', 'wpoptimizing' ) . '</p>'
 					. '<p>' . esc_html__( 'The API key is optional. Without one Google applies a shared, anonymous quota that is enough for occasional tests; if you test often you will eventually see a quota error. A free key raises that limit, costs nothing and needs no payment method.', 'wpoptimizing' ) . '</p>'
+					. '<p>' . esc_html__( 'Automatic measurement tests every kind of page of the site (home, a post, a page, a product, the shop, a category) on mobile and desktop, in the four categories: performance, accessibility, best practices and SEO. It runs in the background, one test a minute, every day or every week. Each failing check is listed with who fixes it: WPOptimizing, with a link to the setting; the theme or page builder; the server; a third-party service; the content or the SEO plugin; or, for accessibility, the markup of the site, with the elements affected.', 'wpoptimizing' ) . '</p>'
+					. '<p>' . esc_html__( 'What is sent: only the public address of each page, the device, the categories and the language, to Google\'s PageSpeed Insights API, plus your API key if you saved one. Without a key only the home page is measured, because the keyless quota is shared by every site in the world and often runs out.', 'wpoptimizing' ) . '</p>'
 					. self::psi_key_steps_html(),
 			),
 
@@ -430,6 +434,17 @@ trait WPOptimizing_Docs_Trait {
 			),
 
 
+			'wpopt-doc-mainwp'        => array(
+				'title'   => __( 'MainWP', 'wpoptimizing' ),
+				'icon'    => 'networking',
+				'summary' => $txt['mainwp_summary'],
+				'body'    => '<p>' . esc_html( $txt['mainwp_summary'] ) . '</p>'
+					. '<p>' . esc_html__( 'What it needs: the MainWP Child plugin, active on this site and connected to your Dashboard, and the free WPOptimizing for MainWP extension on the MainWP Dashboard. WPOptimizing opens no route of its own: every request arrives through the signed connection of the MainWP Child, so only the Dashboard this site is connected to can send it.', 'wpoptimizing' ) . '</p>'
+					. '<p>' . esc_html__( 'On every sync the Dashboard receives the status of the site: the optimization health, what can be recovered, the orphans, the last analysis and cleanup, the next scheduled ones and the state of the page and object caches. Never the rows of the analysis, personal data or server paths.', 'wpoptimizing' ) . '</p>'
+					. '<p>' . esc_html( $txt['mainwp_actions'] ) . '</p>'
+					. '',
+			),
+
 			'wpopt-doc-dataset'       => array(
 				'title'   => __( 'Shared dataset', 'wpoptimizing' ),
 				'icon'    => 'share',
@@ -466,35 +481,31 @@ trait WPOptimizing_Docs_Trait {
 	 */
 	protected static function psi_key_steps_html() {
 		$enable_url = 'https://console.cloud.google.com/apis/library/pagespeedonline.googleapis.com';
+		$crux_url   = 'https://console.cloud.google.com/apis/library/chromeuxreport.googleapis.com';
 		$creds_url  = 'https://console.cloud.google.com/apis/credentials';
+		$quota_url  = 'https://console.cloud.google.com/apis/api/pagespeedonline.googleapis.com/quotas';
 		$docs_url   = 'https://developers.google.com/speed/docs/insights/v5/get-started';
+		$link       = static function ( $text, $url ) {
+			return wp_kses_post( sprintf( $text, esc_url( $url ) ) );
+		};
 
 		$html  = '<p><strong>' . esc_html__( 'How to get the key, step by step', 'wpoptimizing' ) . '</strong></p>';
 		$html .= '<ol class="wpopt-num-list">';
-		$html .= '<li>' . esc_html__( 'Sign in to the Google Cloud console with any Google account and create a project (or pick an existing one).', 'wpoptimizing' ) . '</li>';
-		$html .= '<li>' . wp_kses_post(
-			sprintf(
-				/* translators: %s: link to the PageSpeed Insights API page in the Google Cloud console. */
-				__( 'Open the <a href="%s" target="_blank" rel="noopener noreferrer">PageSpeed Insights API</a> page and press “Enable”.', 'wpoptimizing' ),
-				esc_url( $enable_url )
-			)
-		) . '</li>';
-		$html .= '<li>' . wp_kses_post(
-			sprintf(
-				/* translators: %s: link to the Google Cloud console credentials page. */
-				__( 'Go to <a href="%s" target="_blank" rel="noopener noreferrer">Credentials</a> and choose “Create credentials” → “API key”.', 'wpoptimizing' ),
-				esc_url( $creds_url )
-			)
-		) . '</li>';
-		$html .= '<li>' . esc_html__( 'Copy the key, paste it in the field above and save it. Restricting the key to the PageSpeed Insights API is recommended.', 'wpoptimizing' ) . '</li>';
+		$html .= '<li>' . esc_html__( 'Sign in to the Google Cloud console with any Google account and create a project, or pick one you already have. No card or payment details are needed.', 'wpoptimizing' ) . '</li>';
+		/* translators: %s: link to the PageSpeed Insights API page in the Google Cloud console. */
+		$html .= '<li>' . $link( __( 'Open the <a href="%s" target="_blank" rel="noopener noreferrer">PageSpeed Insights API</a> page in the API library and press «Enable».', 'wpoptimizing' ), $enable_url ) . '</li>';
+		// The real-visitor history calls its own API: a key with PageSpeed alone gets «Permission
+		// denied on the service.» there (artprojectgroup.es, 02/12/2026).
+		/* translators: %s: link to the Chrome UX Report API page in the Google Cloud console. */
+		$html .= '<li>' . $link( __( 'For the real-visitor history, open the <a href="%s" target="_blank" rel="noopener noreferrer">Chrome UX Report API</a> page as well and press «Enable».', 'wpoptimizing' ), $crux_url ) . '</li>';
+		/* translators: %s: link to the Google Cloud console credentials page. */
+		$html .= '<li>' . $link( __( 'Go to <a href="%s" target="_blank" rel="noopener noreferrer">Credentials</a> and choose «Create credentials» › «API key».', 'wpoptimizing' ), $creds_url ) . '</li>';
+		$html .= '<li>' . esc_html__( 'Edit the new key: under «API restrictions» choose «Restrict key» and tick «PageSpeed Insights API» and, for the real-visitor history, «Chrome UX Report API». If you want, under «Application restrictions» choose «IP addresses» and add the IP of your server. Save.', 'wpoptimizing' ) . '</li>';
+		$html .= '<li>' . esc_html__( 'Copy the key, paste it in the «PageSpeed API key» field of this screen, save it and press «Test the connection».', 'wpoptimizing' ) . '</li>';
 		$html .= '</ol>';
-		$html .= '<p>' . wp_kses_post(
-			sprintf(
-				/* translators: %s: link to Google's official PageSpeed Insights documentation. */
-				__( 'Official documentation: <a href="%s" target="_blank" rel="noopener noreferrer">Get started with the PageSpeed Insights API</a>.', 'wpoptimizing' ),
-				esc_url( $docs_url )
-			)
-		) . '</p>';
+		$html .= '<p>' . esc_html__( 'The key is free. It gives this site its own daily quota, enough to measure every kind of page every day; without a key the measurements share an anonymous quota with every other site in the world, which often runs out, and only the home page is measured.', 'wpoptimizing' ) . '</p>';
+		/* translators: 1: link to the quota page of the API in the Google Cloud console, 2: link to Google's official documentation. */
+		$html .= '<p>' . wp_kses_post( sprintf( __( 'Google shows the current limits of your key in <a href="%1$s" target="_blank" rel="noopener noreferrer">Quotas</a>. Official documentation: <a href="%2$s" target="_blank" rel="noopener noreferrer">Get started with the PageSpeed Insights API</a>.', 'wpoptimizing' ), esc_url( $quota_url ), esc_url( $docs_url ) ) ) . '</p>';
 
 		return $html;
 	}

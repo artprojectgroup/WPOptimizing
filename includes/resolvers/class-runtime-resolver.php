@@ -1231,7 +1231,7 @@ class WPOPT_Runtime_Resolver {
 				self::$slug_for_key[ $tipo ][ $clave ] = $slug;
 			} elseif ( self::$slug_for_key[ $tipo ][ $clave ] !== $slug ) {
 				self::$disputada[ $tipo ][ $clave ][ self::$slug_for_key[ $tipo ][ $clave ] ] = true;
-				self::$disputada[ $tipo ][ $clave ][ $slug ]                                = true;
+				self::$disputada[ $tipo ][ $clave ][ $slug ]                                  = true;
 			}
 
 			// tipo → clave → confianza (first writer wins).

@@ -1620,6 +1620,8 @@ trait WPOptimizing_Cleanup_Tab_Trait {
 				return __( 'Retry scheduled', 'wpoptimizing' );
 			case 'backup_failed':
 				return __( 'Stopped: backup failed', 'wpoptimizing' );
+			case 'waiting_load':
+				return __( 'Waiting: server busy', 'wpoptimizing' );
 			default:
 				return __( 'Unknown', 'wpoptimizing' );
 		}

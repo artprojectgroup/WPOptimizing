@@ -585,7 +585,7 @@ else :
 		// Automatic background analysis (off-peak). Keeps every site analysed without the user
 		// ever waiting on a blocking manual scan; heavy stages run only in the quiet window.
 		$scan_schedule = (string) get_option( 'wpoptimizing_scan_schedule', 'daily' );
-		if ( ! in_array( $scan_schedule, array( 'off', 'daily', 'weekly' ), true ) ) {
+		if ( ! in_array( $scan_schedule, wpoptimizing_scan_schedules(), true ) ) {
 			$scan_schedule = 'daily';
 		}
 		$op_start = max( 0, min( 23, (int) get_option( 'wpoptimizing_scan_offpeak_start', 2 ) ) );
@@ -596,6 +596,7 @@ else :
 		echo '<option value="off"' . selected( $scan_schedule, 'off', false ) . '>' . esc_html__( 'Off (manual only)', 'wpoptimizing' ) . '</option>';
 		echo '<option value="daily"' . selected( $scan_schedule, 'daily', false ) . '>' . esc_html__( 'Daily', 'wpoptimizing' ) . '</option>';
 		echo '<option value="weekly"' . selected( $scan_schedule, 'weekly', false ) . '>' . esc_html__( 'Weekly', 'wpoptimizing' ) . '</option>';
+		echo '<option value="monthly"' . selected( $scan_schedule, 'monthly', false ) . '>' . esc_html__( 'Monthly', 'wpoptimizing' ) . '</option>';
 		echo '</select>';
 		echo '</div>';
 		echo '<div class="wpopt-sched-row">';
@@ -711,6 +712,25 @@ else :
 			);
 			$wh_note = __( 'Webhooks are not included in this plugin.', 'wpoptimizing' );
 			$this->render_pro_note( $wh_note );
+		}
+
+		// --- MainWP -----------------------------------------------------------
+		// Free: the site shows up in MainWP with its status, and the Dashboard can analyse it and
+		// flush its caches (includes/integrations/mainwp.php). Cleanup and scheduling from there
+		// are Pro, and need this site's consent: the switch below, off by default.
+		$this->render_section_header(
+			__( 'MainWP', 'wpoptimizing' ),
+			__( 'With the MainWP Child connected, this site shows its WPOptimizing status in your MainWP Dashboard, and the Dashboard can analyse it and flush its caches.', 'wpoptimizing' ),
+			array(
+				'icon'   => 'networking',
+				'doc'    => 'wpopt-doc-mainwp',
+				'anchor' => 'wpopt-set-mainwp',
+			)
+		);
+		$mwp_pro = false;
+		if ( ! $mwp_pro ) {
+			$mwp_note = __( 'Cleanup and scheduling from MainWP are not included in this plugin.', 'wpoptimizing' );
+			$this->render_pro_note( $mwp_note );
 		}
 
 		// --- Compatibility with other plugins ---------------------------------
@@ -842,7 +862,7 @@ else :
 		echo '</select></div>';
 		echo '<p class="description">' . esc_html__( 'Uses the browser Speculation Rules API to prefetch or prerender the next page on hover/click, so navigation feels instant. Admin, login, cart/checkout/account and URLs with a query string are excluded automatically.', 'wpoptimizing' ) . '</p>';
 		echo '</td></tr>';
-		echo '<tr><th scope="row">' . esc_html__( 'Image loading', 'wpoptimizing' ) . '</th><td>';
+		echo '<tr id="wpopt-fp-images" class="wpopt-anchor-target"><th scope="row">' . esc_html__( 'Image loading', 'wpoptimizing' ) . '</th><td>';
 		echo '<label class="wpopt-toggle"><input type="checkbox" class="wpopt-toggle-input" name="wpopt_fp_image_opt" value="1" ' . checked( ! empty( $fp['image_opt'] ), true, false ) . ' /><span class="wpopt-toggle-track" aria-hidden="true"><span class="wpopt-toggle-knob"></span></span><span class="wpopt-toggle-label">' . esc_html__( 'Optimize content image loading (prioritize the first image, lazy-load the rest)', 'wpoptimizing' ) . '</span></label>';
 		// «Not deferred» and «LCP» are two decisions (frontend-perf.php): the first is the number
 		// at the top and the exclusions, the second this switch.
@@ -860,6 +880,22 @@ else :
 			__( 'A fixed number counts the images of the whole page from the top, header included. Images with the <code>skip-lazy</code> or <code>no-lazy</code> class, or the <code>data-skip-lazy</code> or <code>data-no-lazy</code> attribute, are never lazy-loaded either; an image already marked <code>loading="lazy"</code> keeps it and is not given priority.', 'wpoptimizing' ),
 			array( 'code' => array() )
 		) . '</p>';
+		// The other half of image settings lives with the media library: say where.
+		printf(
+			'<p class="description">%1$s <a href="%2$s">%3$s</a></p>',
+			esc_html__( 'Compression, WebP/AVIF, maximum size and the sizes WordPress generates are set with the media library:', 'wpoptimizing' ),
+			esc_url(
+				add_query_arg(
+					array(
+						'page' => 'wpoptimizing',
+						'tab'  => 'media',
+						'msec' => 'imgset',
+					),
+					admin_url( 'admin.php' )
+				)
+			),
+			esc_html__( 'Media › Image optimization › Settings', 'wpoptimizing' )
+		);
 		echo '</td></tr>';
 		echo '<tr><th scope="row">' . esc_html__( 'Server-Timing', 'wpoptimizing' ) . '</th><td>';
 		echo '<label class="wpopt-toggle"><input type="checkbox" class="wpopt-toggle-input" name="wpopt_fp_server_timing" value="1" ' . checked( ! empty( $fp['server_timing'] ), true, false ) . ' /><span class="wpopt-toggle-track" aria-hidden="true"><span class="wpopt-toggle-knob"></span></span><span class="wpopt-toggle-label">' . esc_html__( 'Send a Server-Timing header (DB queries, object-cache hit rate) for diagnostics', 'wpoptimizing' ) . '</span></label>';
@@ -909,6 +945,10 @@ else :
 			'#wpopt-set-tweaks'      => array(
 				'label' => __( 'Core tweaks', 'wpoptimizing' ),
 				'icon'  => 'admin-customizer',
+			),
+			'#wpopt-set-mainwp'      => array(
+				'label' => __( 'MainWP', 'wpoptimizing' ),
+				'icon'  => 'networking',
 			),
 			'#wpopt-set-compat'      => array(
 				'label' => __( 'Compatibility', 'wpoptimizing' ),
@@ -1184,7 +1224,7 @@ else :
 				'anchor' => 'wpopt-set-importer',
 			)
 		);
-		echo '<p class="description wpopt-desc-tight">' . esc_html__( 'Moving from another cache or performance plugin? WPOptimizing reads the settings it left on this site, even if it is deactivated, and brings over what has an equivalent here. Passwords, licence and API keys are never copied, and nothing that changes files (the page cache, the object cache) is switched on by an import.', 'wpoptimizing' ) . '</p>';
+		echo '<p class="description wpopt-desc-tight">' . esc_html__( 'Moving from another cache or performance plugin? One click does the whole move: WPOptimizing brings over the settings it left on this site that have an equivalent here, deactivates it (without deleting it), removes what it left in .htaccess, wp-config.php and wp-content (backing each file up first) and, if it was serving your pages, switches the WPOptimizing page cache on in its place. Passwords, licence and API keys are never copied.', 'wpoptimizing' ) . '</p>';
 
 		$undo  = get_option( WPOPTIMIZING_IMPORTER_UNDO_OPTION );
 		$found = wpoptimizing_importer_detected();
@@ -1260,68 +1300,45 @@ else :
 			$flash( 'error', __( 'That plugin cannot be imported from.', 'wpoptimizing' ) );
 			return;
 		}
-		$report = wpoptimizing_importer_apply( $id, $this->can_manage_dropin() );
-		if ( ! $report['ok'] ) {
+		$res = wpoptimizing_importer_migrate( $id, $this->can_manage_dropin() );
+		if ( ! $res['import']['ok'] ) {
 			$flash( 'warning', __( 'Nothing was imported: none of its settings could be brought over.', 'wpoptimizing' ) );
 			return;
 		}
-		$this->rearm_after_settings_import( $report['applied'] );
-		$flash(
-			'updated',
-			sprintf(
-				/* translators: %s: plugin name. */
-				__( 'Settings imported from %s. Check the pages they belong to, and switch the page cache or the object cache on yourself when the other plugin is deactivated. You can undo the import below.', 'wpoptimizing' ),
-				$sources[ $id ]['label']
-			)
-		);
+		$this->rearm_after_settings_import( $res['import']['applied'] );
+		$flash( 'updated', wpoptimizing_importer_migrate_message( $id, $res ) );
 	}
 
 	/**
-	 * The welcome wizard's import: bring a source's settings over and, when asked, deactivate its
-	 * plugin. Applied when the analysis starts, after the wizard's own choices, so what was
-	 * imported wins over the defaults of its other steps. «Undo the import» in Settings restores
-	 * what there was before.
+	 * The welcome wizard's import: the whole move from a source (wpoptimizing_importer_migrate()).
+	 * Applied when the analysis starts, after the wizard's own choices, so what was imported wins
+	 * over the defaults of its other steps. «Undo the import» in Settings restores the settings.
 	 *
-	 * @param string $id         Source id.
-	 * @param bool   $deactivate Deactivate its plugin after importing.
-	 * @return array{type:string,msg:string} A notice for the page ('' msg: nothing to say).
+	 * @param string $id Source id.
+	 * @return array{type:string,msg:string,deactivated:bool} A notice for the page ('' msg: nothing to say).
 	 */
-	public function wizard_import_from( $id, $deactivate ) {
+	public function wizard_import_from( $id ) {
 		$sources = wpoptimizing_importer_sources();
 		if ( ! isset( $sources[ $id ] ) ) {
 			return array(
-				'type' => 'error',
-				'msg'  => '',
+				'type'        => 'error',
+				'msg'         => '',
+				'deactivated' => false,
 			);
 		}
-		$report = wpoptimizing_importer_apply( $id, $this->can_manage_dropin() );
-		if ( ! $report['ok'] ) {
+		$res = wpoptimizing_importer_migrate( $id, $this->can_manage_dropin() );
+		if ( ! $res['import']['ok'] ) {
 			return array(
-				'type' => 'warning',
-				'msg'  => __( 'Nothing was imported: none of its settings could be brought over.', 'wpoptimizing' ),
+				'type'        => 'warning',
+				'msg'         => __( 'Nothing was imported: none of its settings could be brought over.', 'wpoptimizing' ),
+				'deactivated' => false,
 			);
 		}
-		$this->rearm_after_settings_import( $report['applied'] );
-		$msg = sprintf(
-			/* translators: %s: plugin name. */
-			__( 'Settings imported from %s. You can undo the import in Settings.', 'wpoptimizing' ),
-			$sources[ $id ]['label']
-		);
-		if ( $deactivate ) {
-			$off = wpoptimizing_importer_deactivate( $id );
-			if ( $off['done'] ) {
-				$msg .= ' ' . wpoptimizing_importer_deactivated_message( $id );
-			} elseif ( 'denied' === $off['scope'] ) {
-				$msg .= ' ' . sprintf(
-					/* translators: %s: plugin name. */
-					__( '%s was not deactivated: only a network administrator can do it, because it is active for the whole network.', 'wpoptimizing' ),
-					$sources[ $id ]['label']
-				);
-			}
-		}
+		$this->rearm_after_settings_import( $res['import']['applied'] );
 		return array(
-			'type' => 'updated',
-			'msg'  => $msg,
+			'type'        => 'updated',
+			'msg'         => wpoptimizing_importer_migrate_message( $id, $res ),
+			'deactivated' => (bool) $res['off']['done'],
 		);
 	}
 

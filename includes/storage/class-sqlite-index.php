@@ -159,7 +159,7 @@ class WPOPT_Sqlite_Index {
 				if ( '' === $slug || '' === $tipo || '' === $clave ) {
 					continue;
 				}
-				$contexto  = ( null !== $ci['contexto'] ) ? trim( (string) ( $row[ $ci['contexto'] ] ?? '' ) ) : '';
+				$contexto = ( null !== $ci['contexto'] ) ? trim( (string) ( $row[ $ci['contexto'] ] ?? '' ) ) : '';
 				// Las filas de ocho columnas no traen confianza aunque la cabecera la anuncie: ver WPOPT_Runtime_Resolver::row_confidence().
 				$confianza = class_exists( 'WPOPT_Runtime_Resolver' )
 					? WPOPT_Runtime_Resolver::row_confidence( $row, $ci['confianza'] )

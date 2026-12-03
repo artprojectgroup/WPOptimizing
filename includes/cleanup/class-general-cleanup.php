@@ -83,6 +83,18 @@ class WPOPT_General_Cleanup {
 	const RESUME_HOOK = 'wpoptimizing_general_cleanup_resume';
 
 	/**
+	 * Where a task that keeps some rows stopped, for the next pass of the same chain.
+	 */
+	const CURSOR_OPTION = 'wpoptimizing_gc_cursors';
+
+	/**
+	 * Whether this run is a pass of a chain, so the task cursors of the last pass still apply.
+	 *
+	 * @var bool
+	 */
+	protected $resuming = false;
+
+	/**
 	 * Passes in a row that deleted nothing before the chain gives up: something is stuck (a lock
 	 * held elsewhere, a table that refuses the DELETE) and trying every minute would not change it.
 	 */
@@ -97,6 +109,29 @@ class WPOPT_General_Cleanup {
 	 * free.
 	 */
 	const RESUME_RESCUE = 300;
+
+	/**
+	 * Server load, in percent of its processors, above which an unattended cleanup stops.
+	 *
+	 * Asked for on 02/12/2026: the automatic cleanup must never slow the site down. It is the same
+	 * check as APG Backup Suite (one-minute load average over the number of processors): a run
+	 * that finds the server above it stops between two batches and waits, and nothing starts or
+	 * continues until the load is back BELOW it. Only runs nobody is watching (WP-Cron: the
+	 * schedule, the growth trigger and the background passes); a click from the screen always
+	 * runs. Filter: wpoptimizing_cleanup_max_load (0 turns the check off).
+	 */
+	const MAX_LOAD = 50;
+
+	/**
+	 * Single event that starts again a run that found the server busy before doing anything.
+	 * A pass of the chain waits on RESUME_HOOK instead.
+	 */
+	const WAIT_HOOK = 'wpoptimizing_general_cleanup_load_wait';
+
+	/**
+	 * Seconds between two readings of the load while a run works.
+	 */
+	const LOAD_CHECK_EVERY = 5;
 
 	/**
 	 * Identifier of the lock this run holds, so it only ever refreshes or releases its own.
@@ -119,6 +154,17 @@ class WPOPT_General_Cleanup {
 	 * @var WPOptimizing_Backup_Writer|null
 	 */
 	protected $backup = null;
+
+
+	/**
+	 * The settings this run cleans with: the saved ones, or a profile's for a remote run.
+	 *
+	 * @return array<string,mixed>
+	 */
+	public function run_settings() {
+		$settings = $this->get_settings();
+		return $settings;
+	}
 
 	/**
 	 * Constructor.
@@ -1084,6 +1130,28 @@ class WPOPT_General_Cleanup {
 	}
 
 	/**
+	 * The cleanup settings a profile gives, over the current ones. Pure: nothing is saved.
+	 *
+	 * The profile's tasks and retention replace the current values; the person's own extras —
+	 * whether a report is written and the tables excluded from OPTIMIZE — stay as they are.
+	 * apply_profile() saves this; a remote cleanup by profile runs on it without saving.
+	 *
+	 * @param string              $key     Profile key.
+	 * @param array<string,mixed> $current Current settings (get_settings()).
+	 * @return array<string,mixed>|null Null for an unknown profile.
+	 */
+	public static function profile_cleanup_settings( $key, array $current ) {
+		$map = self::profile_settings_map();
+		if ( ! isset( $map[ (string) $key ] ) ) {
+			return null;
+		}
+		$settings                             = wp_parse_args( $map[ (string) $key ], $current );
+		$settings['generate_report']          = isset( $current['generate_report'] ) ? (int) $current['generate_report'] : 1;
+		$settings['excluded_optimize_tables'] = isset( $current['excluded_optimize_tables'] ) ? $current['excluded_optimize_tables'] : array();
+		return $settings;
+	}
+
+	/**
 	 * Apply a preset profile over the current settings and persist it.
 	 *
 	 * Preserves `generate_report` and `excluded_optimize_tables`; the schedule is
@@ -1093,17 +1161,11 @@ class WPOPT_General_Cleanup {
 	 * @return bool True if applied, false if the key is unknown.
 	 */
 	public function apply_profile( $key ) {
-		$key = sanitize_key( (string) $key );
-		$map = self::profile_settings_map();
-		if ( ! isset( $map[ $key ] ) ) {
+		$key      = sanitize_key( (string) $key );
+		$settings = self::profile_cleanup_settings( $key, $this->get_settings() );
+		if ( null === $settings ) {
 			return false;
 		}
-
-		$current  = $this->get_settings();
-		$settings = wp_parse_args( $map[ $key ], $current );
-		// Keep user-controlled extras as they were.
-		$settings['generate_report']          = isset( $current['generate_report'] ) ? (int) $current['generate_report'] : 1;
-		$settings['excluded_optimize_tables'] = isset( $current['excluded_optimize_tables'] ) ? $current['excluded_optimize_tables'] : array();
 
 		$this->save_settings( $settings );
 		update_option( 'wpoptimizing_general_cleanup_profile', $key, false );
@@ -1761,8 +1823,15 @@ class WPOPT_General_Cleanup {
 		$started     = microtime( true );
 		$time_budget = self::time_budget( (int) ini_get( 'max_execution_time' ), 'cli' === PHP_SAPI, $this->lock_ttl );
 
-		$settings = $this->get_settings();
+		$settings = $this->run_settings();
 		$report   = $this->new_report( $settings, (int) $attempt, (bool) $scheduled, $started, $time_budget );
+
+		// A busy server: an unattended run does not even start, and tries again in a minute.
+		$load_pct = $scheduled ? self::server_load_pct() : null;
+		if ( $scheduled && self::load_blocks( $load_pct, self::max_load(), true ) ) {
+			$this->wait_for_load( $report, (int) $load_pct, (int) $attempt, $resume );
+			return;
+		}
 
 		if ( ! $this->acquire_lock( $time_budget ) ) {
 			$report['status'] = 'locked';
@@ -1825,9 +1894,22 @@ class WPOPT_General_Cleanup {
 			// that finds its lock no longer its own stops: something judged it dead and another
 			// cleanup may already be working.
 			$beat_at     = time();
-			$should_stop = function () use ( $started, $time_budget, &$beat_at ) {
+			$load_paused = false;
+			$load_at     = 0;
+			$should_stop = function () use ( $started, $time_budget, &$beat_at, $scheduled, &$load_paused, &$load_at, &$load_pct ) {
 				if ( $this->backup_lost() ) {
 					return true; // A batch could not be backed up: nothing else is deleted.
+				}
+				if ( $load_paused ) {
+					return true;
+				}
+				if ( $scheduled && time() - $load_at >= self::LOAD_CHECK_EVERY ) {
+					$load_at  = time();
+					$load_pct = self::server_load_pct();
+					if ( self::load_blocks( $load_pct, self::max_load(), false ) ) {
+						$load_paused = true; // Stays stopped for the rest of the run.
+						return true;
+					}
 				}
 				if ( time() - $beat_at >= self::LOCK_BEAT ) {
 					$beat_at = time();
@@ -1975,11 +2057,13 @@ class WPOPT_General_Cleanup {
 			}
 		} elseif ( 'failed' !== $report['status'] ) {
 			$report['status'] = $stop ? 'partial' : 'completed';
-			if ( $stop ) {
+			if ( $stop && ! empty( $load_paused ) ) {
+				$this->append_report_event( $report, self::load_message( (int) $load_pct ) );
+			} elseif ( $stop ) {
 				$this->append_report_event( $report, __( 'Execution stopped due to time budget.', 'wpoptimizing' ) );
 			}
 		}
-		$continues = 'partial' === $report['status'] && $this->continue_later( $task_left ?? array(), self::stats_progress( $stats ) );
+		$continues = 'partial' === $report['status'] && $this->continue_later( $task_left ?? array(), self::stats_progress( $stats ), ! empty( $load_paused ) );
 		if ( $continues ) {
 			$this->append_report_event( $report, __( 'The cleanup continues by itself in the background in about a minute, until it is done.', 'wpoptimizing' ) );
 		} else {
@@ -2169,46 +2253,92 @@ class WPOPT_General_Cleanup {
 	protected function start_pass( $resume ) {
 		$state = get_option( self::RESUME_OPTION, array() );
 		$chain = null !== $resume && is_array( $state ) && ! empty( $state );
-		update_option(
-			self::RESUME_OPTION,
-			array(
-				'tasks'  => null !== $resume ? array_values( array_map( 'strval', (array) $resume ) ) : self::task_keys(),
-				'passes' => $chain ? (int) ( $state['passes'] ?? 0 ) : 0,
-				'idle'   => ( $chain ? (int) ( $state['idle'] ?? 0 ) : 0 ) + 1,
-				'since'  => $chain ? (int) ( $state['since'] ?? time() ) : time(),
-			),
-			false
+		$next  = array(
+			'tasks'  => null !== $resume ? array_values( array_map( 'strval', (array) $resume ) ) : self::task_keys(),
+			'passes' => $chain ? (int) ( $state['passes'] ?? 0 ) : 0,
+			'idle'   => ( $chain ? (int) ( $state['idle'] ?? 0 ) : 0 ) + 1,
+			'since'  => $chain ? (int) ( $state['since'] ?? time() ) : time(),
 		);
+		update_option( self::RESUME_OPTION, $next, false );
 		wp_clear_scheduled_hook( self::RESUME_HOOK );
 		wp_schedule_single_event( time() + self::RESUME_RESCUE, self::RESUME_HOOK );
+		// A new run starts every task from the beginning; a pass of a chain goes on from where
+		// the last one stopped.
+		$this->resuming = $chain;
+		if ( ! $chain ) {
+			delete_option( self::CURSOR_OPTION );
+		}
+	}
+
+	/**
+	 * Where a task stopped in the last pass of this chain, or null to start from the beginning.
+	 *
+	 * @param string $task Task key.
+	 * @return array|null
+	 */
+	protected function task_cursor( $task ) {
+		if ( ! $this->resuming ) {
+			return null;
+		}
+		$all = get_option( self::CURSOR_OPTION, array() );
+		return ( is_array( $all ) && isset( $all[ $task ] ) && is_array( $all[ $task ] ) ) ? $all[ $task ] : null;
+	}
+
+	/**
+	 * Save where a task is (after each batch), or forget it once the task got to the end.
+	 *
+	 * @param string     $task   Task key.
+	 * @param array|null $cursor Position, or null when finished.
+	 * @return void
+	 */
+	protected function save_task_cursor( $task, $cursor ) {
+		$all = get_option( self::CURSOR_OPTION, array() );
+		$all = is_array( $all ) ? $all : array();
+		if ( null === $cursor ) {
+			unset( $all[ $task ] );
+		} else {
+			$all[ $task ] = $cursor;
+		}
+		if ( empty( $all ) ) {
+			delete_option( self::CURSOR_OPTION );
+		} else {
+			update_option( self::CURSOR_OPTION, $all, false );
+		}
 	}
 
 	/**
 	 * Leave the unfinished tasks for the next pass, and schedule it in a minute.
 	 *
+	 * A run stopped by the server load did not fail: its pass does not count towards
+	 * RESUME_IDLE_MAX, or a long busy spell would end a chain that had work left.
+	 *
 	 * @param string[] $tasks    Task keys the run did not finish.
 	 * @param int      $progress Rows it deleted.
+	 * @param bool     $busy     Whether it stopped because the server was busy.
 	 * @return bool Whether a pass was scheduled.
 	 */
-	protected function continue_later( array $tasks, $progress ) {
+	protected function continue_later( array $tasks, $progress, $busy = false ) {
 		$tasks = array_values( array_unique( array_map( 'strval', $tasks ) ) );
 		$state = get_option( self::RESUME_OPTION, array() );
 		$state = is_array( $state ) ? $state : array();
-		$idle  = $progress > 0 ? 0 : max( 1, (int) ( $state['idle'] ?? 1 ) );
+		if ( $progress > 0 ) {
+			$idle = 0;
+		} elseif ( $busy ) {
+			$idle = max( 0, (int) ( $state['idle'] ?? 1 ) - 1 ); // Undo what start_pass() counted.
+		} else {
+			$idle = max( 1, (int) ( $state['idle'] ?? 1 ) );
+		}
 		if ( empty( $tasks ) || $idle >= self::RESUME_IDLE_MAX ) {
 			self::end_resume();
 			return false;
 		}
-		update_option(
-			self::RESUME_OPTION,
-			array(
-				'tasks'  => $tasks,
-				'passes' => (int) ( $state['passes'] ?? 0 ) + 1,
-				'idle'   => $idle,
-				'since'  => (int) ( $state['since'] ?? time() ),
-			),
-			false
+		$next = array(
+			'tasks'  => $tasks,
+			'passes' => (int) ( $state['passes'] ?? 0 ) + 1,
+			'idle'   => $idle,
+			'since'  => (int) ( $state['since'] ?? time() ),
 		);
+		update_option( self::RESUME_OPTION, $next, false );
 		wp_clear_scheduled_hook( self::RESUME_HOOK );
 		wp_schedule_single_event( time() + MINUTE_IN_SECONDS, self::RESUME_HOOK );
 		return true;
@@ -2221,7 +2351,119 @@ class WPOPT_General_Cleanup {
 	 */
 	public static function end_resume() {
 		delete_option( self::RESUME_OPTION );
+		delete_option( self::CURSOR_OPTION );
 		wp_clear_scheduled_hook( self::RESUME_HOOK );
+	}
+
+	/**
+	 * Most load an unattended run accepts, in percent of the processors (0 = no check).
+	 *
+	 * @return int
+	 */
+	public static function max_load() {
+		/**
+		 * Filters the server load (percent of its processors) above which an unattended cleanup
+		 * stops and waits.
+		 *
+		 * @since 0.1.0
+		 * @param int $max Default 50. 0 turns the check off.
+		 */
+		return max( 0, (int) apply_filters( 'wpoptimizing_cleanup_max_load', self::MAX_LOAD ) );
+	}
+
+	/**
+	 * Processors of the server, 0 when they cannot be read (only Linux tells PHP).
+	 *
+	 * @return int
+	 */
+	public static function cpu_cores() {
+		$n = get_site_transient( 'wpoptimizing_cpu_cores' );
+		if ( false === $n ) {
+			$n = 0;
+			if ( @is_readable( '/proc/cpuinfo' ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- open_basedir may forbid the path: then it is simply unknown.
+				$n = substr_count( "\n" . (string) file_get_contents( '/proc/cpuinfo' ), "\nprocessor" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Kernel file, read once a day.
+			}
+			set_site_transient( 'wpoptimizing_cpu_cores', (int) $n, DAY_IN_SECONDS );
+		}
+		return (int) $n;
+	}
+
+	/**
+	 * One-minute load in percent of the processors, or null when it cannot be known (no
+	 * sys_getloadavg, or the processors unreadable: a load figure means nothing without them, and
+	 * guessing one processor would keep a large server waiting for nothing).
+	 *
+	 * @param float|null $load  One-minute load average (null = read it).
+	 * @param int|null   $cores Processors (null = read them).
+	 * @return int|null
+	 */
+	public static function server_load_pct( $load = null, $cores = null ) {
+		if ( null === $load ) {
+			$avg  = function_exists( 'sys_getloadavg' ) ? sys_getloadavg() : false;
+			$load = is_array( $avg ) && isset( $avg[0] ) ? (float) $avg[0] : -1.0;
+		}
+		$cores = null === $cores ? self::cpu_cores() : (int) $cores;
+		if ( $load < 0 || $cores <= 0 ) {
+			return null;
+		}
+		return (int) round( (float) $load / $cores * 100 );
+	}
+
+	/**
+	 * Whether the load keeps an unattended run from working. A run that is working stops once the
+	 * load goes ABOVE the limit; one that is waiting (or about to start) goes on only once it is
+	 * BELOW it, so a load hovering at the limit does not start and stop it every few seconds.
+	 *
+	 * @param int|null $pct     Load in percent (null = unknown, never blocks).
+	 * @param int      $max     Limit in percent (0 = no check).
+	 * @param bool     $waiting Whether the run is waiting or about to start.
+	 * @return bool
+	 */
+	public static function load_blocks( $pct, $max, $waiting ) {
+		if ( null === $pct || (int) $max <= 0 ) {
+			return false;
+		}
+		return $waiting ? (int) $pct >= (int) $max : (int) $pct > (int) $max;
+	}
+
+	/**
+	 * What the report says when the load stopped a run.
+	 *
+	 * @param int $pct Load in percent.
+	 * @return string
+	 */
+	public static function load_message( $pct ) {
+		/* translators: 1: current server load in percent, 2: limit in percent. */
+		return sprintf( __( 'The server is busy (load %1$d%%, limit %2$d%%): the cleanup waits and goes on by itself once the load drops below the limit.', 'wpoptimizing' ), (int) $pct, self::max_load() );
+	}
+
+	/**
+	 * A busy server at the start of an unattended run: try again in a minute. A pass of the
+	 * chain keeps its tasks and its idle count; any other run comes back on WAIT_HOOK.
+	 *
+	 * Reported once every 15 minutes, not once a minute, so the history says why the cleanup has
+	 * not run without filling up with the same line.
+	 *
+	 * @param array      $report  Report of this run.
+	 * @param int        $pct     Load in percent.
+	 * @param int        $attempt Retry attempt.
+	 * @param array|null $resume  Tasks of this pass, or null.
+	 * @return void
+	 */
+	protected function wait_for_load( array $report, $pct, $attempt, $resume ) {
+		if ( null !== $resume ) {
+			wp_clear_scheduled_hook( self::RESUME_HOOK ); // The rescue may be minutes away.
+			wp_schedule_single_event( time() + MINUTE_IN_SECONDS, self::RESUME_HOOK );
+		} elseif ( ! wp_next_scheduled( self::WAIT_HOOK, array( (int) $attempt ) ) ) {
+			wp_schedule_single_event( time() + MINUTE_IN_SECONDS, self::WAIT_HOOK, array( (int) $attempt ) );
+		}
+		if ( (int) get_option( 'wpoptimizing_gc_load_wait_logged', 0 ) > time() - 15 * MINUTE_IN_SECONDS ) {
+			return;
+		}
+		update_option( 'wpoptimizing_gc_load_wait_logged', time(), false );
+		$report['status'] = 'waiting_load';
+		$this->append_report_event( $report, self::load_message( $pct ) );
+		$this->finalize_report( $report, array() );
 	}
 
 	/**
@@ -2365,32 +2607,47 @@ class WPOPT_General_Cleanup {
 
 	/**
 	 * Delete revisions in batches.
+	 *
+	 * Post by post (post_parent descending, newest revision first within each), so keeping the N
+	 * most recent of each post needs only the count of the post being read, and that position
+	 * goes to the next pass of the chain. Walking by ID alone counted every post at once and had
+	 * to start from the newest revision each pass: on a site that keeps hundreds of thousands, a
+	 * pass spent its time re-reading the ones it keeps and never got to the rest.
 	 */
 	protected function cleanup_revisions( array &$stats, array $settings, callable $should_stop, array &$report ) {
 		global $wpdb;
 		$batch_size      = 300;
-		$cursor          = PHP_INT_MAX;
 		$keep_per_parent = max( 0, (int) $settings['keep_revisions'] );
 		$max_age_days    = max( 0, (int) ( $settings['revisions_max_age_days'] ?? 0 ) );
 		$cutoff_gmt      = $max_age_days > 0 ? gmdate( 'Y-m-d H:i:s', time() - ( $max_age_days * DAY_IN_SECONDS ) ) : '';
-		$seen            = array();
 		$protected       = array();
 		$posts_table     = $this->quote_identifier( $wpdb->posts ); // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter
+		$at              = $this->task_cursor( 'revisions' );
+		$parent          = null !== $at ? (int) ( $at['parent'] ?? PHP_INT_MAX ) : PHP_INT_MAX;
+		$cursor          = null !== $at ? (int) ( $at['id'] ?? PHP_INT_MAX ) : PHP_INT_MAX;
+		$count           = null !== $at ? (int) ( $at['count'] ?? 0 ) : 0;
+		$finished        = false;
 
 		while ( ! $should_stop() ) {
-				$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter
-					$wpdb->prepare(
-						// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-						"SELECT ID, post_parent, post_date_gmt FROM {$posts_table} WHERE post_type = %s AND ID < %d ORDER BY ID DESC LIMIT %d",
-						'revision',
-						$cursor,
-						$batch_size
-					),
-					ARRAY_A
-				);
+			$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter
+				$wpdb->prepare(
+					// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+					"SELECT ID, post_parent, post_date_gmt FROM {$posts_table} WHERE post_type = %s AND ( post_parent < %d OR ( post_parent = %d AND ID < %d ) ) ORDER BY post_parent DESC, ID DESC LIMIT %d",
+					'revision',
+					$parent,
+					$parent,
+					$cursor,
+					$batch_size
+				),
+				ARRAY_A
+			);
 			if ( empty( $rows ) || ! is_array( $rows ) ) {
+				$finished = true;
 				break;
 			}
+			// Where this batch starts: if the request dies in it, the next pass reads it again,
+			// and what it deleted is simply gone by then.
+			$start = array( $parent, $cursor, $count );
 
 			$doomed = array();
 			foreach ( $rows as $row ) {
@@ -2399,19 +2656,20 @@ class WPOPT_General_Cleanup {
 				if ( $rev_id <= 0 ) {
 					continue;
 				}
-				$cursor = min( $cursor, $rev_id );
+				if ( $parent_id !== $parent ) {
+					$parent = $parent_id;
+					$count  = 0;
+				}
+				$cursor = $rev_id;
 				// Per-post opt-out: never touch revisions of a post the user flagged to keep.
 				if ( ! isset( $protected[ $parent_id ] ) ) {
-					$protected[ $parent_id ] = $this->post_keeps_revisions( $parent_id );
+					$protected = array( $parent_id => $this->post_keeps_revisions( $parent_id ) );
 				}
 				if ( $protected[ $parent_id ] ) {
 					continue;
 				}
-				if ( ! isset( $seen[ $parent_id ] ) ) {
-					$seen[ $parent_id ] = 0;
-				}
-				++$seen[ $parent_id ];
-				if ( $seen[ $parent_id ] <= $keep_per_parent ) {
+				++$count;
+				if ( $count <= $keep_per_parent ) {
 					continue; // Within the keep-N most recent revisions for this post.
 				}
 				// Age guard: when set, only delete revisions older than the cutoff, so
@@ -2423,6 +2681,7 @@ class WPOPT_General_Cleanup {
 			}
 			// The batch is backed up whole before any of it goes; no backup, no delete.
 			if ( ! empty( $doomed ) && ! $this->backup()->posts( $doomed, 'revision' ) ) {
+				list( $parent, $cursor, $count ) = $start;
 				break;
 			}
 			foreach ( $doomed as $rev_id ) {
@@ -2430,6 +2689,17 @@ class WPOPT_General_Cleanup {
 					++$stats['revisions'];
 				}
 			}
+			$this->save_task_cursor(
+				'revisions',
+				array(
+					'parent' => $parent,
+					'id'     => $cursor,
+					'count'  => $count,
+				)
+			);
+		}
+		if ( $finished ) {
+			$this->save_task_cursor( 'revisions', null );
 		}
 		/* translators: %d: number of revisions deleted. */
 		$this->append_report_event( $report, sprintf( __( 'Revisions cleaned: %d', 'wpoptimizing' ), (int) $stats['revisions'] ) );

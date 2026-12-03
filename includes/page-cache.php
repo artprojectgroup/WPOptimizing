@@ -330,10 +330,32 @@ function wpoptimizing_page_cache_refresh_config() {
  * @return void
  */
 function wpoptimizing_page_cache_after_import( $applied ) {
-	if ( ! in_array( 'wpoptimizing_page_cache', (array) $applied, true ) ) {
+	// Every setting that changes what a page carries: a copy made before it is stale. A network
+	// handout of new plugin rules left the sites serving pages built with the old ones (Codex,
+	// 01/12/2026).
+	$output = array(
+		'wpoptimizing_page_cache',
+		'wpoptimizing_plugin_rules',
+		'wpoptimizing_asset_optimize',
+		'wpoptimizing_assets_rules',
+		'wpoptimizing_assets_unload_enabled',
+		'wpoptimizing_assets_auto_enabled',
+		'wpoptimizing_assets_url_exclusions',
+		'wpoptimizing_assets_test_mode',
+		'wpoptimizing_ccss',
+		'wpoptimizing_cdn',
+		'wpoptimizing_core_tweaks',
+		'wpoptimizing_delay_js',
+		'wpoptimizing_frontend_perf',
+		'wpoptimizing_image_settings',
+		'wpoptimizing_compat_overrides',
+	);
+	if ( ! array_intersect( (array) $applied, $output ) ) {
 		return;
 	}
-	wpoptimizing_page_cache_refresh_config();
+	if ( in_array( 'wpoptimizing_page_cache', (array) $applied, true ) ) {
+		wpoptimizing_page_cache_refresh_config();
+	}
 	if ( wpoptimizing_page_cache_is_active() ) {
 		wpoptimizing_page_cache_clear();
 	}
@@ -467,71 +489,210 @@ function wpoptimizing_page_cache_stale_grace( $ttl, $window ) {
  * Daily sweep of expired page files. Serving already ignores them; this keeps them from piling
  * up on disk for pages nobody visits again.
  *
+ * Without $until it goes over the whole folder at once (tests, WP-CLI). From WP-Cron it goes a
+ * slice at a time (wpoptimizing_page_cache_gc_run()): on a cache of millions of pages one pass
+ * outlived the request, died before the end, and the next day started again from the beginning.
+ *
+ * @param float $until Stop at this microtime and leave a cursor (0 = to the end).
  * @return int Files deleted.
  */
-function wpoptimizing_page_cache_gc() {
-	// A full purge whose end-of-request cleanup did not finish (the request died) left a trash.
-	foreach ( (array) glob( WPOPT_PC_CACHE_DIR . '/.trash-*', GLOB_ONLYDIR ) as $trash ) {
-		wpoptimizing_page_cache_delete_tree( $trash, true );
-	}
-	// Hit counters: Pro keeps 7 days of its own, before the lifetime check, so a site whose pages
-	// never expire does too. The free edition counts nothing: a folder Pro left goes whole.
-	$stats_left = (array) glob( WPOPT_PC_CACHE_DIR . '/.stats-*', GLOB_ONLYDIR );
-	foreach ( $stats_left as $old ) {
-		wpoptimizing_page_cache_delete_tree( $old, true );
+function wpoptimizing_page_cache_gc( $until = 0 ) {
+	$cursor = $until > 0 ? (string) get_option( 'wpoptimizing_pc_gc_cursor', '' ) : '';
+	if ( '' === $cursor ) {
+		// A full purge whose end-of-request cleanup did not finish (the request died) left a trash.
+		foreach ( (array) glob( WPOPT_PC_CACHE_DIR . '/.trash-*', GLOB_ONLYDIR ) as $trash ) {
+			wpoptimizing_page_cache_delete_tree( $trash, true );
+		}
+		// Hit counters: Pro keeps 7 days of its own, before the lifetime check, so a site whose pages
+		// never expire does too. The free edition counts nothing: a folder Pro left goes whole.
+		$stats_left = (array) glob( WPOPT_PC_CACHE_DIR . '/.stats-*', GLOB_ONLYDIR );
+		foreach ( $stats_left as $old ) {
+			wpoptimizing_page_cache_delete_tree( $old, true );
+		}
 	}
 	// This site's pages, with this site's lifetime: on a network, its own folder without the
 	// folders of the sites under it, which have lifetimes of their own.
-	$dir = wpoptimizing_page_cache_site_root();
-	$ttl = wpoptimizing_page_cache_ttl();
+	$dir                                = wpoptimizing_page_cache_site_root();
+	$ttl                                = wpoptimizing_page_cache_ttl();
+	$GLOBALS['wpoptimizing_pc_gc_done'] = true;
 	if ( ! is_dir( $dir ) ) {
+		delete_option( 'wpoptimizing_pc_gc_cursor' );
 		return 0;
 	}
 	$now     = time();
 	$deleted = 0;
-	$it      = wpoptimizing_page_cache_site_files( $dir );
-	foreach ( $it as $file ) {
-		// A purge mark (wpopt_pc_purged_after()) only matters to the requests that were rendering
-		// when it was left. Once it is older than any request can run, it goes, so a site that
-		// purges thousands of URLs does not keep a mark in each of their folders for ever.
-		if ( $file->isFile() && in_array( $file->getFilename(), array( '.purged', '.purged-all' ), true ) ) {
-			if ( (int) $file->getMTime() < $now - wpoptimizing_page_cache_mark_life() ) {
-				wpoptimizing_page_cache_drop_mark( $file->getPathname(), wpoptimizing_page_cache_mark_life() );
-			}
-			continue;
+	if ( $until <= 0 ) {
+		foreach ( wpoptimizing_page_cache_site_files( $dir ) as $file ) {
+			$deleted += wpoptimizing_page_cache_gc_file( $file, $now, $ttl );
 		}
-		// Leftovers of requests that died while writing — a temporary file before its rename, the
-		// publication lock of a variant — are not pages and have no lifetime: before the lifetime
-		// check, or a site whose pages never expire (TTL 0) kept every one of them for ever
-		// (audit, 08/11/2026). A temporary file lives for milliseconds, so ten minutes means its
-		// writer is gone; a publication lock goes only if nobody holds it.
-		if ( $file->isFile() && (int) $file->getMTime() < $now - 10 * MINUTE_IN_SECONDS ) {
-			if ( false !== strpos( $file->getFilename(), '.tmp.' ) ) {
-				wp_delete_file( $file->getPathname() );
-				continue;
-			}
-			if ( '.publish.lock' === substr( $file->getFilename(), -13 ) ) {
-				wpoptimizing_page_cache_delete_unheld_lock( $file->getPathname() );
-				continue;
-			}
-		}
-		if ( $ttl <= 0 || ! $file->isFile() || ( 0 !== strpos( $file->getFilename(), 'index' ) && 0 !== strpos( $file->getFilename(), 'static' ) ) || 'index.php' === $file->getFilename()
-			|| wpopt_pc_is_fresh( (int) $file->getMTime(), $now, $ttl ) ) {
-			continue;
-		}
-		// A rebuild lock («index….html.lock») keeps its old date while it is held: deleting it
-		// then let a second request create a new one and rebuild the same page at the same time
-		// (Codex, 06/11/2026). Only a lock nobody holds goes.
-		if ( '.lock' === substr( $file->getFilename(), -5 ) ) {
-			wpoptimizing_page_cache_delete_unheld_lock( $file->getPathname() );
-			continue;
-		}
-		wp_delete_file( $file->getPathname() );
-		++$deleted;
+		return $deleted;
 	}
-	return $deleted;
+	$state = array(
+		'until'   => (float) $until,
+		'cursor'  => '',
+		'deleted' => 0,
+		'stopped' => false,
+		'now'     => $now,
+		'ttl'     => $ttl,
+		'checked' => microtime( true ),
+	);
+	wpoptimizing_page_cache_gc_walk( rtrim( $dir, '/' ), '', '' === $cursor ? null : explode( '/', $cursor ), $state );
+	if ( $state['stopped'] ) {
+		update_option( 'wpoptimizing_pc_gc_cursor', $state['cursor'], false );
+		$GLOBALS['wpoptimizing_pc_gc_done'] = false;
+	} else {
+		delete_option( 'wpoptimizing_pc_gc_cursor' );
+	}
+	return (int) $state['deleted'];
 }
-add_action( 'wpoptimizing_page_cache_gc', 'wpoptimizing_page_cache_gc' );
+
+/**
+ * Walk a folder of the cache in name order from a cursor, sweeping each file, until the time is
+ * up or the server is over the CPU limit. The cursor is the last file swept (its path from the
+ * site's folder): everything before it in this order was already looked at.
+ *
+ * @param string        $abs   Folder.
+ * @param string        $rel   Its path from the site's folder ('' for the folder itself).
+ * @param string[]|null $after The cursor's remaining parts on this branch; null once past it.
+ * @param array         $state Walk state (updated).
+ * @return void
+ */
+function wpoptimizing_page_cache_gc_walk( $abs, $rel, $after, array &$state ) {
+	$names = @scandir( $abs, SCANDIR_SORT_ASCENDING ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- A folder purged meanwhile is simply gone.
+	if ( ! is_array( $names ) ) {
+		return;
+	}
+	foreach ( $names as $name ) {
+		if ( '.' === $name || '..' === $name ) {
+			continue;
+		}
+		$path  = $abs . '/' . $name;
+		$child = '' === $rel ? $name : $rel . '/' . $name;
+		$down  = null;
+		if ( null !== $after ) {
+			$cmp = strcmp( $name, (string) $after[0] );
+			if ( $cmp < 0 ) {
+				continue; // Before the cursor: already swept.
+			}
+			if ( 0 === $cmp ) {
+				if ( count( $after ) > 1 && is_dir( $path ) ) {
+					$down = array_slice( $after, 1 ); // The cursor is inside: go on from it.
+				} else {
+					$after = null; // The cursor itself: swept last time.
+					continue;
+				}
+			}
+			$after = null;
+		}
+		if ( is_dir( $path ) ) {
+			if ( ! is_link( $path ) ) {
+				wpoptimizing_page_cache_gc_walk( $path, $child, $down, $state );
+			}
+			if ( $state['stopped'] ) {
+				return;
+			}
+			continue;
+		}
+		$state['deleted'] += wpoptimizing_page_cache_gc_file( new SplFileInfo( $path ), (int) $state['now'], (int) $state['ttl'] );
+		$state['cursor']   = $child;
+		if ( microtime( true ) >= $state['until'] || wpoptimizing_page_cache_gc_busy( $state['checked'] ) ) {
+			$state['stopped'] = true;
+			return;
+		}
+	}
+}
+
+/**
+ * Whether the server went over the CPU limit of the unattended cleanup (looked at every 5 s).
+ *
+ * @param float $checked Last look (updated).
+ * @return bool
+ */
+function wpoptimizing_page_cache_gc_busy( &$checked ) {
+	if ( microtime( true ) - $checked < 5 || ! class_exists( 'WPOPT_General_Cleanup' ) ) {
+		return false;
+	}
+	$checked = microtime( true );
+	$pct     = WPOPT_General_Cleanup::server_load_pct();
+	return null !== $pct && WPOPT_General_Cleanup::load_blocks( $pct, WPOPT_General_Cleanup::max_load(), false );
+}
+
+/**
+ * Sweep one file of the cache: an expired page, a stale mark, a leftover of a dead request.
+ *
+ * @param SplFileInfo $file File.
+ * @param int         $now  Time of the sweep.
+ * @param int         $ttl  Page lifetime (0 = never expires).
+ * @return int 1 when an expired page was deleted.
+ */
+function wpoptimizing_page_cache_gc_file( SplFileInfo $file, $now, $ttl ) {
+	// A purge mark (wpopt_pc_purged_after()) only matters to the requests that were rendering
+	// when it was left. Once it is older than any request can run, it goes, so a site that
+	// purges thousands of URLs does not keep a mark in each of their folders for ever.
+	if ( $file->isFile() && in_array( $file->getFilename(), array( '.purged', '.purged-all' ), true ) ) {
+		if ( (int) $file->getMTime() < $now - wpoptimizing_page_cache_mark_life() ) {
+			wpoptimizing_page_cache_drop_mark( $file->getPathname(), wpoptimizing_page_cache_mark_life() );
+		}
+		return 0;
+	}
+	// Leftovers of requests that died while writing — a temporary file before its rename, the
+	// publication lock of a variant — are not pages and have no lifetime: before the lifetime
+	// check, or a site whose pages never expire (TTL 0) kept every one of them for ever
+	// (audit, 08/11/2026). A temporary file lives for milliseconds, so ten minutes means its
+	// writer is gone; a publication lock goes only if nobody holds it.
+	if ( $file->isFile() && (int) $file->getMTime() < $now - 10 * MINUTE_IN_SECONDS ) {
+		if ( false !== strpos( $file->getFilename(), '.tmp.' ) ) {
+			wp_delete_file( $file->getPathname() );
+			return 0;
+		}
+		if ( '.publish.lock' === substr( $file->getFilename(), -13 ) ) {
+			wpoptimizing_page_cache_delete_unheld_lock( $file->getPathname() );
+			return 0;
+		}
+	}
+	if ( $ttl <= 0 || ! $file->isFile() || ( 0 !== strpos( $file->getFilename(), 'index' ) && 0 !== strpos( $file->getFilename(), 'static' ) ) || 'index.php' === $file->getFilename()
+		|| wpopt_pc_is_fresh( (int) $file->getMTime(), $now, $ttl ) ) {
+		return 0;
+	}
+	// A rebuild lock («index….html.lock») keeps its old date while it is held: deleting it
+	// then let a second request create a new one and rebuild the same page at the same time
+	// (Codex, 06/11/2026). Only a lock nobody holds goes.
+	if ( '.lock' === substr( $file->getFilename(), -5 ) ) {
+		wpoptimizing_page_cache_delete_unheld_lock( $file->getPathname() );
+		return 0;
+	}
+	wp_delete_file( $file->getPathname() );
+	return 1;
+}
+
+/**
+ * The sweep from WP-Cron: a slice, and the next one a minute later while there is more. Over the
+ * CPU limit it does not start: it looks again in five minutes.
+ *
+ * @return void
+ */
+function wpoptimizing_page_cache_gc_run() {
+	if ( class_exists( 'WPOPT_General_Cleanup' ) ) {
+		$pct = WPOPT_General_Cleanup::server_load_pct();
+		if ( null !== $pct && WPOPT_General_Cleanup::load_blocks( $pct, WPOPT_General_Cleanup::max_load(), false ) ) {
+			wp_clear_scheduled_hook( 'wpoptimizing_page_cache_gc_more' );
+			wp_schedule_single_event( time() + 5 * MINUTE_IN_SECONDS, 'wpoptimizing_page_cache_gc_more' );
+			return;
+		}
+	}
+	$budget = ( defined( 'WP_CLI' ) && WP_CLI ) ? 50 : 20;
+	$limit  = (int) ini_get( 'max_execution_time' );
+	if ( $limit > 0 ) {
+		$budget = max( 5, min( $budget, $limit - 10 ) );
+	}
+	wpoptimizing_page_cache_gc( microtime( true ) + $budget );
+	wp_clear_scheduled_hook( 'wpoptimizing_page_cache_gc_more' );
+	if ( empty( $GLOBALS['wpoptimizing_pc_gc_done'] ) ) {
+		wp_schedule_single_event( time() + MINUTE_IN_SECONDS, 'wpoptimizing_page_cache_gc_more' );
+	}
+}
+add_action( 'wpoptimizing_page_cache_gc_more', 'wpoptimizing_page_cache_gc_run' );
+add_action( 'wpoptimizing_page_cache_gc', 'wpoptimizing_page_cache_gc_run' );
 
 /**
  * Every file under a site's folder, leaves first: the whole cache folder on a single install; on
@@ -944,6 +1105,11 @@ function wpoptimizing_page_cache_coexistence() {
 	if ( wpoptimizing_page_cache_litespeed_off() ) {
 		$caches = array_values( array_diff( $caches, array( 'LiteSpeed Cache' ) ) );
 	}
+	// Any other suite whose own page-cache switch is off (xSpeed's `cache_enabled`): the purge
+	// catalogue above lists it by its constant alone, the registry knows its switch.
+	if ( function_exists( 'wpoptimizing_compat_page_cache_switched_off' ) ) {
+		$caches = array_values( array_diff( $caches, wpoptimizing_compat_page_cache_switched_off() ) );
+	}
 	return array(
 		'conflict'       => $foreign_dropin || ! empty( $caches ),
 		'foreign_dropin' => $foreign_dropin,
@@ -1126,6 +1292,12 @@ function wpoptimizing_page_cache_install( $replace = false ) {
 function wpoptimizing_page_cache_uninstall() {
 	// Mark inactive first so any in-flight request stops caching immediately.
 	wpoptimizing_page_cache_write_config( false );
+	// And off in the settings before anything else runs: switching serving without PHP off
+	// rewrites the sidecar of a site whose cache is still on (wpoptimizing_pc_static_finish()),
+	// and with the flag still at 1 it wrote it back as active. On a network the drop-in stays for
+	// the other sites, so a site switched off kept storing and serving its pages (multisitio-
+	// limpio.local, 01/12/2026). Off before the last purge, too: see below.
+	wpoptimizing_page_cache_set_enabled( false );
 	// The server must stop serving the copies itself before they go.
 	if ( function_exists( 'wpoptimizing_pc_static_apply' ) && function_exists( 'wpoptimizing_pc_static_enabled' ) && wpoptimizing_pc_static_enabled() ) {
 		wpoptimizing_pc_static_apply( false );
@@ -1135,6 +1307,7 @@ function wpoptimizing_page_cache_uninstall() {
 		wpoptimizing_cf_edge_disable();
 	}
 	wp_clear_scheduled_hook( 'wpoptimizing_page_cache_gc' );
+	wp_clear_scheduled_hook( 'wpoptimizing_page_cache_gc_more' );
 	wp_clear_scheduled_hook( 'wpoptimizing_page_cache_text_refresh' );
 
 	// On a network the drop-in and WP_CACHE serve every site: they go with the last one.
@@ -1143,10 +1316,9 @@ function wpoptimizing_page_cache_uninstall() {
 	if ( $last ) {
 		$restored = wpoptimizing_page_cache_remove_dropin();
 	}
-	// Off before the last purge, and the preload emptied after it: a purge of an active cache
-	// queues every page for rebuilding, and Mundotoro was left with 430 pages queued for a cache
-	// that no longer existed (07/11/2026).
-	wpoptimizing_page_cache_set_enabled( false );
+	// Off (above) before the last purge, and the preload emptied after it: a purge of an active
+	// cache queues every page for rebuilding, and Mundotoro was left with 430 pages queued for a
+	// cache that no longer existed (07/11/2026).
 	wpoptimizing_page_cache_clear();
 	if ( function_exists( 'wpoptimizing_pc_preload_reset' ) ) {
 		wpoptimizing_pc_preload_reset();
@@ -1227,6 +1399,12 @@ function wpoptimizing_page_cache_clear_network() {
 	// (wpopt_pc_publish_copy()) — and the full-purge mark is written again after the last move,
 	// still inside the lock: every render that started before the end of this purge sees a mark
 	// later than its start and stores nothing; one that published before the lock is moved away.
+	// The text files (llms.txt, robots.txt, the sitemaps) step aside before the move and come back
+	// after it, aged: see wpoptimizing_page_cache_keep_text_files().
+	$text_keep = array();
+	$text_root = '';
+	$text_base = '';
+	$text_hold = '';
 	$lock   = wpopt_pc_marks_lock( $dir, LOCK_EX );
 	$trash  = $dir . '/.trash-' . str_replace( '.', '', uniqid( '', true ) );
 	$moved  = false;
@@ -1234,8 +1412,8 @@ function wpoptimizing_page_cache_clear_network() {
 	foreach ( (array) scandir( $dir ) as $name ) {
 		$path = $dir . '/' . $name;
 		// The hit counters are not cached pages: a purge on every edit would empty them.
-		// Nor the sites' sidecars on a network.
-		if ( '.' === $name || '..' === $name || 0 === strpos( (string) $name, '.trash-' ) || 0 === strpos( (string) $name, '.stats-' ) || 'sites' === $name || ! is_dir( $path ) ) {
+		// Nor the sites' sidecars on a network, nor the text files set aside above.
+		if ( '.' === $name || '..' === $name || 0 === strpos( (string) $name, '.trash-' ) || 0 === strpos( (string) $name, '.stats-' ) || 0 === strpos( (string) $name, '.keep-' ) || 'sites' === $name || ! is_dir( $path ) ) {
 			continue;
 		}
 		if ( ! $moved && ! @mkdir( $trash, 0755 ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_mkdir -- Inside our own cache dir.
@@ -1251,6 +1429,24 @@ function wpoptimizing_page_cache_clear_network() {
 	}
 	wpopt_pc_write_mark( $dir . '/.purged-all' );
 	wpopt_pc_release_lock( $lock );
+	// The text files go back where they were, and are rebuilt in the background.
+	if ( $text_keep ) {
+		$back = array();
+		if ( wpopt_pc_mkdir( $text_root ) ) {
+			foreach ( $text_keep as $name => $held ) {
+				if ( ! file_exists( $text_root . '/' . $name ) && @rename( $held, $text_root . '/' . $name ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.rename_rename -- Atomic move inside our own cache dir.
+					$back[ $name ] = $text_root . '/' . $name;
+				}
+			}
+		}
+		// What could not go back (a render already wrote a new copy) is deleted with the trash.
+		if ( is_dir( $text_hold ) ) {
+			wpoptimizing_page_cache_delete_tree( $text_hold, true );
+		}
+		if ( $back && function_exists( 'wpoptimizing_page_cache_keep_text_files' ) ) {
+			wpoptimizing_page_cache_keep_text_files( $back, $text_base );
+		}
+	}
 	// A host dir that would not move goes now, file by file, outside the lock: a render that
 	// publishes into it from here on started after the mark above, so what it stores is current.
 	// KEEPING WHAT IS LIVE. This walk used to delete everything, the «.purged» marks and the
@@ -1756,9 +1952,10 @@ function wpoptimizing_page_cache_refresh_dropin() {
 	// Not served here (a network, in the free edition): ours goes, and a site whose switch was left
 	// on by Pro is switched off quietly. Nobody took its place, so no «replaced by» notice.
 	if ( wpoptimizing_page_cache_unsupported() ) {
+		$was_on = wpoptimizing_page_cache_is_active();
 		if ( wpoptimizing_page_cache_is_ours( WPOPT_ADVCACHE_DEST ) ) {
 			wpoptimizing_page_cache_uninstall();
-		} elseif ( wpoptimizing_page_cache_is_active() ) {
+		} elseif ( $was_on ) {
 			wpoptimizing_page_cache_set_enabled( false );
 		}
 		return;
@@ -2048,41 +2245,60 @@ function wpoptimizing_page_cache_status() {
 }
 
 /**
- * «Purge this page» in the WPOptimizing toolbar menu, on the front end, while the page cache is
- * on: after editing a widget or a block a page shares, the person fixes what they are looking
- * at without emptying the whole cache.
+ * Whether some cache can drop one page on demand: ours, Cloudflare's (with content purging on),
+ * Varnish's, or a hosting cache that purges by URL. Not only ours: a site with our page cache off
+ * and Cloudflare caching its HTML lost «Purge this page» (artprojectgroup.es, 01/12/2026), and
+ * wpoptimizing_page_cache_purge_everywhere() already reaches all of them.
  *
- * @param WP_Admin_Bar $bar Toolbar.
- * @return void
+ * @return bool
  */
-function wpoptimizing_page_cache_admin_bar_purge( $bar ) {
-	if ( is_admin() || ! wpoptimizing_page_cache_is_active() || ! current_user_can( wpoptimizing_cap() ) || ! $bar->get_node( 'wpoptimizing' ) ) {
-		return;
+function wpoptimizing_page_cache_can_purge_page() {
+	if ( wpoptimizing_page_cache_is_active() ) {
+		return true;
+	}
+	if ( function_exists( 'wpoptimizing_cf_active' ) && wpoptimizing_cf_active( WPOPTIMIZING_CF_BIT_CONTENT ) ) {
+		return true;
+	}
+	if ( function_exists( 'wpoptimizing_varnish_purge_on' ) && wpoptimizing_varnish_purge_on() ) {
+		return true;
+	}
+	if ( function_exists( 'wpoptimizing_host_purge_available' ) ) {
+		foreach ( wpoptimizing_host_purge_available() as $a ) {
+			if ( ! empty( $a['purge_urls'] ) && in_array( 'url', wpoptimizing_host_purge_list( $a, 'scopes' ), true ) ) {
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+/**
+ * Link of «Flush this page's cache» in the WPOptimizing toolbar menu, on the front end, while
+ * some cache can drop one page: after editing a widget or a block a page shares, the person fixes
+ * what they are looking at without emptying the whole cache. The menu places it next to «Flush
+ * all caches» (includes/admin-bar.php): added last, with its own icon style, it went unseen.
+ *
+ * @return string Empty when it does not apply.
+ */
+function wpoptimizing_page_cache_admin_bar_purge_href() {
+	if ( is_admin() || ! current_user_can( wpoptimizing_cap() ) || ! wpoptimizing_page_cache_can_purge_page() ) {
+		return '';
 	}
 	$scheme = is_ssl() ? 'https' : 'http';
 	$host   = isset( $_SERVER['HTTP_HOST'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) ) : '';
 	$uri    = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '/';
 	$url    = $scheme . '://' . $host . strtok( $uri, '?' );
-	$bar->add_node(
-		array(
-			'parent' => 'wpoptimizing',
-			'id'     => 'wpoptimizing-purge-page',
-			'title'  => '<span class="dashicons dashicons-image-rotate" aria-hidden="true"></span>' . esc_html__( 'Purge this page', 'wpoptimizing' ),
-			'href'   => wp_nonce_url(
-				add_query_arg(
-					array(
-						'action' => 'wpoptimizing_purge_page',
-						'url'    => rawurlencode( $url ),
-					),
-					admin_url( 'admin-post.php' )
-				),
-				'wpoptimizing_purge_page'
+	return wp_nonce_url(
+		add_query_arg(
+			array(
+				'action' => 'wpoptimizing_purge_page',
+				'url'    => rawurlencode( $url ),
 			),
-			'meta'   => array( 'title' => __( 'Delete the cached copy of this page here, at Cloudflare and in Varnish', 'wpoptimizing' ) ),
-		)
+			admin_url( 'admin-post.php' )
+		),
+		'wpoptimizing_purge_page'
 	);
 }
-add_action( 'admin_bar_menu', 'wpoptimizing_page_cache_admin_bar_purge', 101 );
 
 /**
  * Purge one page (its copies here, its pagination, Cloudflare and Varnish), then go back to it.
@@ -2094,7 +2310,7 @@ function wpoptimizing_page_cache_purge_page_action() {
 	if ( ! current_user_can( wpoptimizing_cap() ) ) {
 		wp_die( esc_html__( 'You do not have permission to manage the page cache.', 'wpoptimizing' ), '', array( 'response' => 403 ) );
 	}
-	$url  = isset( $_GET['url'] ) ? esc_url_raw( rawurldecode( wp_unslash( $_GET['url'] ) ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- esc_url_raw() is the sanitizer.
+	$url  = isset( $_GET['url'] ) ? esc_url_raw( rawurldecode( esc_url_raw( wp_unslash( $_GET['url'] ) ) ) ) : '';
 	$home = (string) wp_parse_url( home_url( '/' ), PHP_URL_HOST );
 	// Only a page of this site: anything else goes home and purges nothing.
 	if ( '' === $url || strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) ) !== strtolower( $home ) ) {

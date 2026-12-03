@@ -78,6 +78,29 @@ function wpoptimizing_dropin_slugs( $head ) {
 }
 
 /**
+ * Drop-ins that carry neither a «Plugin Name:» header nor a path into their plugin's folder, only a
+ * signature token on a line of their opening comment. Each was read in the plugin's own copy.
+ *
+ * - xSpeed 1.4.10: «XSPEED_DROPIN» heads its advanced-cache.php (the token its own
+ *   xspeed_has_canonical_dropin_signature() checks) and «XSPEED_OBJECT_CACHE_DROPIN» its
+ *   object-cache.php. Both files are copies baked at install time, so nothing else in them names it.
+ *
+ * @return array<string,array{name:string,slug:string}> Token => the plugin's name and folder.
+ */
+function wpoptimizing_dropin_signatures() {
+	return array(
+		'XSPEED_DROPIN'              => array(
+			'name' => 'xSpeed',
+			'slug' => 'xspeed',
+		),
+		'XSPEED_OBJECT_CACHE_DROPIN' => array(
+			'name' => 'xSpeed',
+			'slug' => 'xspeed',
+		),
+	);
+}
+
+/**
  * Who owns a drop-in.
  *
  * @param string $path File.
@@ -91,6 +114,17 @@ function wpoptimizing_dropin_owner( $path ) {
 	$head  = wpoptimizing_dropin_head( $path );
 	$name  = wpoptimizing_dropin_header_name( $head );
 	$slugs = wpoptimizing_dropin_slugs( $head );
+	if ( '' === $name && empty( $slugs ) ) {
+		// Only a line of the comment that is the token alone (« * XSPEED_DROPIN»): a file that merely
+		// mentions it in passing is not that plugin's.
+		foreach ( wpoptimizing_dropin_signatures() as $token => $sig ) {
+			if ( 1 === preg_match( '/^[ \t\/*#]*' . preg_quote( $token, '/' ) . '[ \t]*$/m', $head ) ) {
+				$name  = $sig['name'];
+				$slugs = array( $sig['slug'] );
+				break;
+			}
+		}
+	}
 	$owner = array(
 		'name'      => $name,
 		'plugin'    => '',
@@ -106,8 +140,8 @@ function wpoptimizing_dropin_owner( $path ) {
 	$installed = function_exists( 'get_plugins' ) ? (array) get_plugins() : array();
 	$needle    = strtolower( $name );
 	foreach ( $installed as $file => $data ) {
-		$dir   = strtolower( (string) dirname( (string) $file ) );
-		$pname = strtolower( (string) ( $data['Name'] ?? '' ) );
+		$dir     = strtolower( (string) dirname( (string) $file ) );
+		$pname   = strtolower( (string) ( $data['Name'] ?? '' ) );
 		$by_slug = '.' !== $dir && in_array( $dir, $slugs, true );
 		$by_name = '' !== $needle && '' !== $pname && strlen( $pname ) >= 4
 			&& ( false !== strpos( $needle, $pname ) || false !== strpos( $pname, $needle ) );

@@ -23,6 +23,13 @@ trait WPOptimizing_Backups_Trait {
 	protected $restore_role_snapshots = array();
 
 	/**
+	 * Items a restore could not write back, added up across its files (restore job summary).
+	 *
+	 * @var int
+	 */
+	protected $restore_failed_count = 0;
+
+	/**
 	 * Render Backups tab.
 	 *
 	 * @return void
@@ -566,6 +573,7 @@ trait WPOptimizing_Backups_Trait {
 						'preload_urls'   => $fp_pro_rows ? ( isset( $_POST['wpopt_fp_preload_urls'] ) ? (string) wp_unslash( $_POST['wpopt_fp_preload_urls'] ) : '' ) : (array) ( $fp_prev['preload_urls'] ?? array() ), // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each URL is sanitized with esc_url_raw() in wpoptimizing_frontend_perf_sanitize().
 						'lazy_embeds'    => $fp_pro_rows ? ( isset( $_POST['wpopt_fp_lazy_embeds'] ) ? 1 : 0 ) : (int) ( $fp_prev['lazy_embeds'] ?? 0 ),
 						'image_opt_page' => isset( $_POST['wpopt_fp_image_opt_page'] ) ? 1 : 0,
+						'lazy_bg'        => isset( $_POST['wpopt_fp_lazy_bg'] ) ? 1 : 0,
 						'image_lcp'      => isset( $_POST['wpopt_fp_image_lcp'] ) ? 1 : 0,
 						'image_eager'    => isset( $_POST['wpopt_fp_image_eager'] ) ? sanitize_key( wp_unslash( $_POST['wpopt_fp_image_eager'] ) ) : 'auto',
 						'lazy_exclude'   => isset( $_POST['wpopt_fp_lazy_exclude'] ) ? sanitize_textarea_field( wp_unslash( $_POST['wpopt_fp_lazy_exclude'] ) ) : '',
@@ -674,6 +682,280 @@ trait WPOptimizing_Backups_Trait {
 	}
 
 	/**
+	 * The files a backup is made of, in the order restore_backup() writes them back.
+	 *
+	 * @param string $backup_id Backup id.
+	 * @return array<int,array{kind:string,type?:string,path?:string,key?:string,weight:int}>
+	 */
+	public function restore_parts( $backup_id ) {
+		if ( ! $this->ensure_backup_dir() ) {
+			return array();
+		}
+		$parsed = $this->parse_backup_id( $backup_id );
+		if ( ! $parsed ) {
+			return array();
+		}
+		$parts = array();
+		if ( 'op' === $parsed['type'] ) {
+			foreach ( $this->operation_components( $parsed['key'] ) as $part ) {
+				if ( 'db' === $part['kind'] ) {
+					$parts[] = array(
+						'kind' => 'db',
+						'type' => (string) $part['type'],
+						'path' => (string) $part['path'],
+					);
+				} elseif ( 'fs' === $part['kind'] ) {
+					$parts[] = array(
+						'kind' => 'fs',
+						'key'  => (string) $part['key'],
+					);
+				}
+			}
+		} elseif ( 'fs' === $parsed['type'] ) {
+			$parts[] = array(
+				'kind' => 'fs',
+				'key'  => (string) $parsed['date'],
+			);
+		} elseif ( 'db' === $parsed['type'] ) {
+			$parts[] = array(
+				'kind' => 'db',
+				'type' => (string) $parsed['db_type'],
+				'path' => WPOPT_BACKUP_DIR . '/db-' . $parsed['db_type'] . '-' . $parsed['date'] . '.' . $parsed['ext'],
+			);
+		}
+		// How much of the progress bar each one is: bytes of a database file, entries of a file backup.
+		foreach ( $parts as $i => $part ) {
+			if ( 'db' === $part['kind'] ) {
+				$parts[ $i ]['weight'] = is_file( $part['path'] ) ? max( 1, (int) filesize( $part['path'] ) ) : 1;
+			} else {
+				$n   = 0;
+				$dir = WPOPT_BACKUP_DIR . '/fs-' . $part['key'];
+				if ( is_dir( $dir ) ) {
+					$n = iterator_count( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $dir, RecursiveDirectoryIterator::SKIP_DOTS ), RecursiveIteratorIterator::SELF_FIRST, RecursiveIteratorIterator::CATCH_GET_CHILD ) );
+				}
+				$parts[ $i ]['weight'] = max( 1, $n );
+			}
+		}
+		return $parts;
+	}
+
+	/**
+	 * Restore a backup as a background job: from the Backups tab and from Undo. A large backup
+	 * used to be written back inside the one request of the button, and a request the host cut
+	 * short left half of it restored with nothing to say so or to go on from.
+	 *
+	 * Falls back to restoring at once where the job piece is not loaded.
+	 *
+	 * @param string $backup_id Backup id.
+	 * @return void
+	 */
+	protected function restore_backup_in_background( $backup_id ) {
+		if ( ! class_exists( 'WPOPT_Background_Job' ) || ! WPOPT_Background_Job::has_type( 'restore' ) ) {
+			$this->restore_backup( $backup_id );
+			return;
+		}
+		$parts = $this->restore_parts( $backup_id );
+		if ( empty( $parts ) ) {
+			return;
+		}
+		$job = WPOPT_Background_Job::launch(
+			'restore',
+			array(
+				'backup'         => (string) $backup_id,
+				'offset'         => 0,
+				'roles'          => array(),
+				'files_failed'   => 0,
+				'progress'       => 0,
+				'progress_base'  => 0,
+				'progress_total' => (int) array_sum( wp_list_pluck( $parts, 'weight' ) ),
+				'label'          => __( 'Restoring the backup', 'wpoptimizing' ),
+			),
+			$parts
+		);
+		set_transient(
+			'wpoptimizing_flash',
+			array(
+				'code' => 'wpoptimizing_restore',
+				'msg'  => is_wp_error( $job )
+					? __( 'Another restore is still running. Wait for it to finish, then try again.', 'wpoptimizing' )
+					: __( 'The backup is being restored in the background. You can follow it here, or leave this page: it goes on.', 'wpoptimizing' ),
+				'type' => is_wp_error( $job ) ? 'error' : 'info',
+			),
+			60
+		);
+	}
+
+	/**
+	 * One slice of a restore job: from its cursor (file, then offset in it) until the time is up.
+	 *
+	 * @param array $job   Job (updated).
+	 * @param float $until Stop at this microtime.
+	 * @return bool Whether the whole backup was written back.
+	 */
+	public function restore_backup_slice( array &$job, $until ) {
+		$parts                        = WPOPT_Background_Job::items( 'restore' );
+		$n                            = count( $parts );
+		$this->restore_role_snapshots = (array) ( $job['roles'] ?? array() );
+		$this->restore_failed_count   = 0;
+		$check                        = microtime( true );
+		$saved                        = microtime( true );
+		$stop                         = false;
+		while ( ! $stop && (int) $job['pos'] < $n ) {
+			$i    = (int) $job['pos'];
+			$part = $parts[ $i ];
+			$tick = static function ( $at ) use ( &$job, $until, &$check, &$saved, $i ) {
+				$job['offset']   = (int) $at;
+				$job['progress'] = (int) $job['progress_base'] + (int) $at; // Bytes of a database file, entries of a file backup: the unit of its weight.
+				if ( microtime( true ) >= $until || WPOPT_Background_Job::should_yield( $job, $check ) ) {
+					return false;
+				}
+				// After a slice died here, each record is written down before it is touched, so
+				// only the one that took PHP down is left out.
+				if ( (int) ( $job['careful'] ?? 0 ) > 0 ) {
+					--$job['careful'];
+					WPOPT_Background_Job::mark_current( $job, $i . ':' . (int) $at . ':1' );
+					return ! WPOPT_Background_Job::stop_requested( $job );
+				}
+				// Otherwise a checkpoint every couple of seconds: a slice that dies loses that much.
+				if ( microtime( true ) - $saved >= 2 ) {
+					$saved = microtime( true );
+					WPOPT_Background_Job::mark_current( $job, $i . ':' . (int) $at . ':0' );
+					return ! WPOPT_Background_Job::stop_requested( $job );
+				}
+				return true;
+			};
+			if ( 'db' === $part['kind'] ) {
+				$r = $this->restore_db_backup( (string) $part['type'], (string) $part['path'], (int) $job['offset'], $tick );
+			} else {
+				$r = $this->restore_fs_backup( (string) $part['key'], (int) $job['offset'], $tick );
+			}
+			if ( -1 === (int) $r ) {
+				++$job['pos'];
+				$job['offset']         = 0;
+				$job['progress_base'] += (int) $part['weight'];
+				$job['progress']       = (int) $job['progress_base'];
+			} else {
+				$stop = true;
+			}
+		}
+		$job['roles']         = $this->restore_role_snapshots;
+		$job['files_failed'] += $this->restore_failed_count;
+		return (int) $job['pos'] >= $n;
+	}
+
+	/**
+	 * A slice of a restore died. At a checkpoint: go over that stretch again record by record. On
+	 * a record written down one by one: that record is the culprit, leave it out.
+	 *
+	 * @param array  $job  Job (updated).
+	 * @param string $item "file:offset:careful".
+	 * @return void
+	 */
+	public function restore_backup_poison( array &$job, $item ) {
+		$bits          = array_map( 'intval', explode( ':', (string) $item ) );
+		$i             = $bits[0] ?? 0;
+		$at            = $bits[1] ?? 0;
+		$job['pos']    = $i;
+		$job['offset'] = $at;
+		if ( empty( $bits[2] ) ) {
+			$job['careful'] = 2000;
+			--$job['failed']; // Not failed yet: the stretch is about to be tried record by record.
+			return;
+		}
+		$part = WPOPT_Background_Job::items( 'restore' )[ $i ] ?? null;
+		if ( ! is_array( $part ) ) {
+			return;
+		}
+		if ( 'fs' === $part['kind'] ) {
+			$job['offset'] = $at + 1;
+			return;
+		}
+		$fh = fopen( (string) $part['path'], 'r' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Our own backup file.
+		if ( ! $fh ) {
+			return;
+		}
+		fseek( $fh, $at );
+		$is_sql = 'table' === $part['type'] && '.sql' === substr( (string) $part['path'], -4 );
+		// One JSON line, or one SQL statement (it may span lines).
+		$line = fgets( $fh );
+		while ( $is_sql && false !== $line && ! preg_match( '/;\s*$/', trim( $line ) ) ) {
+			$line = fgets( $fh );
+		}
+		$job['offset'] = (int) ftell( $fh );
+		fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+	}
+
+	/**
+	 * Close a restore job: the roles go back once, from the earliest snapshot, and the screen says
+	 * how it went.
+	 *
+	 * @param array  $job Job.
+	 * @param string $how done|stopped.
+	 * @return void
+	 */
+	public function restore_backup_close( array $job, $how ) {
+		$this->restore_role_snapshots = (array) ( $job['roles'] ?? array() );
+		$this->restore_flush_role_snapshots();
+		$failed = (int) ( $job['files_failed'] ?? 0 );
+		$poison = (int) ( $job['failed'] ?? 0 );
+		if ( 'stopped' === $how ) {
+			$msg  = __( 'The restore was stopped part-way: what it had written back stays. Restore the same backup again to finish it.', 'wpoptimizing' );
+			$type = 'warning';
+		} elseif ( $failed > 0 ) {
+			$msg = sprintf(
+				/* translators: %d: number of items that could not be restored. */
+				_n(
+					'The restore finished, but %d item could not be written back. Check the permissions of the backup folder and of wp-content, then restore again.',
+					'The restore finished, but %d items could not be written back. Check the permissions of the backup folder and of wp-content, then restore again.',
+					$failed,
+					'wpoptimizing'
+				),
+				$failed
+			);
+			$type = 'warning';
+		} else {
+			$msg  = __( 'Backup restored. Run a new analysis to refresh the lists.', 'wpoptimizing' );
+			$type = 'updated';
+		}
+		if ( $poison > 0 && 'stopped' !== $how ) {
+			$msg .= ' ' . sprintf(
+				/* translators: %d: number of backup records left out. */
+				_n(
+					'%d record of the backup stopped PHP every time it was written and was left out.',
+					'%d records of the backup stopped PHP every time they were written and were left out.',
+					$poison,
+					'wpoptimizing'
+				),
+				$poison
+			);
+			$type = 'warning';
+		}
+		set_transient(
+			'wpoptimizing_flash',
+			array(
+				'code' => 'wpoptimizing_restore',
+				'msg'  => $msg,
+				'type' => $type,
+			),
+			10 * MINUTE_IN_SECONDS
+		);
+		if ( function_exists( 'wpoptimizing_audit_log' ) ) {
+			wpoptimizing_audit_log(
+				'backup_restore',
+				array(
+					'backup' => (string) ( $job['backup'] ?? '' ),
+					'result' => $how,
+					'failed' => $failed,
+					'poison' => $poison,
+				)
+			);
+		}
+		if ( 'done' === $how && function_exists( 'wpoptimizing_schedule_scan' ) ) {
+			wpoptimizing_schedule_scan( 'post-clean' );
+		}
+	}
+
+	/**
 	 * Write back the earliest snapshot of each roles option gathered by this restore.
 	 *
 	 * Each role or capability item of the old writer appended its own snapshot, and the restore
@@ -753,29 +1035,58 @@ trait WPOptimizing_Backups_Trait {
 		}
 	}
 
-	protected function restore_db_backup( $type, $path ) {
+	/**
+	 * Write back one database backup file.
+	 *
+	 * It can start part-way and stop part-way (the restore job, restore_backup_slice()): $tick is
+	 * called with the byte offset of each record before it is written, and stops the restore by
+	 * returning false. Every record is written with REPLACE or its own key, so going over one
+	 * twice puts back the same row.
+	 *
+	 * @param string        $type Backup type ('table' for a .sql dump).
+	 * @param string        $path File.
+	 * @param int           $from Byte offset to start at.
+	 * @param callable|null $tick function( int $offset ): bool — false stops here.
+	 * @return int -1 when the file was written back to its end, else the offset to go on from.
+	 */
+	protected function restore_db_backup( $type, $path, $from = 0, $tick = null ) {
 		if ( ! file_exists( $path ) ) {
-			return;
+			return -1;
 		}
 		$base = realpath( WPOPT_BACKUP_DIR );
 		$real = realpath( $path );
 		if ( false === $base || false === $real || 0 !== strpos( $real, $base . DIRECTORY_SEPARATOR ) ) {
-			return;
+			return -1;
 		}
 		global $wpdb;
 		if ( 'table' === $type && substr( $path, -4 ) === '.sql' ) {
 			$fh = fopen( $path, 'r' ); // phpcs:ignore
 			if ( false === $fh ) {
-				return;
+				return -1;
 			}
 			// A file without the format line was written by the old writer, which stored the
 			// placeholder hash of its own request in place of every %: put the % back.
 			$first      = fgets( $fh );
 			$old_format = ( false === $first || WPOPT_SQL_BACKUP_FORMAT !== trim( (string) $first ) );
 			rewind( $fh );
+			if ( $from > 0 ) {
+				fseek( $fh, (int) $from );
+			}
 			$buffer = '';
 			$prefix = preg_quote( $wpdb->prefix, '/' );
-			while ( ( $line = fgets( $fh ) ) !== false ) {
+			while ( true ) {
+				// Only between statements: a statement is never left half-read.
+				if ( '' === $buffer && null !== $tick ) {
+					$at = (int) ftell( $fh );
+					if ( false === call_user_func( $tick, $at ) ) {
+						fclose( $fh ); // phpcs:ignore
+						return $at;
+					}
+				}
+				$line = fgets( $fh );
+				if ( false === $line ) {
+					break;
+				}
 				$trim = trim( $line );
 				if ( '' === $trim || 0 === strpos( $trim, '--' ) ) {
 					continue;
@@ -796,12 +1107,16 @@ trait WPOptimizing_Backups_Trait {
 						$wpdb->query( $stmt ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter
 			}
 			fclose( $fh ); // phpcs:ignore
-			return;
+			return -1;
 		}
 		$fh = fopen( $path, 'r' ); // phpcs:ignore
 		if ( false === $fh ) {
-			return;
+			return -1;
 		}
+		if ( $from > 0 ) {
+			fseek( $fh, (int) $from );
+		}
+		$stopped_at       = -1;
 		$restored_options = array();
 		// Objects whose meta was written straight into the tables: their meta cache goes too, or
 		// with a persistent object cache the restored rows stay invisible.
@@ -836,7 +1151,18 @@ trait WPOptimizing_Backups_Trait {
 		$touched_objects = array();
 		$comment_posts   = array();
 		$files_failed    = 0;
-		while ( ( $line = fgets( $fh ) ) !== false ) {
+		while ( true ) {
+			if ( null !== $tick ) {
+				$at = (int) ftell( $fh );
+				if ( false === call_user_func( $tick, $at ) ) {
+					$stopped_at = $at;
+					break;
+				}
+			}
+			$line = fgets( $fh );
+			if ( false === $line ) {
+				break;
+			}
 			$rec = json_decode( $line, true, 64 ); // Cron arguments and revisions nest deeper than ten.
 			if ( ! is_array( $rec ) || empty( $rec['type'] ) ) {
 				continue;
@@ -1032,6 +1358,7 @@ trait WPOptimizing_Backups_Trait {
 			}
 		}
 		$this->restore_incomplete_notice( $files_failed );
+		return $stopped_at;
 	}
 
 	/**
@@ -1055,18 +1382,27 @@ trait WPOptimizing_Backups_Trait {
 		}
 	}
 
-	protected function restore_fs_backup( $date ) {
+	/**
+	 * Copy back the files of one file backup. Like restore_db_backup(), it can start part-way
+	 * ($from entries already done) and stop part-way ($tick gets the entry index before each one).
+	 *
+	 * @param string        $date Backup key.
+	 * @param int           $from Entries to pass over.
+	 * @param callable|null $tick function( int $index ): bool — false stops here.
+	 * @return int -1 when done, else the entry index to go on from.
+	 */
+	protected function restore_fs_backup( $date, $from = 0, $tick = null ) {
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 		if ( ! WP_Filesystem() ) {
-			return;
+			return -1;
 		}
 		global $wp_filesystem;
 		if ( ! $wp_filesystem ) {
-			return;
+			return -1;
 		}
 		$base = WPOPT_BACKUP_DIR . '/fs-' . $date;
 		if ( ! is_dir( $base ) ) {
-			return;
+			return -1;
 		}
 		// CATCH_GET_CHILD so an unreadable directory inside the backup does not throw out of
 		// the loop — but a restore is the ONE place where quietly skipping is worse than
@@ -1079,7 +1415,16 @@ trait WPOptimizing_Backups_Trait {
 			RecursiveIteratorIterator::SELF_FIRST,
 			RecursiveIteratorIterator::CATCH_GET_CHILD
 		);
+		$index  = -1;
 		foreach ( $it as $path ) {
+			++$index;
+			if ( $index < $from ) {
+				continue;
+			}
+			if ( null !== $tick && false === call_user_func( $tick, $index ) ) {
+				$this->restore_incomplete_notice( $failed );
+				return $index;
+			}
 			$rel  = ltrim( str_replace( $base, '', $path->getPathname() ), '/' );
 			$dest = trailingslashit( WP_CONTENT_DIR ) . $rel;
 			if ( $path->isDir() ) {
@@ -1095,6 +1440,7 @@ trait WPOptimizing_Backups_Trait {
 		}
 
 		$this->restore_incomplete_notice( $failed );
+		return -1;
 	}
 
 	/**
@@ -1108,6 +1454,7 @@ trait WPOptimizing_Backups_Trait {
 		if ( $failed <= 0 ) {
 			return;
 		}
+		$this->restore_failed_count += (int) $failed; // For the summary of a restore job.
 		add_settings_error(
 			'wpoptimizing',
 			'wpoptimizing_restore_incomplete',
@@ -1126,6 +1473,253 @@ trait WPOptimizing_Backups_Trait {
 	}
 
 	protected function create_manual_backup() {
+		if ( ! class_exists( 'WPOPT_Background_Job' ) || ! WPOPT_Background_Job::has_type( 'manual_backup' ) ) {
+			$this->create_manual_backup_now();
+			return;
+		}
+		$sizes = array();
+		$mtime = array();
+		foreach ( $this->manual_backup_sources() as $phase => $path ) {
+			$sizes[ $phase ] = file_exists( $path ) ? (int) filesize( $path ) : 0;
+			$mtime[ $phase ] = file_exists( $path ) ? (int) filemtime( $path ) : 0;
+		}
+		$job = WPOPT_Background_Job::launch(
+			'manual_backup',
+			array(
+				'op'             => $this->new_backup_op_key(),
+				'phase'          => 'db',
+				'offset'         => 0,
+				'solo'           => 0,
+				'mtime'          => $mtime,
+				'items'          => 0,
+				'short'          => 0,
+				'changed'        => 0,
+				'progress'       => 0,
+				'progress_base'  => 0,
+				'progress_total' => max( 1, array_sum( $sizes ) ),
+				'sizes'          => $sizes,
+				'label'          => __( 'Creating the backup', 'wpoptimizing' ),
+			)
+		);
+		set_transient(
+			'wpoptimizing_flash',
+			array(
+				'code' => 'wpoptimizing_backup_created',
+				'msg'  => is_wp_error( $job )
+					? __( 'A backup is still being created. Wait for it to finish, then try again.', 'wpoptimizing' )
+					: __( 'The backup is being created in the background. You can follow it here, or leave this page: it goes on.', 'wpoptimizing' ),
+				'type' => is_wp_error( $job ) ? 'error' : 'info',
+			),
+			60
+		);
+	}
+
+	/**
+	 * The scan lists a manual backup copies, in the order it copies them.
+	 *
+	 * @return array<string,string> Phase => CSV path.
+	 */
+	protected function manual_backup_sources() {
+		return array(
+			'db' => WPOPT_CSV_SCAN_DB,
+			'fs' => WPOPT_CSV_SCAN_FS,
+		);
+	}
+
+	/**
+	 * Entries a slice of the manual backup hands to the writers at a time. Files copy whole
+	 * folders, so they go fewer at a time.
+	 *
+	 * @param string $phase db|fs.
+	 * @return int
+	 */
+	protected function manual_backup_batch( $phase ) {
+		return 'fs' === $phase ? 10 : 25;
+	}
+
+	/**
+	 * One slice of the manual backup: the scan's lists read from a cursor (list, then offset in
+	 * it), handed to the same writers a cleanup uses, until the time is up. The backup used to be
+	 * the whole list read into memory and written inside the one request of the button.
+	 *
+	 * @param array $job   Job (updated).
+	 * @param float $until Stop at this microtime.
+	 * @return bool Whether both lists were copied.
+	 */
+	public function manual_backup_slice( array &$job, $until ) {
+		$this->backup_op_key = (string) $job['op'];
+		$sources             = $this->manual_backup_sources();
+		$phases              = array_keys( $sources );
+		$check               = microtime( true );
+		while ( true ) {
+			$phase = (string) $job['phase'];
+			$path  = (string) ( $sources[ $phase ] ?? '' );
+			// A new scan rewrote the list meanwhile: the cursor points into another file.
+			$now_mtime = file_exists( $path ) ? (int) filemtime( $path ) : 0;
+			if ( (int) ( $job['mtime'][ $phase ] ?? 0 ) !== $now_mtime ) {
+				$job['changed'] = 1;
+				$fh             = false;
+			} else {
+				$fh = '' !== $path ? wpoptimizing_scan_read_handle( $path ) : false;
+			}
+			$eof = true;
+			if ( $fh ) {
+				if ( (int) $job['offset'] > 0 ) {
+					fseek( $fh, (int) $job['offset'] );
+				} else {
+					fgetcsv( $fh, 0, ',', '"', '\\' ); // Header.
+				}
+				$eof = false;
+				while ( ! $eof ) {
+					if ( microtime( true ) >= $until || WPOPT_Background_Job::should_yield( $job, $check ) ) {
+						break;
+					}
+					$start = (int) ftell( $fh );
+					$size  = $job['solo'] > 0 ? 1 : $this->manual_backup_batch( $phase );
+					$batch = array();
+					$taken = 0;
+					while ( $taken < $size ) {
+						$row = fgetcsv( $fh, 0, ',', '"', '\\' );
+						if ( false === $row ) {
+							$eof = true;
+							break;
+						}
+						++$taken;
+						if ( count( $row ) >= 2 ) {
+							$batch[] = $row[0] . '::' . $row[1];
+						}
+					}
+					if ( $batch ) {
+						// Where this batch starts: if it takes PHP down, the next slice knows where.
+						WPOPT_Background_Job::mark_current( $job, $phase . '|' . $start . '|' . ( $job['solo'] > 0 ? 1 : 0 ) );
+						if ( 'db' === $phase ) {
+							$res = $this->backup_db_items( $batch, 'manual' );
+							if ( empty( $res['ok'] ) ) {
+								++$job['short'];
+							}
+						} else {
+							$res = $this->backup_fs_paths( $batch, 'manual' );
+							if ( empty( $res['ok'] ) || (int) ( $res['copied'] ?? 0 ) < (int) ( $res['attempted'] ?? 0 ) ) {
+								++$job['short'];
+							}
+						}
+						WPOPT_Background_Job::clear_current( $job );
+						$job['items'] += count( $batch );
+						if ( $job['solo'] > 0 ) {
+							--$job['solo'];
+						}
+					}
+					$job['offset']   = (int) ftell( $fh );
+					$job['progress'] = (int) $job['progress_base'] + (int) $job['offset'];
+					if ( WPOPT_Background_Job::stop_requested( $job ) ) {
+						fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+						return false;
+					}
+				}
+				fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+			}
+			if ( ! $eof ) {
+				return false; // Out of time, or the server is busy: the next slice goes on from here.
+			}
+			$next = array_search( $phase, $phases, true );
+			if ( false === $next || ! isset( $phases[ $next + 1 ] ) ) {
+				$job['progress'] = (int) $job['progress_total'];
+				return true;
+			}
+			$job['progress_base'] = (int) $job['progress_base'] + (int) ( $job['sizes'][ $phase ] ?? 0 );
+			$job['progress']      = (int) $job['progress_base'];
+			$job['phase']         = $phases[ $next + 1 ];
+			$job['offset']        = 0;
+			$job['solo']          = 0;
+		}
+	}
+
+	/**
+	 * A batch of the manual backup took PHP down. A whole batch: the next slice goes over it again
+	 * one entry at a time. A single entry: it is left out of the copy.
+	 *
+	 * @param array  $job  Job (updated).
+	 * @param string $item "phase|offset|solo".
+	 * @return void
+	 */
+	public function manual_backup_poison( array &$job, $item ) {
+		[ $phase, $off, $solo ] = array_pad( explode( '|', (string) $item ), 3, '' );
+		if ( ! isset( $this->manual_backup_sources()[ $phase ] ) ) {
+			return;
+		}
+		$job['phase']  = $phase;
+		$job['offset'] = (int) $off;
+		if ( '1' !== $solo ) {
+			// Not this batch's fault as a whole yet: go over it again, one entry at a time.
+			--$job['failed'];
+			$job['solo'] = $this->manual_backup_batch( $phase );
+			return;
+		}
+		// This one entry: step past it.
+		$fh = wpoptimizing_scan_read_handle( $this->manual_backup_sources()[ $phase ] );
+		if ( $fh ) {
+			fseek( $fh, (int) $off );
+			fgetcsv( $fh, 0, ',', '"', '\\' );
+			$job['offset'] = (int) ftell( $fh );
+			fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+		}
+		$job['solo'] = max( 0, (int) $job['solo'] - 1 );
+	}
+
+	/**
+	 * End of the manual backup: what it copied, and anything that kept it from being whole.
+	 *
+	 * @param array  $job Job.
+	 * @param string $how done|stopped.
+	 * @return void
+	 */
+	public function manual_backup_close( array $job, $how ) {
+		$this->backup_op_key = (string) ( $job['op'] ?? '' );
+		$poison              = (int) ( $job['failed'] ?? 0 );
+		$type                = 'updated';
+		if ( 'stopped' === $how ) {
+			$msg  = __( 'The backup was stopped part-way: what it had copied stays in the Backups tab. Create it again for a whole copy.', 'wpoptimizing' );
+			$type = 'warning';
+		} elseif ( ! empty( $job['changed'] ) ) {
+			$msg  = __( 'A new analysis rewrote the lists while the backup was being created, so the backup may be incomplete. Create it again.', 'wpoptimizing' );
+			$type = 'warning';
+		} elseif ( (int) ( $job['short'] ?? 0 ) > 0 ) {
+			$msg  = __( 'The backup was created, but part of it could not be written. Check the free space and the permissions of the backup folder.', 'wpoptimizing' );
+			$type = 'warning';
+		} else {
+			$msg = __( 'Backup created.', 'wpoptimizing' );
+		}
+		if ( $poison > 0 && 'stopped' !== $how ) {
+			$msg .= ' ' . sprintf(
+				/* translators: %d: number of entries left out of the backup. */
+				_n(
+					'%d entry stopped PHP every time it was copied and was left out.',
+					'%d entries stopped PHP every time they were copied and were left out.',
+					$poison,
+					'wpoptimizing'
+				),
+				$poison
+			);
+			$type = 'warning';
+		}
+		$this->prune_backups();
+		set_transient(
+			'wpoptimizing_flash',
+			array(
+				'code' => 'wpoptimizing_backup_created',
+				'msg'  => $msg,
+				'type' => $type,
+			),
+			10 * MINUTE_IN_SECONDS
+		);
+	}
+
+	/**
+	 * The manual backup in one go, where the job piece is not loaded.
+	 *
+	 * @return void
+	 */
+	protected function create_manual_backup_now() {
 		// Group this manual backup under its own operation key so DB + FS land in a
 		// single, clearly-labelled entry (with a manifest) in the Backups tab.
 		$this->backup_op_key = $this->new_backup_op_key();
@@ -1239,7 +1833,7 @@ trait WPOptimizing_Backups_Trait {
 
 		// Automatic background analysis: frequency + low-traffic (off-peak) window.
 		$scan_schedule = isset( $_POST['wpopt_scan_schedule'] ) ? sanitize_key( wp_unslash( $_POST['wpopt_scan_schedule'] ) ) : 'daily';
-		if ( ! in_array( $scan_schedule, array( 'off', 'daily', 'weekly' ), true ) ) {
+		if ( ! in_array( $scan_schedule, wpoptimizing_scan_schedules(), true ) ) {
 			$scan_schedule = 'daily';
 		}
 		update_option( 'wpoptimizing_scan_schedule', $scan_schedule, true );
@@ -1254,6 +1848,7 @@ trait WPOptimizing_Backups_Trait {
 
 		// Branding / white-label is managed remotely from the customer's account
 		// (agency licenses); there is no local branding form to save here.
+
 
 
 		// Notification email: where WPOptimizing sends its mails. Lets an agency route a
@@ -1730,7 +2325,7 @@ trait WPOptimizing_Backups_Trait {
 			}
 			while ( false !== ( $line = fgets( $fh ) ) ) { // phpcs:ignore Generic.CodeAnalysis.AssignmentInCondition.FoundInWhileCondition
 				$rec = json_decode( $line, true, 10 );
-				if ( is_array( $rec ) && 'role' === ( $rec['type'] ?? '' ) && (string) $opt_name === (string) ( $rec['name'] ?? '' ) ) {
+				if ( is_array( $rec ) && 'role' === ( $rec['type'] ?? '' ) && (string) ( $rec['name'] ?? '' ) === (string) $opt_name ) {
 					fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 					return true;
 				}

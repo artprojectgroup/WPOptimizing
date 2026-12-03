@@ -65,6 +65,14 @@ trait WPOptimizing_Cron_Trait {
 			if ( strlen( $hook_first ) >= 4 && $hook_first === $slug_first ) {
 				return true;
 			}
+			// The hook's namespace inside the slug, word for word: «rank_math/content-ai/…»
+			// belongs to «seo-by-rank-math». Neither test above saw it (the hook starts with
+			// «rank», the slug with «seo»), and Rank Math registers that callback only where
+			// Content AI runs, so on this screen it came out orphaned with Rank Math active.
+			$ns = self::cron_hook_namespace( $hook_norm );
+			if ( '' !== $ns && false !== strpos( '-' . $slug . '-', '-' . $ns . '-' ) ) {
+				return true;
+			}
 		}
 		// Plugins whose cron-hook prefix does not resemble their directory slug.
 		$alias      = array(
@@ -90,6 +98,165 @@ trait WPOptimizing_Cron_Trait {
 	}
 
 	/**
+	 * The namespace a hook name opens with, normalised to dashes, or '' when it has none long
+	 * enough to say anything. Pure.
+	 *
+	 * «rank-math/content-ai/update-prompts» → «rank-math» (what comes before the first slash);
+	 * «woocommerce-cleanup-sessions» → «woocommerce-cleanup» (its first two words). Under six
+	 * characters it is too generic («wp-», «my-cron») and nothing is claimed.
+	 *
+	 * @param string $hook_norm Hook, lowercase, underscores already turned into dashes.
+	 * @return string
+	 */
+	public static function cron_hook_namespace( $hook_norm ) {
+		$hook_norm = trim( strtolower( (string) $hook_norm ) );
+		if ( false !== strpos( $hook_norm, '/' ) ) {
+			$ns = explode( '/', $hook_norm, 2 )[0];
+		} else {
+			$parts = explode( '-', $hook_norm );
+			$ns    = count( $parts ) >= 2 ? $parts[0] . '-' . $parts[1] : '';
+		}
+		$ns = trim( $ns, '-' );
+		return strlen( $ns ) >= 6 ? $ns : '';
+	}
+
+	/**
+	 * Every alias an installed extension answers to: plugin folders, theme folders and their
+	 * text domains (build_installed_index()), so a hook named after a text domain or a theme
+	 * finds its owner too. Falls back to plugin folders alone.
+	 *
+	 * @return array<string,string> alias => name.
+	 */
+	protected function cron_owner_aliases() {
+		$out = method_exists( $this, 'get_all_plugins_by_slug' ) ? (array) $this->get_all_plugins_by_slug() : array();
+		if ( method_exists( $this, 'build_installed_index' ) ) {
+			$idx = $this->build_installed_index();
+			foreach ( (array) ( $idx['installed'] ?? array() ) as $alias => $canon ) {
+				if ( ! isset( $out[ $alias ] ) ) {
+					$out[ $alias ] = (string) ( $canon['name'] ?? $alias );
+				}
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Owners the knowledge base gives to these hooks: this site's own runtime map (what the
+	 * mu-plugin saw being scheduled) and the shared one (what the laboratory saw each extension
+	 * schedule). hook => [slug, …]. The shared map is ~40 MB, so it is streamed once, only for
+	 * the hooks scheduled here, and the answer kept for a day or until the file changes.
+	 *
+	 * Without this the tab knew only callbacks registered on this very request and names that
+	 * look like a folder; the knowledge base already said, with certainty, that
+	 * rank_math/content-ai/update_prompts is Rank Math's.
+	 *
+	 * @param string[] $hooks Scheduled hooks.
+	 * @return array<string,string[]>
+	 */
+	protected function cron_kb_owners( array $hooks ) {
+		$want = array();
+		foreach ( $hooks as $h ) {
+			$h = strtolower( trim( (string) $h ) );
+			if ( '' !== $h ) {
+				$want[ $h ] = true;
+			}
+		}
+		if ( empty( $want ) ) {
+			return array();
+		}
+		$out = array();
+
+		// This site's runtime map, through the resolver (it handles disputes and claimants).
+		if ( class_exists( 'WPOPT_Runtime_Resolver' ) ) {
+			$resolver = new WPOPT_Runtime_Resolver();
+			foreach ( array_keys( $want ) as $h ) {
+				$slug = (string) $resolver->get_slug_for_key( 'cron', $h );
+				$all  = '' !== $slug ? array( $slug ) : (array) $resolver->get_claimants( 'cron', $h );
+				foreach ( $all as $c ) {
+					$out[ $h ][ strtolower( (string) $c ) ] = true;
+				}
+			}
+		}
+
+		// The shared map, streamed.
+		$file = defined( 'WPOPT_DIR' ) ? trailingslashit( WPOPT_DIR ) . 'apg-runtime-map-distrib.csv' : '';
+		if ( '' !== $file && is_readable( $file ) ) {
+			ksort( $want );
+			$key    = 'wpopt_cron_kb_' . md5( implode( "\n", array_keys( $want ) ) . '|' . (int) filemtime( $file ) );
+			$shared = get_transient( $key );
+			if ( ! is_array( $shared ) ) {
+				$shared = array();
+				$fh     = fopen( $file, 'rb' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- streaming a ~40 MB file line by line; WP_Filesystem has no streaming read.
+				if ( false !== $fh ) {
+					$head = fgets( $fh );
+					$cols = false !== $head ? array_flip( explode( "\t", trim( $head ) ) ) : array();
+					$cs   = isset( $cols['slug'] ) ? (int) $cols['slug'] : 0;
+					$ct   = isset( $cols['tipo'] ) ? (int) $cols['tipo'] : 1;
+					$ck   = isset( $cols['clave'] ) ? (int) $cols['clave'] : 2;
+					while ( false !== ( $line = fgets( $fh ) ) ) { // phpcs:ignore Generic.CodeAnalysis.AssignmentInCondition.FoundInWhileCondition
+						if ( false === strpos( $line, "\tcron\t" ) ) {
+							continue; // Cheap pre-filter: nine rows in ten are not cron.
+						}
+						$f = explode( "\t", rtrim( $line, "\r\n" ) );
+						if ( 'cron' !== ( $f[ $ct ] ?? '' ) ) {
+							continue;
+						}
+						$h = strtolower( (string) ( $f[ $ck ] ?? '' ) );
+						if ( isset( $want[ $h ] ) && '' !== (string) ( $f[ $cs ] ?? '' ) ) {
+							$shared[ $h ][ strtolower( (string) $f[ $cs ] ) ] = true;
+						}
+					}
+					fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+				}
+				set_transient( $key, $shared, DAY_IN_SECONDS );
+			}
+			foreach ( $shared as $h => $slugs ) {
+				foreach ( array_keys( (array) $slugs ) as $c ) {
+					$out[ $h ][ $c ] = true;
+				}
+			}
+		}
+
+		// The published prefixes (`rank_math/`), for hooks nothing above named: a name built at
+		// runtime from a list (`rank_math/{$job}`) is in no map word for word. The longest prefix
+		// wins, and short or shared ones never reach here (WPOPT_Dataset_Resolver::prefix_allowed()).
+		if ( class_exists( 'WPOPT_Dataset_Resolver' ) ) {
+			$dmap     = ( new WPOPT_Dataset_Resolver() )->get_map();
+			$prefixes = (array) ( $dmap['hook_prefix'] ?? array() );
+			if ( $prefixes ) {
+				foreach ( array_keys( $want ) as $h ) {
+					if ( ! empty( $out[ $h ] ) ) {
+						continue;
+					}
+					foreach ( WPOPT_Dataset_Resolver::prefix_owners( $h, $prefixes ) as $c ) {
+						$out[ $h ][ strtolower( $c ) ] = true;
+					}
+				}
+			}
+		}
+
+		return array_map( 'array_keys', $out );
+	}
+
+	/**
+	 * Does the knowledge base give this hook to an extension installed here? Pure.
+	 *
+	 * @param string                $hook    Hook name.
+	 * @param array<string,string[]> $owners  cron_kb_owners() result.
+	 * @param array<string,string>   $aliases cron_owner_aliases() result.
+	 * @return bool
+	 */
+	public static function cron_hook_owner_installed( $hook, array $owners, array $aliases ) {
+		$hook = strtolower( trim( (string) $hook ) );
+		foreach ( (array) ( $owners[ $hook ] ?? array() ) as $slug ) {
+			if ( isset( $aliases[ strtolower( (string) $slug ) ] ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
 	 * Collect all scheduled cron events as flat rows ({hook,timestamp,schedule,
 	 * args,orphan,core,id}). Orphans (hook without callback) are listed first.
 	 *
@@ -101,7 +268,14 @@ trait WPOptimizing_Cron_Trait {
 			return array();
 		}
 		$core      = $this->core_cron_hooks();
-		$installed = method_exists( $this, 'get_all_plugins_by_slug' ) ? (array) $this->get_all_plugins_by_slug() : array();
+		$installed = $this->cron_owner_aliases();
+		$hooks     = array();
+		foreach ( $cron as $hooks_at ) {
+			foreach ( array_keys( is_array( $hooks_at ) ? $hooks_at : array() ) as $h ) {
+				$hooks[] = (string) $h;
+			}
+		}
+		$kb_owners = $this->cron_kb_owners( array_unique( $hooks ) );
 		$rows      = array();
 		foreach ( $cron as $timestamp => $hooks ) {
 			if ( ! is_array( $hooks ) ) {
@@ -121,7 +295,8 @@ trait WPOptimizing_Cron_Trait {
 				$is_core = in_array( $hook, $core, true );
 				// A hook owned by an installed plugin is never an orphan, even when no
 				// callback is registered on this particular admin request.
-				$has_cb = has_action( $hook ) || $this->cron_hook_has_installed_owner( $hook, $installed );
+				$has_cb = has_action( $hook ) || $this->cron_hook_has_installed_owner( $hook, $installed )
+					|| self::cron_hook_owner_installed( $hook, $kb_owners, $installed );
 				foreach ( $events as $data ) {
 					$args   = ( isset( $data['args'] ) && is_array( $data['args'] ) ) ? $data['args'] : array();
 					$rows[] = array(
@@ -173,7 +348,8 @@ trait WPOptimizing_Cron_Trait {
 			}
 		}
 
-		$installed = method_exists( $this, 'get_all_plugins_by_slug' ) ? (array) $this->get_all_plugins_by_slug() : array();
+		$installed = $this->cron_owner_aliases();
+		$kb_owners = $this->cron_kb_owners( array_map( 'strval', $ids ) );
 		$removed   = 0;
 		$seen      = array();
 		$eligible  = array();
@@ -187,7 +363,8 @@ trait WPOptimizing_Cron_Trait {
 			// installed-plugin owner (i.e. genuinely orphaned) may be removed. Unschedule
 			// every event of it.
 			if ( ! isset( $scheduled[ $hook ] ) || in_array( $hook, $core, true ) || has_action( $hook )
-				|| $this->cron_hook_has_installed_owner( $hook, $installed ) ) {
+				|| $this->cron_hook_has_installed_owner( $hook, $installed )
+				|| self::cron_hook_owner_installed( $hook, $kb_owners, $installed ) ) {
 				continue;
 			}
 			// The same add-on veto the Orphans delete honours, for the same item.

@@ -293,6 +293,21 @@ function wpoptimizing_host_cache_catalog() {
 				'name' => 'wpoptimizing_purge_speedycache',
 			),
 		),
+		// xSpeed 1.4.10 (26/11/2026): XSPEED_VERSION in xspeed.php, \XSpeed\Cache::purge_all() in
+		// includes/class-cache.php. It fires no public purge action of its own.
+		array(
+			'id'     => 'xspeed',
+			'label'  => 'xSpeed',
+			'type'   => 'page',
+			'detect' => array(
+				'kind' => 'constant',
+				'name' => 'XSPEED_VERSION',
+			),
+			'purge'  => array(
+				'kind' => 'function',
+				'name' => 'wpoptimizing_purge_xspeed',
+			),
+		),
 		array(
 			'id'     => 'jetpack-boost',
 			'label'  => 'Jetpack Boost',
@@ -377,6 +392,19 @@ function wpoptimizing_purge_flyingpress() {
 function wpoptimizing_purge_speedycache() {
 	if ( is_callable( array( 'SpeedyCache\\Delete', 'all_cache' ) ) ) {
 		call_user_func( array( 'SpeedyCache\\Delete', 'all_cache' ) );
+	}
+}
+
+/**
+ * xSpeed: a static method (includes/class-cache.php). With no host it purges this site only, never
+ * the whole network ('*'); the cause is only what its purge log shows. It also flushes the object
+ * cache, which is what a cleanup that wrote rows behind it needs.
+ *
+ * @return void
+ */
+function wpoptimizing_purge_xspeed() {
+	if ( is_callable( array( 'XSpeed\\Cache', 'purge_all' ) ) ) {
+		call_user_func( array( 'XSpeed\\Cache', 'purge_all' ), 'WPOptimizing' );
 	}
 }
 

@@ -37,6 +37,7 @@ class WPOPT_Admin_UI {
 	use WPOptimizing_Tables_Trait;
 	use WPOptimizing_Remote_Maps_Trait;
 	use WPOptimizing_Data_Ops_Trait;
+	use WPOptimizing_Big_Delete_Trait;
 	use WPOptimizing_Settings_Trait;
 	use WPOptimizing_Cleanup_Tab_Trait;
 	use WPOptimizing_Attr_Suggest_Trait;
@@ -499,8 +500,12 @@ class WPOPT_Admin_UI {
 			$entries = wpoptimizing_autoload_confirmed_orphan_entries();
 			if ( ! empty( $entries ) ) {
 				// Built from the autoload analysis, not from the orphan list: the active-owner
-				// gate still applies, the "listed in the latest analysis" check cannot.
-				$this->delete_bd_items( $entries, false );
+				// gate still applies, the "listed in the latest analysis" check cannot. In the
+				// background, like the other list actions; here and now if one is still running.
+				$job = function_exists( 'wpoptimizing_bulk_launch_internal' ) ? wpoptimizing_bulk_launch_internal( array( 'db_vetted' => $entries ) ) : null;
+				if ( ! is_array( $job ) ) {
+					$this->delete_bd_items( $entries, false );
+				}
 			}
 			$did_action = true;
 		}
@@ -508,7 +513,7 @@ class WPOPT_Admin_UI {
 			// 2c-bis) Smart Activation: auto-enable autoload for high-confidence
 		// candidates (options read on almost every request and small enough).
 		if ( isset( $_REQUEST['wpopt_autoload_smart_activate'] ) && function_exists( 'wpoptimizing_autoload_smart_activate' ) ) {
-			$res = wpoptimizing_autoload_smart_activate();
+			$res = wpoptimizing_autoload_smart_activate( WPOPTIMIZING_AUTOLOAD_SMART_RATIO, WPOPTIMIZING_AUTOLOAD_SMART_BYTES, $this->backup_op_key );
 			if ( function_exists( 'wpoptimizing_audit_log' ) ) {
 				wpoptimizing_audit_log(
 					'autoload_smart_activate',
@@ -518,6 +523,33 @@ class WPOPT_Admin_UI {
 					)
 				);
 			}
+			// Always say what happened: with nothing that met the rule it used to return in silence.
+			if ( $res['activated'] > 0 ) {
+				/* translators: %d: number of options. */
+				$smart_msg  = sprintf( _n( 'Autoload enabled for %d option.', 'Autoload enabled for %d options.', (int) $res['activated'], 'wpoptimizing' ), (int) $res['activated'] );
+				$smart_type = 'updated';
+			} elseif ( $res['eligible'] > 0 ) {
+				$smart_msg  = __( 'Autoload could not be enabled: the backup of the current values failed, so nothing was changed.', 'wpoptimizing' );
+				$smart_type = 'error';
+			} else {
+				$smart_msg = sprintf(
+					/* translators: 1: percentage of requests, 2: size in KB, 3: number of candidates. */
+					__( 'No option meets the Smart Activation rule (read on at least %1$d%% of the measured requests and %2$d KB or smaller). The %3$d candidates listed can still be enabled one by one.', 'wpoptimizing' ),
+					(int) round( WPOPTIMIZING_AUTOLOAD_SMART_RATIO * 100 ),
+					(int) ( WPOPTIMIZING_AUTOLOAD_SMART_BYTES / 1024 ),
+					(int) $res['candidates']
+				);
+				$smart_type = 'warning';
+			}
+			set_transient(
+				'wpoptimizing_flash',
+				array(
+					'code' => 'wpoptimizing_autoload',
+					'msg'  => $smart_msg,
+					'type' => $smart_type,
+				),
+				60
+			);
 			$did_action = true;
 		}
 
@@ -616,7 +648,7 @@ class WPOPT_Admin_UI {
 		}
 		// The id comes in backup_id (Media trash forms) or as the button's value (Backups tab).
 		foreach ( array(
-			'wpopt_backup_restore' => 'restore_backup',
+			'wpopt_backup_restore' => 'restore_backup_in_background',
 			'wpopt_backup_delete'  => 'delete_backup',
 		) as $bk_field => $bk_method ) {
 			if ( ! isset( $_REQUEST[ $bk_field ] ) ) {
@@ -692,7 +724,7 @@ class WPOPT_Admin_UI {
 			|| isset( $_REQUEST['wpopt_pagecache_settings_save'] )
 			|| isset( $_REQUEST['wpopt_pagecache_exclusions'] )
 			|| isset( $_REQUEST['wpopt_perf_heartbeat'] ) || isset( $_REQUEST['wpopt_perf_heartbeat_zones'] )
-			|| isset( $_REQUEST['wpopt_psi_run'] ) || isset( $_REQUEST['wpopt_psi_key_save'] ) || isset( $_REQUEST['wpopt_crux_run'] )
+			|| isset( $_REQUEST['wpopt_psi_run'] ) || isset( $_REQUEST['wpopt_psi_key_save'] ) || isset( $_REQUEST['wpopt_psi_key_test'] ) || isset( $_REQUEST['wpopt_psi_monitor_save'] ) || isset( $_REQUEST['wpopt_psi_sweep'] ) || isset( $_REQUEST['wpopt_crux_run'] )
 			|| isset( $_REQUEST['wpopt_frontend_save'] ) ) {
 			if ( isset( $_REQUEST['wpopt_cache_install'] ) || isset( $_REQUEST['wpopt_cache_replace'] ) ) {
 				$this->install_object_cache_dropin( isset( $_REQUEST['wpopt_cache_replace'] ) );
@@ -742,6 +774,12 @@ class WPOPT_Admin_UI {
 				$this->run_pagespeed_test();
 			} elseif ( isset( $_REQUEST['wpopt_psi_key_save'] ) ) {
 				$this->save_pagespeed_key();
+			} elseif ( isset( $_REQUEST['wpopt_psi_key_test'] ) ) {
+				$this->test_psi_key();
+			} elseif ( isset( $_REQUEST['wpopt_psi_monitor_save'] ) ) {
+				$this->save_psi_monitor();
+			} elseif ( isset( $_REQUEST['wpopt_psi_sweep'] ) ) {
+				$this->run_psi_sweep();
 			} elseif ( isset( $_REQUEST['wpopt_crux_run'] ) ) {
 				$this->run_crux_history();
 			}
@@ -749,7 +787,7 @@ class WPOPT_Admin_UI {
 			// its own tab; honour an explicit, whitelisted return tab.
 			$ret_tab = (
 				isset( $_REQUEST['wpopt_assetmin_save'] )
-				|| isset( $_REQUEST['wpopt_psi_run'] ) || isset( $_REQUEST['wpopt_psi_key_save'] ) || isset( $_REQUEST['wpopt_crux_run'] )
+				|| isset( $_REQUEST['wpopt_psi_run'] ) || isset( $_REQUEST['wpopt_psi_key_save'] ) || isset( $_REQUEST['wpopt_psi_key_test'] ) || isset( $_REQUEST['wpopt_psi_monitor_save'] ) || isset( $_REQUEST['wpopt_psi_sweep'] ) || isset( $_REQUEST['wpopt_crux_run'] )
 				|| ( isset( $_REQUEST['wpopt_return_tab'] ) && 'performance' === sanitize_key( wp_unslash( $_REQUEST['wpopt_return_tab'] ) ) )
 			) ? 'performance' : 'cache';
 			$args = array(
@@ -768,12 +806,13 @@ class WPOPT_Admin_UI {
 				|| isset( $_REQUEST['wpopt_edge_check'] ) || isset( $_REQUEST['wpopt_edge_save'] ) ) {
 				$args['csec'] = 'browser';
 			}
-			// Query deduplication has its own sub-section.
-			if ( isset( $_REQUEST['wpopt_cache_db_replace'] ) ) {
+			// Query deduplication has its own sub-section: enabling or removing it landed on the
+			// object cache, the default one (artprojectgroup.es, 01/12/2026).
+			if ( isset( $_REQUEST['wpopt_cache_db_replace'] ) || isset( $_REQUEST['wpopt_cache_db_install'] ) || isset( $_REQUEST['wpopt_cache_db_uninstall'] ) ) {
 				$args['csec'] = 'dedup';
 			}
 			// Cloudflare has its own sub-section: land back there, next to its result.
-			if ( isset( $_REQUEST['wpopt_cf_save'] ) || isset( $_REQUEST['wpopt_cf_forget'] ) || isset( $_REQUEST['wpopt_cf_edge'] ) ) {
+			if ( isset( $_REQUEST['wpopt_cf_save'] ) || isset( $_REQUEST['wpopt_cf_forget'] ) || isset( $_REQUEST['wpopt_cf_edge'] ) || isset( $_REQUEST['wpopt_cf_text'] ) ) {
 				$args['csec'] = 'cloudflare';
 			}
 			// Performance sub-sections: each action lands back where it was pressed. Minify, delay
@@ -783,7 +822,11 @@ class WPOPT_Admin_UI {
 				) {
 					$args['tab']  = 'frontend';
 					$args['fsec'] = 'assets';
-				} elseif ( isset( $_REQUEST['wpopt_psi_run'] ) || isset( $_REQUEST['wpopt_psi_key_save'] ) ) {
+				} elseif ( isset( $_REQUEST['wpopt_psi_run'] ) || isset( $_REQUEST['wpopt_psi_key_save'] ) || isset( $_REQUEST['wpopt_psi_key_test'] ) || isset( $_REQUEST['wpopt_psi_monitor_save'] ) || isset( $_REQUEST['wpopt_psi_sweep'] ) || isset( $_REQUEST['wpopt_crux_run'] ) ) {
+					// The PageSpeed buttons, every one of them: the test, the automatic measuring and
+					// «Measure all pages now» were missing from the lists above, so pressing them only
+					// reloaded the screen; the real-visitor history landed on Server (both
+					// artprojectgroup.es, 02/12/2026).
 					$args['psec'] = 'summary';
 				} else {
 					$args['psec'] = 'server';
@@ -3166,7 +3209,14 @@ class WPOPT_Admin_UI {
 			$o['description'] = __( 'This plugin deletes one item at a time, backing it up first. Pro deletes as many as you select, or all of them at once.', 'wpoptimizing' );
 		}
 
-		$all    = $table->get_all_cb_values();
+		/**
+		 * Filters how many items «Process all» takes in one run. The list is kept on the server
+		 * and worked through in the background, so this is a memory guard, not a page limit.
+		 *
+		 * @since 0.1.0
+		 * @param int $max Default 1,000,000.
+		 */
+		$all    = $table->get_all_cb_values( max( 1, (int) apply_filters( 'wpoptimizing_bulk_all_max', 1000000 ) ) );
 		$values = $all['values'];
 		$total  = count( $values );
 		$cbname = $table->bulk_cb_name();
@@ -3174,33 +3224,18 @@ class WPOPT_Admin_UI {
 
 		static $uid = 0;
 		++$uid;
-		$list_id = 'wpopt-bulk-list-' . $uid;
-		$pb_id   = 'wpopt-bulk-pb-' . $uid;
+		$pb_id = 'wpopt-bulk-pb-' . $uid;
 
-		// Full filtered identifier list for "process all" (every page).
-		wp_print_inline_script_tag(
-			(string) wp_json_encode( $values ),
-			array(
-				'type' => 'application/json',
-				'id'   => $list_id,
-			)
-		);
+		// The full filtered list for «Process all» (every page) stays on the server; the button
+		// only names it. It used to travel inside the page, 20,000 items at most.
+		$list_id = wpoptimizing_bulk_list_store( $scope, $values );
 
 		// Optional secondary bulk action (e.g. MyISAM → InnoDB conversion). Shares
 		// the same checkboxes, overlay and nonce as the primary action but targets
 		// its own scope; "all" operates on a caller-supplied subset list.
 		$extra      = is_array( $o['extra_action'] ) ? $o['extra_action'] : array();
 		$ex_values  = ( ! empty( $extra['scope'] ) && isset( $extra['all_values'] ) && is_array( $extra['all_values'] ) ) ? array_values( $extra['all_values'] ) : array();
-		$ex_list_id = 'wpopt-bulk-list-x' . $uid;
-		if ( ! empty( $extra['scope'] ) ) {
-			wp_print_inline_script_tag(
-				(string) wp_json_encode( $ex_values ),
-				array(
-					'type' => 'application/json',
-					'id'   => $ex_list_id,
-				)
-			);
-		}
+		$ex_list_id = ! empty( $extra['scope'] ) ? wpoptimizing_bulk_list_store( (string) $extra['scope'], $ex_values ) : '';
 
 		// Progress bar (hidden until a job starts). Reuses the .wpopt-pb-* look.
 		// Centered progress overlay (the very same modal the analysis uses), shown
@@ -3209,8 +3244,10 @@ class WPOPT_Admin_UI {
 		echo wpoptimizing_progress_overlay_markup(
 			__( 'WPOptimizing — Working…', 'wpoptimizing' ),
 			array(
-				'overlay_id' => $pb_id,
-				'hidden'     => true,
+				'overlay_id'   => $pb_id,
+				'hidden'       => true,
+				'cancel_id'    => $pb_id . '-stop',
+				'cancel_label' => __( 'Stop', 'wpoptimizing' ),
 			)
 		); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Self-escaped markup helper.
 
@@ -3287,7 +3324,13 @@ class WPOPT_Admin_UI {
 			echo '<p class="description wpopt-desc-tight">' . esc_html( (string) $o['description'] ) . '</p>';
 		}
 		if ( ! empty( $all['truncated'] ) ) {
-			echo '<p class="description wpopt-warn">' . esc_html__( '“Process all” is capped at 20,000 items per run; repeat to continue.', 'wpoptimizing' ) . '</p>';
+			echo '<p class="description wpopt-warn">' . esc_html(
+				sprintf(
+					/* translators: %s: most items one run takes. */
+					__( '“Process all” takes %s items per run; repeat to continue.', 'wpoptimizing' ),
+					number_format_i18n( $total )
+				)
+			) . '</p>';
 		}
 
 		// Block-level extra content (e.g. an "Advanced actions" <details> menu) that
@@ -3300,10 +3343,10 @@ class WPOPT_Admin_UI {
 	}
 
 	/**
-	 * Print the shared async-bulk JavaScript once per page: collects ids
-	 * (checked rows for "selected", the embedded list for "all"), confirms, then
-	 * POSTs them to the bulk endpoint in batches of 50 while driving a progress
-	 * bar, and reloads when finished.
+	 * Print the shared bulk JavaScript once per page: confirms, launches the background job
+	 * (the checked rows for "selected", the list kept on the server for "all"), then watches it
+	 * with a progress bar and a Stop button, and reloads when it ends. Closing the page does not
+	 * stop the job; opening it again shows it.
 	 *
 	 * @return void
 	 */
@@ -3314,6 +3357,7 @@ class WPOPT_Admin_UI {
 		}
 		$done = true;
 
+		$active  = class_exists( 'WPOPT_Background_Job' ) ? WPOPT_Background_Job::get( 'bulk' ) : null;
 		$strings = array(
 			'none'       => __( 'Select at least one item first.', 'wpoptimizing' ),
 			'noall'      => __( 'This scan was bounded, so acting on everything is not offered. Tick the items you have checked yourself.', 'wpoptimizing' ),
@@ -3323,66 +3367,61 @@ class WPOPT_Admin_UI {
 			'running'    => __( 'Processing %1$s of %2$s…', 'wpoptimizing' ),
 			/* translators: %s: total processed. */
 			'doneMsg'    => __( 'Done — %s processed. Reloading…', 'wpoptimizing' ),
-			'error'      => __( 'A batch failed. Stopping and reporting what was done…', 'wpoptimizing' ),
+			'stopped'    => __( 'Stopped. Reloading…', 'wpoptimizing' ),
+			'stopping'   => __( 'Stopping after the current batch…', 'wpoptimizing' ),
+			'failStart'  => __( 'The action could not start.', 'wpoptimizing' ),
+			/* translators: %s: server load in percent, e.g. "73%". */
+			'wait'       => __( 'The server is busy (CPU at %s): waiting for it to calm down…', 'wpoptimizing' ),
+			'bg'         => __( 'It runs in the background: you can close this page and it will go on.', 'wpoptimizing' ),
 			'lowconf'    => __( 'One or more selected items are attributed by heuristic or are unknown — they may belong to an active plugin. Continue?', 'wpoptimizing' ),
 			/* translators: %d: number of low-confidence items in the filtered set. */
 			'lowconfAll' => __( '%d of the items to process are attributed by heuristic or are unknown — they may belong to an active plugin. Review them, or filter by confidence first. Continue anyway?', 'wpoptimizing' ),
-			// Per-scope action verb shown on the progress bar (e.g. "Optimizing tables (3/10)").
-			'verbs'      => array(
-				'optimize_tables' => __( 'Optimizing tables', 'wpoptimizing' ),
-				'convert_innodb'  => __( 'Converting tables to InnoDB', 'wpoptimizing' ),
-				'unused'          => __( 'Deleting attachments', 'wpoptimizing' ),
-				'trust_unused'    => __( 'Marking as known', 'wpoptimizing' ),
-				'media_dupes'     => __( 'Deleting duplicates', 'wpoptimizing' ),
-				'cron'            => __( 'Removing scheduled events', 'wpoptimizing' ),
-				'autoload'        => __( 'Updating options', 'wpoptimizing' ),
-				'db'              => __( 'Deleting records', 'wpoptimizing' ),
-				'fs'              => __( 'Deleting files', 'wpoptimizing' ),
-			),
+			'bgnonce'    => wp_create_nonce( 'wpoptimizing_bgjob' ),
+			'active'     => ( $active && WPOPT_Background_Job::is_active( $active ) ) ? WPOPT_Background_Job::public_view( $active ) : null,
 		);
 
 		wp_print_inline_script_tag(
 			'(function(){
 	if(window.wpoptBulkBound){return;} window.wpoptBulkBound=true;
-	var AJAX=' . wp_json_encode( admin_url( 'admin-ajax.php' ) ) . ', S=' . wp_json_encode( $strings ) . ', BATCH=50;
+	var AJAX=' . wp_json_encode( admin_url( 'admin-ajax.php' ) ) . ', S=' . wp_json_encode( $strings ) . ';
 	function fmt(t,a,b){return String(t).replace("%1$s",a).replace("%2$s",b).replace("%s",a);}
 	function setBtns(d){document.querySelectorAll(".wpopt-bulk-btn").forEach(function(b){b.disabled=d;});}
-	function runBulk(scope,ids,nonce,pb,mode){
-		var total=ids.length,done=0;
-		// Heavy per-item ops (OPTIMIZE/ALTER rebuild a table each) use a small batch so
-		// the bar advances often and no single request risks a timeout; rows are sorted
-		// biggest-first, so a 50-wide first batch is exactly the slowest and looked stuck.
-		var batch=(scope==="optimize_tables"||scope==="convert_innodb"||scope==="media_dupes")?3:BATCH;
-		// One job token for the whole operation so every batch backs up into a
-		// single, recognisable backup entry.
-		var job=("j"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)).replace(/[^a-z0-9]/g,"");
+	function post(data){var body=new URLSearchParams();Object.keys(data).forEach(function(k){var v=data[k];if(Array.isArray(v)){v.forEach(function(x){body.append(k+"[]",x);});}else{body.set(k,v);}});return fetch(AJAX,{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:body.toString()}).then(function(r){return r.json();});}
+	// Watch a job the server is working on: it goes on with or without this page.
+	function follow(pb){
 		var fill=pb?pb.querySelector(".wpopt-pb-fill"):null,label=pb?pb.querySelector(".wpopt-pb-label"):null,pctEl=pb?pb.querySelector(".wpopt-pb-pct"):null;
-		if(pb){pb.style.display="flex";}
+		if(pb){pb.classList.remove("wpopt-hidden");pb.style.display="flex";}
 		setBtns(true);
-		var verb=(S.verbs&&S.verbs[scope])?S.verbs[scope]:"";
-		function update(){var p=total?Math.round(done/total*100):100;if(fill){fill.style.width=Math.max(1,p)+"%";}if(pctEl){pctEl.textContent=p+"%";}if(label){label.textContent=verb?(verb+"… ("+done.toLocaleString()+"/"+total.toLocaleString()+")"):fmt(S.running,done.toLocaleString(),total.toLocaleString());}}
-		update();
-		function step(i){
-			if(i>=total){if(label){label.textContent=fmt(S.doneMsg,total.toLocaleString());}if(fill){fill.style.width="100%";}setTimeout(function(){window.location.reload();},600);return;}
-			var chunk=ids.slice(i,i+batch),isFinal=(i+batch)>=total;
-			var body=new URLSearchParams();
-			body.set("action","wpoptimizing_bulk_delete");body.set("nonce",nonce);body.set("scope",scope);body.set("final",isFinal?"1":"0");body.set("job",job);body.set("mode",mode||"all");
-			var dcb=document.querySelector(".wpopt-destructive-cb");if(dcb&&dcb.checked){body.set("wpopt_destructive","1");}
-			chunk.forEach(function(v){body.append("ids[]",v);});
-			fetch(AJAX,{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:body.toString()})
-				.then(function(r){return r.json();})
-				.then(function(r){if(!r||!r.success){throw new Error("batch");}done+=chunk.length;update();step(i+batch);})
-				.catch(function(){
-					if(label){label.textContent=S.error;label.style.color="#b32d2e";}
-					// Close the job on the server, so the page reports what was already done and offers Undo.
-					var ab=new URLSearchParams();ab.set("action","wpoptimizing_bulk_delete");ab.set("nonce",nonce);ab.set("scope",scope);ab.set("job",job);ab.set("abort","1");
-					fetch(AJAX,{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:ab.toString()})
-						.then(function(){setTimeout(function(){window.location.reload();},1500);})
-						.catch(function(){setBtns(false);});
-				});
+		var card=pb?pb.querySelector(".wpoptimizing-scan-card"):null;
+		if(card&&!card.querySelector(".wpopt-bg-note")){var n=document.createElement("p");n.className="description wpopt-bg-note";n.textContent=S.bg;card.appendChild(n);}
+		var stop=pb?pb.querySelector(".wpopt-progress-cancel .button-link"):null,delay=3000,closed=false;
+		if(stop){stop.onclick=function(){stop.disabled=true;if(label){label.textContent=S.stopping;}post({action:"wpoptimizing_bgjob_stop",nonce:S.bgnonce,type:"bulk"}).catch(function(){});};}
+		function paint(d){var total=d.total||0,done=Math.min(d.done||0,total),p=total?Math.round(done/total*100):100;if(fill){fill.style.width=Math.max(1,p)+"%";}if(pctEl){pctEl.textContent=p+"%";}
+			if(!label){return;}
+			if(d.status==="waiting"){label.textContent=fmt(S.wait,(d.load||0)+"%");return;}
+			if(d.status==="stopping"){label.textContent=S.stopping;return;}
+			label.textContent=d.label?(d.label+"… ("+done.toLocaleString()+"/"+total.toLocaleString()+")"):fmt(S.running,done.toLocaleString(),total.toLocaleString());}
+		function wrapUp(d){if(closed){return;}closed=true;if(label){label.textContent=(d.status==="done")?fmt(S.doneMsg,(d.total||0).toLocaleString()):S.stopped;}if(d.status==="done"&&fill){fill.style.width="100%";}setTimeout(function(){window.location.reload();},800);}
+		function tick(){
+			post({action:"wpoptimizing_bgjob_status",nonce:S.bgnonce,type:"bulk"})
+				.then(function(r){if(!r||!r.success){throw new Error("status");}delay=3000;var d=r.data||{};if(d.status==="running"||d.status==="waiting"||d.status==="stopping"){paint(d);setTimeout(tick,delay);}else{wrapUp(d);}})
+				.catch(function(){delay=Math.min(delay*2,30000);setTimeout(tick,delay);});
 		}
-		step(0);
+		tick();
 	}
+	function runBulk(scope,ids,list,nonce,pb,mode){
+		var label=pb?pb.querySelector(".wpopt-pb-label"):null;
+		var data={action:"wpoptimizing_bulk_job_start",nonce:nonce,scope:scope,mode:mode||"all"};
+		if(mode==="all"){data.list=list;}else{data.ids=ids;}
+		var dcb=document.querySelector(".wpopt-destructive-cb");if(dcb&&dcb.checked){data.wpopt_destructive="1";}
+		setBtns(true);
+		post(data).then(function(r){
+			if(!r||!r.success){var m=(r&&r.data&&(r.data.detail||r.data.message))||S.failStart;window.alert(m);setBtns(false);return;}
+			follow(pb);
+		}).catch(function(){window.alert(S.failStart);setBtns(false);});
+	}
+	// A job already under way (the page was reloaded, or opened again): show it.
+	if(S.active&&!document.querySelector(".wpopt-bgjob[data-type=bulk]")){var go=function(){follow(document.querySelector(".wpoptimizing-scan-overlay[id^=wpopt-bulk-pb-]"));};if(document.readyState!=="loading"){go();}else{document.addEventListener("DOMContentLoaded",go);}}
 	// Keep every dynamic button in sync with its form selection: 0 checked -> act on
 	// all (N); >=1 checked -> act on selection (M). Runs after WP toggles rows on
 	// "select all" (deferred), since WP sets .checked without firing change events.
@@ -3405,11 +3444,11 @@ class WPOPT_Admin_UI {
 		// offer — only rows somebody ticked after looking at them.
 		if(mode==="all"&&btn.getAttribute("data-noall")==="1"){window.alert(S.noall||S.none);return;}
 		var scope=btn.getAttribute("data-scope"),cbname=btn.getAttribute("data-cbname"),nonce=btn.getAttribute("data-nonce");
-		var pb=document.getElementById(btn.getAttribute("data-pb")),ids=[];
-		if(mode==="all"){var el=document.getElementById(btn.getAttribute("data-list"));if(el){try{ids=JSON.parse(el.textContent||"[]");}catch(_){ids=[];}}}
-		else{var form=btn.closest("form"),root=form||document;root.querySelectorAll(\'input[type=checkbox][name="\'+cbname+\'"]:checked\').forEach(function(b){ids.push(b.value);});}
-		if(!ids.length){window.alert(S.none);return;}
-		var mx=parseInt(btn.getAttribute("data-max")||"0",10);if(mx>0&&ids.length>mx){window.alert(S.onebyone);return;}
+		var pb=document.getElementById(btn.getAttribute("data-pb")),ids=[],list=btn.getAttribute("data-list")||"",count=0;
+		if(mode==="all"){count=parseInt(btn.getAttribute("data-total"),10)||0;}
+		else{var form=btn.closest("form"),root=form||document;root.querySelectorAll(\'input[type=checkbox][name="\'+cbname+\'"]:checked\').forEach(function(b){ids.push(b.value);});count=ids.length;}
+		if(!count){window.alert(S.none);return;}
+		var mx=parseInt(btn.getAttribute("data-max")||"0",10);if(mx>0&&count>mx){window.alert(S.onebyone);return;}
 		if(mode==="selected"&&btn.getAttribute("data-lowconf")==="1"){
 			var low=["heuristic","unknown","none","weak"],formx=btn.closest("form"),hasLow=false;
 			if(formx){formx.querySelectorAll("input[type=checkbox][data-conf]:checked").forEach(function(b){if(low.indexOf(b.dataset.conf)!==-1){hasLow=true;}});}
@@ -3420,9 +3459,9 @@ class WPOPT_Admin_UI {
 		var lowAll=parseInt(btn.getAttribute("data-lowcount")||"0",10);
 		if(mode==="all"&&btn.getAttribute("data-lowconf")==="1"&&lowAll>0&&!window.confirm(String(S.lowconfAll).replace("%d",lowAll))){return;}
 		var conf=(raw==="dynamic")?(mode==="all"?btn.getAttribute("data-confirm-all"):btn.getAttribute("data-confirm-selected")):btn.getAttribute("data-confirm");
-		var msg=(conf||"").replace("%d",ids.length);
+		var msg=(conf||"").replace("%d",count);
 		if(!window.confirm(msg)){return;}
-		runBulk(scope,ids,nonce,pb,mode);
+		runBulk(scope,ids,list,nonce,pb,mode);
 	});
 }());'
 		);
@@ -4255,11 +4294,13 @@ form.addEventListener("submit",function(e){
 	 * @param string   $scope One of db|fs|autoload|media_dupes.
 	 * @param string[] $ids   Up to ~50 checkbox values for this batch.
 	 * @param bool     $final    Whether this is the final batch of the job.
-	 * @param string   $op_token Client job token (shared across the batches of one
-	 *                           "process all" job) so they back up into one entry.
+	 * @param string   $op_token Job token (shared across the batches of one job) so they back
+	 *                           up into one entry.
+	 * @param bool     $destructive Also delete the content of orphaned post types and the terms of
+	 *                              orphaned taxonomies (the opt-in box, kept by the job).
 	 * @return int Number of identifiers processed in this batch.
 	 */
-	public function run_bulk_batch( $scope, array $ids, $final = false, $op_token = '' ) {
+	public function run_bulk_batch( $scope, array $ids, $final = false, $op_token = '', $destructive = false ) {
 		/*
 		 * The AJAX endpoint checks the capability, the nonce and the rate limit before it gets
 		 * here, and this stays anyway. It is a PUBLIC method that deletes database records,
@@ -4275,9 +4316,8 @@ form.addEventListener("submit",function(e){
 		if ( '' !== $op_token ) {
 			$this->backup_op_key = $this->new_backup_op_key( $op_token );
 		}
-		// Opt-in for destructive deletions also honoured in the async batch path
-		// (the AJAX handler verified the bulk nonce before calling us).
-		$this->confirm_destructive = ! empty( $_POST['wpopt_destructive'] ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		// Opt-in for destructive deletions, as the person ticked it when launching the job.
+		$this->confirm_destructive = (bool) $destructive;
 		$ids                       = array_values(
 			array_filter(
 				array_map( 'strval', $ids ),
@@ -4298,6 +4338,11 @@ form.addEventListener("submit",function(e){
 		switch ( $scope ) {
 			case 'db':
 				$this->delete_bd_items( $ids );
+				break;
+			case 'db_vetted':
+				// A list built and vetted by the server itself (the cascade after an uninstall,
+				// the autoload orphans): never accepted from a request (wpoptimizing_bulk_scopes()).
+				$this->delete_bd_items( $ids, false );
 				break;
 			case 'empty':
 				$this->delete_empty_db_items( $ids );
@@ -4439,7 +4484,7 @@ form.addEventListener("submit",function(e){
 				return 0;
 		}
 
-		if ( in_array( $scope, array( 'db', 'empty', 'fs', 'autoload' ), true ) ) {
+		if ( in_array( $scope, array( 'db', 'db_vetted', 'empty', 'fs', 'autoload' ), true ) ) {
 			$this->accumulate_bulk_job( $scope, $op_token, $ids );
 			if ( $final ) {
 				$this->finish_bulk_job( $scope, $op_token, false );
@@ -4472,8 +4517,12 @@ form.addEventListener("submit",function(e){
 			'kept'      => 0,
 			'measured'  => false,
 			'ids'       => array(),
+			'files'     => 0,
 		);
 		$acc['processed'] += count( $ids );
+		if ( 'fs' === $scope ) {
+			$acc['files'] = (int) ( $acc['files'] ?? 0 ) + count( $ids );
+		}
 		if ( is_array( $this->last_bulk_counts ) ) {
 			$acc['deleted']        += (int) $this->last_bulk_counts['deleted'];
 			$acc['kept']           += (int) $this->last_bulk_counts['kept'];
@@ -4495,10 +4544,11 @@ form.addEventListener("submit",function(e){
 	 *
 	 * @param string $scope    Bulk scope.
 	 * @param string $op_token Job token.
-	 * @param bool   $aborted  The job stopped on a failed batch.
+	 * @param bool   $aborted  The job did not reach its end.
+	 * @param string $how      Why not: 'failed' (a batch failed) or 'stopped' (from the screen).
 	 * @return void
 	 */
-	public function finish_bulk_job( $scope, $op_token, $aborted ) {
+	public function finish_bulk_job( $scope, $op_token, $aborted, $how = 'failed' ) {
 		if ( ! current_user_can( $this->cap ) ) {
 			return;
 		}
@@ -4507,15 +4557,22 @@ form.addEventListener("submit",function(e){
 		delete_transient( $key );
 		if ( ! is_array( $acc ) || $acc['processed'] < 1 ) {
 			if ( $aborted ) {
-				$tracked = in_array( $scope, array( 'db', 'empty', 'fs', 'autoload' ), true );
+				$tracked = in_array( $scope, array( 'db', 'db_vetted', 'empty', 'fs', 'autoload' ), true );
+				if ( 'stopped' === $how ) {
+					$msg = $tracked
+						? __( 'The action was stopped before changing anything.', 'wpoptimizing' )
+						: __( 'The action was stopped part-way. Part of it may have been applied: check the list, and run it again for the rest.', 'wpoptimizing' );
+				} else {
+					$msg = $tracked
+						? __( 'The action stopped before changing anything. Please try again.', 'wpoptimizing' )
+						: __( 'The action stopped part-way because a batch failed. Part of it may have been applied: check the list, and run it again for the rest.', 'wpoptimizing' );
+				}
 				set_transient(
 					'wpoptimizing_flash',
 					array(
 						'code' => 'wpoptimizing_bulk',
-						'msg'  => $tracked
-							? __( 'The action stopped before changing anything. Please try again.', 'wpoptimizing' )
-							: __( 'The action stopped part-way because a batch failed. Part of it may have been applied: check the list, and run it again for the rest.', 'wpoptimizing' ),
-						'type' => 'error',
+						'msg'  => $msg,
+						'type' => 'stopped' === $how ? 'warning' : 'error',
 					),
 					60
 				);
@@ -4534,7 +4591,7 @@ form.addEventListener("submit",function(e){
 				'kind' => 'autoload',
 				'ids'  => array_values( array_unique( $acc['ids'] ) ),
 			);
-		} elseif ( in_array( $acc['scope'], array( 'db', 'empty', 'fs' ), true ) ) {
+		} elseif ( in_array( $acc['scope'], array( 'db', 'db_vetted', 'empty', 'fs' ), true ) ) {
 			$op = $this->new_backup_op_key( (string) $op_token );
 			if ( ! empty( $this->operation_components( $op ) ) ) {
 				$undo = array(
@@ -4562,12 +4619,18 @@ form.addEventListener("submit",function(e){
 					$msg .= ' ' . $reason;
 				}
 			}
+			// Records and files in one job (the cascade after an uninstall): the files are counted too.
+			if ( (int) ( $acc['files'] ?? 0 ) > 0 && 'fs' !== $acc['scope'] ) {
+				/* translators: %s: number of files and folders. */
+				$msg .= ' ' . sprintf( _n( '%s file or folder processed.', '%s files and folders processed.', (int) $acc['files'], 'wpoptimizing' ), number_format_i18n( (int) $acc['files'] ) );
+			}
 		} else {
 			/* translators: %s: number of items. */
 			$msg = sprintf( _n( '%s item processed.', '%s items processed.', $acc['processed'], 'wpoptimizing' ), number_format_i18n( $acc['processed'] ) );
 		}
 		if ( $aborted ) {
-			$msg = __( 'The action stopped part-way because a batch failed.', 'wpoptimizing' ) . ' ' . $msg . ' ' . __( 'The rest was not touched; you can run it again.', 'wpoptimizing' );
+			$lead = 'stopped' === $how ? __( 'The action was stopped part-way.', 'wpoptimizing' ) : __( 'The action stopped part-way because a batch failed.', 'wpoptimizing' );
+			$msg  = $lead . ' ' . $msg . ' ' . __( 'The rest was not touched; you can run it again.', 'wpoptimizing' );
 		}
 		if ( '' !== $undo_id ) {
 			$msg .= ' ' . ( 'autoload' === $acc['scope']
@@ -4615,8 +4678,9 @@ form.addEventListener("submit",function(e){
 			/* translators: %s: number of options. */
 			$msg = sprintf( _n( 'Undone: autoload turned back on for %s option.', 'Undone: autoload turned back on for %s options.', $n, 'wpoptimizing' ), number_format_i18n( $n ) );
 		} elseif ( 'backup' === $undo['kind'] ) {
-			$this->restore_backup( (string) $undo['id'] );
-			$msg = __( 'Undone: what that action deleted was restored from its backup. Run a new analysis to refresh the lists.', 'wpoptimizing' );
+			// In the background: the restore job says how it went when it ends.
+			$this->restore_backup_in_background( (string) $undo['id'] );
+			return;
 		} else {
 			return;
 		}

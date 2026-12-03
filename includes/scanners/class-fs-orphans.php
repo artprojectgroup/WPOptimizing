@@ -990,7 +990,7 @@ class WPOPT_FS_Orphans {
 			}
 			$slug = strtolower( (string) ( $meta['slug'] ?? '' ) );
 			if ( ! empty( $hit['exact'] ) ) {
-				$exact[]        = $meta;
+				$exact[]         = $meta;
 				$owners[ $slug ] = true;
 			} else {
 				$inside[ $slug ] = true;

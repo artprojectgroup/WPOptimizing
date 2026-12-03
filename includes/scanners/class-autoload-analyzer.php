@@ -205,7 +205,7 @@ function wpoptimizing_analyze_autoload_full( $cap = 20000 ) {
 		 */
 		$kb_orphan_sites = wpoptimizing_autoload_kb_orphan_sites( $kb, $name );
 		$kb_read         = wpoptimizing_autoload_kb_read_signal( $kb, $name );
-		$confident = $confident && wpoptimizing_autoload_is_confident_orphan( $component, $installed );
+		$confident       = $confident && wpoptimizing_autoload_is_confident_orphan( $component, $installed );
 		if ( ! $confident && is_array( $kb_read )
 			&& wpoptimizing_autoload_kb_is_confident( (int) ( $kb_read['sites'] ?? 0 ) )
 			&& (float) ( $kb_read['avg_ratio'] ?? 0 ) >= 0.5 ) {
@@ -1026,27 +1026,37 @@ function wpoptimizing_autoload_confirmed_orphan_entries() {
 	return $entries;
 }
 
+/** Smart Activation: the share of measured requests an option must be read on. */
+const WPOPTIMIZING_AUTOLOAD_SMART_RATIO = 0.75;
+
+/** Smart Activation: the largest option it enables, in bytes. */
+const WPOPTIMIZING_AUTOLOAD_SMART_BYTES = 20480;
+
 /**
- * Smart activation: enable autoload for every non-autoloaded option that the
- * read-measurement shows is read on (almost) every request — a high-confidence
- * candidate. Conservative thresholds (read on ≥90% of sampled requests, small
- * payload) so only safe wins are applied. Reversible: the option is unchanged
- * apart from its autoload flag.
+ * Smart activation: enable autoload for every non-autoloaded option that the read-measurement
+ * shows is read on most requests and is small. Reading it with the rest costs nothing on those
+ * requests and saves one query each; on the others it costs at most 20 KB of memory. The
+ * threshold was 90 %, above the 83 % of the candidates artprojectgroup.es listed, so the button
+ * enabled nothing and said nothing (01/12/2026). Reversible: only the autoload flag changes, and
+ * the previous one is backed up like «Enable autoload for selected».
  *
- * @param float $min_ratio Minimum read ratio (0..1). Defaults to a strict 0.9.
- * @param int   $max_bytes Maximum option size to auto-enable (bytes).
- * @return array{activated:int,names:string[]}
+ * @param float  $min_ratio Minimum read ratio (0..1).
+ * @param int    $max_bytes Maximum option size to auto-enable (bytes).
+ * @param string $op_key    Backup operation key.
+ * @return array{activated:int,names:string[],eligible:int,candidates:int}
  */
-function wpoptimizing_autoload_smart_activate( $min_ratio = 0.9, $max_bytes = 20480 ) {
+function wpoptimizing_autoload_smart_activate( $min_ratio = WPOPTIMIZING_AUTOLOAD_SMART_RATIO, $max_bytes = WPOPTIMIZING_AUTOLOAD_SMART_BYTES, $op_key = '' ) {
 	$cands   = wpoptimizing_autoload_should_autoload( $min_ratio, 50, $max_bytes );
 	$targets = array();
 	foreach ( $cands as $c ) {
 		$targets[] = $c['name'];
 	}
-	$count = $targets ? wpoptimizing_autoload_enable( $targets ) : 0;
+	$count = $targets ? wpoptimizing_autoload_enable( $targets, $op_key ) : 0;
 	return array(
-		'activated' => $count,
-		'names'     => $targets,
+		'activated'  => $count,
+		'names'      => $targets,
+		'eligible'   => count( $targets ),
+		'candidates' => count( wpoptimizing_autoload_should_autoload() ),
 	);
 }
 

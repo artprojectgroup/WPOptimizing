@@ -271,8 +271,10 @@ function wpoptimizing_assetmin_site_folder( $basedir, $multi, $main, $blog_id ) 
  * @return array{path:string,url:string}
  */
 function wpoptimizing_assetmin_cache_target( $file, $type ) {
+	// «f1»: the stylesheets written since their @font-face sources are reordered
+	// (wpoptimizing_fontface_reorder_css()); the older copies kept the IE order.
 	$mtime = @filemtime( $file ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
-	$name  = md5( $file . '|' . $mtime ) . '.' . ( 'css' === $type ? 'css' : 'js' );
+	$name  = md5( $file . '|' . $mtime . ( 'css' === $type ? '|f1' : '' ) ) . '.' . ( 'css' === $type ? 'css' : 'js' );
 	$base  = wpoptimizing_assetmin_base();
 	return array(
 		'path' => $base['dir'] . '/' . $name,
@@ -365,6 +367,9 @@ function wpoptimizing_assetmin_minify_file( $file, $type ) {
 		if ( 'css' === $type ) {
 			$m   = wpoptimizing_assetmin_css_minifier( $file );
 			$out = $m->minify( $target['path'] ); // Rebases relative url()s to the cache location.
+			if ( function_exists( 'wpoptimizing_fontface_reorder_css' ) && apply_filters( 'wpoptimizing_fontface_optimize', true ) ) {
+				$out = wpoptimizing_fontface_reorder_css( (string) $out );
+			}
 		} else {
 			$m   = new MatthiasMullie\Minify\JS( $file );
 			$out = $m->minify();

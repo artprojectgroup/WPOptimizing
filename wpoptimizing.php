@@ -144,64 +144,6 @@ function wpoptimizing_blog_data_dir( $blog_id = null ) {
 }
 
 /**
- * Count scan rows by status for a given site's data directory.
- * Reads the per-blog wp-scan-db.csv + wp-scan-fs.csv directly (no DB queries,
- * no engine classes). Shared by the network dashboard and the REST API.
- *
- * @param string $dir Absolute data directory for the site.
- * @return array{total:int,orphan:int,pending:int,size:int,reclaimable:int}
- */
-function wpoptimizing_network_count_dir( $dir ) {
-	$out = array(
-		'total'       => 0,
-		'orphan'      => 0,
-		'pending'     => 0,
-		'size'        => 0,
-		'reclaimable' => 0,
-	);
-	foreach ( array( '/wp-scan-db.csv', '/wp-scan-fs.csv' ) as $file ) {
-		$path = $dir . $file;
-		if ( ! is_readable( $path ) ) {
-			continue;
-		}
-		$fh = wpoptimizing_scan_read_handle( $path ); // decrypts if encrypted at rest (cross-blog: wp_salt key is network-stable)
-		if ( ! $fh ) {
-			continue;
-		}
-		$first = fgets( $fh );
-		if ( false === $first ) {
-			fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
-			continue;
-		}
-		$delims = array(
-			','  => substr_count( $first, ',' ),
-			"\t" => substr_count( $first, "\t" ),
-			';'  => substr_count( $first, ';' ),
-		);
-		arsort( $delims );
-		$delim  = (string) array_key_first( $delims );
-		$header = str_getcsv( $first, $delim, '"', '\\' );
-		$hmap   = $header ? array_flip( array_map( 'strtolower', array_map( 'trim', $header ) ) ) : array();
-		$si     = $hmap['project_status'] ?? $hmap['proyecto_estado'] ?? $hmap['status'] ?? null;
-		$bi     = $hmap['size_bytes'] ?? $hmap['tamano'] ?? $hmap['size'] ?? null;
-		while ( ( $row = fgetcsv( $fh, 0, $delim, '"', '\\' ) ) !== false ) {
-			++$out['total'];
-			$st   = null !== $si ? strtolower( trim( (string) ( $row[ $si ] ?? '' ) ) ) : '';
-			$size = null !== $bi ? (int) ( $row[ $bi ] ?? 0 ) : 0;
-			if ( 'orphan' === $st ) {
-				++$out['orphan'];
-				$out['reclaimable'] += $size; // orphans are safe to delete
-			} elseif ( '' === $st || 'none' === $st ) {
-				++$out['pending'];
-			}
-			$out['size'] += $size;
-		}
-		fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
-	}
-	return $out;
-}
-
-/**
  * Path and URL constants.
  */
 if ( ! defined( 'WPOPT_DIR' ) ) {
@@ -366,7 +308,7 @@ if ( ! defined( 'WPOPT_MUPL_VERSION' ) ) {
 	// v12: the map is read as a stream (a failed preg_split emptied the dedup set and the map
 	// grew to 1.5 GB), appended under a lock when unencrypted, one row per owner and key, and
 	// the index hashes are salted (APGIDX4).
-	define( 'WPOPT_MUPL_VERSION', '12' );
+	define( 'WPOPT_MUPL_VERSION', '13' );
 }
 if ( ! defined( 'WPOPT_DB_DROPIN_VERSION' ) ) {
 	// v5: locking reads (FOR UPDATE / LOCK IN SHARE MODE) are never memoised. Installed
@@ -376,7 +318,11 @@ if ( ! defined( 'WPOPT_DB_DROPIN_VERSION' ) ) {
 	// v9: the journal write has memory set aside to run in after an out-of-memory fatal.
 	// v10: and raises the memory limit first, which is what actually lets it run (measured).
 	// v11: memoised rows are copies, so a caller that modifies one no longer changes the next hit.
-	define( 'WPOPT_DB_DROPIN_VERSION', '11' );
+	// v12: duplicate counters hashed and capped, and the memo capped in total size; long
+	// CLI/cron runs and paged exports grew without limit.
+	// v13: a memoised result lives one second at most; a long process kept reading what other
+	// processes had already changed (APG Backup Suite's state, lock and cancel flag).
+	define( 'WPOPT_DB_DROPIN_VERSION', '13' );
 }
 
 /**
@@ -403,6 +349,7 @@ function wpoptimizing_load_lib( $relative ) {
 		'includes/scanners/class-autoload-analyzer.php',
 		'includes/scanners/image-optim.php', // big_image_size_threshold fires on REST uploads, which have no engine.
 		'includes/cleanup/backup-store.php', // Backup-first for the editors reachable without the engine (wp-config.php, .htaccess, sweeper).
+		'includes/status-snapshot.php',      // GET /status, a REST request with no engine.
 	);
 	if ( ! in_array( $relative, $allowed, true ) ) {
 		return;
@@ -872,6 +819,7 @@ require_once __DIR__ . '/includes/cleanup/sweeper.php';
 require_once __DIR__ . '/includes/frontend-assets.php';
 
 
+
 /*
  * Image optimization runtime wiring (settings → engine + native upload down-scaling +
  * front-end WebP/AVIF serving). Always loaded; each hook short-circuits unless enabled.
@@ -926,6 +874,21 @@ require_once __DIR__ . '/includes/resolvers/shared-slug.php';   // Una marca int
 require_once __DIR__ . '/includes/resolvers/autoload-kb.php';
 require_once __DIR__ . '/includes/resolvers/assets-kb.php';
 
+
+/**
+ * MainWP (child side): the site's status in the MainWP Dashboard and the actions it can run
+ * here (includes/integrations/mainwp.php). Only while the MainWP Child is active — its
+ * plugin file defines MAINWP_CHILD_FILE when it loads, and every plugin has loaded by
+ * plugins_loaded, whatever the order.
+ *
+ * @return void
+ */
+function wpoptimizing_load_mainwp_integration() {
+	if ( defined( 'MAINWP_CHILD_FILE' ) || class_exists( 'MainWP\Child\MainWP_Child', false ) ) {
+		require_once __DIR__ . '/includes/integrations/mainwp.php';
+	}
+}
+add_action( 'plugins_loaded', 'wpoptimizing_load_mainwp_integration' );
 
 /**
  * Condition-based auto-cleanup (runs General cleanup when the DB grows past a
@@ -999,7 +962,9 @@ function wpoptimizing_load_engine() {
 	require_once __DIR__ . '/includes/browser-cache.php'; // Browser cache + GZIP via a managed .htaccess block; inert until enabled.
 	require_once __DIR__ . '/includes/db-index-advisor.php'; // Pure EXPLAIN diagnosis core (read-only advisor); no side effects on load.
 	require_once __DIR__ . '/includes/pagespeed.php'; // PageSpeed Insights fetch (admin-initiated, read-only); no side effects on load.
+	require_once __DIR__ . '/includes/pagespeed-monitor.php'; // PageSpeed monitor: background measurements, findings with the setting that fixes each, watch after a change.
 	require_once __DIR__ . '/includes/activity-log.php';
+	require_once __DIR__ . '/includes/status-snapshot.php'; // What REST /status and MainWP report.
 	require_once __DIR__ . '/includes/email-template.php';
 	require_once __DIR__ . '/includes/maintenance-report.php';
 	require_once __DIR__ . '/includes/host-cache.php';
@@ -1022,6 +987,8 @@ function wpoptimizing_load_engine() {
 	require_once __DIR__ . '/includes/storage/table-analytics.php';
 	require_once __DIR__ . '/includes/storage/class-performance-logger.php';
 	require_once __DIR__ . '/includes/cleanup/class-general-cleanup.php';
+	require_once __DIR__ . '/includes/background-job.php'; // The common piece long processes run on: slices, lock, watchdog, CPU limit.
+	require_once __DIR__ . '/includes/jobs.php'; // Its jobs: restoring a backup, the manual backup, large deletes, the media jobs.
 	require_once __DIR__ . '/includes/admin/restore-cache.php';
 	require_once __DIR__ . '/includes/admin/trait-backups.php';
 	require_once __DIR__ . '/includes/admin/trait-history.php';
@@ -1032,6 +999,7 @@ function wpoptimizing_load_engine() {
 	require_once __DIR__ . '/includes/admin/trait-tables.php';
 	require_once __DIR__ . '/includes/admin/trait-remote-maps.php';
 	require_once __DIR__ . '/includes/admin/trait-data-ops.php';
+	require_once __DIR__ . '/includes/admin/trait-big-delete.php'; // Entries too big for a request, deleted in the background.
 	require_once __DIR__ . '/includes/admin/trait-settings.php';
 	require_once __DIR__ . '/includes/admin/trait-cleanup-tab.php';
 	require_once __DIR__ . '/includes/admin/trait-attr-suggest.php';
@@ -1044,6 +1012,7 @@ function wpoptimizing_load_engine() {
 	require_once __DIR__ . '/includes/admin/class-admin-ui.php';
 	require_once __DIR__ . '/includes/admin/screen.php';
 	require_once __DIR__ . '/includes/admin/ajax.php';
+	require_once __DIR__ . '/includes/admin/bulk-job.php'; // «Process all» / «Delete selected» as a background job.
 	require_once __DIR__ . '/includes/admin/class-admin-list-tables.php';
 	require_once __DIR__ . '/includes/resolvers/class-dataset-resolver.php';
 	require_once __DIR__ . '/includes/scanners/class-runtime-evidence.php';
@@ -2406,9 +2375,20 @@ function wpoptimizing_next_offpeak_timestamp() {
 }
 
 /**
+ * Values the automatic background analysis can be scheduled at. One list for the settings
+ * screen, its save handler, this sync and the MainWP integration ('monthly' since 26/11/2026,
+ * so an agency dashboard can space analyses out on a quiet site).
+ *
+ * @return string[]
+ */
+function wpoptimizing_scan_schedules() {
+	return array( 'off', 'daily', 'weekly', 'monthly' );
+}
+
+/**
  * Keep the recurring background-analysis event in sync with the saved schedule option
- * (default 'daily'; values off|daily|weekly). The event firing time is only the earliest the
- * scan may begin — the heavy stages still self-gate to the off-peak window.
+ * (default 'daily'; values in wpoptimizing_scan_schedules()). The event firing time is only the
+ * earliest the scan may begin — the heavy stages still self-gate to the off-peak window.
  *
  * @param bool $force Reschedule even if an event already exists (after a settings change).
  * @return void
@@ -2416,7 +2396,7 @@ function wpoptimizing_next_offpeak_timestamp() {
 function wpoptimizing_sync_scan_schedule( $force = false ) {
 	$hook     = 'wpoptimizing_scan_cron';
 	$schedule = (string) get_option( 'wpoptimizing_scan_schedule', 'daily' );
-	if ( ! in_array( $schedule, array( 'off', 'daily', 'weekly' ), true ) ) {
+	if ( ! in_array( $schedule, wpoptimizing_scan_schedules(), true ) ) {
 		$schedule = 'daily';
 	}
 	$next = wp_next_scheduled( $hook );
@@ -2430,8 +2410,7 @@ function wpoptimizing_sync_scan_schedule( $force = false ) {
 		}
 	}
 	if ( ! wp_next_scheduled( $hook ) ) {
-		$recurrence = ( 'weekly' === $schedule ) ? 'weekly' : 'daily';
-		wp_schedule_event( wpoptimizing_next_offpeak_timestamp(), $recurrence, $hook );
+		wp_schedule_event( wpoptimizing_next_offpeak_timestamp(), $schedule, $hook ); // daily|weekly|monthly: all registered (cron_schedules above).
 	}
 }
 add_action( 'init', 'wpoptimizing_sync_scan_schedule' );

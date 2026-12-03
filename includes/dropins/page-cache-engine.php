@@ -1879,6 +1879,7 @@ function wpopt_pc_stream_md5( $fh ) {
 	return rewind( $fh ) ? hash_final( $ctx ) : '';
 }
 
+
 /**
  * Answer a request from a cached copy, headers and body, and stop (or return, without sending
  * anything, when the copy and its .meta are from different versions).
@@ -1934,13 +1935,15 @@ function wpopt_pc_send_hit( $file, $encoding, $mtime, $now, $ttl, $edge, $server
 	header( 'ETag: ' . $etag );
 	// The browser asks again every time, and gets a 304 while the copy is the same: without a
 	// Cache-Control it guessed a lifetime from Last-Modified and showed an edited page stale.
-	header( 'Cache-Control: no-cache' );
+	$kept = wpopt_pc_kept_headers( isset( $info['headers'] ) && is_array( $info['headers'] ) ? $info['headers'] : array() );
+	$cc   = 'no-cache';
+	header( 'Cache-Control: ' . $cc );
 	// A stale copy is never offered to the edge: it is only bridging the seconds a rebuild takes.
 	$edge_age = 'STALE' === $label ? 0 : wpopt_pc_edge_max_age( $edge, $ttl, (int) $now - (int) $mtime );
 	if ( $edge_age > 0 ) {
 		header( 'Cloudflare-CDN-Cache-Control: max-age=' . $edge_age );
 	}
-	foreach ( wpopt_pc_kept_headers( isset( $info['headers'] ) && is_array( $info['headers'] ) ? $info['headers'] : array() ) as $line ) {
+	foreach ( $kept as $line ) {
 		header( $line, false );
 	}
 	$inm = isset( $server['HTTP_IF_NONE_MATCH'] ) ? (string) $server['HTTP_IF_NONE_MATCH'] : '';

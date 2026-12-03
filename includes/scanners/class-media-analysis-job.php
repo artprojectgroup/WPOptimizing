@@ -112,6 +112,21 @@ class WPOPT_Media_Analysis_Job extends WPOPT_Media_Analyzer {
 	protected $registered_dir = null;
 
 	/**
+	 * The folder's registered files by usage_key(), so an unregistered file can say which
+	 * library file it is a copy of. Built once per folder.
+	 *
+	 * @var array<string,string>|null
+	 */
+	protected $twins = null;
+
+	/**
+	 * Folder the twin index belongs to.
+	 *
+	 * @var string|null
+	 */
+	protected $twins_dir = null;
+
+	/**
 	 * Set up a job.
 	 *
 	 * @param array       $args    Analysis arguments (max_files, sample, attachments_hash_max, hash_max_size, detect_unused, progress).
@@ -634,8 +649,10 @@ class WPOPT_Media_Analysis_Job extends WPOPT_Media_Analyzer {
 		if ( function_exists( 'wpoptimizing_batch_size_learn' ) ) {
 			wpoptimizing_batch_size_learn( 'media_index', (int) $this->state['index']['batch'] );
 		}
-		$this->state['phase'] = 'walk';
-		$this->state['walk']  = array(
+		// The orphan rows of this report name their library twin (registered_twin()).
+		$this->state['report']['twins'] = true;
+		$this->state['phase']           = 'walk';
+		$this->state['walk']            = array(
 			'queue'  => array( '' ),
 			'pos'    => 0,
 			'dirs'   => 0,
@@ -678,10 +695,14 @@ class WPOPT_Media_Analysis_Job extends WPOPT_Media_Analyzer {
 	 */
 	protected static function ignored_dirs() {
 		// Some of them hold a shop's paid downloads (woocommerce_uploads, edd) or form submissions.
-		$ignore = array( 'cache', 'backups', 'wpoptimizing', 'wc-logs', 'wc-imports', 'woocommerce_uploads', 'gravity_forms', 'wpforms', 'shortpixelbackups', 'edd' );
-		// On the main site of a network, uploads/sites/ holds EVERY sub-site's library, and
-		// none of it is registered here — it was all listed as "Other files", with Delete all.
-		if ( function_exists( 'is_multisite' ) && is_multisite() && function_exists( 'is_main_site' ) && is_main_site() ) {
+		// wpopt-assets is this plugin's own: the minified and combined CSS/JS and the critical
+		// CSS the front end is served from. It was listed under "Other files", with Delete all.
+		$ignore = array( 'cache', 'backups', 'wpoptimizing', 'wpopt-assets', 'wc-logs', 'wc-imports', 'woocommerce_uploads', 'gravity_forms', 'wpforms', 'shortpixelbackups', 'edd' );
+		// On a network, uploads/sites/ holds EVERY sub-site's library, and none of it is
+		// registered here — it was all listed as "Other files", with Delete all. Not only on
+		// the main site: a sub-site that shares the root uploads folder (a shared media
+		// library) walks the same tree. A sub-site with its own folder has no sites/ in it.
+		if ( function_exists( 'is_multisite' ) && is_multisite() ) {
 			$ignore[] = 'sites';
 			$ignore[] = 'blogs.dir';
 		}
@@ -830,12 +851,104 @@ class WPOPT_Media_Analysis_Job extends WPOPT_Media_Analyzer {
 		++$report[ $bucket ]['count'];
 		$report[ $bucket ]['size_bytes'] += $size;
 		if ( count( $report[ $bucket ]['sample'] ) < $sample ) {
-			$report[ $bucket ]['sample'][] = array(
+			$row = array(
 				'file'       => $rel,
 				'size_bytes' => $size,
 				'type'       => $ext,
 			);
+			// What the library holds of the same image, when it holds anything: a .jpg left
+			// behind when the attachment was replaced by its .webp, or the copies of an image
+			// renamed since. Without it the row reads like a picture of the library offered for
+			// deletion, and nobody can tell it is the leftover and not the image itself.
+			if ( 'other_files' !== $bucket ) {
+				$twin = $this->registered_twin( $rel, $registered );
+				if ( '' !== $twin ) {
+					$row['twin'] = $twin;
+				}
+			}
+			$report[ $bucket ]['sample'][] = $row;
 		}
+	}
+
+	/**
+	 * The registered file of the same folder that shares this file's usage_key() — the
+	 * image this one is a leftover copy of — or ''. Of several, the shortest name: the
+	 * original, not one of its sizes.
+	 *
+	 * @param string             $rel        Path relative to uploads.
+	 * @param array<string,true> $registered Registered paths of its folder.
+	 * @return string
+	 */
+	protected function registered_twin( $rel, array $registered ) {
+		$pos = strrpos( $rel, '/' );
+		$dir = ( false === $pos ) ? '' : substr( $rel, 0, $pos );
+		if ( null === $this->twins || $this->twins_dir !== $dir ) {
+			$this->twins     = self::twin_index( array_keys( $registered ) );
+			$this->twins_dir = $dir;
+		}
+		$key = self::usage_key( $rel );
+		return ( '' !== $key && isset( $this->twins[ $key ] ) && $this->twins[ $key ] !== $rel ) ? $this->twins[ $key ] : '';
+	}
+
+	/**
+	 * Registered paths by usage_key(), keeping the shortest path of each key. Pure.
+	 *
+	 * @param string[] $paths Registered paths relative to uploads.
+	 * @return array<string,string>
+	 */
+	public static function twin_index( array $paths ) {
+		$index = array();
+		foreach ( $paths as $path ) {
+			$path = (string) $path;
+			$key  = self::usage_key( $path );
+			if ( '' !== $key && ( ! isset( $index[ $key ] ) || strlen( $path ) < strlen( $index[ $key ] ) ) ) {
+				$index[ $key ] = $path;
+			}
+		}
+		return $index;
+	}
+
+	/**
+	 * Take out of the orphan lists the files something still names by URL.
+	 *
+	 * An orphan is a file with no record in the library; that is not the same as a file nobody
+	 * uses. A page built by hand, a theme option or an old import can point at an upload the
+	 * library never registered, and deleting it breaks that page. The reference sweep already
+	 * collected every /uploads/ path the database names (by usage_key(), so any size or copy
+	 * counts), so a file whose key is named there, and that has no registered twin the
+	 * reference could be meant for, is in use and leaves the list.
+	 *
+	 * With a twin the reference proves nothing about the leftover (it is how the library file
+	 * itself is used), so those stay, marked with their twin. Only the sample can be checked;
+	 * the counts drop by what it found.
+	 *
+	 * @param array              $report    Report (changed in place).
+	 * @param array<string,true> $used_keys usage_key() values the database names.
+	 * @return int Files taken out.
+	 */
+	public static function drop_referenced_orphans( array &$report, array $used_keys ) {
+		$dropped = 0;
+		foreach ( array( 'orphan_files', 'orphan_thumbs' ) as $bucket ) {
+			if ( empty( $report[ $bucket ]['sample'] ) || ! is_array( $report[ $bucket ]['sample'] ) ) {
+				continue;
+			}
+			$keep = array();
+			foreach ( $report[ $bucket ]['sample'] as $row ) {
+				$key = self::usage_key( (string) ( $row['file'] ?? '' ) );
+				if ( empty( $row['twin'] ) && '' !== $key && isset( $used_keys[ $key ] ) ) {
+					$report[ $bucket ]['count']      = max( 0, (int) $report[ $bucket ]['count'] - 1 );
+					$report[ $bucket ]['size_bytes'] = max( 0, (int) $report[ $bucket ]['size_bytes'] - (int) ( $row['size_bytes'] ?? 0 ) );
+					++$dropped;
+					continue;
+				}
+				$keep[] = $row;
+			}
+			$report[ $bucket ]['sample'] = $keep;
+		}
+		if ( $dropped ) {
+			$report['referenced_orphans'] = (int) ( $report['referenced_orphans'] ?? 0 ) + $dropped;
+		}
+		return $dropped;
 	}
 
 	/*
@@ -1170,6 +1283,7 @@ class WPOPT_Media_Analysis_Job extends WPOPT_Media_Analyzer {
 			$used_ids[ $tid ] = true;
 		}
 		file_put_contents( $this->dir . '/usage.ser', serialize( array( $used_ids, $used_keys ) ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents, WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize
+		self::drop_referenced_orphans( $report, $used_keys );
 		$report['unused']['partial'] = ! empty( $u['sweep']['partial'] );
 		$u['swept']                  = true;
 	}

@@ -83,7 +83,7 @@ function wpoptimizing_callable_file( $callback ) {
  */
 function wpoptimizing_live_registry_owner( $tipo, $value ) {
 	static $widgets = null;
-	$value = strtolower( (string) $value );
+	$value          = strtolower( (string) $value );
 	if ( 'option' === $tipo && 0 === strpos( $value, 'widget_' ) ) {
 		if ( null === $widgets ) {
 			$widgets = array();

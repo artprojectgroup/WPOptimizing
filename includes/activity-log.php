@@ -46,6 +46,10 @@ function wpoptimizing_activity_types() {
 		'plugin'   => __( 'Plugin', 'wpoptimizing' ),
 		'theme'    => __( 'Theme', 'wpoptimizing' ),
 		'file'     => __( 'File', 'wpoptimizing' ),
+		// Not a change of state the diff finds: an action somebody ran on this site from outside
+		// (MainWP), recorded when it runs. wpoptimizing_activity_diff() never emits it, because
+		// no state signature carries this key.
+		'remote'   => __( 'Remote action', 'wpoptimizing' ),
 	);
 }
 
@@ -263,6 +267,28 @@ function wpoptimizing_activity_log_append( array $events, $owner, $ts ) {
 		$log = array_slice( $log, 0, $cap );
 	}
 	wpoptimizing_blob_put( 'activity-log', WPOPT_ACTIVITY_OPTION, $log );
+}
+
+/**
+ * Record an action run on this site from a remote manager (MainWP): what it was and who sent
+ * it. One journal entry of type 'remote', action 'executed'.
+ *
+ * @param string $what   What ran, e.g. "flush: all" or "cleanup: Safe".
+ * @param string $origin Who sent it, e.g. "MainWP".
+ * @return void
+ */
+function wpoptimizing_activity_remote( $what, $origin ) {
+	wpoptimizing_activity_log_append(
+		array(
+			array(
+				'type'   => 'remote',
+				'action' => 'executed',
+				'name'   => substr( (string) $what, 0, 200 ),
+			),
+		),
+		(string) $origin,
+		time()
+	);
 }
 
 /**

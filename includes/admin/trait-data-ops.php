@@ -718,10 +718,17 @@ trait WPOptimizing_Data_Ops_Trait {
 		$refused = $gate['refused'];
 		$allowed = $gate['allowed'];
 
-		// Too big for one admin request: refused before the backup, which reads them whole.
+		// Too big for one admin request (the backup here reads them whole): they go to the
+		// background delete, which copies and deletes them a slice at a time. Refused with the
+		// reason only where that job is not loaded.
 		$big     = $this->split_too_big_to_delete_here( $allowed );
 		$allowed = $big['allowed'];
 		$too_big = $big['too_big'];
+		$queued  = array();
+		if ( ! empty( $too_big ) && $this->queue_big_deletes( array_keys( $too_big ) ) ) {
+			$queued  = array_keys( $too_big );
+			$too_big = array();
+		}
 
 		// Backup-first is MANDATORY: if the backup subsystem cannot start (disk full /
 		// permissions), do NOT delete anything — mirrors the filesystem path. Without
@@ -760,7 +767,7 @@ trait WPOptimizing_Data_Ops_Trait {
 		// Entries that were intentionally NOT deleted (unsupported/inventory-only type, or
 		// a destructive type without the opt-in, or refused by the gate). They must not be
 		// pruned from the CSV.
-		$not_deleted = array_merge( $refused, array_keys( $too_big ) );
+		$not_deleted = array_merge( $refused, array_keys( $too_big ), $queued );
 		// Entries the delete was attempted on and that are still there afterwards.
 		$failed = array();
 
@@ -1045,6 +1052,25 @@ trait WPOptimizing_Data_Ops_Trait {
 					'type' => 'warning',
 				),
 				30
+			);
+		} elseif ( ! empty( $queued ) ) {
+			set_transient(
+				'wpoptimizing_flash',
+				array(
+					'code' => 'wpoptimizing_delete',
+					'msg'  => sprintf(
+						/* translators: %d: number of entries. */
+						_n(
+							'%d entry is too large to delete in one go: it is being backed up and deleted in the background. It stays in the list until it is gone.',
+							'%d entries are too large to delete in one go: they are being backed up and deleted in the background. They stay in the list until they are gone.',
+							count( $queued ),
+							'wpoptimizing'
+						),
+						count( $queued )
+					),
+					'type' => 'info',
+				),
+				60
 			);
 		} elseif ( ! empty( $refused ) ) {
 			$this->set_delete_protected_flash();
@@ -1702,6 +1728,13 @@ trait WPOptimizing_Data_Ops_Trait {
 			if ( ! apply_filters( 'wpoptimizing_can_delete_path', true, $rel, (string) $tipo, $abs ) ) {
 				continue;
 			}
+			// The screen does not offer an active plugin's or theme's uploads data (nor a PHP
+			// file in uploads) for deletion; a request that names one anyway gets the same answer.
+			if ( 'media' === (string) $tipo && '' !== $uploads_rel && 0 === strpos( $rel, $uploads_rel . '/' )
+				&& method_exists( $this, 'media_file_in_use' ) && $this->media_file_in_use( substr( $rel, strlen( $uploads_rel ) + 1 ) ) ) {
+				++$skipped;
+				continue;
+			}
 
 			if ( is_dir( $abs ) ) {
 				// The recursive delete follows a symlinked sub-folder and empties its target,
@@ -2219,22 +2252,38 @@ trait WPOptimizing_Data_Ops_Trait {
 		$fs       = array_values( array_filter( $fs_rows, $eligible ) );
 
 		// Execute deletions using EN keys.
-		$this->delete_bd_items(
-			array_map(
-				static function ( $r ) {
-					return ( $r['type'] ?? $r['tipo'] ?? '' ) . '::' . ( $r['value'] ?? $r['valor'] ?? '' );
-				},
-				$bd
-			)
+		$db_ids = array_map(
+			static function ( $r ) {
+				return ( $r['type'] ?? $r['tipo'] ?? '' ) . '::' . ( $r['value'] ?? $r['valor'] ?? '' );
+			},
+			$bd
 		);
-		$this->delete_fs_paths(
-			array_map(
-				static function ( $r ) {
-					return ( $r['type'] ?? $r['tipo'] ?? '' ) . '::' . ( $r['relative_path'] ?? $r['ruta_relativa'] ?? '' );
-				},
-				$fs
-			)
+		$fs_ids = array_map(
+			static function ( $r ) {
+				return ( $r['type'] ?? $r['tipo'] ?? '' ) . '::' . ( $r['relative_path'] ?? $r['ruta_relativa'] ?? '' );
+			},
+			$fs
 		);
+		if ( empty( $db_ids ) && empty( $fs_ids ) ) {
+			return;
+		}
+		// In the background, records then files, under one backup: an extension that left
+		// hundreds of thousands of rows used to be deleted inside the request of the button.
+		$job = function_exists( 'wpoptimizing_bulk_launch_internal' )
+			? wpoptimizing_bulk_launch_internal(
+				array(
+					'db' => $db_ids,
+					'fs' => $fs_ids,
+				),
+				__( 'Deleting the leftovers of the uninstalled extensions', 'wpoptimizing' )
+			)
+			: new WP_Error( 'wpoptimizing_bulk_missing', 'no job piece' );
+		if ( ! is_wp_error( $job ) ) {
+			return;
+		}
+		// Another list action is still running: do it here and now, as before.
+		$this->delete_bd_items( $db_ids );
+		$this->delete_fs_paths( $fs_ids );
 	}
 
 	/**

@@ -38,8 +38,9 @@ trait WPOptimizing_Activity_Trait {
 
 		$types   = wpoptimizing_activity_types();
 		$actions = array(
-			'added'   => __( 'Added', 'wpoptimizing' ),
-			'removed' => __( 'Removed', 'wpoptimizing' ),
+			'added'    => __( 'Added', 'wpoptimizing' ),
+			'removed'  => __( 'Removed', 'wpoptimizing' ),
+			'executed' => __( 'Executed', 'wpoptimizing' ), // A remote action (MainWP), see wpoptimizing_activity_remote().
 		);
 
 		// Filters (scope 'act'): type, action and search — read the same params the
@@ -54,7 +55,7 @@ trait WPOptimizing_Activity_Trait {
 			$tf = '';
 		}
 		$af = isset( $_GET['act_ext'] ) ? sanitize_key( wp_unslash( $_GET['act_ext'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		if ( ! in_array( $af, array( 'added', 'removed' ), true ) ) {
+		if ( ! isset( $actions[ $af ] ) ) {
 			$af = '';
 		}
 
@@ -76,7 +77,7 @@ trait WPOptimizing_Activity_Trait {
 			if ( '' !== $needle && false === strpos( strtolower( $name . ' ' . $owner ), $needle ) ) {
 				continue;
 			}
-			$act_cls = ( 'added' === $action ) ? 'wpopt-status-active' : 'wpopt-status-inactive';
+			$act_cls = ( 'removed' === $action ) ? 'wpopt-status-inactive' : 'wpopt-status-active';
 			$rows[]  = array(
 				'cells' => array(
 					'date'   => esc_html( $ts > 0 ? wp_date( $datetime_fmt, $ts ) : '—' ),

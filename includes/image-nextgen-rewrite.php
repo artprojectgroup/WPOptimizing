@@ -322,7 +322,7 @@ function wpoptimizing_nextgen_rewrite_check() {
 			$out['state'] = in_array( $out['got'], array( 'avif', 'webp' ), true ) ? 'works' : 'not_applied';
 			// A CDN in front of the images: it has to keep one copy per format.
 			$headers = array();
-			$raw = wp_remote_retrieve_headers( $r );
+			$raw     = wp_remote_retrieve_headers( $r );
 			// An object (Requests' case-insensitive dictionary), not an array: cast, it yields its
 			// private properties and no header at all — which is how cf-ray read as missing.
 			$raw = is_object( $raw ) && method_exists( $raw, 'getAll' ) ? $raw->getAll() : (array) $raw;

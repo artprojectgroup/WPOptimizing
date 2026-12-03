@@ -47,10 +47,11 @@ Most cleanup plugins delete blindly. WPOptimizing attributes every option, post/
 * **Front-end performance** (opt-in): Speculative Loading, LCP image priority and lazy-loading with exclusions, resource hints and a Server-Timing diagnostic.
 * **Heartbeat control** by area (admin, editor, front end) and cached dashboard comment counts.
 * **Host and plugin cache coexistence**: detects WP Rocket, LiteSpeed, SiteGround Speed Optimizer, W3 Total Cache, WP Super Cache, Kinsta, Varnish and many more, and purges them after a cleanup and whenever content changes (WP Engine, Kinsta, SiteGround, Cloudways, Pressable, Nginx Helper, RunCloud, GridPane, Pantheon), plus a one-click "Flush all caches". What an old cache plugin left behind (.htaccess rules, its advanced-cache.php, a second WP_CACHE line) is cleaned up with a backup.
-* **Import from another plugin**: brings over the settings of WP Rocket, LiteSpeed Cache, W3 Total Cache, WP Super Cache, WP Fastest Cache, SiteGround Speed Optimizer, Perfmatters, FlyingPress, Breeze, WP-Optimize, Powered Cache, Hummingbird and Autoptimize, with a preview and one-click undo; credentials are never copied and nothing is switched on that was not on there.
+* **Import from another plugin**: brings over the settings of WP Rocket, LiteSpeed Cache, W3 Total Cache, WP Super Cache, WP Fastest Cache, SiteGround Speed Optimizer, Perfmatters, FlyingPress, Breeze, WP-Optimize, Powered Cache, xSpeed, Hummingbird, Autoptimize, Cache Enabler, Comet Cache, Swift Performance, SpeedyCache, Jetpack Boost, Super Page Cache and Redis Object Cache, with a preview and one-click undo; credentials are never copied and nothing is switched on that was not on there.
 * **Cloudflare purge** with your own API token: everything when the caches are flushed, only the affected pages when content changes.
 * **Browser cache and compression** through a managed .htaccess block.
 * **History**: baseline-vs-now metrics with inline sparklines, and PageSpeed Insights / Chrome UX Report scores on demand.
+* **PageSpeed measurement**: every kind of page on mobile and desktop, in performance, accessibility, best practices and SEO, on demand or automatically; says what fails, who fixes it and links to the setting, with accessibility recommendations and the steps to get a free Google key.
 
 = Media =
 
@@ -59,6 +60,7 @@ Most cleanup plugins delete blindly. WPOptimizing attributes every option, post/
 
 = Tools & scale =
 
+* **MainWP**: with the MainWP Child connected, the site shows its WPOptimizing status in the MainWP Dashboard, which can analyse it and flush its caches.
 * **Multisite**: each site analyses and cleans its own data. An in-plugin **Documentation** tab and a toolbar menu (analyze / clean / flush).
 * **Contextual help** on every screen, in the native Help tab of WordPress: one panel per tab and settings section, each linking to its section of the documentation, in Spanish or English.
 * **Built for huge databases**: the analysis runs asynchronously in stages, switches the heaviest counts to fast approximate queries on very large installs and caps per-query time.
@@ -107,8 +109,8 @@ WPOptimizing works without any of these. Each one is contacted only when the fea
  - When: on a daily schedule and after an analysis (upload of that metadata and download of the shared attribution dataset), when you add a manual attribution rule (the rule you created is sent), when you use the attribution assistant (the names of the items you ask about are sent), and once more when the plugin is deactivated (a final upload of the same metadata).
  - Terms: https://wpoptimizing.com/legal-notice — Privacy: https://wpoptimizing.com/privacy-policy
 
-2. **Google PageSpeed Insights API** (https://www.googleapis.com/pagespeedonline/) — only when you click to run a PageSpeed test.
- - What is sent: the public URL of the page being tested and, if you entered one, your Google API key.
+2. **Google PageSpeed Insights API** (https://www.googleapis.com/pagespeedonline/) — when you run a PageSpeed test, test your API key, or switch on automatic measurement (then every day or every week, as you choose).
+ - What is sent: the public URL of each page measured, the device, the categories, the language and, if you entered one, your Google API key.
  - Terms: https://policies.google.com/terms — Privacy: https://policies.google.com/privacy
 
 3. **Chrome UX Report API** (https://chromeuxreport.googleapis.com) — only when you request the field-data history and have entered a Google API key.

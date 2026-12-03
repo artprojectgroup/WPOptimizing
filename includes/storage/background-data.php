@@ -989,6 +989,17 @@ function wpoptimizing_run_general_cleanup_cron( $attempt = 0 ) {
 }
 
 /**
+ * Start again an unattended cleanup that found the server busy before doing anything
+ * (WPOPT_General_Cleanup::WAIT_HOOK). It was already due, so the schedule is not asked again.
+ *
+ * @param int $attempt Retry attempt it had.
+ * @return void
+ */
+function wpoptimizing_run_general_cleanup_load_wait( $attempt = 0 ) {
+	( new WPOPT_General_Cleanup() )->run( false, (int) $attempt, true );
+}
+
+/**
  * Next pass of a cleanup that stopped at its time budget (WPOPT_General_Cleanup::RESUME_OPTION).
  *
  * Not tied to the schedule being allowed: it finishes a run somebody already started, manual
@@ -1005,7 +1016,8 @@ function wpoptimizing_run_general_cleanup_resume() {
 		WPOPT_General_Cleanup::end_resume(); // Passes that keep dying or deleting nothing: stop.
 		return;
 	}
-	( new WPOPT_General_Cleanup() )->run( false, 0, true, (array) $state['tasks'] );
+	$cleanup = new WPOPT_General_Cleanup();
+	$cleanup->run( false, 0, true, (array) $state['tasks'] );
 }
 
 /*
@@ -1055,6 +1067,7 @@ add_action( 'wpoptimizing_general_cleanup_cron', 'wpoptimizing_run_general_clean
  * sin ese contexto era un TypeError de «callback no válido». Juntos no pueden separarse.
  */
 add_action( 'wpoptimizing_general_cleanup_resume', 'wpoptimizing_run_general_cleanup_resume' );
+add_action( 'wpoptimizing_general_cleanup_load_wait', 'wpoptimizing_run_general_cleanup_load_wait', 10, 1 );
 
 // Tables too big for a click, rebuilt one per run by WP-Cron; it registers its own hook.
 require_once dirname( __DIR__ ) . '/db-rebuild.php';

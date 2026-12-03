@@ -669,7 +669,7 @@ class WPOPT_WP_Core_Registry {
 	 * @var array<string,array<string,true>>
 	 */
 	protected static $platform_meta = array(
-		'woocommerce' => array(
+		'woocommerce'                => array(
 			// Product data.
 			'_sku'                          => true,
 			'_weight'                       => true,
@@ -740,6 +740,96 @@ class WPOPT_WP_Core_Registry {
 			'wp_language_pairs' => true,
 		),
 	);
+
+	/**
+	 * Tables a well-known PLATFORM creates itself, keyed by owning plugin slug, without the
+	 * site prefix. WooCommerce's list is WC_Install::get_tables() as of 11.x minus what its
+	 * `woocommerce_install_get_tables` filter lets extensions add: those belong to the extension.
+	 *
+	 * Why a fixed list and not the attribution layers: the HPOS tables (wc_orders,
+	 * wc_orders_meta, wc_order_addresses, wc_order_operational_data) are created from a schema
+	 * string built at runtime, so no code reader sees them as created by WooCommerce, while
+	 * add-ons that QUERY them name them literally. On artprojectgroup.com (01/12/2026)
+	 * wc_orders came out «Likely» of «Client Portal», a plugin that only reads it.
+	 *
+	 * @var array<string,array<string,true>>
+	 */
+	protected static $platform_tables = array(
+		'woocommerce' => array(
+			'wc_download_log'                              => true,
+			'wc_product_download_directories'              => true,
+			'wc_product_meta_lookup'                       => true,
+			'wc_tax_rate_classes'                          => true,
+			'wc_webhooks'                                  => true,
+			'woocommerce_api_keys'                         => true,
+			'woocommerce_attribute_taxonomies'             => true,
+			'woocommerce_downloadable_product_permissions' => true,
+			'woocommerce_log'                              => true,
+			'woocommerce_order_itemmeta'                   => true,
+			'woocommerce_order_items'                      => true,
+			'woocommerce_payment_tokenmeta'                => true,
+			'woocommerce_payment_tokens'                   => true,
+			'woocommerce_sessions'                         => true,
+			'woocommerce_shipping_zone_locations'          => true,
+			'woocommerce_shipping_zone_methods'            => true,
+			'woocommerce_shipping_zones'                   => true,
+			'woocommerce_tax_rate_locations'               => true,
+			'woocommerce_tax_rates'                        => true,
+			'wc_reserved_stock'                            => true,
+			'wc_rate_limits'                               => true,
+			'wc_product_attributes_lookup'                 => true,
+			'wc_stock_notifications'                       => true,
+			'wc_stock_notificationmeta'                    => true,
+			'wc_email_unsubscribes'                        => true,
+			'wc_order_stats'                               => true,
+			'wc_order_product_lookup'                      => true,
+			'wc_order_tax_lookup'                          => true,
+			'wc_order_coupon_lookup'                       => true,
+			'wc_admin_notes'                               => true,
+			'wc_admin_note_actions'                        => true,
+			'wc_customer_lookup'                           => true,
+			'wc_category_lookup'                           => true,
+			'wc_order_fulfillments'                        => true,
+			'wc_order_fulfillment_meta'                    => true,
+			'wc_orders'                                    => true,
+			'wc_order_addresses'                           => true,
+			'wc_order_operational_data'                    => true,
+			'wc_orders_meta'                               => true,
+		),
+	);
+
+	/**
+	 * Owning plugin slug for a table a platform creates itself (e.g. WooCommerce's
+	 * wc_orders), or '' when it is not one. Accepts the bare name or the physical one with
+	 * this site's prefix, including the per-blog form of a network ({base_prefix}N_…).
+	 *
+	 * @param string $table Table name.
+	 * @return string Owning plugin slug, or ''.
+	 */
+	public static function known_platform_table_owner( $table ) {
+		$table = strtolower( trim( (string) $table ) );
+		if ( '' === $table ) {
+			return '';
+		}
+		$candidatos = array( $table );
+		global $wpdb;
+		foreach ( array( 'prefix', 'base_prefix' ) as $p ) {
+			$pre = isset( $wpdb->$p ) && is_string( $wpdb->$p ) ? strtolower( $wpdb->$p ) : '';
+			if ( '' !== $pre && 0 === strpos( $table, $pre ) ) {
+				$resto        = substr( $table, strlen( $pre ) );
+				$candidatos[] = $resto;
+				$candidatos[] = (string) preg_replace( '/^\d+_/', '', $resto );
+			}
+		}
+		foreach ( self::$platform_tables as $slug => $tables ) {
+			foreach ( $candidatos as $c ) {
+				if ( isset( $tables[ $c ] ) ) {
+					return (string) $slug;
+				}
+			}
+		}
+		return '';
+	}
 
 	/**
 	 * Owning plugin slug for a meta key that is core platform data (e.g. WooCommerce's

@@ -473,6 +473,24 @@ function wpoptimizing_compat_registry() {
 			'covers'   => array( 'page_cache' ),
 			'htaccess' => array( 'CACHIFY' ),
 		),
+		// xSpeed 1.4.10 (WPDeveloper), read in its code 26/11/2026: XSPEED_VERSION in xspeed.php; its
+		// static block «# BEGIN xSpeed Static Cache» (class-cache.php) serves the HTML before PHP. Its
+		// «xSpeed GZIP», «xSpeed Browser Cache» and «xSpeed CDN» blocks serve no page: not listed.
+		// object_cache: it ships its own Redis/Memcached drop-in (includes/object-cache.php). No
+		// google_fonts: it only adds display=swap; self-hosting is its paid add-on.
+		'xspeed'                       => array(
+			'label'    => 'xSpeed',
+			'const'    => array( 'XSPEED_VERSION' ),
+			'slug'     => 'xspeed',
+			'covers'   => array( 'page_cache', 'object_cache', 'minify', 'defer_js', 'async_css', 'delay_js', 'lazy_media', 'browser_cache', 'cdn', 'heartbeat', 'core_tweaks', 'db_cleanup', 'revisions_cleanup' ),
+			// Its page cache has one switch, `cache_enabled` inside the `xspeed_options` array
+			// (Settings::defaults() makes it false; Cache::toggle() writes it). Switched off, the
+			// page cache is ours to run.
+			'settings' => array(
+				'page_cache' => array( 'xspeed_options[cache_enabled]' => null ),
+			),
+			'htaccess' => array( 'xSpeed Static Cache' ),
+		),
 		'speed-booster-pack'           => array(
 			'label'    => 'Speed Booster Pack',
 			'const'    => array( 'SBP_VERSION' ),
@@ -808,20 +826,54 @@ function wpoptimizing_compat_providers( $capability ) {
  * options at its «on» value (null: any truthy value). An option it never wrote counts as on:
  * an install that never saved its settings runs its defaults, and assuming off would run both.
  *
- * @param array<string,mixed> $spec Option name => value that means on, or null.
+ * A switch kept inside an array option is named `option[key]` (xSpeed: `xspeed_options[cache_enabled]`).
+ * The option missing altogether still counts as on, by the rule above; once the plugin has
+ * written that array, a key missing from it reads as empty — it saves its switches whole, so
+ * an absent key is one it does not have on.
+ *
+ * @param array<string,mixed> $spec Option name (or `option[key]`) => value that means on, or null.
  * @return bool
  */
 function wpoptimizing_compat_setting_on( array $spec ) {
 	foreach ( $spec as $option => $on ) {
-		$value = get_option( (string) $option, null );
+		$option = (string) $option;
+		$key    = null;
+		if ( preg_match( '/^([^\[\]]+)\[([^\[\]]+)\]$/', $option, $m ) ) {
+			$option = $m[1];
+			$key    = $m[2];
+		}
+		$value = get_option( $option, null );
 		if ( null === $value ) {
 			return true;
+		}
+		if ( null !== $key ) {
+			$value = is_array( $value ) && isset( $value[ $key ] ) ? $value[ $key ] : '';
 		}
 		if ( null === $on ? ! empty( $value ) && 'false' !== $value : (string) $value === (string) $on ) {
 			return true;
 		}
 	}
 	return false;
+}
+
+/**
+ * Labels of the active plugins that do page caching but have it switched off by their own
+ * setting (the registry's 'settings' => 'page_cache'). The purge catalogue detects them by a
+ * constant alone, so the page-cache coexistence check uses this to stop counting them.
+ *
+ * @return string[]
+ */
+function wpoptimizing_compat_page_cache_switched_off() {
+	$out = array();
+	foreach ( wpoptimizing_compat_registry() as $def ) {
+		if ( ! isset( $def['settings']['page_cache'] ) || ! wpoptimizing_compat_entry_active( $def ) ) {
+			continue;
+		}
+		if ( ! wpoptimizing_compat_setting_on( (array) $def['settings']['page_cache'] ) ) {
+			$out[] = (string) ( $def['label'] ?? '' );
+		}
+	}
+	return $out;
 }
 
 /**

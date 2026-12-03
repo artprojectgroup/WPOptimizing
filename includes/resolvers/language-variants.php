@@ -69,7 +69,7 @@ function wpoptimizing_language_suffixes_normalize( array $raw ) {
 		if ( ! preg_match( '/^[a-z]{2,3}(-[a-z0-9]{2,8})*$/', $code ) ) {
 			continue;
 		}
-		$out[ $code ] = true;
+		$out[ $code ]                = true;
 		$out[ strtok( $code, '-' ) ] = true;
 	}
 	$out = array_keys( $out );

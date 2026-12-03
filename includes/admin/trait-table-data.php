@@ -341,9 +341,9 @@ trait WPOptimizing_Table_Data_Trait {
 	protected static function nested_plugin_name( $slug, $root = null ) {
 		static $cache   = array();
 		static $folders = array();
-		$slug = (string) $slug;
-		$root = null === $root ? ( defined( 'WP_PLUGIN_DIR' ) ? WP_PLUGIN_DIR : '' ) : (string) $root;
-		$key  = $root . '|' . $slug;
+		$slug           = (string) $slug;
+		$root           = null === $root ? ( defined( 'WP_PLUGIN_DIR' ) ? WP_PLUGIN_DIR : '' ) : (string) $root;
+		$key            = $root . '|' . $slug;
 		if ( isset( $cache[ $key ] ) ) {
 			return $cache[ $key ];
 		}
@@ -728,8 +728,8 @@ trait WPOptimizing_Table_Data_Trait {
 			if ( function_exists( 'wpoptimizing_mu_plugin_slugs' ) ) {
 				$active_plugins += wpoptimizing_mu_plugin_slugs(); // Must-use: always active.
 			}
-			$active_themes    = array_flip( $this->get_all_active_theme_slugs() );
-			$inactive_themes  = array_flip( $this->get_all_inactive_theme_slugs() );
+			$active_themes   = array_flip( $this->get_all_active_theme_slugs() );
+			$inactive_themes = array_flip( $this->get_all_inactive_theme_slugs() );
 		}
 
 		$has_inactive = false;

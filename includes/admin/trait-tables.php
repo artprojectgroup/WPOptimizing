@@ -398,8 +398,9 @@ trait WPOptimizing_Tables_Trait {
 				}
 			}
 		}
-		$done   = 0;
-		$errors = (array) get_transient( 'wpoptimizing_convert_err' );
+		$done    = 0;
+		$errors  = (array) get_transient( 'wpoptimizing_convert_err' );
+		$waiting = array();
 		foreach ( $names as $name ) {
 			$name = trim( (string) $name );
 			// Only convert real, existing MyISAM tables. Skip MySQL internal/temporary
@@ -412,10 +413,10 @@ trait WPOptimizing_Tables_Trait {
 			if ( ! $this->table_belongs_to_current_blog( $name ) ) {
 				continue;
 			}
-			// The ALTER copies the whole table and blocks writes to it meanwhile.
-			$too_big = $this->table_too_big_to_rebuild( $name, $sizes );
-			if ( '' !== $too_big ) {
-				$errors[ $name ] = $too_big;
+			// The ALTER copies the whole table and blocks writes to it meanwhile: a large one is
+			// converted by WP-Cron in the off-peak window instead (includes/db-rebuild.php).
+			if ( '' !== $this->table_too_big_to_rebuild( $name, $sizes ) ) {
+				$waiting[] = $name;
 				continue;
 			}
 			// Identifier validated against the live table list above; quote it.
@@ -432,6 +433,19 @@ trait WPOptimizing_Tables_Trait {
 			}
 		}
 		set_transient( 'wpoptimizing_convert_err', $errors, HOUR_IN_SECONDS );
+		if ( $waiting ) {
+			wpoptimizing_rebuild_enqueue(
+				array_map(
+					static function ( $t ) {
+						return 'convert:' . $t;
+					},
+					$waiting
+				)
+			);
+			$big            = (array) get_transient( 'wpoptimizing_optimize_big' );
+			$big['convert'] = array_merge( (array) ( $big['convert'] ?? array() ), $waiting );
+			set_transient( 'wpoptimizing_optimize_big', $big, HOUR_IN_SECONDS );
+		}
 		if ( $done > 0 && function_exists( 'wpoptimizing_audit_log' ) ) {
 			wpoptimizing_audit_log( 'tables_convert_innodb', array( 'count' => $done ) );
 		}
@@ -460,7 +474,7 @@ trait WPOptimizing_Tables_Trait {
 			}
 			$clean[ $tn ] = $em;
 		}
-		if ( 'wpoptimizing_optimize' === $code ) {
+		if ( in_array( $code, array( 'wpoptimizing_optimize', 'wpoptimizing_convert' ), true ) ) {
 			$msg .= $this->table_op_big_notes();
 		}
 		$type = 'success';
@@ -489,6 +503,17 @@ trait WPOptimizing_Tables_Trait {
 	}
 
 	/**
+	 * The off-peak window, e.g. "2:00-6:00" (site time), for the notices of the queue.
+	 *
+	 * @return string
+	 */
+	protected function offpeak_hours_label() {
+		$start = max( 0, min( 23, (int) apply_filters( 'wpoptimizing_offpeak_start_hour', (int) get_option( 'wpoptimizing_scan_offpeak_start', 2 ) ) ) );
+		$end   = max( 0, min( 23, (int) apply_filters( 'wpoptimizing_offpeak_end_hour', (int) get_option( 'wpoptimizing_scan_offpeak_end', 6 ) ) ) );
+		return $start === $end ? __( 'any time', 'wpoptimizing' ) : sprintf( '%d:00-%d:00', $start, $end );
+	}
+
+	/**
 	 * What happened to the tables too big to optimize from here, for the notice after
 	 * «Optimize»: skipped because there was little to recover, or queued for WP-Cron.
 	 *
@@ -500,6 +525,7 @@ trait WPOptimizing_Tables_Trait {
 		$out     = '';
 		$skipped = array_values( array_unique( (array) ( $big['skipped'] ?? array() ) ) );
 		$queued  = array_values( array_unique( (array) ( $big['queued'] ?? array() ) ) );
+		$convert = array_values( array_unique( (array) ( $big['convert'] ?? array() ) ) );
 		if ( $skipped ) {
 			$out .= ' ' . sprintf(
 				/* translators: 1: number of tables, 2: their names. */
@@ -514,6 +540,15 @@ trait WPOptimizing_Tables_Trait {
 				_n( '%1$d large table will be rebuilt in the background, one at a time and without stopping the site: %2$s. You can leave this page.', '%1$d large tables will be rebuilt in the background, one at a time and without stopping the site: %2$s. You can leave this page.', count( $queued ), 'wpoptimizing' ),
 				count( $queued ),
 				implode( ', ', $queued )
+			);
+		}
+		if ( $convert ) {
+			$out .= ' ' . sprintf(
+				/* translators: 1: number of tables, 2: their names, 3: hours, e.g. "2:00-6:00". */
+				_n( '%1$d large table will be converted to InnoDB in the background during the quiet hours (%3$s), because writes to it wait while it is copied: %2$s. You can leave this page.', '%1$d large tables will be converted to InnoDB in the background during the quiet hours (%3$s), one at a time, because writes to each wait while it is copied: %2$s. You can leave this page.', count( $convert ), 'wpoptimizing' ),
+				count( $convert ),
+				implode( ', ', $convert ),
+				$this->offpeak_hours_label()
 			);
 		}
 		return $out;
@@ -532,17 +567,38 @@ trait WPOptimizing_Tables_Trait {
 		$items = array();
 		if ( null !== $s['running'] ) {
 			$items[] = sprintf(
-				/* translators: 1: table name, 2: time since it started, e.g. "5 mins". */
-				__( '%1$s is being rebuilt in the background (started %2$s ago). The site keeps working meanwhile.', 'wpoptimizing' ),
+				'convert' === ( $s['running']['mode'] ?? '' )
+					/* translators: 1: table name, 2: time since it started, e.g. "5 mins". */
+					? __( '%1$s is being converted to InnoDB in the background (started %2$s ago). Writes to that table wait until it ends; the rest of the site keeps working.', 'wpoptimizing' )
+					/* translators: 1: table name, 2: time since it started, e.g. "5 mins". */
+					: __( '%1$s is being rebuilt in the background (started %2$s ago). The site keeps working meanwhile.', 'wpoptimizing' ),
 				(string) ( $s['running']['table'] ?? '' ),
 				human_time_diff( (int) ( $s['running']['since'] ?? time() ) )
 			);
 		}
-		if ( $s['queue'] ) {
+		$rebuild = array();
+		$convert = array();
+		foreach ( $s['queue'] as $entry ) {
+			[ $t, $mode ] = wpoptimizing_rebuild_entry( $entry );
+			if ( 'convert' === $mode ) {
+				$convert[] = $t;
+			} else {
+				$rebuild[] = $t;
+			}
+		}
+		if ( $rebuild ) {
 			$items[] = sprintf(
 				/* translators: %s: table names. */
 				__( 'Waiting to be rebuilt: %s.', 'wpoptimizing' ),
-				implode( ', ', $s['queue'] )
+				implode( ', ', $rebuild )
+			);
+		}
+		if ( $convert ) {
+			$items[] = sprintf(
+				/* translators: 1: table names, 2: hours, e.g. "2:00-6:00". */
+				__( 'Waiting for the quiet hours (%2$s) to be converted to InnoDB: %1$s.', 'wpoptimizing' ),
+				implode( ', ', $convert ),
+				$this->offpeak_hours_label()
 			);
 		}
 		$failed = false;

@@ -62,6 +62,7 @@ class WPOptimizing_Help {
 		'settings.cleanup'        => 'cleanup-options',
 		'settings.tweaks'         => 'core-tweaks',
 		'settings.webhooks'       => 'webhooks',
+		'settings.mainwp'         => 'mainwp',
 		'settings.compat'         => 'compatibility',
 		'settings.dataset'        => 'shared-dataset',
 		'settings.portable'       => 'import-export',
@@ -91,6 +92,17 @@ class WPOptimizing_Help {
 	private static function docs_language() {
 		$lang = strtolower( substr( (string) get_user_locale(), 0, 2 ) );
 		return in_array( $lang, array( 'es', 'de', 'fr', 'it', 'pt', 'ru', 'zh', 'ar' ), true ) ? $lang : 'en';
+	}
+
+	/**
+	 * Address of one knowledge-base article in the user's language, for links outside the Help
+	 * tab ('' when the links are hidden, as in a white-label install).
+	 *
+	 * @param string $slug English slug of the article.
+	 * @return string
+	 */
+	public static function article_url( $slug ) {
+		return self::show_links() ? self::docs_url( (string) $slug ) : '';
 	}
 
 	/**
@@ -274,6 +286,8 @@ class WPOptimizing_Help {
 					__( 'Measures how long WordPress takes to start sending the page (the server share of TTFB) and lists what can make it faster.', 'wpoptimizing' ),
 					__( 'Summary', 'wpoptimizing' ) => __( 'the measured response time, its trend and the verdict.', 'wpoptimizing' ),
 					__( 'PageSpeed Insights', 'wpoptimizing' ) => __( 'tests a page of your site, on mobile or desktop, with the public API of Google. It sends the address of that page to Google and changes nothing on your site. With your own API key you can also load the history of real visitors (Chrome UX Report).', 'wpoptimizing' ),
+					__( 'Automatic measurement', 'wpoptimizing' ) => __( 'measures every kind of page, on mobile and desktop, in performance, accessibility, best practices and SEO, every day or every week, and lists what fails with who fixes it and a link to the setting. Only the public address of each page is sent, and only to Google; without an API key only the home page is measured.', 'wpoptimizing' ),
+					__( 'PageSpeed API key', 'wpoptimizing' ) => __( 'free. In the Google Cloud console: create or pick a project, enable «PageSpeed Insights API» in the API library, then Credentials › Create credentials › API key; restrict it to that API (and, if you want, to the IP of your server), paste it here, save it and press «Test the connection». The full steps are in the help window, behind the «?» next to the field.', 'wpoptimizing' ),
 					__( 'Server', 'wpoptimizing' )  => __( 'the levers the plugin can apply with one click (object cache, query deduplication, autoload, Heartbeat), the ones that need server access as guidance (system cron, PHP and OPcache) and a read-only check of the database and Redis.', 'wpoptimizing' ),
 				),
 			),
@@ -381,9 +395,11 @@ class WPOptimizing_Help {
 			'assets' => array(
 				'title' => __( 'Smart Assets', 'wpoptimizing' ),
 				'doc'   => 'smart-assets',
-				'items' => array_filter( array(
-					$lite_note_0,
-				) ),
+				'items' => array_filter(
+					array(
+						$lite_note_0,
+					)
+				),
 			),
 		);
 	}
@@ -505,9 +521,11 @@ class WPOptimizing_Help {
 			'audit'  => array(
 				'title' => __( 'Library audit', 'wpoptimizing' ),
 				'doc'   => 'library-audit',
-				'items' => array_filter( array(
-					$lite_note_1,
-				) ),
+				'items' => array_filter(
+					array(
+						$lite_note_1,
+					)
+				),
 			),
 		);
 	}
@@ -631,6 +649,9 @@ class WPOptimizing_Help {
 	 */
 	private static function panels_settings() {
 		$lite_note_2 = __( 'Webhooks are not included in this plugin.', 'wpoptimizing' ); // Lite only says it is not included; Pro explains every setting.
+		// MainWP (26/11/2026): in both editions the site shows up in the Dashboard, which can analyse
+		// it and flush its caches; cleanup by profile and the schedules from there are Pro.
+		$mainwp_help = __( 'With the MainWP Child plugin on this site and the free WPOptimizing for MainWP extension on your MainWP Dashboard, this site shows its WPOptimizing status in the Dashboard, which can analyse it and flush its caches. Each action sent from MainWP is recorded in the Activity log, with MainWP as its origin.', 'wpoptimizing' );
 		return array(
 			'general'  => array(
 				'title' => __( 'Backups and notifications', 'wpoptimizing' ),
@@ -673,9 +694,18 @@ class WPOptimizing_Help {
 			'webhooks' => array(
 				'title' => __( 'Webhooks', 'wpoptimizing' ),
 				'doc'   => 'webhooks',
-				'items' => array_filter( array(
-					$lite_note_2,
-				) ),
+				'items' => array_filter(
+					array(
+						$lite_note_2,
+					)
+				),
+			),
+			'mainwp'   => array(
+				'title' => __( 'MainWP', 'wpoptimizing' ),
+				'doc'   => 'mainwp',
+				'items' => array(
+					$mainwp_help,
+				),
 			),
 			'compat'   => array(
 				'title' => __( 'Compatibility', 'wpoptimizing' ),
