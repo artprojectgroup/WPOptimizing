@@ -400,16 +400,40 @@ function wpoptimizing_psi_run( $url = '', $strategy = 'mobile' ) {
 }
 
 /**
+ * Whether a failed test is worth repeating later: Google's own faults, and a page that only
+ * timed out (net::ERR_TIMED_OUT, a dropped connection) while Lighthouse loaded it. A page that
+ * answers with a login, maintenance or a block fails the same way every time. Pure.
+ *
+ * @param int    $code   HTTP status from the API.
+ * @param string $google Google's error message.
+ * @return bool
+ */
+function wpoptimizing_psi_error_is_transient( $code, $google ) {
+	if ( (int) $code >= 500 ) {
+		return true;
+	}
+	return 1 === preg_match( '/ERR_TIMED_OUT|ERR_CONNECTION_(?:RESET|CLOSED|TIMED_OUT)|ERR_EMPTY_RESPONSE|timed out/i', (string) $google );
+}
+
+/**
  * The site's language as PageSpeed takes it (es-ES, pt-PT, zh-CN…), so the audit titles and
  * descriptions come back in the language of whoever reads them.
  *
  * @return string
  */
 function wpoptimizing_psi_locale() {
-	// The cron measurements in the language of whoever manages the plugin, who reads them.
-	$admin  = (string) get_option( 'wpoptimizing_admin_locale', '' );
-	$locale = function_exists( 'get_user_locale' ) && is_user_logged_in() ? get_user_locale() : ( '' !== $admin ? $admin : get_locale() );
-	return wpoptimizing_psi_locale_code( (string) $locale );
+	return function_exists( 'get_user_locale' ) && is_user_logged_in() ? wpoptimizing_psi_locale_code( (string) get_user_locale() ) : wpoptimizing_psi_cron_locale();
+}
+
+/**
+ * The language the scheduled measurements come in: that of whoever manages the plugin, who
+ * reads them, or the site's.
+ *
+ * @return string
+ */
+function wpoptimizing_psi_cron_locale() {
+	$admin = (string) get_option( 'wpoptimizing_admin_locale', '' );
+	return wpoptimizing_psi_locale_code( '' !== $admin ? $admin : (string) get_locale() );
 }
 
 /**
@@ -626,7 +650,7 @@ function wpoptimizing_psi_http_error( $code, array $body ) {
 		'wpopt_psi_http',
 		$msg,
 		array(
-			'retry'  => (int) $code >= 500,
+			'retry'  => wpoptimizing_psi_error_is_transient( (int) $code, $google ),
 			'status' => (int) $code,
 		)
 	);

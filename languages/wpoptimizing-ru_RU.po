@@ -4,7 +4,7 @@
 # Automatically generated, 2026.
 #
 msgid ""
-msgstr "Project-Id-Version: WPOptimizing 1.0.0\nReport-Msgid-Bugs-To: https://wordpress.org/support/plugin/wpoptimizing-desarrollo\nPOT-Creation-Date: 2026-12-03T12:22:46+00:00\nPO-Revision-Date: 2026-06-04 20:41+0200\nLast-Translator: Automatically generated\nLanguage-Team: none\nLanguage: ru\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpoptimizing\nPlural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+msgstr "Project-Id-Version: WPOptimizing 1.0.0\nReport-Msgid-Bugs-To: https://wordpress.org/support/plugin/wpoptimizing-desarrollo\nPOT-Creation-Date: 2026-12-03T14:46:28+00:00\nPO-Revision-Date: 2026-06-04 20:41+0200\nLast-Translator: Automatically generated\nLanguage-Team: none\nLanguage: ru\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpoptimizing\nPlural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
 #: includes/activity-log.php:41 includes/admin/class-admin-list-tables.php:1841
 msgid "Table"
@@ -332,8 +332,8 @@ msgstr "Записи"
 #: includes/admin/class-admin-list-tables.php:1396
 #: includes/admin/class-admin-list-tables.php:1844
 #: includes/admin/trait-backups.php:156
-#: includes/admin/trait-media-audit.php:227 includes/admin/trait-media.php:1020
-#: includes/admin/trait-media.php:1181 includes/admin/trait-settings.php:237
+#: includes/admin/trait-media-audit.php:227 includes/admin/trait-media.php:1024
+#: includes/admin/trait-media.php:1185 includes/admin/trait-settings.php:237
 msgid "Size"
 msgstr "Размер"
 
@@ -378,7 +378,7 @@ msgid "Crowd"
 msgstr "Сообщество"
 
 #: includes/admin/class-admin-list-tables.php:746
-#: includes/admin/trait-media.php:689 includes/admin/trait-media.php:726
+#: includes/admin/trait-media.php:693 includes/admin/trait-media.php:730
 msgid "Weight"
 msgstr "Вес"
 
@@ -436,7 +436,7 @@ msgstr "Вероятно осиротевший"
 #: includes/admin/class-admin-list-tables.php:897
 #: includes/admin/class-admin-list-tables.php:1218
 #: includes/admin/class-admin-list-tables.php:1392
-#: includes/admin/trait-performance.php:1904
+#: includes/admin/trait-performance.php:1906
 msgid "Preview"
 msgstr "Предпросмотр"
 
@@ -479,7 +479,7 @@ msgstr "Дубликаты"
 #: includes/admin/class-network-dashboard.php:290
 #: includes/admin/class-network-dashboard.php:1608
 #: includes/admin/class-network-dashboard.php:1642
-#: includes/admin/trait-media.php:1471 includes/admin/trait-media.php:1969
+#: includes/admin/trait-media.php:1475 includes/admin/trait-media.php:1973
 msgid "Reclaimable"
 msgstr "Высвобождаемо"
 
@@ -507,7 +507,7 @@ msgid "No matching attachments."
 msgstr "Подходящих вложений нет."
 
 #: includes/admin/class-admin-list-tables.php:1322
-#: includes/admin/trait-media.php:2561
+#: includes/admin/trait-media.php:2565
 msgid "Edit attachment"
 msgstr "Редактировать вложение"
 
@@ -516,7 +516,7 @@ msgid "Image"
 msgstr "Изображение"
 
 #: includes/admin/class-admin-list-tables.php:1395
-#: includes/admin/trait-media.php:1020
+#: includes/admin/trait-media.php:1024
 msgid "Dimensions"
 msgstr "Размеры"
 
@@ -529,7 +529,7 @@ msgid "Est. saving"
 msgstr "Прибл. экономия"
 
 #: includes/admin/class-admin-list-tables.php:1499
-#: includes/admin/trait-media.php:2118
+#: includes/admin/trait-media.php:2122
 msgid "View image"
 msgstr "Просмотреть изображение"
 
@@ -628,7 +628,7 @@ msgstr "Осиротевший"
 #: includes/admin/trait-cache.php:1035 includes/admin/trait-cache.php:1912
 #: includes/admin/trait-cache.php:2075 includes/admin/trait-cache.php:2406
 #: includes/admin/trait-docs.php:482 includes/admin/trait-media-audit.php:873
-#: includes/admin/trait-media.php:560 includes/admin/trait-performance.php:381
+#: includes/admin/trait-media.php:564 includes/admin/trait-performance.php:381
 #: includes/admin/trait-performance.php:399
 #: includes/admin/trait-settings.php:222
 msgid "Active"
@@ -769,7 +769,7 @@ msgid "Undo this action? What it changed is put back as it was before."
 msgstr "Отменить это действие? Всё, что оно изменило, вернётся в прежнее состояние."
 
 #: includes/admin/class-admin-ui.php:141
-#: includes/admin/trait-performance.php:2670
+#: includes/admin/trait-performance.php:2672
 msgid "Undo"
 msgstr "Отменить"
 
@@ -1006,7 +1006,7 @@ msgstr "Меню"
 #: includes/admin/class-help.php:1016 includes/admin/screen.php:729
 #: includes/admin/screen.php:730 includes/admin/trait-cache.php:1892
 #: includes/admin/trait-cleanup-tab.php:1208 includes/admin/trait-docs.php:523
-#: includes/admin/trait-media.php:1422 includes/admin/trait-settings.php:349
+#: includes/admin/trait-media.php:1426 includes/admin/trait-settings.php:349
 #: includes/lifecycle.php:95
 msgid "Settings"
 msgstr "Настройки"
@@ -1138,7 +1138,7 @@ msgstr "Записи и файлы, атрибутированные после�
 #: includes/admin/class-network-dashboard.php:288
 #: includes/admin/class-network-dashboard.php:1640
 #: includes/admin/trait-autoload.php:81 includes/admin/trait-autoload.php:188
-#: includes/admin/trait-docs.php:460 includes/admin/trait-media.php:1383
+#: includes/admin/trait-docs.php:460 includes/admin/trait-media.php:1387
 msgid "Orphans"
 msgstr "Осиротевшие"
 
@@ -1392,7 +1392,7 @@ msgstr "Отлично"
 #: includes/admin/class-admin-ui.php:2910
 #: includes/admin/class-admin-ui.php:3022 includes/admin/screen.php:890
 #: includes/admin/trait-cache.php:2449 includes/admin/trait-performance.php:226
-#: includes/admin/trait-performance.php:2359
+#: includes/admin/trait-performance.php:2361
 #: includes/maintenance-report.php:105
 msgid "Good"
 msgstr "Хорошо"
@@ -1486,8 +1486,8 @@ msgstr "Перейти на Pro"
 
 #: includes/admin/class-admin-ui.php:3524 includes/admin/class-help.php:1047
 #: includes/admin/trait-media-audit.php:472
-#: includes/admin/trait-media-audit.php:592 includes/admin/trait-media.php:1593
-#: includes/admin/trait-media.php:1795 includes/admin/trait-media.php:2011
+#: includes/admin/trait-media-audit.php:592 includes/admin/trait-media.php:1597
+#: includes/admin/trait-media.php:1799 includes/admin/trait-media.php:2015
 msgid "Delete selected"
 msgstr "Удалить выбранное"
 
@@ -1516,11 +1516,11 @@ msgid "This plugin deletes one item at a time, backing it up first. Pro deletes 
 msgstr "Этот плагин удаляет элементы по одному, предварительно сохранив резервную копию. Pro удаляет сколько угодно выбранных или все сразу."
 
 #: includes/admin/class-admin-ui.php:3587
-#: includes/admin/trait-cleanup-tab.php:998 includes/admin/trait-media.php:926
+#: includes/admin/trait-cleanup-tab.php:998 includes/admin/trait-media.php:930
 msgid "WPOptimizing — Working…"
 msgstr "WPOptimizing — Выполнение…"
 
-#: includes/admin/class-admin-ui.php:3592 includes/admin/trait-media.php:932
+#: includes/admin/class-admin-ui.php:3592 includes/admin/trait-media.php:936
 #: includes/background-job.php:667
 msgid "Stop"
 msgstr "Остановить"
@@ -1578,13 +1578,13 @@ msgstr "Не удалось запустить действие."
 
 #. translators: %s: server load in percent, e.g. "73%".
 #. translators: %s: CPU load, with its percent sign (for example 72%).
-#: includes/admin/class-admin-ui.php:3716 includes/admin/trait-media.php:939
+#: includes/admin/class-admin-ui.php:3716 includes/admin/trait-media.php:943
 #: includes/background-job.php:675
 #, php-format
 msgid "The server is busy (CPU at %s): waiting for it to calm down…"
 msgstr "Сервер загружен (ЦП на %s): ожидание, пока нагрузка снизится…"
 
-#: includes/admin/class-admin-ui.php:3717 includes/admin/trait-media.php:940
+#: includes/admin/class-admin-ui.php:3717 includes/admin/trait-media.php:944
 #: includes/background-job.php:669
 msgid "It runs in the background: you can close this page and it will go on."
 msgstr "Работа идёт в фоновом режиме: можно закрыть эту страницу, она продолжится."
@@ -1624,7 +1624,7 @@ msgstr "При деинсталляции также удалить любые �
 msgid "Deleted records are removed from the scan immediately. Low-confidence selections are confirmed first."
 msgstr "Удалённые записи немедленно убираются из результатов сканирования. Выбор с низкой достоверностью сначала подтверждается."
 
-#: includes/admin/class-admin-ui.php:3963 includes/admin/trait-media.php:1798
+#: includes/admin/class-admin-ui.php:3963 includes/admin/trait-media.php:1802
 msgid "A copy is saved to the Backups tab before deletion."
 msgstr "Перед удалением копия сохраняется на вкладке «Резервные копии»."
 
@@ -1646,7 +1646,7 @@ msgid "Select records to reassign a wrong attribution, or to protect them from f
 msgstr "Выберите записи, чтобы переназначить неверную атрибуцию или защитить их от будущих очисток. Активные записи здесь никогда не удаляются."
 
 #: includes/admin/class-admin-ui.php:4001 includes/admin/class-help.php:1135
-#: includes/admin/trait-backups.php:134 includes/admin/trait-media.php:1212
+#: includes/admin/trait-backups.php:134 includes/admin/trait-media.php:1216
 msgid "Delete"
 msgstr "Удалить"
 
@@ -1900,7 +1900,7 @@ msgstr "сразу запускает новый анализ, независи�
 
 #: includes/admin/class-help.php:691
 #: includes/admin/class-network-dashboard.php:1585
-#: includes/admin/screen.php:1168 includes/admin/trait-performance.php:2292
+#: includes/admin/screen.php:1168 includes/admin/trait-performance.php:2294
 msgid "View report"
 msgstr "Просмотреть отчёт"
 
@@ -1940,7 +1940,7 @@ msgstr "записи и файлы последнего анализа по ст
 msgid "Measures how long WordPress takes to start sending the page (the server share of TTFB) and lists what can make it faster."
 msgstr "Измеряет, сколько времени WordPress тратит, прежде чем начать отдавать страницу (серверная часть TTFB), и перечисляет, что может её ускорить."
 
-#: includes/admin/class-help.php:731 includes/admin/trait-media.php:1420
+#: includes/admin/class-help.php:731 includes/admin/trait-media.php:1424
 #: includes/admin/trait-performance.php:183
 msgid "Summary"
 msgstr "Сводка"
@@ -1991,7 +1991,7 @@ msgstr "Сервер"
 msgid "the levers the plugin can apply with one click (object cache, query deduplication, autoload, Heartbeat), the ones that need server access as guidance (system cron, PHP and OPcache) and a read-only check of the database and Redis."
 msgstr "рычаги, которые плагин применяет одним щелчком (кэш объектов, дедупликация запросов, автозагрузка, Heartbeat), рекомендации для тех, что требуют доступа к серверу (системный cron, PHP и OPcache), и проверка базы данных и Redis только для чтения."
 
-#: includes/admin/class-help.php:740 includes/admin/trait-performance.php:2260
+#: includes/admin/class-help.php:740 includes/admin/trait-performance.php:2262
 msgid "Deep analysis (optional)"
 msgstr "Глубокий анализ (необязательно)"
 
@@ -2161,7 +2161,7 @@ msgstr "отдаёт минифицированные копии ваших со
 
 #: includes/admin/class-help.php:832 includes/admin/network-settings-ui.php:42
 #: includes/admin/trait-performance.php:57
-#: includes/admin/trait-performance.php:2084
+#: includes/admin/trait-performance.php:2086
 #: includes/importers/importer.php:403
 #: includes/importers/source-hummingbird.php:154
 #: includes/importers/source-hummingbird.php:161
@@ -2172,7 +2172,7 @@ msgstr "отдаёт минифицированные копии ваших со
 #: includes/importers/source-xspeed.php:242
 #: includes/importers/source-xspeed.php:246
 #: includes/importers/source-xspeed.php:252
-#: includes/importers/source-xspeed.php:269 includes/pagespeed-monitor.php:883
+#: includes/importers/source-xspeed.php:269 includes/pagespeed-monitor.php:931
 msgid "Delay JavaScript"
 msgstr "Откладывать JavaScript"
 
@@ -2186,7 +2186,7 @@ msgstr "откладывает скрипты, пока посетитель н�
 #: includes/importers/source-autoptimize.php:147
 #: includes/importers/source-hummingbird.php:177
 #: includes/importers/source-speedycache.php:259
-#: includes/pagespeed-monitor.php:904
+#: includes/pagespeed-monitor.php:952
 msgid "Critical CSS"
 msgstr "Критический CSS"
 
@@ -2466,7 +2466,7 @@ msgstr "Таблицы, на которые стоит взглянуть"
 msgid "tables whose owner is not active, or that are very large for the database."
 msgstr "таблицы, владелец которых не активен или которые очень велики для этой базы данных."
 
-#: includes/admin/class-help.php:953 includes/admin/trait-media.php:291
+#: includes/admin/class-help.php:953 includes/admin/trait-media.php:295
 #: includes/admin/trait-tables.php:954
 msgid "Optimize selected"
 msgstr "Оптимизировать выбранные"
@@ -2536,7 +2536,7 @@ msgid "files with no record in the database, thumbnails whose original is missin
 msgstr "файлы без записи в базе данных, миниатюры без оригинала и файлы в именованных папках, обычно оставленные плагинами. Проверьте их перед удалением."
 
 #: includes/admin/class-help.php:1001 includes/admin/trait-media.php:27
-#: includes/admin/trait-media.php:1385
+#: includes/admin/trait-media.php:1389
 msgid "Duplicate sets"
 msgstr "Наборы дубликатов"
 
@@ -2545,7 +2545,7 @@ msgid "byte-identical files. The copy with the lowest ID is kept, featured image
 msgstr "побайтово идентичные файлы. Сохраняется копия с наименьшим ID, изображения записей и содержимое перенаправляются на неё, а остальные копии удаляются. Набор, который ещё используется там, где плагин не может переписать ссылку, не трогается."
 
 #: includes/admin/class-help.php:1003 includes/admin/trait-media.php:28
-#: includes/admin/trait-media.php:1387
+#: includes/admin/trait-media.php:1391
 msgid "Unused attachments"
 msgstr "Неиспользуемые вложения"
 
@@ -2553,8 +2553,8 @@ msgstr "Неиспользуемые вложения"
 msgid "attachments with no reference found in content, meta, galleries or parent posts. It is a heuristic: confirm each one, or mark it as known to keep it. References are checked again before deleting, and \"Delete all\" is refused when the search was incomplete."
 msgstr "вложения, на которые не найдено ссылок в содержимом, мета-данных, галереях или родительских записях. Это эвристика: подтвердите каждое или пометьте его как известное, чтобы сохранить. Ссылки проверяются повторно перед удалением, а «Удалить все» отклоняется, если поиск был неполным."
 
-#: includes/admin/class-help.php:1004 includes/admin/trait-media.php:1150
-#: includes/admin/trait-media.php:1391
+#: includes/admin/class-help.php:1004 includes/admin/trait-media.php:1154
+#: includes/admin/trait-media.php:1395
 msgid "Trash"
 msgstr "Корзина"
 
@@ -2563,8 +2563,8 @@ msgid "the copies of the deleted media. Restore puts the files back; Delete remo
 msgstr "копии удалённых медиафайлов. «Восстановить» возвращает файлы на место; «Удалить» окончательно удаляет копию и освобождает её место."
 
 #: includes/admin/class-help.php:1008 includes/admin/screen.php:2107
-#: includes/admin/trait-docs.php:345 includes/admin/trait-media.php:635
-#: includes/admin/trait-media.php:1389
+#: includes/admin/trait-docs.php:345 includes/admin/trait-media.php:639
+#: includes/admin/trait-media.php:1393
 msgid "Image optimization"
 msgstr "Оптимизация изображений"
 
@@ -2572,7 +2572,7 @@ msgstr "Оптимизация изображений"
 msgid "The weight and formats of your images and what would help each one. The analysis runs with \"Analyze now\"."
 msgstr "Вес и форматы ваших изображений и что поможет каждому из них. Анализ запускается кнопкой «Анализировать сейчас»."
 
-#: includes/admin/class-help.php:1013 includes/admin/trait-media.php:816
+#: includes/admin/class-help.php:1013 includes/admin/trait-media.php:820
 msgid "Optimize originals"
 msgstr "Оптимизировать оригиналы"
 
@@ -2580,7 +2580,7 @@ msgstr "Оптимизировать оригиналы"
 msgid "recompresses the JPEG and PNG originals and resizes those larger than the maximum, after a byte-verified copy of each one; \"Restore originals\" puts them back."
 msgstr "повторно сжимает оригиналы JPEG и PNG и уменьшает те, что больше максимума, предварительно сделав побайтово проверенную копию каждого; «Восстановить оригиналы» возвращает их."
 
-#: includes/admin/class-help.php:1014 includes/admin/trait-media.php:846
+#: includes/admin/class-help.php:1014 includes/admin/trait-media.php:850
 msgid "Generate next-gen copies"
 msgstr "Создать копии нового поколения"
 
@@ -2592,7 +2592,7 @@ msgstr "создаёт копии WebP и AVIF рядом с каждым изо
 msgid "quality (82 by default), maximum dimensions (2560 × 2560), folders never optimized, image sizes no longer generated for new uploads, and optimizing new uploads as they arrive. Serving WebP and AVIF as <picture> sources is on by default."
 msgstr "качество (по умолчанию 82), максимальные размеры (2560 × 2560), папки, которые никогда не оптимизируются, размеры изображений, которые больше не создаются для новых загрузок, и оптимизация новых загрузок по мере их поступления. Отдача WebP и AVIF как источников <picture> включена по умолчанию."
 
-#: includes/admin/class-help.php:1017 includes/admin/trait-media.php:540
+#: includes/admin/class-help.php:1017 includes/admin/trait-media.php:544
 msgid "Serve WebP/AVIF from the server"
 msgstr "Отдавать WebP/AVIF средствами сервера"
 
@@ -2601,7 +2601,7 @@ msgid "adds a rule to the .htaccess of the uploads folder, after a copy of it, a
 msgstr "добавляет правило в .htaccess папки загрузок, предварительно сделав его копию, и проверяет, что оно работает. На Nginx вместо этого даёт конфигурацию."
 
 #: includes/admin/class-help.php:1021 includes/admin/trait-media-audit.php:311
-#: includes/admin/trait-media.php:1393
+#: includes/admin/trait-media.php:1397
 msgid "Library audit"
 msgstr "Аудит медиабиблиотеки"
 
@@ -2810,7 +2810,7 @@ msgid "The copies made before deletions, cleanups, autoload changes, uninstalls 
 msgstr "Копии, создаваемые перед удалениями, очистками, изменениями автозагрузки, деинсталляциями и правками .htaccess и wp-config.php. Они хранятся в wp-content/wpoptimizing/backups/, а их количество и срок хранения задаются в «Настройки»."
 
 #: includes/admin/class-help.php:1134 includes/admin/trait-backups.php:133
-#: includes/admin/trait-media.php:1211
+#: includes/admin/trait-media.php:1215
 msgid "Restore"
 msgstr "Восстановить"
 
@@ -3518,12 +3518,12 @@ msgid "Total size of everything scanned (database + files)"
 msgstr "Общий размер всего просканированного (база данных + файлы)"
 
 #: includes/admin/class-network-dashboard.php:1647
-#: includes/admin/trait-backups.php:157 includes/admin/trait-media.php:1182
+#: includes/admin/trait-backups.php:157 includes/admin/trait-media.php:1186
 msgid "Actions"
 msgstr "Действия"
 
 #: includes/admin/class-network-dashboard.php:1711
-#: includes/admin/trait-performance.php:1940
+#: includes/admin/trait-performance.php:1942
 msgid "Open"
 msgstr "Открыть"
 
@@ -3704,7 +3704,7 @@ msgid "Contact us by "
 msgstr "Свяжитесь с нами через "
 
 #: includes/admin/network-settings-ui.php:26 includes/compat/registry.php:69
-#: includes/pagespeed-monitor.php:884
+#: includes/pagespeed-monitor.php:932
 msgid "CSS and JavaScript minification"
 msgstr "Минификация CSS и JavaScript"
 
@@ -3780,7 +3780,7 @@ msgid "History retention"
 msgstr "Хранение истории"
 
 #: includes/admin/network-settings-ui.php:50 includes/admin/screen.php:1741
-#: includes/admin/trait-media.php:680 includes/admin/trait-media.php:689
+#: includes/admin/trait-media.php:684 includes/admin/trait-media.php:693
 msgid "Images"
 msgstr "Изображения"
 
@@ -4444,15 +4444,15 @@ msgstr "Качество и макс. размер"
 msgid "Quality 40–100 (82 is a good balance). 0 on an axis disables resizing."
 msgstr "Качество 40–100 (82 — хороший баланс). 0 по оси отключает изменение размера."
 
-#: includes/admin/screen.php:2169 includes/admin/trait-media.php:453
+#: includes/admin/screen.php:2169 includes/admin/trait-media.php:457
 msgid "Conversion quality"
 msgstr "Качество преобразования"
 
-#: includes/admin/screen.php:2171 includes/admin/trait-media.php:490
+#: includes/admin/screen.php:2171 includes/admin/trait-media.php:494
 msgid "Max width in pixels"
 msgstr "Макс. ширина в пикселях"
 
-#: includes/admin/screen.php:2172 includes/admin/trait-media.php:495
+#: includes/admin/screen.php:2172 includes/admin/trait-media.php:499
 msgid "Max height in pixels"
 msgstr "Макс. высота в пикселях"
 
@@ -4526,7 +4526,7 @@ msgid "Unknown"
 msgstr "Неизвестно"
 
 #: includes/admin/trait-activity.php:93 includes/admin/trait-backups.php:155
-#: includes/admin/trait-history.php:308 includes/admin/trait-media.php:1180
+#: includes/admin/trait-history.php:308 includes/admin/trait-media.php:1184
 #: includes/admin/trait-performance.php:1152
 #: includes/admin/trait-settings.php:277
 msgid "Date"
@@ -4853,7 +4853,7 @@ msgid "No backups available."
 msgstr "Резервных копий нет."
 
 #: includes/admin/trait-backups.php:125 includes/admin/trait-backups.php:255
-#: includes/admin/trait-media.php:1196
+#: includes/admin/trait-media.php:1200
 msgid "item"
 msgid_plural "items"
 msgstr[0] "элемент"
@@ -4874,11 +4874,11 @@ msgstr "Удалить эту резервную копию навсегда?"
 msgid "Last updated %s"
 msgstr "Последнее обновление %s"
 
-#: includes/admin/trait-backups.php:153 includes/admin/trait-media.php:1178
+#: includes/admin/trait-backups.php:153 includes/admin/trait-media.php:1182
 msgid "Operation"
 msgstr "Операция"
 
-#: includes/admin/trait-backups.php:154 includes/admin/trait-media.php:1179
+#: includes/admin/trait-backups.php:154 includes/admin/trait-media.php:1183
 msgid "Contents"
 msgstr "Содержимое"
 
@@ -5041,7 +5041,7 @@ msgid "Could not send the test report — check the notification email and that 
 msgstr "Не удалось отправить тестовый отчёт — проверьте адрес уведомлений и что сканирование выполнялось."
 
 #: includes/admin/trait-backups.php:2047
-#: includes/admin/trait-performance.php:1888
+#: includes/admin/trait-performance.php:1890
 msgid "Settings saved."
 msgstr "Настройки сохранены."
 
@@ -5146,12 +5146,12 @@ msgid "Import from another plugin"
 msgstr "Импорт из другого плагина"
 
 #. translators: 1: file name, 2: plugin name.
-#: includes/admin/trait-cache.php:190 includes/admin/trait-performance.php:3892
+#: includes/admin/trait-cache.php:190 includes/admin/trait-performance.php:3894
 #, php-format
 msgid "WPOptimizing can take its place: the current %1$s is kept and put back when you disable this. Meanwhile, whatever %2$s does with that file stops."
 msgstr "WPOptimizing может занять его место: текущий %1$s сохраняется и возвращается при отключении. Пока что всё, что %2$s делает с этим файлом, перестаёт работать."
 
-#: includes/admin/trait-cache.php:192 includes/admin/trait-performance.php:3885
+#: includes/admin/trait-cache.php:192 includes/admin/trait-performance.php:3887
 msgid "the other plugin"
 msgstr "другой плагин"
 
@@ -5501,7 +5501,7 @@ msgid "Visits from campaigns (utm_*, gclid, fbclid and the other parameters the 
 msgstr "Визиты из кампаний (utm_*, gclid, fbclid и другие параметры, которые кэш страниц игнорирует) тоже обслуживаются с периферии: Transform Rule удаляет эти параметры до того, как Cloudflare ищет страницу, но только если других параметров нет. Аналитика по-прежнему их видит, потому что читает адрес в браузере. Для этого токену нужно разрешение Zone › Transform Rules › Edit; без него периферия работает как раньше."
 
 #: includes/admin/trait-cache.php:1036 includes/admin/trait-cache.php:2366
-#: includes/admin/trait-media.php:561
+#: includes/admin/trait-media.php:565
 msgid "Check now"
 msgstr "Проверить сейчас"
 
@@ -6386,7 +6386,7 @@ msgid "These lines are in the server's configuration: serve cached pages straigh
 msgstr "Эти строки добавлены в конфигурацию сервера: отдавать кэшированные страницы напрямую веб-сервером"
 
 #: includes/admin/trait-cache.php:2294 includes/admin/trait-cache.php:2362
-#: includes/admin/trait-media.php:524 includes/admin/trait-performance.php:536
+#: includes/admin/trait-media.php:528 includes/admin/trait-performance.php:536
 #: includes/admin/trait-settings.php:1588
 #: includes/admin/trait-settings.php:1590
 msgid "Save settings"
@@ -6492,12 +6492,12 @@ msgid "Overall hit rate"
 msgstr "Общая доля попаданий"
 
 #: includes/admin/trait-cache.php:2450 includes/admin/trait-performance.php:227
-#: includes/admin/trait-performance.php:2360
+#: includes/admin/trait-performance.php:2362
 msgid "Improvable"
 msgstr "Можно улучшить"
 
 #: includes/admin/trait-cache.php:2451 includes/admin/trait-performance.php:228
-#: includes/admin/trait-performance.php:2361
+#: includes/admin/trait-performance.php:2363
 msgid "High"
 msgstr "Высокий"
 
@@ -6754,7 +6754,7 @@ msgstr "Тип для введённого владельца"
 msgid "Add rule"
 msgstr "Добавить правило"
 
-#: includes/admin/trait-cleanup-tab.php:351 includes/admin/trait-media.php:1706
+#: includes/admin/trait-cleanup-tab.php:351 includes/admin/trait-media.php:1710
 #: includes/admin/trait-settings.php:2200 includes/frontend-assets.php:1714
 msgid "All owners"
 msgstr "Все владельцы"
@@ -6874,12 +6874,12 @@ msgstr "Удалено строк на данный момент: %s…"
 msgid "Waiting for the background pass to finish…"
 msgstr "Ожидание завершения фонового прохода…"
 
-#: includes/admin/trait-cleanup-tab.php:1009 includes/admin/trait-media.php:941
+#: includes/admin/trait-cleanup-tab.php:1009 includes/admin/trait-media.php:945
 #: includes/admin/trait-settings.php:1341
 msgid "Done. Reloading…"
 msgstr "Готово. Перезагрузка…"
 
-#: includes/admin/trait-cleanup-tab.php:1010 includes/admin/trait-media.php:942
+#: includes/admin/trait-cleanup-tab.php:1010 includes/admin/trait-media.php:946
 #: includes/admin/trait-settings.php:1342
 msgid "Something went wrong. Please retry."
 msgstr "Что-то пошло не так. Повторите попытку."
@@ -8429,7 +8429,7 @@ msgstr "1 год"
 
 #: includes/admin/trait-history.php:128
 #: includes/admin/trait-performance.php:982
-#: includes/admin/trait-performance.php:1743
+#: includes/admin/trait-performance.php:1744
 msgid "Save"
 msgstr "Сохранить"
 
@@ -8467,7 +8467,7 @@ msgstr "TTFB сервера"
 msgid "Autoload size"
 msgstr "Размер автозагрузки"
 
-#: includes/admin/trait-history.php:429 includes/admin/trait-media.php:505
+#: includes/admin/trait-history.php:429 includes/admin/trait-media.php:509
 #: includes/maintenance-report.php:126
 msgid "Options"
 msgstr "Опции"
@@ -8545,7 +8545,7 @@ msgstr "Папка загрузок теперь отклоняет дампы, 
 msgid "The protection rules were removed from the uploads folder."
 msgstr "Правила защиты удалены из папки загрузок."
 
-#: includes/admin/trait-media-audit.php:118 includes/admin/trait-media.php:331
+#: includes/admin/trait-media-audit.php:118 includes/admin/trait-media.php:335
 msgid "The .htaccess file in the uploads folder could not be written. Nothing was changed."
 msgstr "Не удалось записать файл .htaccess в папке загрузок. Ничего не изменено."
 
@@ -8717,17 +8717,17 @@ msgid "Files sitting directly in the uploads folder with no year/month directory
 msgstr "Файлы прямо в папке загрузок, без папки год/месяц. Обычно след старой миграции, сам по себе не ошибка. Перемещать их — именно то, от чего предостерегает эта проверка; отдельные файлы, которые ничем не используются, можно удалить с предварительной резервной копией."
 
 #: includes/admin/trait-media-audit.php:661 includes/admin/trait-media.php:24
-#: includes/admin/trait-media.php:1312 includes/admin/trait-media.php:1446
+#: includes/admin/trait-media.php:1316 includes/admin/trait-media.php:1450
 msgid "Orphan files"
 msgstr "Осиротевшие файлы"
 
 #: includes/admin/trait-media-audit.php:662 includes/admin/trait-media.php:25
-#: includes/admin/trait-media.php:1313 includes/admin/trait-media.php:1447
+#: includes/admin/trait-media.php:1317 includes/admin/trait-media.php:1451
 msgid "Orphan thumbnails"
 msgstr "Осиротевшие миниатюры"
 
 #: includes/admin/trait-media-audit.php:663 includes/admin/trait-media.php:26
-#: includes/admin/trait-media.php:1314 includes/admin/trait-media.php:1448
+#: includes/admin/trait-media.php:1318 includes/admin/trait-media.php:1452
 msgid "Other files"
 msgstr "Прочие файлы"
 
@@ -8836,7 +8836,7 @@ msgstr "Самые большие исходные изображения и ч�
 msgid "The largest source images and what would help each one — oversized originals, missing WebP/AVIF copies and heavy files. Select the ones you want and optimize them in one go."
 msgstr "Самые большие исходные изображения и что поможет каждому: слишком большие оригиналы, отсутствующие копии WebP/AVIF и тяжёлые файлы. Отметьте нужные и оптимизируйте их за один раз."
 
-#: includes/admin/trait-media.php:174 includes/admin/trait-media.php:1421
+#: includes/admin/trait-media.php:174 includes/admin/trait-media.php:1425
 msgid "Heaviest images"
 msgstr "Самые тяжёлые изображения"
 
@@ -8844,208 +8844,212 @@ msgstr "Самые тяжёлые изображения"
 msgid "No heavy images found yet. Open “Image optimization” and run the analysis to populate this list."
 msgstr "Тяжёлых изображений пока не найдено. Откройте «Оптимизацию изображений» и запустите анализ, чтобы заполнить этот список."
 
-#: includes/admin/trait-media.php:206 includes/admin/trait-media.php:785
+#: includes/admin/trait-media.php:190
+msgid "No image needs work: every JPEG and PNG is under 300 KB, within your maximum size and has its WebP or AVIF copy. Images already in WebP or AVIF are not listed."
+msgstr "Ни одно изображение не требует обработки: каждый JPEG и PNG весит меньше 300 КБ, не превышает максимальный размер и имеет свою копию WebP или AVIF. Изображения, уже сохранённые в WebP или AVIF, не показываются."
+
+#: includes/admin/trait-media.php:210 includes/admin/trait-media.php:789
 msgid "Bulk optimization of existing images (recompressing originals and generating their WebP/AVIF copies) is not included in this plugin."
 msgstr "Пакетная оптимизация существующих изображений (повторное сжатие оригиналов и создание их копий WebP/AVIF) в этот плагин не входит."
 
-#: includes/admin/trait-media.php:208
+#: includes/admin/trait-media.php:212
 msgid "Optimizing images is a Pro feature — this diagnostic list is free."
 msgstr "Оптимизация изображений — функция Pro, а этот диагностический список бесплатен."
 
-#: includes/admin/trait-media.php:215
+#: includes/admin/trait-media.php:219
 msgid "Your server cannot process images yet (it needs the GD or Imagick PHP extension), so these are shown for information only."
 msgstr "Ваш сервер пока не может обрабатывать изображения (нужно расширение PHP GD или Imagick), поэтому они показаны только для информации."
 
-#: includes/admin/trait-media.php:242
+#: includes/admin/trait-media.php:246
 msgid "Images to act on"
 msgstr "Изображения для оптимизации"
 
-#: includes/admin/trait-media.php:247
+#: includes/admin/trait-media.php:251
 msgid "Combined weight"
 msgstr "Суммарный вес"
 
-#: includes/admin/trait-media.php:284
+#: includes/admin/trait-media.php:288
 msgid "Search images"
 msgstr "Поиск изображений"
 
-#: includes/admin/trait-media.php:292 includes/admin/trait-tables.php:955
+#: includes/admin/trait-media.php:296 includes/admin/trait-tables.php:955
 msgid "Optimize all"
 msgstr "Оптимизировать все"
 
-#: includes/admin/trait-media.php:294
+#: includes/admin/trait-media.php:298
 msgid "Recompresses/resizes each original (backup-first, reversible from the Backups tab) and creates the missing WebP/AVIF copies your server supports."
 msgstr "Пересжимает/масштабирует каждый оригинал (с предварительной резервной копией, обратимо на вкладке «Резервные копии») и создаёт недостающие копии WebP/AVIF, поддерживаемые вашим сервером."
 
 #. translators: %d: number of selected images.
-#: includes/admin/trait-media.php:296
+#: includes/admin/trait-media.php:300
 #, php-format
 msgid "Optimize the %d selected image(s)? Originals are backed up first."
 msgstr "Оптимизировать %d выбранных изображений? Оригиналы сначала резервируются."
 
 #. translators: %d: number of filtered images.
-#: includes/admin/trait-media.php:298
+#: includes/admin/trait-media.php:302
 #, php-format
 msgid "Optimize ALL %d filtered image(s)? Originals are backed up first."
 msgstr "Оптимизировать ВСЕ %d отфильтрованных изображений? Оригиналы сначала резервируются."
 
 #. translators: %s: plugin name.
-#: includes/admin/trait-media.php:327
+#: includes/admin/trait-media.php:331
 #, php-format
 msgid "%s already serves WebP/AVIF, so the rule was not added."
 msgstr "%s уже отдаёт WebP/AVIF, поэтому правило не добавлено."
 
-#: includes/admin/trait-media.php:337
+#: includes/admin/trait-media.php:341
 msgid "The WebP/AVIF rule was removed from the uploads folder."
 msgstr "Правило WebP/AVIF удалено из папки загрузок."
 
 #. translators: %s: image format, AVIF or WebP.
-#: includes/admin/trait-media.php:357
+#: includes/admin/trait-media.php:361
 #, php-format
 msgid "Works: asked for a JPEG/PNG the way a browser does, the server answered with its %s copy."
 msgstr "Работает: на запрос JPEG/PNG, как от браузера, сервер ответил копией %s."
 
-#: includes/admin/trait-media.php:359
+#: includes/admin/trait-media.php:363
 msgid "The server still answers with the original image. mod_rewrite may be off, or another rule answers first: ask your host, or use the <picture> serving."
 msgstr "Сервер по-прежнему отвечает исходным изображением. Возможно, mod_rewrite выключен или раньше срабатывает другое правило: обратитесь к хостингу или используйте выдачу через <picture>."
 
-#: includes/admin/trait-media.php:361
+#: includes/admin/trait-media.php:365
 msgid "The test image could not be requested from the server, so nothing could be checked."
 msgstr "Не удалось запросить тестовое изображение у сервера, поэтому проверить ничего не получилось."
 
-#: includes/admin/trait-media.php:364
+#: includes/admin/trait-media.php:368
 msgid "No image has a WebP or AVIF copy yet, so there is nothing to check."
 msgstr "Ни у одного изображения пока нет копии WebP или AVIF, поэтому проверять нечего."
 
-#: includes/admin/trait-media.php:366
+#: includes/admin/trait-media.php:370
 msgid "No image has a WebP or AVIF copy yet. Generate the copies, then check again."
 msgstr "Ни у одного изображения пока нет копии WebP или AVIF. Создайте копии и проверьте снова."
 
-#: includes/admin/trait-media.php:382 includes/pagespeed-monitor.php:887
+#: includes/admin/trait-media.php:386 includes/pagespeed-monitor.php:935
 msgid "Image settings"
 msgstr "Настройки изображений"
 
-#: includes/admin/trait-media.php:383
+#: includes/admin/trait-media.php:387
 msgid "How images are compressed and resized, what happens when one is uploaded, which sizes WordPress generates and how the WebP/AVIF copies reach the visitor. Lazy loading and the size attributes of the images on the page are in Page & browser › Loading & delivery."
 msgstr "Как изображения сжимаются и масштабируются, что происходит при загрузке, какие размеры создаёт WordPress и как копии WebP/AVIF доходят до посетителя. Отложенная загрузка и атрибуты размера изображений на странице находятся в разделе Страница и браузер › Загрузка и доставка."
 
-#: includes/admin/trait-media.php:427
+#: includes/admin/trait-media.php:431
 msgid "Image settings saved."
 msgstr "Настройки изображений сохранены."
 
-#: includes/admin/trait-media.php:458
+#: includes/admin/trait-media.php:462
 msgid "For WebP, AVIF and lossy JPEG recompression (40–100). 82 is a good balance; PNG is always lossless."
 msgstr "Для пересжатия WebP, AVIF и JPEG с потерями (40–100). 82 — хороший баланс; PNG всегда без потерь."
 
-#: includes/admin/trait-media.php:461
+#: includes/admin/trait-media.php:465
 msgid "Quality by format"
 msgstr "Качество по форматам"
 
-#: includes/admin/trait-media.php:465
+#: includes/admin/trait-media.php:469
 msgid "WebP quality"
 msgstr "Качество WebP"
 
-#: includes/admin/trait-media.php:470
+#: includes/admin/trait-media.php:474
 msgid "AVIF quality"
 msgstr "Качество AVIF"
 
-#: includes/admin/trait-media.php:472
+#: includes/admin/trait-media.php:476
 msgid "0 uses the conversion quality above. AVIF usually looks the same as WebP at a noticeably lower number, around 60."
 msgstr "0 — использовать качество конвертации выше. AVIF обычно выглядит так же, как WebP, при заметно меньшем значении — около 60."
 
-#: includes/admin/trait-media.php:475
+#: includes/admin/trait-media.php:479
 msgid "Never optimize"
 msgstr "Никогда не оптимизировать"
 
-#: includes/admin/trait-media.php:478
+#: includes/admin/trait-media.php:482
 msgid "One per line, relative to the uploads folder: a folder (everything inside it), a file name, or a pattern with * such as *-print.jpg. These images are never recompressed or converted on upload. Private folders of shops and forms are always left alone."
 msgstr "По одному в строке, относительно папки загрузок: папка (всё внутри), имя файла или шаблон со *, например *-print.jpg. Эти изображения никогда не пережимаются и не конвертируются при загрузке. Закрытые папки магазинов и форм не трогаются никогда."
 
-#: includes/admin/trait-media.php:480
+#: includes/admin/trait-media.php:484
 msgid "One per line, relative to the uploads folder: a folder (everything inside it), a file name, or a pattern with * such as *-print.jpg. These images are never recompressed or converted, in bulk or on upload. Private folders of shops and forms are always left alone."
 msgstr "По одному в строке, относительно папки загрузок: папка (всё внутри), имя файла или шаблон со *, например *-print.jpg. Эти изображения никогда не пережимаются и не конвертируются — ни пакетно, ни при загрузке. Закрытые папки магазинов и форм не трогаются никогда."
 
-#: includes/admin/trait-media.php:486 includes/importers/importer.php:439
+#: includes/admin/trait-media.php:490 includes/importers/importer.php:439
 msgid "Max dimensions (px)"
 msgstr "Макс. размеры (px)"
 
-#: includes/admin/trait-media.php:497
+#: includes/admin/trait-media.php:501
 msgid "Uploads larger than this (width × height) are scaled down when they are uploaded; the full-size original is kept. 0 on an axis disables it."
 msgstr "Загрузки больше этих размеров (ширина × высота) уменьшаются при загрузке; оригинал в полном размере сохраняется. 0 по оси отключает это."
 
-#: includes/admin/trait-media.php:499
+#: includes/admin/trait-media.php:503
 msgid "Down-size images that exceed these (width × height). 0 on an axis disables it. Applies when recompressing."
 msgstr "Уменьшает изображения, превышающие эти значения (ширина × высота). 0 по оси отключает его. Применяется при пересжатии."
 
-#: includes/admin/trait-media.php:506
+#: includes/admin/trait-media.php:510
 msgid "Image options"
 msgstr "Параметры изображений"
 
-#: includes/admin/trait-media.php:507 includes/importers/importer.php:440
+#: includes/admin/trait-media.php:511 includes/importers/importer.php:440
 msgid "Scale down oversized uploads to the max dimensions — the full-size original is preserved"
 msgstr "Уменьшать слишком большие загрузки до максимальных размеров; оригинал в полном размере сохраняется"
 
-#: includes/admin/trait-media.php:509
+#: includes/admin/trait-media.php:513
 msgid "Lossless mode (do not reduce image quality)"
 msgstr "Режим без потерь (не снижать качество изображения)"
 
-#: includes/admin/trait-media.php:510
+#: includes/admin/trait-media.php:514
 msgid "Strip metadata (EXIF, comments) for smaller files; the colour profile and orientation are kept"
 msgstr "Удалять метаданные (EXIF, комментарии) для уменьшения файлов; цветовой профиль и ориентация сохраняются"
 
-#: includes/admin/trait-media.php:511
+#: includes/admin/trait-media.php:515
 msgid "Optimize new uploads: resize oversized images, recompress them and strip their metadata — the full-size original is preserved"
 msgstr "Оптимизировать новые загрузки: уменьшать слишком большие изображения, повторно сжимать их и удалять метаданные; оригинал в полном размере сохраняется"
 
-#: includes/admin/trait-media.php:514 includes/importers/importer.php:441
+#: includes/admin/trait-media.php:518 includes/importers/importer.php:441
 msgid "Serve WebP/AVIF on the front-end (as <picture> sources, falling back to the original)"
 msgstr "Отдавать WebP/AVIF на фронтенде (как источники <picture> с откатом к оригиналу)"
 
-#: includes/admin/trait-media.php:516
+#: includes/admin/trait-media.php:520
 msgid "Also backgrounds and theme images: on pages saved by the page cache, inline CSS backgrounds get their WebP/AVIF through image-set() and images outside the content get <picture> sources (the original stays as the fallback)"
 msgstr "Также фоны и изображения темы: на страницах, которые сохраняет кэш страниц, встроенные CSS-фоны получают свой WebP/AVIF через image-set(), а изображения вне контента — источники <picture> (оригинал остаётся запасным вариантом)"
 
-#: includes/admin/trait-media.php:519 includes/importers/importer.php:442
+#: includes/admin/trait-media.php:523 includes/importers/importer.php:442
 msgid "Generate a WebP copy on upload — new images get their copy immediately, without waiting for the bulk pass. AVIF stays a bulk action (too slow per upload)."
 msgstr "Создавать копию WebP при загрузке: новые изображения получают свою копию сразу, не дожидаясь пакетной обработки. AVIF остаётся пакетным действием (слишком медленно на каждую загрузку)."
 
-#: includes/admin/trait-media.php:541
+#: includes/admin/trait-media.php:545
 msgid "A rule in the uploads folder answers each request for a JPEG, PNG or GIF with its AVIF or WebP copy when the browser accepts it. The address does not change, so it also covers backgrounds in CSS files, page builders and images the theme prints, without any PHP. Images without a copy are served as always."
 msgstr "Правило в папке загрузок отвечает на каждый запрос JPEG, PNG или GIF его копией AVIF или WebP, если браузер её принимает. Адрес не меняется, поэтому это покрывает и фоны в CSS-файлах, конструкторы страниц и изображения, которые выводит тема, — без всякого PHP. Изображения без копии отдаются как обычно."
 
-#: includes/admin/trait-media.php:545
+#: includes/admin/trait-media.php:549
 msgid "This server runs Nginx, which does not read .htaccess. Add this to its configuration, or ask your host to:"
 msgstr "Этот сервер работает на Nginx, который не читает .htaccess. Добавьте это в его конфигурацию или попросите хостинг:"
 
 #. translators: %s: plugin name.
-#: includes/admin/trait-media.php:553
+#: includes/admin/trait-media.php:557
 #, php-format
 msgid "%s already serves WebP/AVIF on this site, so this stays off."
 msgstr "%s уже отдаёт WebP/AVIF на этом сайте, поэтому эта функция остаётся выключенной."
 
-#: includes/admin/trait-media.php:562
+#: includes/admin/trait-media.php:566
 msgid "Remove the rule"
 msgstr "Удалить правило"
 
-#: includes/admin/trait-media.php:564
+#: includes/admin/trait-media.php:568
 msgid "Add the rule and check it"
 msgstr "Добавить правило и проверить"
 
-#: includes/admin/trait-media.php:571
+#: includes/admin/trait-media.php:575
 msgid "The answer carries no \"Vary: Accept\" header (mod_headers may be off): a shared cache could hand an AVIF to a browser that cannot show it. Ask your host to enable mod_headers."
 msgstr "В ответе нет заголовка «Vary: Accept» (возможно, выключен mod_headers): общий кэш может отдать AVIF браузеру, который не умеет его показывать. Попросите хостинг включить mod_headers."
 
 #. translators: %s: CDN or cache name(s).
-#: includes/admin/trait-media.php:575
+#: includes/admin/trait-media.php:579
 #, php-format
 msgid "The images pass through %s. It has to keep one copy per format (Vary: Accept); if your plan does not, remove the rule and keep the <picture> serving, which works behind any CDN."
 msgstr "Изображения проходят через %s. Он должен хранить по копии на каждый формат (Vary: Accept); если ваш тариф этого не делает, удалите правило и оставьте выдачу через <picture>, которая работает за любым CDN."
 
-#: includes/admin/trait-media.php:589
+#: includes/admin/trait-media.php:593
 msgid "This site shares the media library of the main site, so its images are optimized from the main site. Here they are only shown: optimizing them from two sites would compress the same files twice."
 msgstr "Этот сайт использует медиатеку основного сайта, поэтому его изображения оптимизируются оттуда. Здесь они только показываются: оптимизация с двух сайтов сжала бы одни и те же файлы дважды."
 
 #. translators: 1: number of images, 2: their weight.
-#: includes/admin/trait-media.php:620
+#: includes/admin/trait-media.php:624
 #, php-format
 msgid "%1$s image on disk (%2$s) is not one the media library serves and is left out of these figures and of the optimization: usually what another optimizer left behind, like the JPEGs kept after converting the library to WebP."
 msgid_plural "%1$s images on disk (%2$s) are not ones the media library serves and are left out of these figures and of the optimization: usually what another optimizer left behind, like the JPEGs kept after converting the library to WebP."
@@ -9053,76 +9057,76 @@ msgstr[0] "%1$s изображение на диске (%2$s) не исполь�
 msgstr[1] "%1$s изображения на диске (%2$s) не используются медиатекой и не входят в эти цифры и в оптимизацию: обычно это остатки другого оптимизатора, например JPEG, сохранённые после перевода медиатеки на WebP."
 msgstr[2] "%1$s изображений на диске (%2$s) не используются медиатекой и не входят в эти цифры и в оптимизацию: обычно это остатки другого оптимизатора, например JPEG, сохранённые после перевода медиатеки на WebP."
 
-#: includes/admin/trait-media.php:625
+#: includes/admin/trait-media.php:629
 msgid "Review them in Orphan files"
 msgstr "Проверьте их в разделе «Осиротевшие файлы»"
 
-#: includes/admin/trait-media.php:630
+#: includes/admin/trait-media.php:634
 msgid "Analyze the images in your uploads — total weight, formats, large files and how many lack a WebP/AVIF copy. Oversized new uploads are scaled down as they arrive, and serving the next-gen copies on the front-end is built in."
 msgstr "Анализирует изображения в ваших загрузках: общий вес, форматы, крупные файлы и сколько из них без копии WebP/AVIF. Слишком большие новые загрузки сразу уменьшаются, а отдача копий нового поколения на фронтенде встроена."
 
-#: includes/admin/trait-media.php:632
+#: includes/admin/trait-media.php:636
 msgid "Analyze the images in your uploads — total weight, formats, large files and how many lack a WebP/AVIF copy — then recompress originals (backup-first, reversible), generate WebP and AVIF copies, and auto-resize oversized uploads. Serving the next-gen copies on the front-end is built in."
 msgstr "Анализирует изображения в ваших загрузках — общий вес, форматы, крупные файлы и сколько из них без копии WebP/AVIF — затем повторно сжимает оригиналы (сначала резервная копия, обратимо), создаёт копии WebP и AVIF и автоматически уменьшает слишком большие загрузки. Отдача копий нового поколения на фронтенде встроена."
 
-#: includes/admin/trait-media.php:673
+#: includes/admin/trait-media.php:677
 msgid "The image analysis runs as part of “Analyze now”. Run it to see weight, formats and savings here"
 msgstr "Анализ изображений выполняется в рамках «Анализировать сейчас». Запустите его, чтобы увидеть здесь вес, форматы и экономию"
 
-#: includes/admin/trait-media.php:674
+#: includes/admin/trait-media.php:678
 msgid "or scan images now"
 msgstr "или просканировать изображения сейчас"
 
-#: includes/admin/trait-media.php:681
+#: includes/admin/trait-media.php:685
 msgid "Total image weight"
 msgstr "Общий вес изображений"
 
-#: includes/admin/trait-media.php:682
+#: includes/admin/trait-media.php:686
 msgid "Large images (≥ 300 KB)"
 msgstr "Крупные изображения (≥ 300 КБ)"
 
-#: includes/admin/trait-media.php:683
+#: includes/admin/trait-media.php:687
 msgid "Larger than max size"
 msgstr "Больше макс. размера"
 
-#: includes/admin/trait-media.php:684
+#: includes/admin/trait-media.php:688
 msgid "Without WebP/AVIF copy"
 msgstr "Без копии WebP/AVIF"
 
-#: includes/admin/trait-media.php:685
+#: includes/admin/trait-media.php:689
 msgid "Estimated WebP savings"
 msgstr "Оценка экономии с WebP"
 
-#: includes/admin/trait-media.php:689
+#: includes/admin/trait-media.php:693
 msgid "Format"
 msgstr "Формат"
 
-#: includes/admin/trait-media.php:711
+#: includes/admin/trait-media.php:715
 msgid "See the heaviest images →"
 msgstr "Показать самые тяжёлые изображения →"
 
-#: includes/admin/trait-media.php:725
+#: includes/admin/trait-media.php:729
 msgid "Generated next-gen copies (created next to each original, served on the front-end):"
 msgstr "Созданные копии нового поколения (рядом с каждым оригиналом, отдаются на фронтенде):"
 
-#: includes/admin/trait-media.php:726
+#: includes/admin/trait-media.php:730
 msgid "Copy format"
 msgstr "Формат копии"
 
-#: includes/admin/trait-media.php:726
+#: includes/admin/trait-media.php:730
 msgid "Copies"
 msgstr "Копии"
 
-#: includes/admin/trait-media.php:779
+#: includes/admin/trait-media.php:783
 msgid "Your server cannot process images yet (it needs the GD or Imagick PHP extension)."
 msgstr "Ваш сервер пока не может обрабатывать изображения (нужно расширение PHP GD или Imagick)."
 
-#: includes/admin/trait-media.php:787
+#: includes/admin/trait-media.php:791
 msgid "Optimizing originals and generating WebP/AVIF copies are Pro features — the analysis above is free."
 msgstr "Оптимизация оригиналов и создание копий WebP/AVIF — функции Pro; анализ выше бесплатен."
 
 #. translators: %s: number of images.
-#: includes/admin/trait-media.php:805
+#: includes/admin/trait-media.php:809
 #, php-format
 msgid "%s image could not be processed in the last run and has been left out; the rest are done."
 msgid_plural "%s images could not be processed in the last run and have been left out; the rest are done."
@@ -9130,12 +9134,12 @@ msgstr[0] "%s изображение не удалось обработать в
 msgstr[1] "%s изображения не удалось обработать в последнем проходе, они пропущены; остальное готово."
 msgstr[2] "%s изображений не удалось обработать в последнем проходе, они пропущены; остальное готово."
 
-#: includes/admin/trait-media.php:817
+#: includes/admin/trait-media.php:821
 msgid "Shrinks your JPEG/PNG originals (and resizes any larger than your max size) without a visible loss of quality. Backup-first and fully reversible with “Restore originals”. Run it before generating copies, so the copies are made from the optimized originals."
 msgstr "Уменьшает вес ваших оригиналов JPEG/PNG (и изменяет размер тех, что больше максимального) без видимой потери качества. Сначала резервная копия, полностью обратимо через «Восстановить оригиналы». Запускайте его до создания копий, чтобы они создавались из оптимизированных оригиналов."
 
 #. translators: %s: number of images.
-#: includes/admin/trait-media.php:827
+#: includes/admin/trait-media.php:831
 #, php-format
 msgid "Optimize %s image"
 msgid_plural "Optimize %s images"
@@ -9143,26 +9147,26 @@ msgstr[0] "Оптимизировать %s изображение"
 msgstr[1] "Оптимизировать %s изображения"
 msgstr[2] "Оптимизировать %s изображений"
 
-#: includes/admin/trait-media.php:837
+#: includes/admin/trait-media.php:841
 msgid "Restore originals"
 msgstr "Восстановить оригиналы"
 
-#: includes/admin/trait-media.php:847
+#: includes/admin/trait-media.php:851
 msgid "Creates .webp / .avif copies next to each image (originals never change) and serves them automatically on the front-end, with a fallback to the original."
 msgstr "Создаёт копии .webp / .avif рядом с каждым изображением (оригиналы не меняются) и автоматически отдаёт их на фронтенде с откатом к оригиналу."
 
 #. translators: %s: plugin name.
-#: includes/admin/trait-media.php:852
+#: includes/admin/trait-media.php:856
 #, php-format
 msgid "%s is active and already serves WebP/AVIF on the front-end, so WPOptimizing will not — you can still generate copies here."
 msgstr "%s активен и уже отдаёт WebP/AVIF на фронтенде, поэтому WPOptimizing этого делать не будет — копии здесь создавать всё равно можно."
 
-#: includes/admin/trait-media.php:858
+#: includes/admin/trait-media.php:862
 msgid "Optimize the originals first: the copies are then created from the lighter, optimized images."
 msgstr "Сначала оптимизируйте оригиналы: копии затем создаются из более лёгких, оптимизированных изображений."
 
 #. translators: %s: number of images.
-#: includes/admin/trait-media.php:871
+#: includes/admin/trait-media.php:875
 #, php-format
 msgid "Generate %s WebP copy"
 msgid_plural "Generate %s WebP copies"
@@ -9171,7 +9175,7 @@ msgstr[1] "Создать %s копии WebP"
 msgstr[2] "Создать %s копий WebP"
 
 #. translators: %s: number of copies.
-#: includes/admin/trait-media.php:884
+#: includes/admin/trait-media.php:888
 #, php-format
 msgid "Remove %s WebP copy"
 msgid_plural "Remove %s WebP copies"
@@ -9180,7 +9184,7 @@ msgstr[1] "Удалить %s копии WebP"
 msgstr[2] "Удалить %s копий WebP"
 
 #. translators: %s: number of images.
-#: includes/admin/trait-media.php:899
+#: includes/admin/trait-media.php:903
 #, php-format
 msgid "Generate %s AVIF copy"
 msgid_plural "Generate %s AVIF copies"
@@ -9189,7 +9193,7 @@ msgstr[1] "Создать %s копии AVIF"
 msgstr[2] "Создать %s копий AVIF"
 
 #. translators: %s: number of copies.
-#: includes/admin/trait-media.php:912
+#: includes/admin/trait-media.php:916
 #, php-format
 msgid "Remove %s AVIF copy"
 msgid_plural "Remove %s AVIF copies"
@@ -9197,364 +9201,364 @@ msgstr[0] "Удалить %s копию AVIF"
 msgstr[1] "Удалить %s копии AVIF"
 msgstr[2] "Удалить %s копий AVIF"
 
-#: includes/admin/trait-media.php:918
+#: includes/admin/trait-media.php:922
 msgid "AVIF needs a newer server (PHP 8.1+ GD with AVIF, or Imagick with libheif). WebP is available."
 msgstr "AVIF требует более новый сервер (GD в PHP 8.1+ с AVIF или Imagick с libheif). WebP доступен."
 
 #. translators: %s: number processed.
-#: includes/admin/trait-media.php:937
+#: includes/admin/trait-media.php:941
 #, php-format
 msgid "Processed %s…"
 msgstr "Обработано %s…"
 
-#: includes/admin/trait-media.php:943 includes/image-bulk-job.php:256
+#: includes/admin/trait-media.php:947 includes/image-bulk-job.php:256
 msgid "Another image optimization is still running."
 msgstr "Другая оптимизация изображений ещё выполняется."
 
-#: includes/admin/trait-media.php:978
+#: includes/admin/trait-media.php:982
 msgid "Image settings →"
 msgstr "Настройки изображений →"
 
 #. translators: %s: human-readable time difference, e.g. "2 hours".
-#: includes/admin/trait-media.php:997
+#: includes/admin/trait-media.php:1001
 #, php-format
 msgid "Analyzed %s ago."
 msgstr "Проанализировано %s назад."
 
-#: includes/admin/trait-media.php:1001
+#: includes/admin/trait-media.php:1005
 msgid "Large library: only the first batch was analyzed."
 msgstr "Большая медиатека: проанализирован только первый пакет."
 
-#: includes/admin/trait-media.php:1003
+#: includes/admin/trait-media.php:1007
 msgid "Re-scan now"
 msgstr "Пересканировать"
 
-#: includes/admin/trait-media.php:1019
+#: includes/admin/trait-media.php:1023
 msgid "Image sizes"
 msgstr "Размеры изображений"
 
-#: includes/admin/trait-media.php:1020
+#: includes/admin/trait-media.php:1024
 msgid "Posts showing it"
 msgstr "Записей с ним"
 
-#: includes/admin/trait-media.php:1020
+#: includes/admin/trait-media.php:1024
 msgid "Stop generating"
 msgstr "Не создавать"
 
 #. translators: %d: width in pixels.
-#: includes/admin/trait-media.php:1029
+#: includes/admin/trait-media.php:1033
 #, php-format
 msgid "%d px wide"
 msgstr "ширина %d px"
 
 #. translators: %d: height in pixels.
-#: includes/admin/trait-media.php:1032
+#: includes/admin/trait-media.php:1036
 #, php-format
 msgid "%d px high"
 msgstr "высота %d px"
 
-#: includes/admin/trait-media.php:1034
+#: includes/admin/trait-media.php:1038
 msgid "cropped"
 msgstr "с обрезкой"
 
-#: includes/admin/trait-media.php:1037
+#: includes/admin/trait-media.php:1041
 msgid "Used by the Media Library"
 msgstr "Используется медиатекой"
 
-#: includes/admin/trait-media.php:1044
+#: includes/admin/trait-media.php:1048
 msgid "Each size is one more file written for every upload. A size switched off is no longer generated for new uploads; existing files stay. The count only sees images placed in post content: a size your theme prints from its templates (product grids, sliders, featured images) shows 0 here and still matters, so switch off only sizes you recognise."
 msgstr "Каждый размер — ещё один файл на каждое загруженное изображение. Отключённый размер больше не создаётся для новых загрузок; существующие файлы остаются. Подсчёт видит только изображения в содержимом записей: размер, который тема выводит из шаблонов (сетки товаров, слайдеры, миниатюры записей), здесь показывает 0 и всё равно нужен, поэтому отключайте только знакомые размеры."
 
 #. translators: %s: number of file-backup sets.
-#: includes/admin/trait-media.php:1106
+#: includes/admin/trait-media.php:1110
 #, php-format
 msgid "Deleted media is recoverable — file backups available: %s."
 msgstr "Удалённые медиа можно восстановить — доступно файловых копий: %s."
 
-#: includes/admin/trait-media.php:1110
+#: includes/admin/trait-media.php:1114
 msgid "Restore from Backups"
 msgstr "Восстановить из копий"
 
-#: includes/admin/trait-media.php:1145
+#: includes/admin/trait-media.php:1149
 msgid "Files removed from the media sections (unused attachments, orphan files and thumbnails) are backed up first and can be restored here. Restoring puts the files back on disk; deleting permanently frees the backup space. This is the same set of copies as the Backups tab."
 msgstr "Файлы, удалённые в разделах медиа (неиспользуемые вложения, осиротевшие файлы и миниатюры), сначала резервируются и могут быть восстановлены здесь. Восстановление возвращает файлы на диск; окончательное удаление освобождает место резервной копии. Это тот же набор копий, что и на вкладке «Резервные копии»."
 
-#: includes/admin/trait-media.php:1147
+#: includes/admin/trait-media.php:1151
 msgid "Files removed from the media sections (unused attachments, duplicates, orphan files and thumbnails) are backed up first and can be restored here. Restoring puts the files back on disk; deleting permanently frees the backup space. This is the same set of copies as the Backups tab."
 msgstr "Файлы, удалённые в разделах медиа (неиспользуемые вложения, дубликаты, осиротевшие файлы и миниатюры), сначала резервируются и могут быть восстановлены здесь. Восстановление возвращает файлы на диск; окончательное удаление освобождает место резервной копии. Это тот же набор копий, что и на вкладке «Резервные копии»."
 
-#: includes/admin/trait-media.php:1172
+#: includes/admin/trait-media.php:1176
 msgid "The media trash is empty — nothing has been deleted, or the backups have been pruned."
 msgstr "Корзина медиа пуста — ничего не удалялось или резервные копии были очищены."
 
-#: includes/admin/trait-media.php:1231
+#: includes/admin/trait-media.php:1235
 msgid "Finds files in /uploads with no record in the database, orphaned thumbnails and unused attachments, and counts the duplicate media. Media deletions are backed up first and can be restored from the Backups tab."
 msgstr "Находит файлы в /uploads без записи в базе данных, осиротевшие миниатюры и неиспользуемые вложения, а также считает дубликаты медиафайлов. Удаления медиафайлов резервируются заранее и восстановимы на вкладке «Резервные копии»."
 
-#: includes/admin/trait-media.php:1233
+#: includes/admin/trait-media.php:1237
 msgid "Finds files in /uploads with no record in the database, orphaned thumbnails, and duplicate media (kept one, reassigned). Free shows everything; deletion is a Pro feature. Media deletions are backed up first and can be restored from the Backups tab."
 msgstr "Находит файлы в /uploads без записи в базе данных, осиротевшие миниатюры и дубликаты медиафайлов (один сохраняется, ссылки переназначаются). Бесплатная версия показывает всё; удаление — функция Pro. Удаления медиафайлов резервируются заранее и восстановимы на вкладке «Резервные копии»."
 
-#: includes/admin/trait-media.php:1236
+#: includes/admin/trait-media.php:1240
 msgid "Media & uploads"
 msgstr "Медиа и загрузки"
 
-#: includes/admin/trait-media.php:1256
+#: includes/admin/trait-media.php:1260
 msgid "Media is analysed automatically as part of “Analyze now”."
 msgstr "Медиа анализируется автоматически в рамках «Анализировать сейчас»."
 
 #. translators: %s: date
-#: includes/admin/trait-media.php:1258
+#: includes/admin/trait-media.php:1262
 #, php-format
 msgid "Last analyzed: %s"
 msgstr "Последний анализ: %s"
 
-#: includes/admin/trait-media.php:1263
+#: includes/admin/trait-media.php:1267
 msgid "Run “Analyze now” to see orphaned and duplicate media here."
 msgstr "Запустите «Анализировать сейчас», чтобы увидеть здесь осиротевшие и дублирующиеся медиа."
 
-#: includes/admin/trait-media.php:1311
+#: includes/admin/trait-media.php:1315
 msgid "Files scanned"
 msgstr "Просканировано файлов"
 
 #. translators: card showing N duplicate sets reclaiming X space.
-#: includes/admin/trait-media.php:1317 includes/admin/trait-media.php:1470
+#: includes/admin/trait-media.php:1321 includes/admin/trait-media.php:1474
 msgid "Duplicate set"
 msgid_plural "Duplicate sets"
 msgstr[0] "Набор дубликатов"
 msgstr[1] "Набора дубликатов"
 msgstr[2] "Наборов дубликатов"
 
-#: includes/admin/trait-media.php:1322
+#: includes/admin/trait-media.php:1326
 msgid "Potentially unused"
 msgstr "Потенциально не используется"
 
-#: includes/admin/trait-media.php:1342
+#: includes/admin/trait-media.php:1346
 msgid "The scan hit its file limit; results are partial."
 msgstr "Сканирование достигло своего лимита файлов; результаты частичны."
 
 #. translators: %s: number of attachments compared
-#: includes/admin/trait-media.php:1345
+#: includes/admin/trait-media.php:1349
 #, php-format
 msgid "Duplicate detection is partial: %s of the media items that share their size with another one were compared (disk read limit)."
 msgstr "Поиск дубликатов неполный: сравнено %s медиафайлов, размер которых совпадает с другим (ограничение чтения с диска)."
 
-#: includes/admin/trait-media.php:1408
+#: includes/admin/trait-media.php:1412
 msgid "The media library audit (stranded and competing files, leftover sizes, downloadable dumps and logs, and the uploads protection) is not included in this plugin."
 msgstr "Аудит медиабиблиотеки (брошенные и конфликтующие файлы, оставшиеся размеры, доступные для скачивания дампы и журналы, а также защита uploads) в этот плагин не входит."
 
-#: includes/admin/trait-media.php:1410
+#: includes/admin/trait-media.php:1414
 msgid "The media library audit is part of Pro and needs an active license."
 msgstr "Аудит медиабиблиотеки входит в Pro и требует активной лицензии."
 
-#: includes/admin/trait-media.php:1425
+#: includes/admin/trait-media.php:1429
 msgid "Image optimization views"
 msgstr "Разделы оптимизации изображений"
 
-#: includes/admin/trait-media.php:1451
+#: includes/admin/trait-media.php:1455
 msgid "Filter the orphans by kind"
 msgstr "Фильтр осиротевших файлов по типу"
 
-#: includes/admin/trait-media.php:1470 includes/admin/trait-settings.php:280
+#: includes/admin/trait-media.php:1474 includes/admin/trait-settings.php:280
 msgid "Items"
 msgstr "Элементы"
 
-#: includes/admin/trait-media.php:1471 includes/admin/trait-tables.php:836
+#: includes/admin/trait-media.php:1475 includes/admin/trait-tables.php:836
 msgid "Total size"
 msgstr "Общий размер"
 
-#: includes/admin/trait-media.php:1498
+#: includes/admin/trait-media.php:1502
 msgid "<strong>Heuristic — verify before deleting.</strong> These attachments have no detectable reference in featured images, post content, post meta (incl. galleries/ACF) or parent posts. But references can live in page builders, theme options, sliders, emails or external systems we can’t see. This list is <strong>read-only</strong>; confirm each is truly unused (e.g. in the Media Library) before removing it."
 msgstr "<strong>Эвристика — проверьте перед удалением.</strong> У этих вложений нет обнаруживаемых ссылок в изображениях записей, содержимом записей, мета-данных записей (включая галереи/ACF) или родительских записях. Но ссылки могут находиться в конструкторах страниц, настройках темы, слайдерах, письмах или внешних системах, которые мы не видим. Этот список <strong>только для чтения</strong>; подтвердите, что каждое действительно не используется (например, в библиотеке файлов), перед удалением."
 
 #. translators: %s: comma-separated plugin names.
-#: includes/admin/trait-media.php:1504
+#: includes/admin/trait-media.php:1508
 #, php-format
 msgid "Heads up: these active plugins often reference images dynamically, which this scan cannot see — %s. Be extra careful with images they might use."
 msgstr "Внимание: эти активные плагины часто ссылаются на изображения динамически, чего это сканирование не видит — %s. Будьте особенно осторожны с изображениями, которые они могут использовать."
 
 #. translators: %s: comma-separated plugin names.
-#: includes/admin/trait-media.php:1525
+#: includes/admin/trait-media.php:1529
 #, php-format
 msgid "These plugins keep their own list of unused media: %s. Each list is built with a different heuristic, so they will not agree — an item missing from one is not confirmation that the other is right. Check an item yourself before deleting it, whichever list you are looking at."
 msgstr "Эти плагины ведут собственный список неиспользуемых медиафайлов: %s. Каждый список строится по своим правилам, поэтому они не совпадут: отсутствие элемента в одном не подтверждает правоту другого. Проверяйте каждый элемент сами, прежде чем удалять, какой бы список вы ни смотрели."
 
-#: includes/admin/trait-media.php:1538
+#: includes/admin/trait-media.php:1542
 msgid "Detection was bounded on this large site, so some references may have been missed (more items may look unused than really are)."
 msgstr "На этом крупном сайте обнаружение было ограничено, поэтому некоторые ссылки могли быть пропущены (больше элементов может выглядеть неиспользуемыми, чем есть на самом деле)."
 
-#: includes/admin/trait-media.php:1538
+#: includes/admin/trait-media.php:1542
 msgid "Media deletions are backed up first and can be restored from the Backups tab."
 msgstr "Удаления медиафайлов резервируются заранее и восстановимы на вкладке «Резервные копии»."
 
-#: includes/admin/trait-media.php:1564 includes/admin/trait-media.php:1662
-#: includes/admin/trait-media.php:1790 includes/admin/trait-media.php:2005
+#: includes/admin/trait-media.php:1568 includes/admin/trait-media.php:1666
+#: includes/admin/trait-media.php:1794 includes/admin/trait-media.php:2009
 msgid "Search files"
 msgstr "Поиск файлов"
 
-#: includes/admin/trait-media.php:1581
+#: includes/admin/trait-media.php:1585
 msgid "Mark selected as known"
 msgstr "Отметить выбранные как известные"
 
-#: includes/admin/trait-media.php:1582
+#: includes/admin/trait-media.php:1586
 msgid "Mark all as known"
 msgstr "Отметить все как известные"
 
 #. translators: %d: number of selected attachments.
-#: includes/admin/trait-media.php:1585
+#: includes/admin/trait-media.php:1589
 #, php-format
 msgid "Mark the %d selected attachment(s) as known? They will stop appearing as unused."
 msgstr "Отметить %d выбранных вложений как известные? Они перестанут показываться как неиспользуемые."
 
 #. translators: %d: number of attachments.
-#: includes/admin/trait-media.php:1587
+#: includes/admin/trait-media.php:1591
 #, php-format
 msgid "Mark ALL %d attachment(s) as known? They will stop appearing as unused."
 msgstr "Отметить ВСЕ %d вложений как известные? Они перестанут показываться как неиспользуемые."
 
-#: includes/admin/trait-media.php:1594 includes/admin/trait-media.php:1796
-#: includes/admin/trait-media.php:2012
+#: includes/admin/trait-media.php:1598 includes/admin/trait-media.php:1800
+#: includes/admin/trait-media.php:2016
 msgid "Delete all"
 msgstr "Удалить все"
 
-#: includes/admin/trait-media.php:1596
+#: includes/admin/trait-media.php:1600
 msgid "A backup is saved to the Backups tab before deletion, and a file that could not be fully backed up is never deleted. Or mark items as known to keep them and hide them from this list."
 msgstr "Перед удалением во вкладке «Резервные копии» сохраняется резервная копия, а файл, который не удалось полностью сохранить, никогда не удаляется. Либо отметьте элементы как известные, чтобы сохранить их и скрыть из этого списка."
 
 #. translators: %d: number of selected attachments.
-#: includes/admin/trait-media.php:1598
+#: includes/admin/trait-media.php:1602
 #, php-format
 msgid "Delete the %d selected attachment(s)? A backup is created first."
 msgstr "Удалить %d выбранных вложений? Сначала создаётся резервная копия."
 
 #. translators: %d: number of filtered attachments.
-#: includes/admin/trait-media.php:1600
+#: includes/admin/trait-media.php:1604
 #, php-format
 msgid "Delete ALL %d filtered attachment(s)? A backup is created first — and remember this list is heuristic, so verify they are truly unused."
 msgstr "Удалить ВСЕ %d отфильтрованных вложений? Сначала создаётся резервная копия — и помните, что этот список эвристический, поэтому убедитесь, что они действительно не используются."
 
-#: includes/admin/trait-media.php:1614
+#: includes/admin/trait-media.php:1618
 msgid "Marking as known keeps these files and hides them from the unused list (reset the known list any time). Deletion is a Pro feature."
 msgstr "Отметка как известное сохраняет эти файлы и скрывает их из списка неиспользуемых (список известных можно сбросить в любой момент). Удаление — функция Pro."
 
-#: includes/admin/trait-media.php:1630
+#: includes/admin/trait-media.php:1634
 msgid "Listing duplicate images and merging them (one copy kept, its references reassigned) is not included in this plugin."
 msgstr "Список дублирующихся изображений и их объединение (одна копия остаётся, ссылки переназначаются) в этот плагин не входят."
 
-#: includes/admin/trait-media.php:1667
+#: includes/admin/trait-media.php:1671
 msgid "Clean selected duplicates (keep one)"
 msgstr "Очистить выбранные дубликаты (сохранить один)"
 
-#: includes/admin/trait-media.php:1668
+#: includes/admin/trait-media.php:1672
 msgid "Clean all duplicates"
 msgstr "Очистить все дубликаты"
 
-#: includes/admin/trait-media.php:1669
+#: includes/admin/trait-media.php:1673
 msgid "Kept files and reassignment are permanent; deleted copies are backed up to the Backups tab."
 msgstr "Сохранённые файлы и переназначение постоянны; удалённые копии резервируются на вкладке «Резервные копии»."
 
 #. translators: %d: number of selected duplicate sets.
-#: includes/admin/trait-media.php:1671
+#: includes/admin/trait-media.php:1675
 #, php-format
 msgid "Clean the %d selected duplicate set(s)? For each, the lowest-ID file is kept, references are reassigned to it, and the rest are deleted (a backup is made first)."
 msgstr "Очистить %d выбранных наборов дубликатов? Для каждого сохраняется файл с наименьшим ID, ссылки переназначаются на него, а остальные удаляются (сначала создаётся резервная копия)."
 
 #. translators: %d: number of filtered duplicate sets.
-#: includes/admin/trait-media.php:1673
+#: includes/admin/trait-media.php:1677
 #, php-format
 msgid "Clean ALL %d filtered duplicate set(s)? For each, the lowest-ID file is kept, references reassigned, and the rest deleted (a backup is made first)."
 msgstr "Очистить ВСЕ %d отфильтрованных наборов дубликатов? Для каждого сохраняется файл с наименьшим ID, ссылки переназначаются, а остальные удаляются (сначала создаётся резервная копия)."
 
-#: includes/admin/trait-media.php:1716
+#: includes/admin/trait-media.php:1720
 msgid "All reasons"
 msgstr "Все причины"
 
 #. translators: %d: number of selected files.
-#: includes/admin/trait-media.php:1800
+#: includes/admin/trait-media.php:1804
 #, php-format
 msgid "Delete the %d selected media file(s)? A backup is created first."
 msgstr "Удалить %d выбранных медиа-файлов? Сначала создаётся резервная копия."
 
 #. translators: %d: number of filtered files.
-#: includes/admin/trait-media.php:1802
+#: includes/admin/trait-media.php:1806
 #, php-format
 msgid "Delete ALL %d filtered media file(s)? A backup is created first."
 msgstr "Удалить ВСЕ %d отфильтрованных медиа-файлов? Сначала создаётся резервная копия."
 
 #. translators: %s: upgrade URL
-#: includes/admin/trait-media.php:1817
+#: includes/admin/trait-media.php:1821
 #, php-format
 msgid "Without a license you can see the full media analysis. <a href=\"%s\" target=\"_blank\" rel=\"noopener\">Get a license</a> to delete orphaned and duplicate images (with an automatic backup)."
 msgstr "Без лицензии вы видите полный анализ медиа. <a href=\"%s\" target=\"_blank\" rel=\"noopener\">Получите лицензию</a>, чтобы удалять осиротевшие и дублирующиеся изображения (с автоматической резервной копией)."
 
-#: includes/admin/trait-media.php:1934 includes/admin/trait-media.php:1940
+#: includes/admin/trait-media.php:1938 includes/admin/trait-media.php:1944
 msgid "Renamed-original backups"
 msgstr "Резервные копии переименованных оригиналов"
 
-#: includes/admin/trait-media.php:1935 includes/admin/trait-media.php:1941
+#: includes/admin/trait-media.php:1939 includes/admin/trait-media.php:1945
 msgid "Redundant original copies left by rename plugins such as Media File Renamer (the *-mfrh-original* files), kept as the attachment original_image. The renamed file is already served, so these are safe to remove. Deleting one saves a backup first and clears the leftover original_image reference."
 msgstr "Избыточные копии оригинала, оставленные плагинами переименования, такими как Media File Renamer (файлы *-mfrh-original*), сохранённые как original_image вложения. Переименованный файл уже отдаётся, поэтому их можно безопасно удалить. При удалении сначала сохраняется резервная копия и очищается оставшаяся ссылка original_image."
 
-#: includes/admin/trait-media.php:1964
+#: includes/admin/trait-media.php:1968
 msgid "Leftover backups"
 msgstr "Оставшиеся копии"
 
-#: includes/admin/trait-media.php:1974
+#: includes/admin/trait-media.php:1978
 msgid "No renamed-original backups were found."
 msgstr "Резервные копии переименованных оригиналов не найдены."
 
-#: includes/admin/trait-media.php:2014
+#: includes/admin/trait-media.php:2018
 msgid "A copy is saved to the Backups tab before deletion, and the leftover original_image reference is cleared."
 msgstr "Перед удалением копия сохраняется во вкладке «Резервные копии», и очищается оставшаяся ссылка original_image."
 
 #. translators: %d: number of selected files.
-#: includes/admin/trait-media.php:2016
+#: includes/admin/trait-media.php:2020
 #, php-format
 msgid "Delete the %d selected backup(s)? A backup is created first."
 msgstr "Удалить выбранные копии (%d)? Сначала создаётся резервная копия."
 
 #. translators: %d: number of filtered files.
-#: includes/admin/trait-media.php:2018
+#: includes/admin/trait-media.php:2022
 #, php-format
 msgid "Delete ALL %d filtered backup(s)? A backup is created first."
 msgstr "Удалить ВСЕ отфильтрованные копии (%d)? Сначала создаётся резервная копия."
 
 #. translators: %s: upgrade URL
-#: includes/admin/trait-media.php:2032
+#: includes/admin/trait-media.php:2036
 #, php-format
 msgid "Without a license the leftovers are only listed. <a href=\"%s\" target=\"_blank\" rel=\"noopener\">Get a license</a> to delete them (with an automatic backup)."
 msgstr "Без лицензии остатки только перечисляются. <a href=\"%s\" target=\"_blank\" rel=\"noopener\">Получите лицензию</a>, чтобы удалить их (с автоматической резервной копией)."
 
 #. translators: %s: folder name.
-#: includes/admin/trait-media.php:2181
+#: includes/admin/trait-media.php:2185
 #, php-format
 msgid "%s (unknown)"
 msgstr "%s (неизвестно)"
 
-#: includes/admin/trait-media.php:2332
+#: includes/admin/trait-media.php:2336
 msgid "Old copy of a library image"
 msgstr "Старая копия изображения из медиатеки"
 
-#: includes/admin/trait-media.php:2333
+#: includes/admin/trait-media.php:2337
 msgid "Left by a rename plugin"
 msgstr "Остаток плагина переименования"
 
-#: includes/admin/trait-media.php:2334
+#: includes/admin/trait-media.php:2338
 msgid "WebP/AVIF copy of a deleted image"
 msgstr "Копия WebP/AVIF удалённого изображения"
 
-#: includes/admin/trait-media.php:2335
+#: includes/admin/trait-media.php:2339
 msgid "No record anywhere"
 msgstr "Нигде не зарегистрирован"
 
 #. translators: 1: deleted count, 2: skipped count
-#: includes/admin/trait-media.php:2932
+#: includes/admin/trait-media.php:2936
 #, php-format
 msgid "%1$d unused attachment(s) deleted (backup saved to the Backups tab). %2$d skipped."
 msgstr "Удалено %1$d неиспользуемых вложений (резервная копия сохранена на вкладке «Резервные копии»). Пропущено %2$d."
 
 #. translators: %s: number of attachments marked as known.
-#: includes/admin/trait-media.php:2971
+#: includes/admin/trait-media.php:2975
 #, php-format
 msgid "%s attachment is marked as known and hidden from this list."
 msgid_plural "%s attachments are marked as known and hidden from this list."
@@ -9562,18 +9566,18 @@ msgstr[0] "%s вложение отмечено как известное и с�
 msgstr[1] "%s вложения отмечены как известные и скрыты из этого списка."
 msgstr[2] "%s вложений отмечено как известные и скрыто из этого списка."
 
-#: includes/admin/trait-media.php:2975
+#: includes/admin/trait-media.php:2979
 msgid "Reset known list"
 msgstr "Сбросить список известных"
 
 #. translators: 1: sets, 2: files deleted, 3: posts, 4: featured images.
-#: includes/admin/trait-media.php:3032
+#: includes/admin/trait-media.php:3036
 #, php-format
 msgid "Cleaned %1$d duplicate set(s): %2$d files deleted, %3$d posts and %4$d featured images reassigned."
 msgstr "Очищено %1$d наборов дубликатов: удалено %2$d файлов, переназначено %3$d записей и %4$d изображений записей."
 
 #. translators: %d: number of duplicate records that shared one file.
-#: includes/admin/trait-media.php:3042
+#: includes/admin/trait-media.php:3046
 #, php-format
 msgid "%d duplicate shared the same file, so only its redundant record was removed (the file was kept)."
 msgid_plural "%d duplicates shared the same file, so only their redundant records were removed (the files were kept)."
@@ -9582,7 +9586,7 @@ msgstr[1] "%d дубликата использовали тот же файл, 
 msgstr[2] "%d дубликатов использовали тот же файл, поэтому удалены только их избыточные записи (файлы сохранены)."
 
 #. translators: %d: number of files backed up.
-#: includes/admin/trait-media.php:3050
+#: includes/admin/trait-media.php:3054
 #, php-format
 msgid "A backup of %d file was saved to the Backups tab."
 msgid_plural "A backup of %d files was saved to the Backups tab."
@@ -9591,7 +9595,7 @@ msgstr[1] "Резервные копии %d файлов сохранены на
 msgstr[2] "Резервные копии %d файлов сохранены на вкладке Backups."
 
 #. translators: %d: number of duplicate sets skipped.
-#: includes/admin/trait-media.php:3058
+#: includes/admin/trait-media.php:3062
 #, php-format
 msgid "%d set was skipped because its backup could not be created (nothing was deleted for it)."
 msgid_plural "%d sets were skipped because their backups could not be created (nothing was deleted for them)."
@@ -9826,7 +9830,7 @@ msgid "Every %d seconds"
 msgstr "Каждые %d с"
 
 #: includes/admin/trait-performance.php:567
-#: includes/admin/trait-performance.php:3971
+#: includes/admin/trait-performance.php:3973
 msgid "Heartbeat updated."
 msgstr "Heartbeat обновлён."
 
@@ -10161,10 +10165,10 @@ msgstr "Измерить все страницы сейчас"
 #: includes/admin/trait-performance.php:1275
 #: includes/admin/trait-performance.php:1353
 #: includes/admin/trait-performance.php:1440
-#: includes/admin/trait-performance.php:1818
-#: includes/admin/trait-performance.php:1954
-#: includes/admin/trait-performance.php:2176
-#: includes/admin/trait-performance.php:2217
+#: includes/admin/trait-performance.php:1819
+#: includes/admin/trait-performance.php:1956
+#: includes/admin/trait-performance.php:2178
+#: includes/admin/trait-performance.php:2219
 msgid "You do not have permission."
 msgstr "У вас нет прав."
 
@@ -10550,7 +10554,7 @@ msgid "Stop applying"
 msgstr "Перестать применять"
 
 #: includes/admin/trait-performance.php:1650
-#: includes/admin/trait-performance.php:1748
+#: includes/admin/trait-performance.php:1749
 msgid "Delete and revert"
 msgstr "Удалить и откатить"
 
@@ -10588,800 +10592,804 @@ msgstr "Тестовый режим: урезанные копии видят т
 msgid "Load the full stylesheets after (seconds, if nobody interacts)"
 msgstr "Загружать полные таблицы стилей через (секунд, если никто не взаимодействует)"
 
-#: includes/admin/trait-performance.php:1716
+#: includes/admin/trait-performance.php:1715
+msgid "0, recommended: only when the visitor interacts. With a timer PageSpeed sees the full stylesheets arrive and reports them as unused CSS."
+msgstr "0, рекомендуется: только когда посетитель взаимодействует со страницей. С таймером PageSpeed видит загрузку полных таблиц стилей и считает их неиспользуемым CSS."
+
+#: includes/admin/trait-performance.php:1717
 msgid "Classes added by scripts (one per line; end with * for a prefix)"
 msgstr "Классы, добавляемые скриптами (по одному в строке; * в конце — для префикса)"
 
 #. translators: %s: the filter name.
-#: includes/admin/trait-performance.php:1720
+#: includes/admin/trait-performance.php:1721
 #, php-format
 msgid "Their rules are always kept. Sliders, lightboxes, consent banners and the usual state classes are already included, and real visits teach the rest; developers can add more with the %s filter."
 msgstr "Их правила сохраняются всегда. Слайдеры, лайтбоксы, баннеры согласия и обычные классы состояний уже включены, а остальному учат реальные посещения; разработчики могут добавить ещё через фильтр %s."
 
-#: includes/admin/trait-performance.php:1727
+#: includes/admin/trait-performance.php:1728
 msgid "Never on these addresses (one path fragment per line)"
 msgstr "Никогда на этих адресах (по одному фрагменту пути в строке)"
 
-#: includes/admin/trait-performance.php:1730
+#: includes/admin/trait-performance.php:1731
 msgid "Never reduce these stylesheets (one URL fragment per line)"
 msgstr "Никогда не урезать эти таблицы стилей (по одному фрагменту URL в строке)"
 
-#: includes/admin/trait-performance.php:1735
+#: includes/admin/trait-performance.php:1736
 msgid "Never on these templates"
 msgstr "Никогда на этих шаблонах"
 
-#: includes/admin/trait-performance.php:1745
+#: includes/admin/trait-performance.php:1746
 msgid "Save and generate"
 msgstr "Сохранить и сгенерировать"
 
 #. translators: %s: the bypass query parameter, linked.
-#: includes/admin/trait-performance.php:1755
+#: includes/admin/trait-performance.php:1756
 #, php-format
 msgid "Any page loaded with %s keeps its full stylesheets, so a layout problem can be attributed or ruled out without changing a setting."
 msgstr "Любая страница, загруженная с %s, сохраняет полные таблицы стилей, поэтому проблему вёрстки можно приписать или исключить, не меняя настроек."
 
-#: includes/admin/trait-performance.php:1775
-#: includes/admin/trait-performance.php:1900
+#: includes/admin/trait-performance.php:1776
+#: includes/admin/trait-performance.php:1902
 msgid "Template"
 msgstr "Шаблон"
 
-#: includes/admin/trait-performance.php:1776
+#: includes/admin/trait-performance.php:1777
 msgid "Pages read"
 msgstr "Прочитано страниц"
 
-#: includes/admin/trait-performance.php:1777
-#: includes/admin/trait-performance.php:1901
+#: includes/admin/trait-performance.php:1778
+#: includes/admin/trait-performance.php:1903
 msgid "Stylesheets"
 msgstr "Таблицы стилей"
 
-#: includes/admin/trait-performance.php:1778
-#: includes/admin/trait-performance.php:1902
+#: includes/admin/trait-performance.php:1779
+#: includes/admin/trait-performance.php:1904
 msgid "Original"
 msgstr "Оригинал"
 
-#: includes/admin/trait-performance.php:1779
+#: includes/admin/trait-performance.php:1780
 msgid "Reduced"
 msgstr "Урезано"
 
-#: includes/admin/trait-performance.php:1780
+#: includes/admin/trait-performance.php:1781
 msgid "Pages not covered"
 msgstr "Непокрытые страницы"
 
 #. translators: 1: size of the reduced copies, 2: percentage of the original.
 #. translators: 1: size of the inlined CSS, 2: percentage of the original.
-#: includes/admin/trait-performance.php:1799
-#: includes/admin/trait-performance.php:1927
+#: includes/admin/trait-performance.php:1800
+#: includes/admin/trait-performance.php:1929
 #, php-format
 msgid "%1$s (%2$s%%)"
 msgstr "%1$s (%2$s %%)"
 
-#: includes/admin/trait-performance.php:1825
-#: includes/admin/trait-performance.php:1961
+#: includes/admin/trait-performance.php:1826
+#: includes/admin/trait-performance.php:1963
 msgid "Critical CSS is a Pro feature."
 msgstr "Критический CSS — функция Pro."
 
-#: includes/admin/trait-performance.php:1831
+#: includes/admin/trait-performance.php:1832
 msgid "Reduced copies deleted. The site is serving its stylesheets exactly as before."
 msgstr "Урезанные копии удалены. Сайт отдаёт свои таблицы стилей точно так же, как раньше."
 
-#: includes/admin/trait-performance.php:1857
+#: includes/admin/trait-performance.php:1859
 msgid "Generating the reduced copies in the background, one template at a time. You can leave this page: the result will be shown here when it ends."
 msgstr "Сокращённые копии создаются в фоне, по одному шаблону. Можно покинуть эту страницу: результат появится здесь по окончании."
 
 #. translators: %s: number of templates that failed.
-#: includes/admin/trait-performance.php:1872
-#: includes/admin/trait-performance.php:2016
-#: includes/scanners/css-critical.php:718 includes/scanners/css-used.php:744
+#: includes/admin/trait-performance.php:1874
+#: includes/admin/trait-performance.php:2018
+#: includes/scanners/css-critical.php:718 includes/scanners/css-used.php:754
 #, php-format
 msgid "Generated, with %s template(s) that could not be read. Check the table before applying."
 msgstr "Сгенерировано, но %s шаблон(ов) прочитать не удалось. Просмотрите таблицу перед применением."
 
-#: includes/admin/trait-performance.php:1875 includes/scanners/css-used.php:747
+#: includes/admin/trait-performance.php:1877 includes/scanners/css-used.php:757
 msgid "Reduced copies generated. Check them in test mode before showing them to visitors."
 msgstr "Урезанные копии созданы. Проверьте их в тестовом режиме, прежде чем показывать посетителям."
 
-#: includes/admin/trait-performance.php:1903
+#: includes/admin/trait-performance.php:1905
 msgid "Inlined"
 msgstr "Встроено"
 
-#: includes/admin/trait-performance.php:1978
+#: includes/admin/trait-performance.php:1980
 msgid "Critical CSS deleted. The site is serving its stylesheets exactly as before."
 msgstr "Критический CSS удалён. Сайт отдаёт свои таблицы стилей ровно как раньше."
 
-#: includes/admin/trait-performance.php:1988
+#: includes/admin/trait-performance.php:1990
 msgid "Critical CSS is now being inlined."
 msgstr "Критический CSS теперь встраивается."
 
-#: includes/admin/trait-performance.php:1989
+#: includes/admin/trait-performance.php:1991
 msgid "Critical CSS is stored but no longer inlined."
 msgstr "Критический CSS сохранён, но больше не встраивается."
 
-#: includes/admin/trait-performance.php:2001
+#: includes/admin/trait-performance.php:2003
 msgid "Generating critical CSS in the background, one template at a time. You can leave this page: the result will be shown here when it ends."
 msgstr "Критический CSS создаётся в фоне, по одному шаблону. Можно покинуть эту страницу: результат появится здесь по окончании."
 
-#: includes/admin/trait-performance.php:2019
+#: includes/admin/trait-performance.php:2021
 #: includes/scanners/css-critical.php:721
 msgid "Generated. Nothing has changed for visitors yet — review the sizes and the preview, then apply."
 msgstr "Сгенерировано. Для посетителей пока ничего не изменилось — посмотрите размеры и предпросмотр, затем примените."
 
-#: includes/admin/trait-performance.php:2055
+#: includes/admin/trait-performance.php:2057
 msgid "Delay JavaScript until the first interaction"
 msgstr "Откладывать JavaScript до первого взаимодействия"
 
-#: includes/admin/trait-performance.php:2056
+#: includes/admin/trait-performance.php:2058
 msgid "Holds scripts back until the visitor moves, taps, scrolls or types — the single biggest improvement to responsiveness, because that work leaves the load path entirely. Off by default, and conservative when on."
 msgstr "Удерживает скрипты, пока посетитель не двинет мышью, не коснётся, не прокрутит или не начнёт печатать — самое большое улучшение отзывчивости, потому что эта работа целиком уходит с пути загрузки. По умолчанию выключено и осторожно, когда включено."
 
 #. translators: %s: detected asset-optimizer plugin name.
-#: includes/admin/trait-performance.php:2064
+#: includes/admin/trait-performance.php:2066
 #, php-format
 msgid "Another asset optimizer is active (%s). Delaying stays off: two plugins rewriting the same script tags is how a site ends up with scripts that never run."
 msgstr "Активен другой оптимизатор ресурсов (%s). Откладывание остаётся выключенным: два плагина, переписывающих одни и те же теги скриптов, — это путь к скриптам, которые не выполняются никогда."
 
-#: includes/admin/trait-performance.php:2073
+#: includes/admin/trait-performance.php:2075
 msgid "Delaying JavaScript until the first interaction is a Pro feature."
 msgstr "Откладывание JavaScript до первого взаимодействия — функция Pro."
 
-#: includes/admin/trait-performance.php:2088
+#: includes/admin/trait-performance.php:2090
 #: includes/importers/importer.php:405
 msgid "What to delay"
 msgstr "Что откладывать"
 
-#: includes/admin/trait-performance.php:2092
+#: includes/admin/trait-performance.php:2094
 msgid "Known third parties only (recommended)"
 msgstr "Только известные сторонние (рекомендуется)"
 
-#: includes/admin/trait-performance.php:2093
+#: includes/admin/trait-performance.php:2095
 msgid "Analytics, tag managers, pixels, chat widgets and social embeds. Your theme and plugins keep running exactly as they do now, so nothing that renders the page is affected."
 msgstr "Аналитика, менеджеры тегов, пиксели, виджеты чатов и социальные вставки. Ваша тема и плагины работают ровно как сейчас, поэтому ничего из того, что рисует страницу, не затрагивается."
 
-#: includes/admin/trait-performance.php:2098
+#: includes/admin/trait-performance.php:2100
 msgid "Every script except the exclusions"
 msgstr "Все скрипты, кроме исключений"
 
-#: includes/admin/trait-performance.php:2099
+#: includes/admin/trait-performance.php:2101
 msgid "Faster, and the option that can break things: a slider, a menu or a cart that needs its script to run before the visitor touches anything will look broken until they do. Test the site before leaving this on."
 msgstr "Быстрее — и это вариант, который может что-то сломать: слайдер, меню или корзина, которым нужен свой скрипт до того, как посетитель что-то нажмёт, будут выглядеть сломанными до первого действия. Проверьте сайт, прежде чем оставлять это включённым."
 
-#: includes/admin/trait-performance.php:2104
+#: includes/admin/trait-performance.php:2106
 msgid "Only the scripts in my list"
 msgstr "Только скрипты из моего списка"
 
-#: includes/admin/trait-performance.php:2105
+#: includes/admin/trait-performance.php:2107
 msgid "Nothing is delayed except the scripts you list in \"Also delay these\" below. Useful to keep the list you used with another plugin."
 msgstr "Ничего не откладывается, кроме скриптов, указанных ниже в поле «Откладывать также эти». Удобно, чтобы сохранить список, который вы использовали в другом плагине."
 
-#: includes/admin/trait-performance.php:2111
+#: includes/admin/trait-performance.php:2113
 #: includes/importers/importer.php:406
 msgid "Run anyway after"
 msgstr "Всё равно выполнить через"
 
-#: includes/admin/trait-performance.php:2113
+#: includes/admin/trait-performance.php:2115
 msgid "seconds"
 msgstr "секунд"
 
-#: includes/admin/trait-performance.php:2114
+#: includes/admin/trait-performance.php:2116
 msgid "The safety timer. Without it a visit that never interacts would never load analytics, and every bounce would go uncounted — which is how a site owner stops trusting their numbers."
 msgstr "Страховочный таймер. Без него визит без взаимодействия никогда не загрузил бы аналитику, и каждый отказ остался бы неучтённым — так владелец сайта перестаёт верить своим цифрам."
 
-#: includes/admin/trait-performance.php:2118
+#: includes/admin/trait-performance.php:2120
 msgid "jQuery"
 msgstr "jQuery"
 
-#: includes/admin/trait-performance.php:2119
+#: includes/admin/trait-performance.php:2121
 msgid "WooCommerce cart and checkout"
 msgstr "Корзина и оформление заказа WooCommerce"
 
-#: includes/admin/trait-performance.php:2120
+#: includes/admin/trait-performance.php:2122
 msgid "Elementor"
 msgstr "Elementor"
 
-#: includes/admin/trait-performance.php:2121
+#: includes/admin/trait-performance.php:2123
 msgid "Other page builders (Avada, Divi, Bricks, Oxygen, Breakdance)"
 msgstr "Другие конструкторы страниц (Avada, Divi, Bricks, Oxygen, Breakdance)"
 
-#: includes/admin/trait-performance.php:2122
+#: includes/admin/trait-performance.php:2124
 msgid "Sliders and carousels"
 msgstr "Слайдеры и карусели"
 
-#: includes/admin/trait-performance.php:2123
+#: includes/admin/trait-performance.php:2125
 msgid "Maps"
 msgstr "Карты"
 
-#: includes/admin/trait-performance.php:2124
+#: includes/admin/trait-performance.php:2126
 msgid "Forms"
 msgstr "Формы"
 
-#: includes/admin/trait-performance.php:2131
+#: includes/admin/trait-performance.php:2133
 msgid "Never delay these kinds of script"
 msgstr "Никогда не откладывать такие скрипты"
 
-#: includes/admin/trait-performance.php:2140
+#: includes/admin/trait-performance.php:2142
 msgid "The usual suspects when something stops working after delaying \"all scripts\": tick the ones your site uses."
 msgstr "Обычные подозреваемые, когда после откладывания «всех скриптов» что-то перестаёт работать: отметьте те, что использует ваш сайт."
 
-#: includes/admin/trait-performance.php:2141
+#: includes/admin/trait-performance.php:2143
 #: includes/importers/importer.php:407
 msgid "Never delay these (one handle or URL fragment per line)"
 msgstr "Никогда не откладывать эти (по одному идентификатору или фрагменту URL в строке)"
 
-#: includes/admin/trait-performance.php:2144
+#: includes/admin/trait-performance.php:2146
 #: includes/importers/importer.php:408
 msgid "Also delay these (one handle or URL fragment per line)"
 msgstr "Откладывать также эти (по одному идентификатору или фрагменту URL в строке)"
 
-#: includes/admin/trait-performance.php:2145
+#: includes/admin/trait-performance.php:2147
 msgid "Adds to the recommended profile without switching to the aggressive one."
 msgstr "Расширяет рекомендованный профиль, не переключая на агрессивный."
 
-#: includes/admin/trait-performance.php:2148
+#: includes/admin/trait-performance.php:2150
 msgid "Never delayed, whatever is set above: consent and cookie banners, payment providers and captchas. Delaying a consent banner is a compliance problem, not a speed one, and a delayed payment or captcha script fails silently — the form looks fine and submits nothing."
 msgstr "Никогда не откладываются, что бы ни было задано выше: баннеры согласия и cookie, платёжные провайдеры и капчи. Отложенный баннер согласия — это вопрос соответствия требованиям, а не скорости, а отложенный скрипт оплаты или капчи падает молча: форма выглядит исправной и ничего не отправляет."
 
 #. translators: %s: a link to the current site with the bypass parameter.
-#: includes/admin/trait-performance.php:2153
+#: includes/admin/trait-performance.php:2155
 #, php-format
 msgid "To compare both versions of a page, add %s to any URL: that request loads every script immediately, without changing this setting."
 msgstr "Чтобы сравнить две версии страницы, добавьте %s к любому URL: этот запрос загрузит все скрипты сразу, не меняя настройку."
 
-#: includes/admin/trait-performance.php:2162
+#: includes/admin/trait-performance.php:2164
 msgid "Save delay settings"
 msgstr "Сохранить настройки откладывания"
 
-#: includes/admin/trait-performance.php:2184
+#: includes/admin/trait-performance.php:2186
 msgid "Delaying JavaScript is a Pro feature."
 msgstr "Откладывание JavaScript — функция Pro."
 
-#: includes/admin/trait-performance.php:2206
+#: includes/admin/trait-performance.php:2208
 msgid "Delay settings saved."
 msgstr "Настройки откладывания сохранены."
 
-#: includes/admin/trait-performance.php:2246
+#: includes/admin/trait-performance.php:2248
 msgid "Minification settings saved."
 msgstr "Настройки минификации сохранены."
 
-#: includes/admin/trait-performance.php:2261
+#: includes/admin/trait-performance.php:2263
 msgid "Run a one-off, consented test that measures exactly where the server time goes — boot, plugin loading, routing, database and render. It does NOT affect your site in normal operation: nothing runs until you start a test, and it stops on its own after a few requests."
 msgstr "Запустите разовый тест с вашего согласия, который точно измеряет, куда уходит время сервера: загрузка, подключение плагинов, маршрутизация, база данных и рендеринг. В обычной работе он НЕ влияет на сайт: ничего не выполняется, пока вы не запустите тест, и он сам останавливается после нескольких запросов."
 
-#: includes/admin/trait-performance.php:2282
+#: includes/admin/trait-performance.php:2284
 msgid "Run diagnostic test"
 msgstr "Запустить диагностический тест"
 
-#: includes/admin/trait-performance.php:2283
+#: includes/admin/trait-performance.php:2285
 msgid "The deep analysis test profiles your requests to pinpoint the exact culprit. The TTFB diagnosis, levers and trend above stay free."
 msgstr "Тест глубокого анализа профилирует ваши запросы, чтобы точно указать виновника. Диагностика TTFB, рычаги и тренд выше остаются бесплатными."
 
-#: includes/admin/trait-performance.php:2289
+#: includes/admin/trait-performance.php:2291
 msgid "Run profiling test"
 msgstr "Запустить тест профилирования"
 
-#: includes/admin/trait-performance.php:2294
+#: includes/admin/trait-performance.php:2296
 msgid "Profiles the next few front-end requests, then disarms automatically."
 msgstr "Профилирует несколько следующих запросов фронтенда, затем отключается автоматически."
 
-#: includes/admin/trait-performance.php:2313
+#: includes/admin/trait-performance.php:2315
 msgid "Diagnostic report"
 msgstr "Отчёт диагностики"
 
-#: includes/admin/trait-performance.php:2314
+#: includes/admin/trait-performance.php:2316
 msgid "The detailed breakdown of your last profiling test: where the server time went, which hooks and plugins cost the most, and what to do about it."
 msgstr "Подробная разбивка вашего последнего теста диагностики: куда ушло серверное время, какие хуки и плагины стоили дороже всего и что с этим делать."
 
-#: includes/admin/trait-performance.php:2323
+#: includes/admin/trait-performance.php:2325
 msgid "No profiling report yet. Run a diagnostic test from the assistant and it will appear here."
 msgstr "Отчёта пока нет. Запустите тест диагностики из помощника, и он появится здесь."
 
-#: includes/admin/trait-performance.php:2326
+#: includes/admin/trait-performance.php:2328
 msgid "Back to the assistant"
 msgstr "Назад к помощнику"
 
-#: includes/admin/trait-performance.php:2334
+#: includes/admin/trait-performance.php:2336
 msgid "Boot — loading PHP, WordPress and plugins"
 msgstr "Загрузка — PHP, WordPress и плагинов"
 
-#: includes/admin/trait-performance.php:2335
+#: includes/admin/trait-performance.php:2337
 msgid "Plugin startup (init) — plugins set themselves up"
 msgstr "Запуск плагинов (init) — плагины инициализируются"
 
-#: includes/admin/trait-performance.php:2336
+#: includes/admin/trait-performance.php:2338
 msgid "Everything loaded (wp_loaded)"
 msgstr "Всё загружено (wp_loaded)"
 
-#: includes/admin/trait-performance.php:2337
+#: includes/admin/trait-performance.php:2339
 msgid "Routing — choosing the page"
 msgstr "Маршрутизация — выбор страницы"
 
-#: includes/admin/trait-performance.php:2338
+#: includes/admin/trait-performance.php:2340
 msgid "Main query — fetching the content"
 msgstr "Основной запрос — получение содержимого"
 
-#: includes/admin/trait-performance.php:2339
+#: includes/admin/trait-performance.php:2341
 msgid "Render — building and sending the page"
 msgstr "Отрисовка — сборка и отправка страницы"
 
-#: includes/admin/trait-performance.php:2344
+#: includes/admin/trait-performance.php:2346
 msgid "Most of the time is spent just loading WordPress and the active plugins — usually a sign of too many or very heavy plugins."
 msgstr "Большая часть времени уходит только на загрузку WordPress и активных плагинов — обычно это признак слишком большого числа или очень тяжёлых плагинов."
 
-#: includes/admin/trait-performance.php:2345
+#: includes/admin/trait-performance.php:2347
 msgid "Most of the time is spent while plugins start up on every page load (the WordPress init step). The list below shows what ran and when — if the biggest entry is named after a plugin, that is the one to look at."
 msgstr "Большая часть времени уходит, пока плагины настраиваются при каждой загрузке страницы (шаг init в WordPress). Список ниже показывает, что и когда выполнялось: если самая крупная запись названа по имени плагина, смотреть нужно на него."
 
-#: includes/admin/trait-performance.php:2346
+#: includes/admin/trait-performance.php:2348
 msgid "Most of the time is spent right after everything loaded — see the list below to find which hook is responsible."
 msgstr "Большая часть времени тратится сразу после полной загрузки — посмотрите список ниже, чтобы узнать, какой хук виноват."
 
-#: includes/admin/trait-performance.php:2347
+#: includes/admin/trait-performance.php:2349
 msgid "Most of the time is spent working out which page this is — permalink rules, redirects and anything hooked into routing."
 msgstr "Большая часть времени уходит на определение того, что это за страница: правила постоянных ссылок, перенаправления и всё, что подключается к маршрутизации."
 
-#: includes/admin/trait-performance.php:2348
+#: includes/admin/trait-performance.php:2350
 msgid "Most of the time is spent on the query that fetches the content of this page — often slow queries or a plugin filtering them."
 msgstr "Большая часть времени уходит на запрос, который получает содержимое этой страницы, — обычно это медленные запросы или плагин, который их фильтрует."
 
-#: includes/admin/trait-performance.php:2349
+#: includes/admin/trait-performance.php:2351
 msgid "Most of the time is spent building and sending the page itself — this is the theme and, if you use one, the page builder."
 msgstr "Большая часть времени уходит на сборку и отправку самой страницы: это тема и, если вы им пользуетесь, конструктор страниц."
 
 #. translators: 1: measured TTFB in ms, 2: number of profiled requests, 3: relative time (e.g. "2 minutes").
-#: includes/admin/trait-performance.php:2376
+#: includes/admin/trait-performance.php:2378
 #, php-format
 msgid "Slowest of the last %2$d profiled requests: %1$d ms · captured %3$s ago."
 msgstr "Самый медленный из последних %2$d профилированных запросов: %1$d мс · зафиксировано %3$s назад."
 
 #. translators: 1: number of samples, 2: median ms, 3: 95th percentile ms, 4: fastest ms, 5: slowest ms.
-#: includes/admin/trait-performance.php:2389
+#: includes/admin/trait-performance.php:2391
 #, php-format
 msgid "%1$d samples · median %2$d ms · p95 %3$d ms · range %4$d–%5$d ms."
 msgstr "%1$d измерений · медиана %2$d ms · p95 %3$d ms · разброс %4$d–%5$d ms."
 
-#: includes/admin/trait-performance.php:2398
+#: includes/admin/trait-performance.php:2400
 msgid "One sample, so there is no spread to judge yet — run the test again to see whether this is typical."
 msgstr "Всего одно измерение, так что разброс оценивать пока не по чему — повторите тест, чтобы понять, типично ли это."
 
-#: includes/admin/trait-performance.php:2408
+#: includes/admin/trait-performance.php:2410
 msgid "The object cache was COLD for this request: it had to be filled from the database. A warm request is considerably faster."
 msgstr "Объектный кэш при этом запросе был ХОЛОДНЫМ: его пришлось заполнять из базы данных. Запрос с прогретым кэшем заметно быстрее."
 
-#: includes/admin/trait-performance.php:2409
+#: includes/admin/trait-performance.php:2411
 msgid "The object cache was warm for this request."
 msgstr "Объектный кэш при этом запросе был прогрет."
 
-#: includes/admin/trait-performance.php:2414
+#: includes/admin/trait-performance.php:2416
 msgid "a visit that runs WP-Cron is much slower than one that does not"
 msgstr "визит, запускающий WP-Cron, намного медленнее визита без него"
 
-#: includes/admin/trait-performance.php:2415
+#: includes/admin/trait-performance.php:2417
 msgid "a request that misses the object cache is much slower than one that hits it"
 msgstr "запрос, промахнувшийся мимо объектного кэша, намного медленнее запроса с попаданием"
 
 #. translators: %s: why one profiled request is slower than another.
-#: includes/admin/trait-performance.php:2418
+#: includes/admin/trait-performance.php:2420
 #, php-format
 msgid "This is one real request from the test. The TTFB shown in the Performance assistant above is instead a rolling average of recent visits, so the two numbers differ — front-end TTFB swings request to request (%s)."
 msgstr "Это реальный запрос из теста. Показанный выше в помощнике производительности TTFB — это, наоборот, скользящее среднее недавних визитов, поэтому числа различаются: TTFB фронтенда колеблется от запроса к запросу (%s)."
 
 #. translators: %s: plain-language description of a WordPress internal step.
-#: includes/admin/trait-performance.php:2477
+#: includes/admin/trait-performance.php:2479
 #, php-format
 msgid "Here it is not one plugin: the biggest single step is WordPress itself (%s), which every plugin on the site shares."
 msgstr "Здесь виноват не плагин: самый крупный отдельный шаг — это сам WordPress (%s), который делят между собой все плагины сайта."
 
-#: includes/admin/trait-performance.php:2491
+#: includes/admin/trait-performance.php:2493
 msgid "Where the time went (top hooks)"
 msgstr "На что ушло время (основные хуки)"
 
-#: includes/admin/trait-performance.php:2517
+#: includes/admin/trait-performance.php:2519
 msgid "first use — warms up after this"
 msgstr "первое обращение — дальше уже прогрето"
 
 #. translators: %s: plugin or theme name that triggered the hook.
-#: includes/admin/trait-performance.php:2527
+#: includes/admin/trait-performance.php:2529
 #, php-format
 msgid "fired by %s"
 msgstr "запускает %s"
 
-#: includes/admin/trait-performance.php:2534
+#: includes/admin/trait-performance.php:2536
 msgid "These are the actions/filters that consumed the most server time, each with the stage it ran in — they do not all belong to the biggest bar above. A hook named after a plugin (e.g. woocommerce_, elementor/) points straight at that plugin; a slow generic hook means several plugins share the cost."
 msgstr "Это действия и фильтры, потребившие больше всего серверного времени, каждое с этапом, на котором оно выполнялось, — они не все относятся к самой большой полосе выше. Хук с именем плагина (например, woocommerce_, elementor/) указывает прямо на него; медленный универсальный хук означает, что затраты делят несколько плагинов."
 
-#: includes/admin/trait-performance.php:2540
+#: includes/admin/trait-performance.php:2542
 msgid "Database this request"
 msgstr "База данных в этом запросе"
 
 #. translators: 1: number of queries, 2: total query time in ms, 3: slow query count.
-#: includes/admin/trait-performance.php:2543
+#: includes/admin/trait-performance.php:2545
 #, php-format
 msgid "%1$d queries · %2$d ms · %3$d slow (>50 ms)"
 msgstr "%1$d запросов · %2$d мс · %3$d медленных (>50 мс)"
 
-#: includes/admin/trait-performance.php:2550
+#: includes/admin/trait-performance.php:2552
 msgid "Most repeated queries by source (plugin/theme):"
 msgstr "Самые повторяющиеся запросы по источнику (плагин/тема):"
 
-#: includes/admin/trait-performance.php:2593
+#: includes/admin/trait-performance.php:2595
 msgid "Full table scan with no usable index"
 msgstr "Полное сканирование таблицы без пригодного индекса"
 
-#: includes/admin/trait-performance.php:2594
+#: includes/admin/trait-performance.php:2596
 msgid "Full table scan"
 msgstr "Полное сканирование таблицы"
 
-#: includes/admin/trait-performance.php:2595
+#: includes/admin/trait-performance.php:2597
 msgid "Sorting rows without an index (filesort)"
 msgstr "Сортировка строк без индекса (filesort)"
 
-#: includes/admin/trait-performance.php:2596
+#: includes/admin/trait-performance.php:2598
 msgid "Building a temporary table"
 msgstr "Создание временной таблицы"
 
-#: includes/admin/trait-performance.php:2598
+#: includes/admin/trait-performance.php:2600
 msgid "Slow queries that may be missing an index"
 msgstr "Медленные запросы, которым может не хватать индекса"
 
 #. translators: 1: rows scanned (formatted), 2: query time in ms.
-#: includes/admin/trait-performance.php:2608
+#: includes/admin/trait-performance.php:2610
 #, php-format
 msgid "(~%1$s rows scanned · %2$d ms)"
 msgstr "(~%1$s строк просканировано · %2$d мс)"
 
-#: includes/admin/trait-performance.php:2619
+#: includes/admin/trait-performance.php:2621
 msgid "Suggested index:"
 msgstr "Предлагаемый индекс:"
 
-#: includes/admin/trait-performance.php:2621
+#: includes/admin/trait-performance.php:2623
 msgid "Create this index now? On a large table it can take a while and load the database meanwhile. You can remove it afterwards."
 msgstr "Создать этот индекс сейчас? Для большой таблицы это может занять время и нагрузить базу данных. Потом его можно удалить."
 
-#: includes/admin/trait-performance.php:2626
+#: includes/admin/trait-performance.php:2628
 msgid "Apply index"
 msgstr "Применить индекс"
 
-#: includes/admin/trait-performance.php:2633
+#: includes/admin/trait-performance.php:2635
 msgid "These SELECTs scanned a large table without a usable index. Adding the suggested index usually makes them much faster. WPOptimizing only creates one when you press its button and confirm, and you can remove it again below; on a large table it can take a while and load the database meanwhile, so do it at a quiet time. Queries with a compound or range condition are listed without a suggestion because the right index depends on the exact query."
 msgstr "Эти запросы SELECT просматривали большую таблицу без подходящего индекса. Добавление предложенного индекса обычно сильно их ускоряет. WPOptimizing создаёт индекс только после нажатия кнопки и подтверждения, и его можно удалить ниже; для большой таблицы это может занять время и нагрузить базу данных, поэтому делайте это в спокойное время. Запросы с составным или диапазонным условием приводятся без предложения, так как нужный индекс зависит от конкретного запроса."
 
-#: includes/admin/trait-performance.php:2635
+#: includes/admin/trait-performance.php:2637
 msgid "Pro can create a suggested index for you with one click (and undo it just as easily)."
 msgstr "Pro может создать предложенный индекс за вас одним щелчком (и так же легко отменить)."
 
-#: includes/admin/trait-performance.php:2655
+#: includes/admin/trait-performance.php:2657
 msgid "Indexes WPOptimizing created"
 msgstr "Индексы, созданные WPOptimizing"
 
-#: includes/admin/trait-performance.php:2663
+#: includes/admin/trait-performance.php:2665
 msgid "on"
 msgstr "на"
 
-#: includes/admin/trait-performance.php:2665
+#: includes/admin/trait-performance.php:2667
 msgid "Remove this index?"
 msgstr "Удалить этот индекс?"
 
-#: includes/admin/trait-performance.php:2725
+#: includes/admin/trait-performance.php:2727
 msgid "See the CSS and JavaScript in Smart Assets"
 msgstr "Посмотреть CSS и JavaScript в Smart Assets"
 
-#: includes/admin/trait-performance.php:2728
+#: includes/admin/trait-performance.php:2730
 msgid "See its CSS and JavaScript in Smart Assets"
 msgstr "Посмотреть его CSS и JavaScript в Smart Assets"
 
-#: includes/admin/trait-performance.php:2731
+#: includes/admin/trait-performance.php:2733
 msgid "Find this file in Smart Assets"
 msgstr "Найти этот файл в Smart Assets"
 
-#: includes/admin/trait-performance.php:2752
+#: includes/admin/trait-performance.php:2754
 msgid "What to do about it"
 msgstr "Что с этим делать"
 
-#: includes/admin/trait-performance.php:2754
+#: includes/admin/trait-performance.php:2756
 msgid "Nothing stands out: the server response time is healthy. The remaining time is your server/hosting (PHP version, OPcache, resources), which WPOptimizing cannot change."
 msgstr "Ничего не выделяется: время ответа сервера в норме. Оставшееся время приходится на ваш сервер/хостинг (версия PHP, OPcache, ресурсы), что WPOptimizing изменить не может."
 
-#: includes/admin/trait-performance.php:2769
+#: includes/admin/trait-performance.php:2771
 msgid "Anything left after these is your server/hosting (PHP version, OPcache, hosting resources, a light theme), which WPOptimizing cannot change."
 msgstr "Всё, что остаётся после этого, приходится на ваш сервер/хостинг (версия PHP, OPcache, ресурсы хостинга, лёгкая тема), что WPOptimizing изменить не может."
 
-#: includes/admin/trait-performance.php:2791
+#: includes/admin/trait-performance.php:2793
 msgid "cold object cache or a visit that ran WP-Cron"
 msgstr "холодный объектный кэш или визит, запустивший WP-Cron"
 
-#: includes/admin/trait-performance.php:2792
+#: includes/admin/trait-performance.php:2794
 msgid "cold object cache"
 msgstr "холодный объектный кэш"
 
 #. translators: %d: milliseconds spent loading translations.
-#: includes/admin/trait-performance.php:2866
+#: includes/admin/trait-performance.php:2868
 #, php-format
 msgid "Translation loading (~%d ms)"
 msgstr "Загрузка переводов (~%d мс)"
 
-#: includes/admin/trait-performance.php:2868
+#: includes/admin/trait-performance.php:2870
 msgid "Plugins translate their text on every page load. Keep WordPress and your plugins up to date (6.5+ caches translations), and remove language files for locales you do not use."
 msgstr "Плагины переводят свои тексты при каждой загрузке страницы. Обновляйте WordPress и плагины (6.5+ кэширует переводы) и удаляйте файлы языков, которые не используете."
 
 #. translators: 1: milliseconds, 2: human-readable autoload size.
-#: includes/admin/trait-performance.php:2887
+#: includes/admin/trait-performance.php:2889
 #, php-format
 msgid "Loading the options table (~%1$d ms this request)"
 msgstr "Загрузка таблицы опций (~%1$d мс в этом запросе)"
 
 #. translators: 1: human-readable autoload size, 2: likely cause of the one-off slow request.
-#: includes/admin/trait-performance.php:2891
+#: includes/admin/trait-performance.php:2893
 #, php-format
 msgid "Your autoload payload is already healthy (%1$s), so this is a slow one-off request (%2$s), not a size problem. Typical requests are much faster; no action needed."
 msgstr "Ваша нагрузка автозагрузки уже в норме (%1$s), поэтому это разовый медленный запрос (%2$s), а не проблема размера. Обычные запросы намного быстрее; ничего делать не нужно."
 
 #. translators: %d: milliseconds spent loading the options table.
-#: includes/admin/trait-performance.php:2903
+#: includes/admin/trait-performance.php:2905
 #, php-format
 msgid "Loading the options table (~%d ms)"
 msgstr "Загрузка таблицы опций (~%d мс)"
 
-#: includes/admin/trait-performance.php:2905
+#: includes/admin/trait-performance.php:2907
 msgid "Too many autoloaded options are read on every request. Trim them from the Autoload tab (Smart Deactivation is reversible)."
 msgstr "При каждом запросе читается слишком много autoload-опций. Сократите их на вкладке Autoload (умное отключение обратимо)."
 
-#: includes/admin/trait-performance.php:2909
+#: includes/admin/trait-performance.php:2911
 msgid "Open Autoload"
 msgstr "Открыть Autoload"
 
 #. translators: %d: milliseconds spent looking up options that are not stored.
-#: includes/admin/trait-performance.php:2925
+#: includes/admin/trait-performance.php:2927
 #, php-format
 msgid "Options that do not exist (~%d ms)"
 msgstr "Несуществующие опции (~%d ms)"
 
 #. translators: %s: comma-separated option names.
-#: includes/admin/trait-performance.php:2928
+#: includes/admin/trait-performance.php:2930
 #, php-format
 msgid "These options are asked for on every request but are not stored, so each lookup returns nothing: %s. This is the plugin that owns them falling back to a default, not a fault of your site — it is worth reporting to its author."
 msgstr "Эти опции запрашиваются при каждом запросе, но не сохранены, поэтому каждый поиск возвращает пустоту: %s. Это плагин-владелец переходит к значению по умолчанию, а не ошибка вашего сайта — стоит сообщить его автору."
 
 #. translators: 1: theme name, 2: milliseconds.
-#: includes/admin/trait-performance.php:2954
+#: includes/admin/trait-performance.php:2956
 #, php-format
 msgid "Your theme %1$s is doing heavy work (~%2$d ms)"
 msgstr "Ваша тема %1$s выполняет тяжёлую работу (~%2$d мс)"
 
-#: includes/admin/trait-performance.php:2955
+#: includes/admin/trait-performance.php:2957
 msgid "The active theme runs real work on every page load. You cannot deactivate the active theme, but a lighter one would cut this — or review the theme / page-builder options and switch off elements and features you do not use."
 msgstr "Активная тема выполняет реальную работу при каждой загрузке страницы. Активную тему нельзя отключить, но более лёгкая уменьшила бы это — либо просмотрите параметры темы / конструктора страниц и отключите неиспользуемые элементы и функции."
 
 #. translators: 1: plugin name, 2: milliseconds.
-#: includes/admin/trait-performance.php:2966
+#: includes/admin/trait-performance.php:2968
 #, php-format
 msgid "%1$s is doing heavy work (~%2$d ms)"
 msgstr "%1$s выполняет тяжёлую работу (~%2$d ms)"
 
-#: includes/admin/trait-performance.php:2967
+#: includes/admin/trait-performance.php:2969
 msgid "Your site depends on this one, so switching it off is not an option — but it rarely needs everything it loads. Check its own settings for features you do not use, and stop its CSS and JavaScript loading on the pages that do not need them from the Smart Assets tab."
 msgstr "Ваш сайт зависит от него, так что отключение — не вариант, но ему редко нужно всё, что он загружает. Посмотрите в его собственных настройках функции, которыми вы не пользуетесь, и отключите загрузку его CSS и JavaScript на страницах, где они не нужны, во вкладке Smart Assets."
 
 #. translators: 1: plugin name, 2: milliseconds.
-#: includes/admin/trait-performance.php:2978
+#: includes/admin/trait-performance.php:2980
 #, php-format
 msgid "The plugin %1$s is doing heavy work (~%2$d ms)"
 msgstr "Плагин %1$s выполняет тяжёлую работу (~%2$d мс)"
 
-#: includes/admin/trait-performance.php:2979
+#: includes/admin/trait-performance.php:2981
 msgid "This plugin spends real time on every page load. Deactivate it if you no longer need it, or look for a lighter alternative."
 msgstr "Этот плагин тратит реальное время при каждой загрузке страницы. Отключите его, если он больше не нужен, или найдите более лёгкую альтернативу."
 
 #. translators: 1: number of queries, 2: total query time in ms.
-#: includes/admin/trait-performance.php:2997
+#: includes/admin/trait-performance.php:2999
 #, php-format
 msgid "Database queries (%1$d queries · %2$d ms this request)"
 msgstr "Запросы к базе данных (%1$d запросов · %2$d мс в этом запросе)"
 
 #. translators: %s: likely cause of the outlier request.
-#: includes/admin/trait-performance.php:3000
+#: includes/admin/trait-performance.php:3002
 #, php-format
 msgid "A persistent object cache is already active, so these are uncached queries on this specific request (often a %s outlier). If the query time stays high across requests, the heaviest plugin listed above is the place to look."
 msgstr "Постоянный объектный кэш уже активен, поэтому это некэшированные запросы именно этого запроса (часто выброс из-за %s). Если время запросов остаётся высоким во всех запросах, посмотрите на самый тяжёлый плагин из списка выше."
 
 #. translators: 1: number of queries, 2: total query time in ms.
-#: includes/admin/trait-performance.php:3010
+#: includes/admin/trait-performance.php:3012
 #, php-format
 msgid "Database queries (%1$d queries · %2$d ms)"
 msgstr "Запросы к базе данных (%1$d запросов · %2$d мс)"
 
-#: includes/admin/trait-performance.php:3011
+#: includes/admin/trait-performance.php:3013
 msgid "A persistent object cache keeps expensive queries in memory and is the single biggest server-TTFB win. Enable it from the Cache tab."
 msgstr "Постоянный объектный кэш держит дорогие запросы в памяти и даёт наибольший выигрыш в серверном TTFB. Включите его на вкладке Кэш."
 
-#: includes/admin/trait-performance.php:3013
+#: includes/admin/trait-performance.php:3015
 msgid "Open Cache"
 msgstr "Открыть Кэш"
 
 #. translators: 1: asset handle, 2: human-readable size.
-#: includes/admin/trait-performance.php:3073
+#: includes/admin/trait-performance.php:3075
 #, php-format
 msgid "One file accounts for most of your CSS and JavaScript: %1$s (%2$s)"
 msgstr "Один файл составляет большую часть вашего CSS и JavaScript: %1$s (%2$s)"
 
 #. translators: %s: human-readable total size.
-#: includes/admin/trait-performance.php:3079
+#: includes/admin/trait-performance.php:3081
 #, php-format
 msgid "Your pages ship %s of CSS and JavaScript"
 msgstr "Ваши страницы отдают %s CSS и JavaScript"
 
 #. translators: 1: CSS size, 2: JS size, 3: number of assets measured.
-#: includes/admin/trait-performance.php:3084
+#: includes/admin/trait-performance.php:3086
 #, php-format
 msgid "Measured across the %3$d assets this site enqueues: %1$s of CSS and %2$s of JavaScript. Every visitor downloads this before the page can finish. The biggest win is usually not making the files smaller but not sending them where they are not used — Smart Assets shows which plugin owns each one and lets you unload it per page."
 msgstr "Измерено по %3$d ресурсам, которые подключает этот сайт: %1$s CSS и %2$s JavaScript. Каждый посетитель скачивает это, прежде чем страница сможет завершиться. Наибольший выигрыш обычно не в уменьшении файлов, а в том, чтобы не отдавать их там, где они не нужны, — Smart Assets показывает, какому плагину принадлежит каждый, и позволяет отключить его постранично."
 
-#: includes/admin/trait-performance.php:3116
+#: includes/admin/trait-performance.php:3118
 msgid "Without those two attributes the browser cannot reserve the space, so everything below each image jumps down when it finally arrives. This is what Core Web Vitals measures as layout shift, and it is the single most irritating thing a page can do to a reader. Turn on “Optimize content image loading” in Page & browser › Loading & delivery: it adds the missing size to the images stored on this site. For images printed by the theme rather than by the content, ask its author — or replace them with images from the media library, which carry their size."
 msgstr "Без этих двух атрибутов браузер не может зарезервировать место, поэтому всё, что находится ниже изображения, прыгает вниз, когда оно наконец загружается. Именно это Core Web Vitals измеряет как сдвиг макета, и это самое раздражающее, что страница может сделать с читателем. Включите «Оптимизировать загрузку изображений контента» в разделе Страница и браузер › Загрузка и доставка: он добавляет недостающий размер изображениям, хранящимся на этом сайте. По изображениям, которые выводит тема, а не контент, обратитесь к её автору — или замените их изображениями из медиатеки, которые несут свой размер."
 
-#: includes/admin/trait-performance.php:3118
+#: includes/admin/trait-performance.php:3120
 msgid "Without those two attributes the browser cannot reserve the space, so everything below each image jumps down when it finally arrives. This is what Core Web Vitals measures as layout shift, and it is the single most irritating thing a page can do to a reader. Turn on “Optimize content image loading” in Page & browser › Loading & delivery: it adds the missing size to the images stored on this site. With “Also outside the content” and the page cache on, it does the same for the theme’s header, sidebars and footer."
 msgstr "Без этих двух атрибутов браузер не может зарезервировать место, поэтому всё, что находится ниже изображения, прыгает вниз, когда оно наконец загружается. Именно это Core Web Vitals измеряет как сдвиг макета, и это самое раздражающее, что страница может сделать с читателем. Включите «Оптимизировать загрузку изображений контента» в разделе Страница и браузер › Загрузка и доставка: он добавляет недостающий размер изображениям, хранящимся на этом сайте. С параметром «Также вне контента» и включённым кэшем страниц то же делается для шапки, боковых панелей и подвала темы."
 
 #. translators: 1: number of images, 2: total images on the page.
-#: includes/admin/trait-performance.php:3126
+#: includes/admin/trait-performance.php:3128
 #, php-format
 msgid "%1$d of the %2$d images on your home page have no width and height"
 msgstr "У %1$d из %2$d изображений на главной странице нет ширины и высоты"
 
 #. translators: 1: number of images, 2: total images on the page.
-#: includes/admin/trait-performance.php:3140
+#: includes/admin/trait-performance.php:3142
 #, php-format
 msgid "%1$d of the %2$d images on your home page load immediately"
 msgstr "%1$d из %2$d изображений на главной странице загружаются сразу"
 
-#: includes/admin/trait-performance.php:3144
+#: includes/admin/trait-performance.php:3146
 msgid "Images the visitor has not scrolled to yet are competing for bandwidth with the ones they can already see, so the visible part of the page finishes later than it needs to. Content image optimization adds the deferral automatically and leaves the first image eager, which is the one that should load first."
 msgstr "Изображения, до которых посетитель ещё не долистал, конкурируют за канал с теми, что он уже видит, поэтому видимая часть страницы завершается позже, чем нужно. Оптимизация изображений контента добавляет отложенную загрузку автоматически и оставляет первое изображение без отсрочки — именно оно и должно загружаться первым."
 
 #. translators: 1: number of images, 2: total images on the page.
-#: includes/admin/trait-performance.php:3154
+#: includes/admin/trait-performance.php:3156
 #, php-format
 msgid "%1$d of the %2$d images on your home page offer only one size"
 msgstr "%1$d из %2$d изображений на главной странице предлагают только один размер"
 
-#: includes/admin/trait-performance.php:3158
+#: includes/admin/trait-performance.php:3160
 msgid "With no list of alternative sizes, a phone downloads the same file a desktop does — often several times larger than its screen can show. Images inserted from the media library get that list from WordPress automatically; ones hard-coded in a template or pasted as raw HTML do not."
 msgstr "Без списка альтернативных размеров телефон скачивает тот же файл, что и десктоп, — часто в несколько раз больше, чем способен показать его экран. Изображения, вставленные из медиатеки, получают этот список от WordPress автоматически; прописанные вручную в шаблоне или вставленные как сырой HTML — нет."
 
 #. translators: %d: number of HTML elements.
-#: includes/admin/trait-performance.php:3167
+#: includes/admin/trait-performance.php:3169
 #, php-format
 msgid "Your home page is built from %d HTML elements"
 msgstr "Ваша главная страница состоит из %d HTML-элементов"
 
-#: includes/admin/trait-performance.php:3170
+#: includes/admin/trait-performance.php:3172
 msgid "Past roughly 1,400 elements the browser spends real time on style and layout for every change on the page, and past 2,500 it is the dominant cost — whatever the server does. The usual cause is a page builder nesting rows inside columns inside containers, or a very long archive. Showing fewer items per page, or flattening the sections you build most often, does more here than any server-side setting."
 msgstr "Примерно после 1400 элементов браузер тратит заметное время на стили и раскладку при каждом изменении страницы, а после 2500 это становится основной статьёй расходов — что бы ни делал сервер. Обычная причина — конструктор страниц, вкладывающий строки в колонки, а те в контейнеры, либо очень длинный архив. Показывать меньше элементов на странице или упростить часто используемые секции здесь даст больше, чем любая серверная настройка."
 
 #. translators: %d: number of elements carrying a style attribute.
-#: includes/admin/trait-performance.php:3179
+#: includes/admin/trait-performance.php:3181
 #, php-format
 msgid "%d elements on your home page carry their own inline styles"
 msgstr "%d элементов на главной странице несут собственные встроенные стили"
 
-#: includes/admin/trait-performance.php:3182
+#: includes/admin/trait-performance.php:3184
 msgid "A style attribute cannot be cached, minified or reused between pages: it is re-sent in full with every request. At this volume a builder is writing a stylesheet one element at a time. Check whether it offers a “load CSS as a file” or “combine styles” option — that alone moves the weight into something the browser can cache."
 msgstr "Атрибут style нельзя ни кэшировать, ни минифицировать, ни переиспользовать между страницами: он целиком пересылается при каждом запросе. При таком объёме конструктор пишет таблицу стилей поэлементно. Проверьте, есть ли у него опция «загружать CSS файлом» или «объединять стили» — одно это переносит вес в то, что браузер умеет кэшировать."
 
-#: includes/admin/trait-performance.php:3198
+#: includes/admin/trait-performance.php:3200
 msgid "Open the image loading settings"
 msgstr "Открыть настройки загрузки изображений"
 
 #. translators: 1: percentage of the request, 2: hook name or plain-language label.
-#: includes/admin/trait-performance.php:3236
+#: includes/admin/trait-performance.php:3238
 #, php-format
 msgid "%1$d%% of this request went into one thing: %2$s"
 msgstr "%1$d%% этого запроса ушло на одну вещь: %2$s"
 
 #. translators: %s: hook name.
-#: includes/admin/trait-performance.php:3242
+#: includes/admin/trait-performance.php:3244
 #, php-format
 msgid "Everything else on this page was faster than this single step (%s). Whatever is worth improving here, it is that — not the sum of the small things."
 msgstr "Всё остальное на этой странице оказалось быстрее этого единственного шага (%s). Если здесь и есть что улучшать, то именно это, а не сумму мелочей."
 
 #. translators: %d: milliseconds spent booting PHP, WordPress and plugins.
-#: includes/admin/trait-performance.php:3257
+#: includes/admin/trait-performance.php:3259
 #, php-format
 msgid "Loading PHP, WordPress and plugins (~%d ms)"
 msgstr "Загрузка PHP, WordPress и плагинов (~%d мс)"
 
-#: includes/admin/trait-performance.php:3258
+#: includes/admin/trait-performance.php:3260
 msgid "Every active plugin adds boot time. Deactivate the ones you no longer use; a high count here usually means too many plugins."
 msgstr "Каждый активный плагин добавляет время запуска. Отключите те, что больше не используете; большое значение обычно означает слишком много плагинов."
 
 #. translators: 1: hook name, 2: milliseconds.
-#: includes/admin/trait-performance.php:3464
+#: includes/admin/trait-performance.php:3466
 #, php-format
 msgid "%1$s %2$d ms"
 msgstr "%1$s %2$d ms"
 
 #. translators: %d: milliseconds spent in the remaining hooks.
-#: includes/admin/trait-performance.php:3476
+#: includes/admin/trait-performance.php:3478
 #, php-format
 msgid "the rest %d ms"
 msgstr "остальное %d ms"
 
 #. translators: %s: comma-separated list of hooks and their milliseconds.
-#: includes/admin/trait-performance.php:3483
+#: includes/admin/trait-performance.php:3485
 #, php-format
 msgid "Made up of: %s."
 msgstr "Складывается из: %s."
 
 #. translators: %s: option name.
-#: includes/admin/trait-performance.php:3569
+#: includes/admin/trait-performance.php:3571
 #, php-format
 msgid "looking up an option that is not stored — %s"
 msgstr "поиск опции, которой нет в базе — %s"
 
-#: includes/admin/trait-performance.php:3573
+#: includes/admin/trait-performance.php:3575
 msgid "loading the options table (autoload)"
 msgstr "загрузка таблицы опций (autoload)"
 
-#: includes/admin/trait-performance.php:3574
+#: includes/admin/trait-performance.php:3576
 msgid "reading an option"
 msgstr "чтение опции"
 
-#: includes/admin/trait-performance.php:3577
+#: includes/admin/trait-performance.php:3579
 msgid "database queries"
 msgstr "запросы к базе данных"
 
-#: includes/admin/trait-performance.php:3580
+#: includes/admin/trait-performance.php:3582
 msgid "registering blocks"
 msgstr "регистрация блоков"
 
-#: includes/admin/trait-performance.php:3583
+#: includes/admin/trait-performance.php:3585
 msgid "sanitising/escaping data"
 msgstr "очистка/экранирование данных"
 
-#: includes/admin/trait-performance.php:3586
+#: includes/admin/trait-performance.php:3588
 msgid "WordPress itself"
 msgstr "сам WordPress"
 
 #. translators: %s: text domain (usually a plugin/theme slug).
-#: includes/admin/trait-performance.php:3600
+#: includes/admin/trait-performance.php:3602
 #, php-format
 msgid "translation loading — %s"
 msgstr "загрузка переводов — %s"
 
-#: includes/admin/trait-performance.php:3602
+#: includes/admin/trait-performance.php:3604
 msgid "translation loading"
 msgstr "загрузка переводов"
 
-#: includes/admin/trait-performance.php:3804
+#: includes/admin/trait-performance.php:3806
 msgid "The deep analysis test is a Pro feature."
 msgstr "Тест глубокого анализа — это Pro-функция."
 
-#: includes/admin/trait-performance.php:3816
+#: includes/admin/trait-performance.php:3818
 msgid "Could not start the test: the data folder is not writable."
 msgstr "Не удалось запустить тест: папка данных недоступна для записи."
 
-#: includes/admin/trait-performance.php:3852
+#: includes/admin/trait-performance.php:3854
 msgid "Profiling test completed — see the breakdown below."
 msgstr "Тест профилирования завершён — см. разбивку ниже."
 
-#: includes/admin/trait-performance.php:3853
+#: includes/admin/trait-performance.php:3855
 msgid "Profiling test armed. Open the public side of your site once, then reload this page to see the breakdown."
 msgstr "Тест профилирования взведён. Откройте публичную часть сайта один раз, затем перезагрузите эту страницу, чтобы увидеть разбивку."
 
 #. translators: %s: plugin name.
-#: includes/admin/trait-performance.php:3902
+#: includes/admin/trait-performance.php:3904
 #, php-format
 msgid "Active with %s"
 msgstr "Работает через %s"
 
-#: includes/admin/trait-performance.php:3930
+#: includes/admin/trait-performance.php:3932
 msgid "Done"
 msgstr "Готово"
 
-#: includes/admin/trait-performance.php:3941
+#: includes/admin/trait-performance.php:3943
 msgid "Manual step"
 msgstr "Ручной шаг"
 
-#: includes/admin/trait-performance.php:3971
+#: includes/admin/trait-performance.php:3973
 msgid "Heartbeat disabled."
 msgstr "Heartbeat отключён."
 
@@ -16776,7 +16784,7 @@ msgstr "Анализ медиабиблиотеки"
 msgid "Generating critical CSS…"
 msgstr "Создание критического CSS…"
 
-#: includes/jobs.php:209 includes/scanners/css-used.php:785
+#: includes/jobs.php:209 includes/scanners/css-used.php:795
 msgid "Generating the reduced stylesheet copies…"
 msgstr "Создание сокращённых копий таблиц стилей…"
 
@@ -17146,11 +17154,11 @@ msgstr "У этих кнопок нет доступного имени: доб�
 msgid "These switches have no accessible name: add text or an aria-label."
 msgstr "У этих переключателей нет доступного имени: добавьте текст или aria-label."
 
-#: includes/pagespeed-monitor.php:885
+#: includes/pagespeed-monitor.php:933
 msgid "Loading and delivery"
 msgstr "Загрузка и доставка"
 
-#: includes/pagespeed-monitor.php:886
+#: includes/pagespeed-monitor.php:934
 msgid "Smart Assets rules"
 msgstr "Правила «Умных ресурсов»"
 
@@ -17162,85 +17170,85 @@ msgstr "У Google пока нет данных о реальных посети�
 msgid "The Chrome UX Report history needs a Google API key."
 msgstr "Для истории Chrome UX Report нужен API-ключ Google."
 
-#: includes/pagespeed.php:468
+#: includes/pagespeed.php:492
 msgid "No URL to test."
 msgstr "Нет URL для теста."
 
-#: includes/pagespeed.php:488
+#: includes/pagespeed.php:512
 msgid "PageSpeed Insights returned an unreadable response."
 msgstr "PageSpeed Insights вернул нечитаемый ответ."
 
-#: includes/pagespeed.php:531
+#: includes/pagespeed.php:555
 msgid "The daily quota of your API key for the Chrome UX Report API is used up. Try again tomorrow."
 msgstr "Дневная квота вашего ключа API для Chrome UX Report API исчерпана. Повторите попытку завтра."
 
-#: includes/pagespeed.php:533
+#: includes/pagespeed.php:557
 msgid "Google rejected the API key: the Chrome UX Report API is not enabled in the key's Google Cloud project. Enable it in the API library (see the key's help) and try again in a few minutes."
 msgstr "Google отклонил ключ API: Chrome UX Report API не включён в проекте Google Cloud этого ключа. Включите его в библиотеке API (см. справку по ключу) и повторите попытку через несколько минут."
 
-#: includes/pagespeed.php:535 includes/pagespeed.php:589
+#: includes/pagespeed.php:559 includes/pagespeed.php:613
 msgid "Google rejected the API key: it is restricted to websites (HTTP referrers), and the measurements come from your server, which sends none. In the key's «Application restrictions» choose «None» or «IP addresses» with your server's IP."
 msgstr "Google отклонил ключ API: он ограничен веб-сайтами (HTTP-referrer), а измерения идут с вашего сервера, который его не отправляет. В «Ограничениях приложений» ключа выберите «Нет» или «IP-адреса» с IP вашего сервера."
 
-#: includes/pagespeed.php:537 includes/pagespeed.php:591
+#: includes/pagespeed.php:561 includes/pagespeed.php:615
 msgid "Google rejected the API key: it is restricted to IP addresses and your server's is not among them. Add your server's IP to the key's «Application restrictions», or choose «None»."
 msgstr "Google отклонил ключ API: он ограничен IP-адресами, и IP вашего сервера среди них нет. Добавьте IP сервера в «Ограничения приложений» ключа или выберите «Нет»."
 
-#: includes/pagespeed.php:539
+#: includes/pagespeed.php:563
 msgid "Google rejected the API key: its «API restrictions» do not include the Chrome UX Report API. Add it to the key's allowed APIs."
 msgstr "Google отклонил ключ API: в его «Ограничениях API» нет Chrome UX Report API. Добавьте его в разрешённые API ключа."
 
-#: includes/pagespeed.php:541 includes/pagespeed.php:595
+#: includes/pagespeed.php:565 includes/pagespeed.php:619
 msgid "Google rejected the API key: it is not a valid key. Copy it again, whole, from Credentials in Google Cloud."
 msgstr "Google отклонил ключ API: это недействительный ключ. Скопируйте его заново целиком из раздела «Учётные данные» в Google Cloud."
 
-#: includes/pagespeed.php:543
+#: includes/pagespeed.php:567
 msgid "Google does not let this API key use the Chrome UX Report API. Enable that API in the key's Google Cloud project and, if the key has «API restrictions», add it to the allowed APIs next to PageSpeed Insights."
 msgstr "Google не разрешает этому ключу API использовать Chrome UX Report API. Включите этот API в проекте Google Cloud ключа и, если у ключа есть «Ограничения API», добавьте его в разрешённые API рядом с PageSpeed Insights."
 
 #. translators: %d: HTTP status code.
-#: includes/pagespeed.php:546
+#: includes/pagespeed.php:570
 #, php-format
 msgid "The Chrome UX Report API returned HTTP %d."
 msgstr "Chrome UX Report API вернул HTTP %d."
 
 #. translators: 1: our explanation, 2: Google's own message, in English.
-#: includes/pagespeed.php:550 includes/pagespeed.php:601
-#: includes/pagespeed.php:623
+#: includes/pagespeed.php:574 includes/pagespeed.php:625
+#: includes/pagespeed.php:647
 #, php-format
 msgid "%1$s (Google: %2$s)"
 msgstr "%1$s (Google: %2$s)"
 
-#: includes/pagespeed.php:570
+#: includes/pagespeed.php:594
 msgid "The shared quota for tests without an API key is used up for today (it is shared by every site that has no key). A free API key gives this site its own quota."
 msgstr "Общая квота для проверок без ключа API на сегодня исчерпана (её делят все сайты без ключа). Бесплатный ключ API даёт этому сайту собственную квоту."
 
-#: includes/pagespeed.php:571
+#: includes/pagespeed.php:595
 msgid "The daily quota of your API key is used up. The pending tests run again later on their own."
 msgstr "Дневная квота вашего ключа API исчерпана. Ожидающие проверки позже запустятся снова сами."
 
-#: includes/pagespeed.php:587
+#: includes/pagespeed.php:611
 msgid "Google rejected the API key: the PageSpeed Insights API is not enabled in the key's Google Cloud project. Enable it in the API library (step 2 of the help) and try again in a few minutes."
 msgstr "Google отклонил ключ API: API PageSpeed Insights не включён в проекте Google Cloud этого ключа. Включите его в библиотеке API (шаг 2 справки) и повторите через несколько минут."
 
-#: includes/pagespeed.php:593
+#: includes/pagespeed.php:617
 msgid "Google rejected the API key: its «API restrictions» do not include the PageSpeed Insights API. Add it to the key's allowed APIs."
 msgstr "Google отклонил ключ API: в его «Ограничениях API» нет API PageSpeed Insights. Добавьте его в разрешённые API ключа."
 
-#: includes/pagespeed.php:597
+#: includes/pagespeed.php:621
 msgid "Google rejected the API key: check that it is copied whole and that the PageSpeed Insights API is enabled for it."
 msgstr "Google отклонил ключ API: проверьте, что он скопирован целиком и что для него включён API PageSpeed Insights."
 
-#: includes/pagespeed.php:614
+#: includes/pagespeed.php:638
 msgid "PageSpeed Insights could not measure the page right now (a fault on Google's side or the page took too long). The test is repeated later on its own."
 msgstr "PageSpeed Insights сейчас не смог измерить страницу (сбой на стороне Google или страница загружалась слишком долго). Тест будет повторён позже автоматически."
 
-#: includes/pagespeed.php:616
+#: includes/pagespeed.php:640
 msgid "PageSpeed Insights could not load the page: check that it opens from outside (no maintenance mode, login, firewall or blocked robots) and try again."
 msgstr "PageSpeed Insights не смог загрузить страницу: проверьте, что она открывается извне (без режима обслуживания, входа в систему, файрвола и заблокированных роботов), и повторите попытку."
 
 #. translators: %d: HTTP status code.
-#: includes/pagespeed.php:619
+#: includes/pagespeed.php:643
 #, php-format
 msgid "PageSpeed Insights returned HTTP %d."
 msgstr "PageSpeed Insights вернул HTTP %d."
@@ -17504,7 +17512,7 @@ msgstr "Запись: %s"
 msgid "Archive: %s"
 msgstr "Архив: %s"
 
-#: includes/scanners/css-critical.php:437 includes/scanners/css-used.php:469
+#: includes/scanners/css-critical.php:437 includes/scanners/css-used.php:479
 msgid "The page could not be fetched."
 msgstr "Страницу не удалось получить."
 
@@ -17512,7 +17520,7 @@ msgstr "Страницу не удалось получить."
 msgid "The page links no local stylesheets."
 msgstr "Страница не подключает ни одной локальной таблицы стилей."
 
-#: includes/scanners/css-critical.php:467 includes/scanners/css-used.php:500
+#: includes/scanners/css-critical.php:467 includes/scanners/css-used.php:510
 msgid "No stylesheet could be read."
 msgstr "Не удалось прочитать ни одной таблицы стилей."
 
@@ -17520,8 +17528,8 @@ msgstr "Не удалось прочитать ни одной таблицы с
 msgid "The critical CSS came out almost as large as the whole stylesheets, so it was not kept."
 msgstr "Критический CSS получился почти таким же большим, как полные таблицы стилей, поэтому он не сохранён."
 
-#: includes/scanners/css-critical.php:602 includes/scanners/css-used.php:523
-#: includes/scanners/css-used.php:540
+#: includes/scanners/css-critical.php:602 includes/scanners/css-used.php:533
+#: includes/scanners/css-used.php:550
 msgid "The generated file could not be written."
 msgstr "Не удалось записать созданный файл."
 
@@ -17533,11 +17541,11 @@ msgstr "Чтение этой страницы оборвало запрос к 
 msgid "Critical CSS generation stopped. Nothing has changed: the previous files are still the ones in use."
 msgstr "Создание критического CSS остановлено. Ничего не изменилось: используются прежние файлы."
 
-#: includes/scanners/css-used.php:715
+#: includes/scanners/css-used.php:725
 msgid "Reading this template's pages stopped the server request. Try again, or exclude the template."
 msgstr "Чтение страниц этого шаблона оборвало запрос к серверу. Попробуйте снова или исключите шаблон."
 
-#: includes/scanners/css-used.php:731
+#: includes/scanners/css-used.php:741
 msgid "Generation of the reduced copies stopped. Nothing has changed: the previous copies are still the ones in use."
 msgstr "Создание сокращённых копий остановлено. Ничего не изменилось: используются прежние копии."
 

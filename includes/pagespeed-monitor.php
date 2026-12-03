@@ -670,6 +670,7 @@ function wpoptimizing_psi_monitor_tick() {
 		$res['url']            = $item['url'];
 		$res['page']           = $item['page'];
 		$res['device']         = $item['device'];
+		$res['locale']         = wpoptimizing_psi_cron_locale();
 		$st['latest'][ $key ]  = $res;
 		$st['history'][ $key ] = wpoptimizing_psi_monitor_history_push( isset( $st['history'][ $key ] ) && is_array( $st['history'][ $key ] ) ? $st['history'][ $key ] : array(), $res );
 		unset( $st['errors'][ $key ] );
@@ -727,5 +728,54 @@ function wpoptimizing_psi_monitor_ensure_scheduled() {
 	}
 }
 add_action( 'admin_init', 'wpoptimizing_psi_monitor_ensure_scheduled' );
+
+/**
+ * The pages whose latest result is in another language than the scheduled measurements: taken
+ * before the report followed the site's language, or before the site's language changed. Pure.
+ *
+ * @param array  $latest Latest result per «page|device».
+ * @param string $locale The language the measurements come in now.
+ * @param array  $queued «page|device» keys already waiting.
+ * @return array<string,string> Page key => address.
+ */
+function wpoptimizing_psi_monitor_stale_pages( array $latest, $locale, array $queued = array() ) {
+	$pages = array();
+	foreach ( $latest as $key => $res ) {
+		if ( ! is_array( $res ) || isset( $queued[ $key ] ) || (string) ( $res['locale'] ?? '' ) === (string) $locale ) {
+			continue;
+		}
+		$page = (string) ( $res['page'] ?? strtok( (string) $key, '|' ) );
+		$url  = (string) ( $res['url'] ?? '' );
+		if ( '' !== $page && '' !== $url ) {
+			$pages[ $page ] = $url;
+		}
+	}
+	return $pages;
+}
+
+/**
+ * Measure again, once, what a reader would see in another language. Checked at most hourly
+ * from the admin, so an update fixes the old results without waiting for the night's sweep.
+ *
+ * @return void
+ */
+function wpoptimizing_psi_monitor_refresh_stale() {
+	if ( ! current_user_can( 'manage_options' ) || get_transient( 'wpoptimizing_psi_stale_check' ) ) {
+		return;
+	}
+	set_transient( 'wpoptimizing_psi_stale_check', 1, HOUR_IN_SECONDS );
+	$st     = wpoptimizing_psi_monitor_state();
+	$queued = array();
+	foreach ( $st['queue'] as $item ) {
+		$queued[ $item['page'] . '|' . $item['device'] ] = true;
+	}
+	$pages = wpoptimizing_psi_monitor_stale_pages( (array) $st['latest'], wpoptimizing_psi_cron_locale(), $queued );
+	if ( $pages ) {
+		// Ten minutes on: an update has just emptied the page cache, and a page measured
+		// before the preload rebuilds it scores its cold first visit, not what visitors get.
+		wpoptimizing_psi_monitor_enqueue( 'locale', $pages, '', time() + 10 * MINUTE_IN_SECONDS );
+	}
+}
+add_action( 'admin_init', 'wpoptimizing_psi_monitor_refresh_stale' );
 add_action( 'add_option_' . WPOPTIMIZING_PSI_MONITOR_SETTINGS, 'wpoptimizing_psi_monitor_reschedule' );
 

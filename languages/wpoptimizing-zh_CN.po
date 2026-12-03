@@ -1,5 +1,5 @@
 msgid ""
-msgstr "Project-Id-Version: WPOptimizing\nReport-Msgid-Bugs-To: https://wordpress.org/support/plugin/wpoptimizing-desarrollo\nPOT-Creation-Date: 2026-12-03T12:22:46+00:00\nPO-Revision-Date: 2026-02-19 09:32+0000\nLast-Translator: Art Project Group\nLanguage-Team: Chinese (China)\nLanguage: zh_CN\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Generator: Loco https://localise.biz/\nPlural-Forms: nplurals=1; plural=0;\n"
+msgstr "Project-Id-Version: WPOptimizing\nReport-Msgid-Bugs-To: https://wordpress.org/support/plugin/wpoptimizing-desarrollo\nPOT-Creation-Date: 2026-12-03T14:46:28+00:00\nPO-Revision-Date: 2026-02-19 09:32+0000\nLast-Translator: Art Project Group\nLanguage-Team: Chinese (China)\nLanguage: zh_CN\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Generator: Loco https://localise.biz/\nPlural-Forms: nplurals=1; plural=0;\n"
 
 #: includes/activity-log.php:41 includes/admin/class-admin-list-tables.php:1841
 msgid "Table"
@@ -327,8 +327,8 @@ msgstr "记录数"
 #: includes/admin/class-admin-list-tables.php:1396
 #: includes/admin/class-admin-list-tables.php:1844
 #: includes/admin/trait-backups.php:156
-#: includes/admin/trait-media-audit.php:227 includes/admin/trait-media.php:1020
-#: includes/admin/trait-media.php:1181 includes/admin/trait-settings.php:237
+#: includes/admin/trait-media-audit.php:227 includes/admin/trait-media.php:1024
+#: includes/admin/trait-media.php:1185 includes/admin/trait-settings.php:237
 msgid "Size"
 msgstr "大小"
 
@@ -371,7 +371,7 @@ msgid "Crowd"
 msgstr "众包"
 
 #: includes/admin/class-admin-list-tables.php:746
-#: includes/admin/trait-media.php:689 includes/admin/trait-media.php:726
+#: includes/admin/trait-media.php:693 includes/admin/trait-media.php:730
 msgid "Weight"
 msgstr "权重"
 
@@ -427,7 +427,7 @@ msgstr "很可能孤立"
 #: includes/admin/class-admin-list-tables.php:897
 #: includes/admin/class-admin-list-tables.php:1218
 #: includes/admin/class-admin-list-tables.php:1392
-#: includes/admin/trait-performance.php:1904
+#: includes/admin/trait-performance.php:1906
 msgid "Preview"
 msgstr "预览"
 
@@ -470,7 +470,7 @@ msgstr "重复项"
 #: includes/admin/class-network-dashboard.php:290
 #: includes/admin/class-network-dashboard.php:1608
 #: includes/admin/class-network-dashboard.php:1642
-#: includes/admin/trait-media.php:1471 includes/admin/trait-media.php:1969
+#: includes/admin/trait-media.php:1475 includes/admin/trait-media.php:1973
 msgid "Reclaimable"
 msgstr "可回收"
 
@@ -496,7 +496,7 @@ msgid "No matching attachments."
 msgstr "没有匹配的附件。"
 
 #: includes/admin/class-admin-list-tables.php:1322
-#: includes/admin/trait-media.php:2561
+#: includes/admin/trait-media.php:2565
 msgid "Edit attachment"
 msgstr "编辑附件"
 
@@ -505,7 +505,7 @@ msgid "Image"
 msgstr "图片"
 
 #: includes/admin/class-admin-list-tables.php:1395
-#: includes/admin/trait-media.php:1020
+#: includes/admin/trait-media.php:1024
 msgid "Dimensions"
 msgstr "尺寸"
 
@@ -518,7 +518,7 @@ msgid "Est. saving"
 msgstr "预计节省"
 
 #: includes/admin/class-admin-list-tables.php:1499
-#: includes/admin/trait-media.php:2118
+#: includes/admin/trait-media.php:2122
 msgid "View image"
 msgstr "查看图片"
 
@@ -617,7 +617,7 @@ msgstr "孤立"
 #: includes/admin/trait-cache.php:1035 includes/admin/trait-cache.php:1912
 #: includes/admin/trait-cache.php:2075 includes/admin/trait-cache.php:2406
 #: includes/admin/trait-docs.php:482 includes/admin/trait-media-audit.php:873
-#: includes/admin/trait-media.php:560 includes/admin/trait-performance.php:381
+#: includes/admin/trait-media.php:564 includes/admin/trait-performance.php:381
 #: includes/admin/trait-performance.php:399
 #: includes/admin/trait-settings.php:222
 msgid "Active"
@@ -756,7 +756,7 @@ msgid "Undo this action? What it changed is put back as it was before."
 msgstr "撤销此操作吗？它所做的更改将恢复原样。"
 
 #: includes/admin/class-admin-ui.php:141
-#: includes/admin/trait-performance.php:2670
+#: includes/admin/trait-performance.php:2672
 msgid "Undo"
 msgstr "撤销"
 
@@ -985,7 +985,7 @@ msgstr "菜单"
 #: includes/admin/class-help.php:1016 includes/admin/screen.php:729
 #: includes/admin/screen.php:730 includes/admin/trait-cache.php:1892
 #: includes/admin/trait-cleanup-tab.php:1208 includes/admin/trait-docs.php:523
-#: includes/admin/trait-media.php:1422 includes/admin/trait-settings.php:349
+#: includes/admin/trait-media.php:1426 includes/admin/trait-settings.php:349
 #: includes/lifecycle.php:95
 msgid "Settings"
 msgstr "设置"
@@ -1117,7 +1117,7 @@ msgstr "上次分析归属的记录和文件，按状态分类。打开其中一
 #: includes/admin/class-network-dashboard.php:288
 #: includes/admin/class-network-dashboard.php:1640
 #: includes/admin/trait-autoload.php:81 includes/admin/trait-autoload.php:188
-#: includes/admin/trait-docs.php:460 includes/admin/trait-media.php:1383
+#: includes/admin/trait-docs.php:460 includes/admin/trait-media.php:1387
 msgid "Orphans"
 msgstr "孤立项"
 
@@ -1365,7 +1365,7 @@ msgstr "优秀"
 #: includes/admin/class-admin-ui.php:2910
 #: includes/admin/class-admin-ui.php:3022 includes/admin/screen.php:890
 #: includes/admin/trait-cache.php:2449 includes/admin/trait-performance.php:226
-#: includes/admin/trait-performance.php:2359
+#: includes/admin/trait-performance.php:2361
 #: includes/maintenance-report.php:105
 msgid "Good"
 msgstr "良好"
@@ -1459,8 +1459,8 @@ msgstr "升级到 Pro"
 
 #: includes/admin/class-admin-ui.php:3524 includes/admin/class-help.php:1047
 #: includes/admin/trait-media-audit.php:472
-#: includes/admin/trait-media-audit.php:592 includes/admin/trait-media.php:1593
-#: includes/admin/trait-media.php:1795 includes/admin/trait-media.php:2011
+#: includes/admin/trait-media-audit.php:592 includes/admin/trait-media.php:1597
+#: includes/admin/trait-media.php:1799 includes/admin/trait-media.php:2015
 msgid "Delete selected"
 msgstr "删除所选"
 
@@ -1489,11 +1489,11 @@ msgid "This plugin deletes one item at a time, backing it up first. Pro deletes 
 msgstr "本插件一次删除一项，并先进行备份。Pro 可删除所选的任意数量，或一次全部删除。"
 
 #: includes/admin/class-admin-ui.php:3587
-#: includes/admin/trait-cleanup-tab.php:998 includes/admin/trait-media.php:926
+#: includes/admin/trait-cleanup-tab.php:998 includes/admin/trait-media.php:930
 msgid "WPOptimizing — Working…"
 msgstr "WPOptimizing — 处理中…"
 
-#: includes/admin/class-admin-ui.php:3592 includes/admin/trait-media.php:932
+#: includes/admin/class-admin-ui.php:3592 includes/admin/trait-media.php:936
 #: includes/background-job.php:667
 msgid "Stop"
 msgstr "停止"
@@ -1551,13 +1551,13 @@ msgstr "无法启动该操作。"
 
 #. translators: %s: server load in percent, e.g. "73%".
 #. translators: %s: CPU load, with its percent sign (for example 72%).
-#: includes/admin/class-admin-ui.php:3716 includes/admin/trait-media.php:939
+#: includes/admin/class-admin-ui.php:3716 includes/admin/trait-media.php:943
 #: includes/background-job.php:675
 #, php-format
 msgid "The server is busy (CPU at %s): waiting for it to calm down…"
 msgstr "服务器繁忙（CPU 占用 %s）：正在等待负载降低…"
 
-#: includes/admin/class-admin-ui.php:3717 includes/admin/trait-media.php:940
+#: includes/admin/class-admin-ui.php:3717 includes/admin/trait-media.php:944
 #: includes/background-job.php:669
 msgid "It runs in the background: you can close this page and it will go on."
 msgstr "在后台运行：可以关闭此页面，处理会继续。"
@@ -1597,7 +1597,7 @@ msgstr "卸载时，也删除与所选插件或主题相关的所有不必要文
 msgid "Deleted records are removed from the scan immediately. Low-confidence selections are confirmed first."
 msgstr "已删除的记录会立即从扫描中移除。低置信度的选择会先要求确认。"
 
-#: includes/admin/class-admin-ui.php:3963 includes/admin/trait-media.php:1798
+#: includes/admin/class-admin-ui.php:3963 includes/admin/trait-media.php:1802
 msgid "A copy is saved to the Backups tab before deletion."
 msgstr "删除前会将副本保存到“备份”选项卡。"
 
@@ -1619,7 +1619,7 @@ msgid "Select records to reassign a wrong attribution, or to protect them from f
 msgstr "选择记录以重新归属错误的归属，或保护它们免受未来清理。活动记录绝不会在此处被删除。"
 
 #: includes/admin/class-admin-ui.php:4001 includes/admin/class-help.php:1135
-#: includes/admin/trait-backups.php:134 includes/admin/trait-media.php:1212
+#: includes/admin/trait-backups.php:134 includes/admin/trait-media.php:1216
 msgid "Delete"
 msgstr "删除"
 
@@ -1853,7 +1853,7 @@ msgstr "立即开始新的分析，不受低流量时段限制；每小时最多
 
 #: includes/admin/class-help.php:691
 #: includes/admin/class-network-dashboard.php:1585
-#: includes/admin/screen.php:1168 includes/admin/trait-performance.php:2292
+#: includes/admin/screen.php:1168 includes/admin/trait-performance.php:2294
 msgid "View report"
 msgstr "查看报告"
 
@@ -1893,7 +1893,7 @@ msgstr "按状态列出上次分析的记录和文件，并附有前往每个列
 msgid "Measures how long WordPress takes to start sending the page (the server share of TTFB) and lists what can make it faster."
 msgstr "测量 WordPress 开始发送页面所需的时间（TTFB 中服务器所占的部分），并列出可以加快速度的措施。"
 
-#: includes/admin/class-help.php:731 includes/admin/trait-media.php:1420
+#: includes/admin/class-help.php:731 includes/admin/trait-media.php:1424
 #: includes/admin/trait-performance.php:183
 msgid "Summary"
 msgstr "概览"
@@ -1944,7 +1944,7 @@ msgstr "服务器"
 msgid "the levers the plugin can apply with one click (object cache, query deduplication, autoload, Heartbeat), the ones that need server access as guidance (system cron, PHP and OPcache) and a read-only check of the database and Redis."
 msgstr "插件可一键应用的措施（对象缓存、查询去重、自动加载、Heartbeat），需要服务器权限、以指导形式给出的措施（系统 cron、PHP 和 OPcache），以及对数据库和 Redis 的只读检查。"
 
-#: includes/admin/class-help.php:740 includes/admin/trait-performance.php:2260
+#: includes/admin/class-help.php:740 includes/admin/trait-performance.php:2262
 msgid "Deep analysis (optional)"
 msgstr "深度分析（可选）"
 
@@ -2114,7 +2114,7 @@ msgstr "提供你自己的 CSS 和 JavaScript 的压缩副本；已压缩、外�
 
 #: includes/admin/class-help.php:832 includes/admin/network-settings-ui.php:42
 #: includes/admin/trait-performance.php:57
-#: includes/admin/trait-performance.php:2084
+#: includes/admin/trait-performance.php:2086
 #: includes/importers/importer.php:403
 #: includes/importers/source-hummingbird.php:154
 #: includes/importers/source-hummingbird.php:161
@@ -2125,7 +2125,7 @@ msgstr "提供你自己的 CSS 和 JavaScript 的压缩副本；已压缩、外�
 #: includes/importers/source-xspeed.php:242
 #: includes/importers/source-xspeed.php:246
 #: includes/importers/source-xspeed.php:252
-#: includes/importers/source-xspeed.php:269 includes/pagespeed-monitor.php:883
+#: includes/importers/source-xspeed.php:269 includes/pagespeed-monitor.php:931
 msgid "Delay JavaScript"
 msgstr "延迟 JavaScript"
 
@@ -2139,7 +2139,7 @@ msgstr "在访客移动鼠标、点按、滚动或输入之前暂缓执行脚本
 #: includes/importers/source-autoptimize.php:147
 #: includes/importers/source-hummingbird.php:177
 #: includes/importers/source-speedycache.php:259
-#: includes/pagespeed-monitor.php:904
+#: includes/pagespeed-monitor.php:952
 msgid "Critical CSS"
 msgstr "关键 CSS"
 
@@ -2419,7 +2419,7 @@ msgstr "值得关注的数据表"
 msgid "tables whose owner is not active, or that are very large for the database."
 msgstr "归属未启用的表，或相对于数据库而言非常大的表。"
 
-#: includes/admin/class-help.php:953 includes/admin/trait-media.php:291
+#: includes/admin/class-help.php:953 includes/admin/trait-media.php:295
 #: includes/admin/trait-tables.php:954
 msgid "Optimize selected"
 msgstr "优化选中项"
@@ -2489,7 +2489,7 @@ msgid "files with no record in the database, thumbnails whose original is missin
 msgstr "数据库中没有记录的文件、原图已丢失的缩略图，以及位于指定文件夹中的文件（通常由插件遗留）。删除前请先检查。"
 
 #: includes/admin/class-help.php:1001 includes/admin/trait-media.php:27
-#: includes/admin/trait-media.php:1385
+#: includes/admin/trait-media.php:1389
 msgid "Duplicate sets"
 msgstr "重复项组"
 
@@ -2498,7 +2498,7 @@ msgid "byte-identical files. The copy with the lowest ID is kept, featured image
 msgstr "字节完全相同的文件。保留 ID 最小的副本，特色图片和内容会改为指向它，其他副本会被删除。如果某组文件仍在插件无法改写的地方被使用，则保持不动。"
 
 #: includes/admin/class-help.php:1003 includes/admin/trait-media.php:28
-#: includes/admin/trait-media.php:1387
+#: includes/admin/trait-media.php:1391
 msgid "Unused attachments"
 msgstr "未使用的附件"
 
@@ -2506,8 +2506,8 @@ msgstr "未使用的附件"
 msgid "attachments with no reference found in content, meta, galleries or parent posts. It is a heuristic: confirm each one, or mark it as known to keep it. References are checked again before deleting, and \"Delete all\" is refused when the search was incomplete."
 msgstr "在内容、元数据、图库或父文章中均未找到引用的附件。这是一种启发式判断：请逐一确认，或将其标记为已知以保留它。删除前会再次检查引用，搜索不完整时会拒绝“全部删除”。"
 
-#: includes/admin/class-help.php:1004 includes/admin/trait-media.php:1150
-#: includes/admin/trait-media.php:1391
+#: includes/admin/class-help.php:1004 includes/admin/trait-media.php:1154
+#: includes/admin/trait-media.php:1395
 msgid "Trash"
 msgstr "回收站"
 
@@ -2516,8 +2516,8 @@ msgid "the copies of the deleted media. Restore puts the files back; Delete remo
 msgstr "已删除媒体的副本。“还原”会将文件放回原处；“删除”会永久移除副本并释放其空间。"
 
 #: includes/admin/class-help.php:1008 includes/admin/screen.php:2107
-#: includes/admin/trait-docs.php:345 includes/admin/trait-media.php:635
-#: includes/admin/trait-media.php:1389
+#: includes/admin/trait-docs.php:345 includes/admin/trait-media.php:639
+#: includes/admin/trait-media.php:1393
 msgid "Image optimization"
 msgstr "图片优化"
 
@@ -2525,7 +2525,7 @@ msgstr "图片优化"
 msgid "The weight and formats of your images and what would help each one. The analysis runs with \"Analyze now\"."
 msgstr "你的图片的大小和格式，以及对每张图片有帮助的措施。分析通过“立即分析”运行。"
 
-#: includes/admin/class-help.php:1013 includes/admin/trait-media.php:816
+#: includes/admin/class-help.php:1013 includes/admin/trait-media.php:820
 msgid "Optimize originals"
 msgstr "优化原图"
 
@@ -2533,7 +2533,7 @@ msgstr "优化原图"
 msgid "recompresses the JPEG and PNG originals and resizes those larger than the maximum, after a byte-verified copy of each one; \"Restore originals\" puts them back."
 msgstr "在对每张图片创建经字节校验的副本后，重新压缩 JPEG 和 PNG 原图，并调整超过最大尺寸的图片；“恢复原图”会将其放回。"
 
-#: includes/admin/class-help.php:1014 includes/admin/trait-media.php:846
+#: includes/admin/class-help.php:1014 includes/admin/trait-media.php:850
 msgid "Generate next-gen copies"
 msgstr "生成新一代副本"
 
@@ -2545,7 +2545,7 @@ msgstr "在每张图片旁边创建 WebP 和 AVIF 副本，不更改原图。“
 msgid "quality (82 by default), maximum dimensions (2560 × 2560), folders never optimized, image sizes no longer generated for new uploads, and optimizing new uploads as they arrive. Serving WebP and AVIF as <picture> sources is on by default."
 msgstr "质量（默认 82）、最大尺寸（2560 × 2560）、永不优化的文件夹、新上传时不再生成的图片尺寸，以及在新文件上传时立即优化。默认会以 <picture> 来源的形式提供 WebP 和 AVIF。"
 
-#: includes/admin/class-help.php:1017 includes/admin/trait-media.php:540
+#: includes/admin/class-help.php:1017 includes/admin/trait-media.php:544
 msgid "Serve WebP/AVIF from the server"
 msgstr "由服务器提供 WebP/AVIF"
 
@@ -2554,7 +2554,7 @@ msgid "adds a rule to the .htaccess of the uploads folder, after a copy of it, a
 msgstr "在备份上传文件夹的 .htaccess 后向其中添加一条规则，并检查它是否生效。在 Nginx 上则改为给出相应配置。"
 
 #: includes/admin/class-help.php:1021 includes/admin/trait-media-audit.php:311
-#: includes/admin/trait-media.php:1393
+#: includes/admin/trait-media.php:1397
 msgid "Library audit"
 msgstr "媒体库审计"
 
@@ -2763,7 +2763,7 @@ msgid "The copies made before deletions, cleanups, autoload changes, uninstalls 
 msgstr "在删除、清理、自动加载更改、卸载以及编辑 .htaccess 和 wp-config.php 之前创建的副本。它们保存在 wp-content/wpoptimizing/backups/ 中，保留数量和时长在“设置”中设定。"
 
 #: includes/admin/class-help.php:1134 includes/admin/trait-backups.php:133
-#: includes/admin/trait-media.php:1211
+#: includes/admin/trait-media.php:1215
 msgid "Restore"
 msgstr "还原"
 
@@ -3459,12 +3459,12 @@ msgid "Total size of everything scanned (database + files)"
 msgstr "所有扫描内容的总大小（数据库 + 文件）"
 
 #: includes/admin/class-network-dashboard.php:1647
-#: includes/admin/trait-backups.php:157 includes/admin/trait-media.php:1182
+#: includes/admin/trait-backups.php:157 includes/admin/trait-media.php:1186
 msgid "Actions"
 msgstr "操作"
 
 #: includes/admin/class-network-dashboard.php:1711
-#: includes/admin/trait-performance.php:1940
+#: includes/admin/trait-performance.php:1942
 msgid "Open"
 msgstr "打开"
 
@@ -3639,7 +3639,7 @@ msgid "Contact us by "
 msgstr "联系我们通过 "
 
 #: includes/admin/network-settings-ui.php:26 includes/compat/registry.php:69
-#: includes/pagespeed-monitor.php:884
+#: includes/pagespeed-monitor.php:932
 msgid "CSS and JavaScript minification"
 msgstr "CSS 和 JavaScript 压缩"
 
@@ -3715,7 +3715,7 @@ msgid "History retention"
 msgstr "历史保留"
 
 #: includes/admin/network-settings-ui.php:50 includes/admin/screen.php:1741
-#: includes/admin/trait-media.php:680 includes/admin/trait-media.php:689
+#: includes/admin/trait-media.php:684 includes/admin/trait-media.php:693
 msgid "Images"
 msgstr "图片"
 
@@ -4369,15 +4369,15 @@ msgstr "质量和最大尺寸"
 msgid "Quality 40–100 (82 is a good balance). 0 on an axis disables resizing."
 msgstr "质量 40–100（82 是不错的平衡）。某一轴为 0 表示不缩放。"
 
-#: includes/admin/screen.php:2169 includes/admin/trait-media.php:453
+#: includes/admin/screen.php:2169 includes/admin/trait-media.php:457
 msgid "Conversion quality"
 msgstr "转换质量"
 
-#: includes/admin/screen.php:2171 includes/admin/trait-media.php:490
+#: includes/admin/screen.php:2171 includes/admin/trait-media.php:494
 msgid "Max width in pixels"
 msgstr "最大宽度（像素）"
 
-#: includes/admin/screen.php:2172 includes/admin/trait-media.php:495
+#: includes/admin/screen.php:2172 includes/admin/trait-media.php:499
 msgid "Max height in pixels"
 msgstr "最大高度（像素）"
 
@@ -4451,7 +4451,7 @@ msgid "Unknown"
 msgstr "未知"
 
 #: includes/admin/trait-activity.php:93 includes/admin/trait-backups.php:155
-#: includes/admin/trait-history.php:308 includes/admin/trait-media.php:1180
+#: includes/admin/trait-history.php:308 includes/admin/trait-media.php:1184
 #: includes/admin/trait-performance.php:1152
 #: includes/admin/trait-settings.php:277
 msgid "Date"
@@ -4776,7 +4776,7 @@ msgid "No backups available."
 msgstr "没有可用的备份。"
 
 #: includes/admin/trait-backups.php:125 includes/admin/trait-backups.php:255
-#: includes/admin/trait-media.php:1196
+#: includes/admin/trait-media.php:1200
 msgid "item"
 msgid_plural "items"
 msgstr[0] "项目"
@@ -4795,11 +4795,11 @@ msgstr "永久删除此备份？"
 msgid "Last updated %s"
 msgstr "上次更新 %s"
 
-#: includes/admin/trait-backups.php:153 includes/admin/trait-media.php:1178
+#: includes/admin/trait-backups.php:153 includes/admin/trait-media.php:1182
 msgid "Operation"
 msgstr "操作"
 
-#: includes/admin/trait-backups.php:154 includes/admin/trait-media.php:1179
+#: includes/admin/trait-backups.php:154 includes/admin/trait-media.php:1183
 msgid "Contents"
 msgstr "内容"
 
@@ -4956,7 +4956,7 @@ msgid "Could not send the test report — check the notification email and that 
 msgstr "无法发送测试报告——请检查通知邮箱以及是否已运行过扫描。"
 
 #: includes/admin/trait-backups.php:2047
-#: includes/admin/trait-performance.php:1888
+#: includes/admin/trait-performance.php:1890
 msgid "Settings saved."
 msgstr "设置已保存。"
 
@@ -5057,12 +5057,12 @@ msgid "Import from another plugin"
 msgstr "从其他插件导入"
 
 #. translators: 1: file name, 2: plugin name.
-#: includes/admin/trait-cache.php:190 includes/admin/trait-performance.php:3892
+#: includes/admin/trait-cache.php:190 includes/admin/trait-performance.php:3894
 #, php-format
 msgid "WPOptimizing can take its place: the current %1$s is kept and put back when you disable this. Meanwhile, whatever %2$s does with that file stops."
 msgstr "WPOptimizing 可以取代它：当前的 %1$s 会被保存，并在您停用此功能时恢复。在此期间，%2$s 对该文件的用途将停止工作。"
 
-#: includes/admin/trait-cache.php:192 includes/admin/trait-performance.php:3885
+#: includes/admin/trait-cache.php:192 includes/admin/trait-performance.php:3887
 msgid "the other plugin"
 msgstr "另一个插件"
 
@@ -5412,7 +5412,7 @@ msgid "Visits from campaigns (utm_*, gclid, fbclid and the other parameters the 
 msgstr "来自营销活动的访问（utm_*、gclid、fbclid 以及页面缓存忽略的其他参数）也会从边缘提供：一条 Transform Rule 会在 Cloudflare 查找页面之前去掉这些参数，但仅当查询中只有这些参数时。统计工具仍能看到它们，因为它读取的是浏览器中的地址。为此，令牌需要 Zone › Transform Rules › Edit 权限；没有该权限时，边缘缓存照常工作。"
 
 #: includes/admin/trait-cache.php:1036 includes/admin/trait-cache.php:2366
-#: includes/admin/trait-media.php:561
+#: includes/admin/trait-media.php:565
 msgid "Check now"
 msgstr "立即检查"
 
@@ -6289,7 +6289,7 @@ msgid "These lines are in the server's configuration: serve cached pages straigh
 msgstr "这些行已加入服务器配置：直接由 Web 服务器提供缓存页面"
 
 #: includes/admin/trait-cache.php:2294 includes/admin/trait-cache.php:2362
-#: includes/admin/trait-media.php:524 includes/admin/trait-performance.php:536
+#: includes/admin/trait-media.php:528 includes/admin/trait-performance.php:536
 #: includes/admin/trait-settings.php:1588
 #: includes/admin/trait-settings.php:1590
 msgid "Save settings"
@@ -6393,12 +6393,12 @@ msgid "Overall hit rate"
 msgstr "总体命中率"
 
 #: includes/admin/trait-cache.php:2450 includes/admin/trait-performance.php:227
-#: includes/admin/trait-performance.php:2360
+#: includes/admin/trait-performance.php:2362
 msgid "Improvable"
 msgstr "可改善"
 
 #: includes/admin/trait-cache.php:2451 includes/admin/trait-performance.php:228
-#: includes/admin/trait-performance.php:2361
+#: includes/admin/trait-performance.php:2363
 msgid "High"
 msgstr "高"
 
@@ -6655,7 +6655,7 @@ msgstr "手动输入所有者的类型"
 msgid "Add rule"
 msgstr "添加规则"
 
-#: includes/admin/trait-cleanup-tab.php:351 includes/admin/trait-media.php:1706
+#: includes/admin/trait-cleanup-tab.php:351 includes/admin/trait-media.php:1710
 #: includes/admin/trait-settings.php:2200 includes/frontend-assets.php:1714
 msgid "All owners"
 msgstr "所有所有者"
@@ -6773,12 +6773,12 @@ msgstr "目前已删除 %s 行…"
 msgid "Waiting for the background pass to finish…"
 msgstr "正在等待后台这一轮完成…"
 
-#: includes/admin/trait-cleanup-tab.php:1009 includes/admin/trait-media.php:941
+#: includes/admin/trait-cleanup-tab.php:1009 includes/admin/trait-media.php:945
 #: includes/admin/trait-settings.php:1341
 msgid "Done. Reloading…"
 msgstr "完成。正在重新加载…"
 
-#: includes/admin/trait-cleanup-tab.php:1010 includes/admin/trait-media.php:942
+#: includes/admin/trait-cleanup-tab.php:1010 includes/admin/trait-media.php:946
 #: includes/admin/trait-settings.php:1342
 msgid "Something went wrong. Please retry."
 msgstr "出了点问题。请重试。"
@@ -8322,7 +8322,7 @@ msgstr "1 年"
 
 #: includes/admin/trait-history.php:128
 #: includes/admin/trait-performance.php:982
-#: includes/admin/trait-performance.php:1743
+#: includes/admin/trait-performance.php:1744
 msgid "Save"
 msgstr "保存"
 
@@ -8360,7 +8360,7 @@ msgstr "服务器 TTFB"
 msgid "Autoload size"
 msgstr "自动加载大小"
 
-#: includes/admin/trait-history.php:429 includes/admin/trait-media.php:505
+#: includes/admin/trait-history.php:429 includes/admin/trait-media.php:509
 #: includes/maintenance-report.php:126
 msgid "Options"
 msgstr "选项"
@@ -8438,7 +8438,7 @@ msgstr "上传文件夹现在会拒绝转储、日志、密钥和环境文件。
 msgid "The protection rules were removed from the uploads folder."
 msgstr "已从上传文件夹移除保护规则。"
 
-#: includes/admin/trait-media-audit.php:118 includes/admin/trait-media.php:331
+#: includes/admin/trait-media-audit.php:118 includes/admin/trait-media.php:335
 msgid "The .htaccess file in the uploads folder could not be written. Nothing was changed."
 msgstr "无法写入上传文件夹中的 .htaccess 文件。未做任何更改。"
 
@@ -8610,17 +8610,17 @@ msgid "Files sitting directly in the uploads folder with no year/month directory
 msgstr "直接位于上传文件夹中、没有年/月目录的文件。通常是旧迁移留下的痕迹，本身不是错误。移动它们正是本审计所不建议的；没有任何内容使用的零散文件可以删除，删除前会先备份。"
 
 #: includes/admin/trait-media-audit.php:661 includes/admin/trait-media.php:24
-#: includes/admin/trait-media.php:1312 includes/admin/trait-media.php:1446
+#: includes/admin/trait-media.php:1316 includes/admin/trait-media.php:1450
 msgid "Orphan files"
 msgstr "孤立文件"
 
 #: includes/admin/trait-media-audit.php:662 includes/admin/trait-media.php:25
-#: includes/admin/trait-media.php:1313 includes/admin/trait-media.php:1447
+#: includes/admin/trait-media.php:1317 includes/admin/trait-media.php:1451
 msgid "Orphan thumbnails"
 msgstr "孤立缩略图"
 
 #: includes/admin/trait-media-audit.php:663 includes/admin/trait-media.php:26
-#: includes/admin/trait-media.php:1314 includes/admin/trait-media.php:1448
+#: includes/admin/trait-media.php:1318 includes/admin/trait-media.php:1452
 msgid "Other files"
 msgstr "其他文件"
 
@@ -8729,7 +8729,7 @@ msgstr "最大的源图片以及各自的改进方式：尺寸过大的原图、
 msgid "The largest source images and what would help each one — oversized originals, missing WebP/AVIF copies and heavy files. Select the ones you want and optimize them in one go."
 msgstr "最大的源图片以及各自的改进方式：尺寸过大的原图、缺失的 WebP/AVIF 副本以及大文件。勾选所需图片，一次性优化。"
 
-#: includes/admin/trait-media.php:174 includes/admin/trait-media.php:1421
+#: includes/admin/trait-media.php:174 includes/admin/trait-media.php:1425
 msgid "Heaviest images"
 msgstr "最重的图片"
 
@@ -8737,732 +8737,736 @@ msgstr "最重的图片"
 msgid "No heavy images found yet. Open “Image optimization” and run the analysis to populate this list."
 msgstr "尚未发现大图。打开“图片优化”并运行分析以填充此列表。"
 
-#: includes/admin/trait-media.php:206 includes/admin/trait-media.php:785
+#: includes/admin/trait-media.php:190
+msgid "No image needs work: every JPEG and PNG is under 300 KB, within your maximum size and has its WebP or AVIF copy. Images already in WebP or AVIF are not listed."
+msgstr "没有需要处理的图片：每个 JPEG 和 PNG 都小于 300 KB、不超过你设置的最大尺寸，并且已有 WebP 或 AVIF 副本。已经是 WebP 或 AVIF 格式的图片不会列出。"
+
+#: includes/admin/trait-media.php:210 includes/admin/trait-media.php:789
 msgid "Bulk optimization of existing images (recompressing originals and generating their WebP/AVIF copies) is not included in this plugin."
 msgstr "本插件不包含对现有图片的批量优化（重新压缩原图并生成其 WebP/AVIF 副本）。"
 
-#: includes/admin/trait-media.php:208
+#: includes/admin/trait-media.php:212
 msgid "Optimizing images is a Pro feature — this diagnostic list is free."
 msgstr "优化图片是 Pro 功能——此诊断列表是免费的。"
 
-#: includes/admin/trait-media.php:215
+#: includes/admin/trait-media.php:219
 msgid "Your server cannot process images yet (it needs the GD or Imagick PHP extension), so these are shown for information only."
 msgstr "你的服务器暂时无法处理图片（需要 PHP 的 GD 或 Imagick 扩展），因此这些仅供参考。"
 
-#: includes/admin/trait-media.php:242
+#: includes/admin/trait-media.php:246
 msgid "Images to act on"
 msgstr "待处理图片"
 
-#: includes/admin/trait-media.php:247
+#: includes/admin/trait-media.php:251
 msgid "Combined weight"
 msgstr "合计大小"
 
-#: includes/admin/trait-media.php:284
+#: includes/admin/trait-media.php:288
 msgid "Search images"
 msgstr "搜索图片"
 
-#: includes/admin/trait-media.php:292 includes/admin/trait-tables.php:955
+#: includes/admin/trait-media.php:296 includes/admin/trait-tables.php:955
 msgid "Optimize all"
 msgstr "优化全部"
 
-#: includes/admin/trait-media.php:294
+#: includes/admin/trait-media.php:298
 msgid "Recompresses/resizes each original (backup-first, reversible from the Backups tab) and creates the missing WebP/AVIF copies your server supports."
 msgstr "对每个原图重新压缩/调整尺寸（先行备份，可从“备份”标签还原），并创建你的服务器支持的缺失 WebP/AVIF 副本。"
 
 #. translators: %d: number of selected images.
-#: includes/admin/trait-media.php:296
+#: includes/admin/trait-media.php:300
 #, php-format
 msgid "Optimize the %d selected image(s)? Originals are backed up first."
 msgstr "优化所选的 %d 张图片？将先备份原图。"
 
 #. translators: %d: number of filtered images.
-#: includes/admin/trait-media.php:298
+#: includes/admin/trait-media.php:302
 #, php-format
 msgid "Optimize ALL %d filtered image(s)? Originals are backed up first."
 msgstr "优化全部 %d 张筛选后的图片？将先备份原图。"
 
 #. translators: %s: plugin name.
-#: includes/admin/trait-media.php:327
+#: includes/admin/trait-media.php:331
 #, php-format
 msgid "%s already serves WebP/AVIF, so the rule was not added."
 msgstr "%s 已在提供 WebP/AVIF，因此未添加该规则。"
 
-#: includes/admin/trait-media.php:337
+#: includes/admin/trait-media.php:341
 msgid "The WebP/AVIF rule was removed from the uploads folder."
 msgstr "已从上传文件夹中移除 WebP/AVIF 规则。"
 
 #. translators: %s: image format, AVIF or WebP.
-#: includes/admin/trait-media.php:357
+#: includes/admin/trait-media.php:361
 #, php-format
 msgid "Works: asked for a JPEG/PNG the way a browser does, the server answered with its %s copy."
 msgstr "有效：像浏览器那样请求 JPEG/PNG 时，服务器返回了它的 %s 副本。"
 
-#: includes/admin/trait-media.php:359
+#: includes/admin/trait-media.php:363
 msgid "The server still answers with the original image. mod_rewrite may be off, or another rule answers first: ask your host, or use the <picture> serving."
 msgstr "服务器仍然返回原始图片。可能 mod_rewrite 未启用，或其他规则先响应了：请咨询主机商，或使用 <picture> 方式提供。"
 
-#: includes/admin/trait-media.php:361
+#: includes/admin/trait-media.php:365
 msgid "The test image could not be requested from the server, so nothing could be checked."
 msgstr "无法向服务器请求测试图片，因此无法进行任何检查。"
 
-#: includes/admin/trait-media.php:364
+#: includes/admin/trait-media.php:368
 msgid "No image has a WebP or AVIF copy yet, so there is nothing to check."
 msgstr "还没有图片拥有 WebP 或 AVIF 副本，因此没有可检查的内容。"
 
-#: includes/admin/trait-media.php:366
+#: includes/admin/trait-media.php:370
 msgid "No image has a WebP or AVIF copy yet. Generate the copies, then check again."
 msgstr "还没有图片拥有 WebP 或 AVIF 副本。请先生成副本，然后再检查。"
 
-#: includes/admin/trait-media.php:382 includes/pagespeed-monitor.php:887
+#: includes/admin/trait-media.php:386 includes/pagespeed-monitor.php:935
 msgid "Image settings"
 msgstr "图片设置"
 
-#: includes/admin/trait-media.php:383
+#: includes/admin/trait-media.php:387
 msgid "How images are compressed and resized, what happens when one is uploaded, which sizes WordPress generates and how the WebP/AVIF copies reach the visitor. Lazy loading and the size attributes of the images on the page are in Page & browser › Loading & delivery."
 msgstr "图片如何压缩和缩放、上传时会发生什么、WordPress 生成哪些尺寸，以及 WebP/AVIF 副本如何送达访客。页面图片的延迟加载和尺寸属性位于“页面与浏览器 › 加载与交付”。"
 
-#: includes/admin/trait-media.php:427
+#: includes/admin/trait-media.php:431
 msgid "Image settings saved."
 msgstr "图片设置已保存。"
 
-#: includes/admin/trait-media.php:458
+#: includes/admin/trait-media.php:462
 msgid "For WebP, AVIF and lossy JPEG recompression (40–100). 82 is a good balance; PNG is always lossless."
 msgstr "用于 WebP、AVIF 和有损 JPEG 重新压缩（40–100）。82 是不错的平衡；PNG 始终无损。"
 
-#: includes/admin/trait-media.php:461
+#: includes/admin/trait-media.php:465
 msgid "Quality by format"
 msgstr "按格式设置质量"
 
-#: includes/admin/trait-media.php:465
+#: includes/admin/trait-media.php:469
 msgid "WebP quality"
 msgstr "WebP 质量"
 
-#: includes/admin/trait-media.php:470
+#: includes/admin/trait-media.php:474
 msgid "AVIF quality"
 msgstr "AVIF 质量"
 
-#: includes/admin/trait-media.php:472
+#: includes/admin/trait-media.php:476
 msgid "0 uses the conversion quality above. AVIF usually looks the same as WebP at a noticeably lower number, around 60."
 msgstr "0 表示使用上方的转换质量。AVIF 通常在明显更低的数值（约 60）下看起来与 WebP 相同。"
 
-#: includes/admin/trait-media.php:475
+#: includes/admin/trait-media.php:479
 msgid "Never optimize"
 msgstr "永不优化"
 
-#: includes/admin/trait-media.php:478
+#: includes/admin/trait-media.php:482
 msgid "One per line, relative to the uploads folder: a folder (everything inside it), a file name, or a pattern with * such as *-print.jpg. These images are never recompressed or converted on upload. Private folders of shops and forms are always left alone."
 msgstr "每行一个，相对于上传文件夹：一个文件夹（其中的所有内容）、一个文件名，或带 * 的模式，例如 *-print.jpg。这些图片在上传时永远不会被重新压缩或转换。商店和表单的私有文件夹始终不受影响。"
 
-#: includes/admin/trait-media.php:480
+#: includes/admin/trait-media.php:484
 msgid "One per line, relative to the uploads folder: a folder (everything inside it), a file name, or a pattern with * such as *-print.jpg. These images are never recompressed or converted, in bulk or on upload. Private folders of shops and forms are always left alone."
 msgstr "每行一个，相对于上传文件夹：一个文件夹（其中的所有内容）、一个文件名，或带 * 的模式，例如 *-print.jpg。这些图片永远不会被重新压缩或转换，无论是批量还是上传时。商店和表单的私有文件夹始终不受影响。"
 
-#: includes/admin/trait-media.php:486 includes/importers/importer.php:439
+#: includes/admin/trait-media.php:490 includes/importers/importer.php:439
 msgid "Max dimensions (px)"
 msgstr "最大尺寸（px）"
 
-#: includes/admin/trait-media.php:497
+#: includes/admin/trait-media.php:501
 msgid "Uploads larger than this (width × height) are scaled down when they are uploaded; the full-size original is kept. 0 on an axis disables it."
 msgstr "大于此尺寸（宽 × 高）的上传会在上传时缩小；保留全尺寸原图。某一轴为 0 表示禁用。"
 
-#: includes/admin/trait-media.php:499
+#: includes/admin/trait-media.php:503
 msgid "Down-size images that exceed these (width × height). 0 on an axis disables it. Applies when recompressing."
 msgstr "缩小超过这些尺寸（宽 × 高）的图片。某一轴为 0 表示禁用。在重新压缩时生效。"
 
-#: includes/admin/trait-media.php:506
+#: includes/admin/trait-media.php:510
 msgid "Image options"
 msgstr "图片选项"
 
-#: includes/admin/trait-media.php:507 includes/importers/importer.php:440
+#: includes/admin/trait-media.php:511 includes/importers/importer.php:440
 msgid "Scale down oversized uploads to the max dimensions — the full-size original is preserved"
 msgstr "将过大的上传缩小到最大尺寸——保留全尺寸原图"
 
-#: includes/admin/trait-media.php:509
+#: includes/admin/trait-media.php:513
 msgid "Lossless mode (do not reduce image quality)"
 msgstr "无损模式（不降低图片质量）"
 
-#: includes/admin/trait-media.php:510
+#: includes/admin/trait-media.php:514
 msgid "Strip metadata (EXIF, comments) for smaller files; the colour profile and orientation are kept"
 msgstr "移除元数据（EXIF、注释）以减小文件；保留颜色配置文件和方向"
 
-#: includes/admin/trait-media.php:511
+#: includes/admin/trait-media.php:515
 msgid "Optimize new uploads: resize oversized images, recompress them and strip their metadata — the full-size original is preserved"
 msgstr "优化新上传：缩放过大的图片、重新压缩并去除元数据——完整尺寸的原图会被保留"
 
-#: includes/admin/trait-media.php:514 includes/importers/importer.php:441
+#: includes/admin/trait-media.php:518 includes/importers/importer.php:441
 msgid "Serve WebP/AVIF on the front-end (as <picture> sources, falling back to the original)"
 msgstr "在前端提供 WebP/AVIF（作为 <picture> 源，回退到原图）"
 
-#: includes/admin/trait-media.php:516
+#: includes/admin/trait-media.php:520
 msgid "Also backgrounds and theme images: on pages saved by the page cache, inline CSS backgrounds get their WebP/AVIF through image-set() and images outside the content get <picture> sources (the original stays as the fallback)"
 msgstr "也包括背景和主题图片：在页面缓存保存的页面上，内联 CSS 背景通过 image-set() 获得 WebP/AVIF，正文之外的图片获得 <picture> 源（原图保留作为后备）"
 
-#: includes/admin/trait-media.php:519 includes/importers/importer.php:442
+#: includes/admin/trait-media.php:523 includes/importers/importer.php:442
 msgid "Generate a WebP copy on upload — new images get their copy immediately, without waiting for the bulk pass. AVIF stays a bulk action (too slow per upload)."
 msgstr "上传时生成 WebP 副本：新图片会立即获得其副本，无需等待批处理。AVIF 仍为批处理操作（每次上传太慢）。"
 
-#: includes/admin/trait-media.php:541
+#: includes/admin/trait-media.php:545
 msgid "A rule in the uploads folder answers each request for a JPEG, PNG or GIF with its AVIF or WebP copy when the browser accepts it. The address does not change, so it also covers backgrounds in CSS files, page builders and images the theme prints, without any PHP. Images without a copy are served as always."
 msgstr "上传文件夹中的一条规则会在浏览器接受时，用 AVIF 或 WebP 副本响应每个 JPEG、PNG 或 GIF 请求。地址不变，因此也覆盖 CSS 文件中的背景、页面构建器和主题输出的图片，完全不经过 PHP。没有副本的图片照常提供。"
 
-#: includes/admin/trait-media.php:545
+#: includes/admin/trait-media.php:549
 msgid "This server runs Nginx, which does not read .htaccess. Add this to its configuration, or ask your host to:"
 msgstr "此服务器运行 Nginx，它不读取 .htaccess。请把以下内容加入其配置，或请主机商代为添加："
 
 #. translators: %s: plugin name.
-#: includes/admin/trait-media.php:553
+#: includes/admin/trait-media.php:557
 #, php-format
 msgid "%s already serves WebP/AVIF on this site, so this stays off."
 msgstr "%s 已在本站提供 WebP/AVIF，因此此项保持关闭。"
 
-#: includes/admin/trait-media.php:562
+#: includes/admin/trait-media.php:566
 msgid "Remove the rule"
 msgstr "移除规则"
 
-#: includes/admin/trait-media.php:564
+#: includes/admin/trait-media.php:568
 msgid "Add the rule and check it"
 msgstr "添加规则并检查"
 
-#: includes/admin/trait-media.php:571
+#: includes/admin/trait-media.php:575
 msgid "The answer carries no \"Vary: Accept\" header (mod_headers may be off): a shared cache could hand an AVIF to a browser that cannot show it. Ask your host to enable mod_headers."
 msgstr "响应中没有“Vary: Accept”头（可能未启用 mod_headers）：共享缓存可能会把 AVIF 交给无法显示它的浏览器。请让主机商启用 mod_headers。"
 
 #. translators: %s: CDN or cache name(s).
-#: includes/admin/trait-media.php:575
+#: includes/admin/trait-media.php:579
 #, php-format
 msgid "The images pass through %s. It has to keep one copy per format (Vary: Accept); if your plan does not, remove the rule and keep the <picture> serving, which works behind any CDN."
 msgstr "图片经过 %s。它必须为每种格式保存一份副本（Vary: Accept）；如果你的套餐做不到，请移除规则并保留 <picture> 方式，它在任何 CDN 后面都能工作。"
 
-#: includes/admin/trait-media.php:589
+#: includes/admin/trait-media.php:593
 msgid "This site shares the media library of the main site, so its images are optimized from the main site. Here they are only shown: optimizing them from two sites would compress the same files twice."
 msgstr "此站点共享主站点的媒体库，因此其图片由主站点进行优化。这里仅作显示：从两个站点优化会把同一批文件压缩两次。"
 
 #. translators: 1: number of images, 2: their weight.
-#: includes/admin/trait-media.php:620
+#: includes/admin/trait-media.php:624
 #, php-format
 msgid "%1$s image on disk (%2$s) is not one the media library serves and is left out of these figures and of the optimization: usually what another optimizer left behind, like the JPEGs kept after converting the library to WebP."
 msgid_plural "%1$s images on disk (%2$s) are not ones the media library serves and are left out of these figures and of the optimization: usually what another optimizer left behind, like the JPEGs kept after converting the library to WebP."
 msgstr[0] "磁盘上有 %1$s 张图片（%2$s）不由媒体库提供，未计入这些数字，也不参与优化：通常是其他优化插件留下的文件，例如将媒体库转换为 WebP 后保留的 JPEG。"
 
-#: includes/admin/trait-media.php:625
+#: includes/admin/trait-media.php:629
 msgid "Review them in Orphan files"
 msgstr "在孤立文件中查看"
 
-#: includes/admin/trait-media.php:630
+#: includes/admin/trait-media.php:634
 msgid "Analyze the images in your uploads — total weight, formats, large files and how many lack a WebP/AVIF copy. Oversized new uploads are scaled down as they arrive, and serving the next-gen copies on the front-end is built in."
 msgstr "分析你上传目录中的图片：总大小、格式、大文件，以及有多少缺少 WebP/AVIF 副本。过大的新上传会在上传时自动缩小，前端提供新一代副本的功能也已内置。"
 
-#: includes/admin/trait-media.php:632
+#: includes/admin/trait-media.php:636
 msgid "Analyze the images in your uploads — total weight, formats, large files and how many lack a WebP/AVIF copy — then recompress originals (backup-first, reversible), generate WebP and AVIF copies, and auto-resize oversized uploads. Serving the next-gen copies on the front-end is built in."
 msgstr "分析你上传目录中的图片——总大小、格式、大文件，以及有多少缺少 WebP/AVIF 副本——然后重新压缩原图（先备份、可还原），生成 WebP 和 AVIF 副本，并自动缩小过大的上传。前端自动提供新一代副本的功能已内置。"
 
-#: includes/admin/trait-media.php:673
+#: includes/admin/trait-media.php:677
 msgid "The image analysis runs as part of “Analyze now”. Run it to see weight, formats and savings here"
 msgstr "图片分析作为“立即分析”的一部分运行。运行后可在此查看大小、格式和可节省空间"
 
-#: includes/admin/trait-media.php:674
+#: includes/admin/trait-media.php:678
 msgid "or scan images now"
 msgstr "或立即扫描图片"
 
-#: includes/admin/trait-media.php:681
+#: includes/admin/trait-media.php:685
 msgid "Total image weight"
 msgstr "图片总体积"
 
-#: includes/admin/trait-media.php:682
+#: includes/admin/trait-media.php:686
 msgid "Large images (≥ 300 KB)"
 msgstr "大图片（≥ 300 KB）"
 
-#: includes/admin/trait-media.php:683
+#: includes/admin/trait-media.php:687
 msgid "Larger than max size"
 msgstr "超过最大尺寸"
 
-#: includes/admin/trait-media.php:684
+#: includes/admin/trait-media.php:688
 msgid "Without WebP/AVIF copy"
 msgstr "无 WebP/AVIF 副本"
 
-#: includes/admin/trait-media.php:685
+#: includes/admin/trait-media.php:689
 msgid "Estimated WebP savings"
 msgstr "预计 WebP 节省"
 
-#: includes/admin/trait-media.php:689
+#: includes/admin/trait-media.php:693
 msgid "Format"
 msgstr "格式"
 
-#: includes/admin/trait-media.php:711
+#: includes/admin/trait-media.php:715
 msgid "See the heaviest images →"
 msgstr "查看最重的图片 →"
 
-#: includes/admin/trait-media.php:725
+#: includes/admin/trait-media.php:729
 msgid "Generated next-gen copies (created next to each original, served on the front-end):"
 msgstr "已生成的新一代副本（创建于每个原图旁，在前端提供）："
 
-#: includes/admin/trait-media.php:726
+#: includes/admin/trait-media.php:730
 msgid "Copy format"
 msgstr "副本格式"
 
-#: includes/admin/trait-media.php:726
+#: includes/admin/trait-media.php:730
 msgid "Copies"
 msgstr "副本数"
 
-#: includes/admin/trait-media.php:779
+#: includes/admin/trait-media.php:783
 msgid "Your server cannot process images yet (it needs the GD or Imagick PHP extension)."
 msgstr "你的服务器暂时无法处理图片（需要 PHP 的 GD 或 Imagick 扩展）。"
 
-#: includes/admin/trait-media.php:787
+#: includes/admin/trait-media.php:791
 msgid "Optimizing originals and generating WebP/AVIF copies are Pro features — the analysis above is free."
 msgstr "优化原图和生成 WebP/AVIF 副本是 Pro 功能——上方的分析是免费的。"
 
 #. translators: %s: number of images.
-#: includes/admin/trait-media.php:805
+#: includes/admin/trait-media.php:809
 #, php-format
 msgid "%s image could not be processed in the last run and has been left out; the rest are done."
 msgid_plural "%s images could not be processed in the last run and have been left out; the rest are done."
 msgstr[0] "上一轮有 %s 张图片无法处理，已跳过；其余已完成。"
 
-#: includes/admin/trait-media.php:817
+#: includes/admin/trait-media.php:821
 msgid "Shrinks your JPEG/PNG originals (and resizes any larger than your max size) without a visible loss of quality. Backup-first and fully reversible with “Restore originals”. Run it before generating copies, so the copies are made from the optimized originals."
 msgstr "在不可见质量损失的前提下减小 JPEG/PNG 原图的体积（并缩小超过最大尺寸的图片）。先备份，可通过“还原原图”完全还原。请在生成副本之前运行，使副本基于已优化的原图生成。"
 
 #. translators: %s: number of images.
-#: includes/admin/trait-media.php:827
+#: includes/admin/trait-media.php:831
 #, php-format
 msgid "Optimize %s image"
 msgid_plural "Optimize %s images"
 msgstr[0] "优化 %s 张图片"
 
-#: includes/admin/trait-media.php:837
+#: includes/admin/trait-media.php:841
 msgid "Restore originals"
 msgstr "恢复原图"
 
-#: includes/admin/trait-media.php:847
+#: includes/admin/trait-media.php:851
 msgid "Creates .webp / .avif copies next to each image (originals never change) and serves them automatically on the front-end, with a fallback to the original."
 msgstr "在每张图片旁创建 .webp / .avif 副本（原图绝不更改），并在前端自动提供，必要时回退到原图。"
 
 #. translators: %s: plugin name.
-#: includes/admin/trait-media.php:852
+#: includes/admin/trait-media.php:856
 #, php-format
 msgid "%s is active and already serves WebP/AVIF on the front-end, so WPOptimizing will not — you can still generate copies here."
 msgstr "%s 已启用并已在前端提供 WebP/AVIF，因此 WPOptimizing 不会再提供——你仍可以在此生成副本。"
 
-#: includes/admin/trait-media.php:858
+#: includes/admin/trait-media.php:862
 msgid "Optimize the originals first: the copies are then created from the lighter, optimized images."
 msgstr "请先优化原图：随后副本会基于更轻量的已优化图片生成。"
 
 #. translators: %s: number of images.
-#: includes/admin/trait-media.php:871
+#: includes/admin/trait-media.php:875
 #, php-format
 msgid "Generate %s WebP copy"
 msgid_plural "Generate %s WebP copies"
 msgstr[0] "生成 %s 个 WebP 副本"
 
 #. translators: %s: number of copies.
-#: includes/admin/trait-media.php:884
+#: includes/admin/trait-media.php:888
 #, php-format
 msgid "Remove %s WebP copy"
 msgid_plural "Remove %s WebP copies"
 msgstr[0] "移除 %s 个 WebP 副本"
 
 #. translators: %s: number of images.
-#: includes/admin/trait-media.php:899
+#: includes/admin/trait-media.php:903
 #, php-format
 msgid "Generate %s AVIF copy"
 msgid_plural "Generate %s AVIF copies"
 msgstr[0] "生成 %s 个 AVIF 副本"
 
 #. translators: %s: number of copies.
-#: includes/admin/trait-media.php:912
+#: includes/admin/trait-media.php:916
 #, php-format
 msgid "Remove %s AVIF copy"
 msgid_plural "Remove %s AVIF copies"
 msgstr[0] "移除 %s 个 AVIF 副本"
 
-#: includes/admin/trait-media.php:918
+#: includes/admin/trait-media.php:922
 msgid "AVIF needs a newer server (PHP 8.1+ GD with AVIF, or Imagick with libheif). WebP is available."
 msgstr "AVIF 需要较新的服务器（PHP 8.1+ 的 GD 支持 AVIF，或带 libheif 的 Imagick）。WebP 可用。"
 
 #. translators: %s: number processed.
-#: includes/admin/trait-media.php:937
+#: includes/admin/trait-media.php:941
 #, php-format
 msgid "Processed %s…"
 msgstr "已处理 %s…"
 
-#: includes/admin/trait-media.php:943 includes/image-bulk-job.php:256
+#: includes/admin/trait-media.php:947 includes/image-bulk-job.php:256
 msgid "Another image optimization is still running."
 msgstr "另一项图片优化仍在进行中。"
 
-#: includes/admin/trait-media.php:978
+#: includes/admin/trait-media.php:982
 msgid "Image settings →"
 msgstr "图片设置 →"
 
 #. translators: %s: human-readable time difference, e.g. "2 hours".
-#: includes/admin/trait-media.php:997
+#: includes/admin/trait-media.php:1001
 #, php-format
 msgid "Analyzed %s ago."
 msgstr "%s前已分析。"
 
-#: includes/admin/trait-media.php:1001
+#: includes/admin/trait-media.php:1005
 msgid "Large library: only the first batch was analyzed."
 msgstr "媒体库较大：仅分析了第一批。"
 
-#: includes/admin/trait-media.php:1003
+#: includes/admin/trait-media.php:1007
 msgid "Re-scan now"
 msgstr "重新扫描"
 
-#: includes/admin/trait-media.php:1019
+#: includes/admin/trait-media.php:1023
 msgid "Image sizes"
 msgstr "图片尺寸"
 
-#: includes/admin/trait-media.php:1020
+#: includes/admin/trait-media.php:1024
 msgid "Posts showing it"
 msgstr "显示它的文章"
 
-#: includes/admin/trait-media.php:1020
+#: includes/admin/trait-media.php:1024
 msgid "Stop generating"
 msgstr "停止生成"
 
 #. translators: %d: width in pixels.
-#: includes/admin/trait-media.php:1029
+#: includes/admin/trait-media.php:1033
 #, php-format
 msgid "%d px wide"
 msgstr "宽 %d px"
 
 #. translators: %d: height in pixels.
-#: includes/admin/trait-media.php:1032
+#: includes/admin/trait-media.php:1036
 #, php-format
 msgid "%d px high"
 msgstr "高 %d px"
 
-#: includes/admin/trait-media.php:1034
+#: includes/admin/trait-media.php:1038
 msgid "cropped"
 msgstr "裁剪"
 
-#: includes/admin/trait-media.php:1037
+#: includes/admin/trait-media.php:1041
 msgid "Used by the Media Library"
 msgstr "媒体库使用"
 
-#: includes/admin/trait-media.php:1044
+#: includes/admin/trait-media.php:1048
 msgid "Each size is one more file written for every upload. A size switched off is no longer generated for new uploads; existing files stay. The count only sees images placed in post content: a size your theme prints from its templates (product grids, sliders, featured images) shows 0 here and still matters, so switch off only sizes you recognise."
 msgstr "每个尺寸都会让每次上传多写一个文件。停用的尺寸不再为新上传生成；已有文件保留。此计数只统计放在文章内容中的图片：主题从模板中输出的尺寸（商品网格、轮播、特色图片）在这里显示为 0 但仍然需要，因此只停用你认识的尺寸。"
 
 #. translators: %s: number of file-backup sets.
-#: includes/admin/trait-media.php:1106
+#: includes/admin/trait-media.php:1110
 #, php-format
 msgid "Deleted media is recoverable — file backups available: %s."
 msgstr "已删除的媒体可恢复——可用的文件备份：%s。"
 
-#: includes/admin/trait-media.php:1110
+#: includes/admin/trait-media.php:1114
 msgid "Restore from Backups"
 msgstr "从备份恢复"
 
-#: includes/admin/trait-media.php:1145
+#: includes/admin/trait-media.php:1149
 msgid "Files removed from the media sections (unused attachments, orphan files and thumbnails) are backed up first and can be restored here. Restoring puts the files back on disk; deleting permanently frees the backup space. This is the same set of copies as the Backups tab."
 msgstr "从媒体各部分删除的文件（未使用的附件、孤立文件和缩略图）会先备份，可在此还原。还原会将文件放回磁盘；永久删除会释放备份空间。这与“备份”标签中的副本集相同。"
 
-#: includes/admin/trait-media.php:1147
+#: includes/admin/trait-media.php:1151
 msgid "Files removed from the media sections (unused attachments, duplicates, orphan files and thumbnails) are backed up first and can be restored here. Restoring puts the files back on disk; deleting permanently frees the backup space. This is the same set of copies as the Backups tab."
 msgstr "从媒体各部分删除的文件（未使用的附件、重复项、孤立文件和缩略图）会先备份，可在此还原。还原会将文件放回磁盘；永久删除会释放备份空间。这与“备份”标签中的副本集相同。"
 
-#: includes/admin/trait-media.php:1172
+#: includes/admin/trait-media.php:1176
 msgid "The media trash is empty — nothing has been deleted, or the backups have been pruned."
 msgstr "媒体回收站为空——没有删除任何内容，或备份已被清理。"
 
-#: includes/admin/trait-media.php:1231
+#: includes/admin/trait-media.php:1235
 msgid "Finds files in /uploads with no record in the database, orphaned thumbnails and unused attachments, and counts the duplicate media. Media deletions are backed up first and can be restored from the Backups tab."
 msgstr "查找 /uploads 中在数据库里没有记录的文件、孤立缩略图和未使用的附件，并统计重复媒体。媒体删除会先创建备份，可从「备份」标签页恢复。"
 
-#: includes/admin/trait-media.php:1233
+#: includes/admin/trait-media.php:1237
 msgid "Finds files in /uploads with no record in the database, orphaned thumbnails, and duplicate media (kept one, reassigned). Free shows everything; deletion is a Pro feature. Media deletions are backed up first and can be restored from the Backups tab."
 msgstr "查找 /uploads 中在数据库里没有记录的文件、孤立缩略图以及重复媒体（保留其一并重新指向引用）。免费版显示全部内容；删除是 Pro 功能。媒体删除会先创建备份，可从「备份」标签页恢复。"
 
-#: includes/admin/trait-media.php:1236
+#: includes/admin/trait-media.php:1240
 msgid "Media & uploads"
 msgstr "媒体和上传"
 
-#: includes/admin/trait-media.php:1256
+#: includes/admin/trait-media.php:1260
 msgid "Media is analysed automatically as part of “Analyze now”."
 msgstr "媒体会作为“立即分析”的一部分自动进行分析。"
 
 #. translators: %s: date
-#: includes/admin/trait-media.php:1258
+#: includes/admin/trait-media.php:1262
 #, php-format
 msgid "Last analyzed: %s"
 msgstr "上次分析：%s"
 
-#: includes/admin/trait-media.php:1263
+#: includes/admin/trait-media.php:1267
 msgid "Run “Analyze now” to see orphaned and duplicate media here."
 msgstr "运行“立即分析”以在此处查看孤立和重复媒体。"
 
-#: includes/admin/trait-media.php:1311
+#: includes/admin/trait-media.php:1315
 msgid "Files scanned"
 msgstr "已扫描文件"
 
 #. translators: card showing N duplicate sets reclaiming X space.
-#: includes/admin/trait-media.php:1317 includes/admin/trait-media.php:1470
+#: includes/admin/trait-media.php:1321 includes/admin/trait-media.php:1474
 msgid "Duplicate set"
 msgid_plural "Duplicate sets"
 msgstr[0] "重复集"
 
-#: includes/admin/trait-media.php:1322
+#: includes/admin/trait-media.php:1326
 msgid "Potentially unused"
 msgstr "可能未使用"
 
-#: includes/admin/trait-media.php:1342
+#: includes/admin/trait-media.php:1346
 msgid "The scan hit its file limit; results are partial."
 msgstr "扫描已达到文件上限；结果不完整。"
 
 #. translators: %s: number of attachments compared
-#: includes/admin/trait-media.php:1345
+#: includes/admin/trait-media.php:1349
 #, php-format
 msgid "Duplicate detection is partial: %s of the media items that share their size with another one were compared (disk read limit)."
 msgstr "重复检测不完整：已比较 %s 个与其他文件大小相同的媒体项（磁盘读取限制）。"
 
-#: includes/admin/trait-media.php:1408
+#: includes/admin/trait-media.php:1412
 msgid "The media library audit (stranded and competing files, leftover sizes, downloadable dumps and logs, and the uploads protection) is not included in this plugin."
 msgstr "本插件不包含媒体库审计（零散与冲突的文件、遗留尺寸、可被下载的转储和日志，以及 uploads 保护）。"
 
-#: includes/admin/trait-media.php:1410
+#: includes/admin/trait-media.php:1414
 msgid "The media library audit is part of Pro and needs an active license."
 msgstr "媒体库审计属于 Pro，需要有效的许可证。"
 
-#: includes/admin/trait-media.php:1425
+#: includes/admin/trait-media.php:1429
 msgid "Image optimization views"
 msgstr "图片优化视图"
 
-#: includes/admin/trait-media.php:1451
+#: includes/admin/trait-media.php:1455
 msgid "Filter the orphans by kind"
 msgstr "按类型筛选孤立文件"
 
-#: includes/admin/trait-media.php:1470 includes/admin/trait-settings.php:280
+#: includes/admin/trait-media.php:1474 includes/admin/trait-settings.php:280
 msgid "Items"
 msgstr "项目"
 
-#: includes/admin/trait-media.php:1471 includes/admin/trait-tables.php:836
+#: includes/admin/trait-media.php:1475 includes/admin/trait-tables.php:836
 msgid "Total size"
 msgstr "总大小"
 
-#: includes/admin/trait-media.php:1498
+#: includes/admin/trait-media.php:1502
 msgid "<strong>Heuristic — verify before deleting.</strong> These attachments have no detectable reference in featured images, post content, post meta (incl. galleries/ACF) or parent posts. But references can live in page builders, theme options, sliders, emails or external systems we can’t see. This list is <strong>read-only</strong>; confirm each is truly unused (e.g. in the Media Library) before removing it."
 msgstr "<strong>启发式 — 删除前请验证。</strong>这些附件在特色图片、文章内容、文章元数据（含相册/ACF）或父文章中均无法检测到引用。但引用可能存在于页面构建器、主题选项、幻灯片、电子邮件或我们无法看到的外部系统中。此列表为<strong>只读</strong>；移除前请确认每一项确实未使用（例如在媒体库中）。"
 
 #. translators: %s: comma-separated plugin names.
-#: includes/admin/trait-media.php:1504
+#: includes/admin/trait-media.php:1508
 #, php-format
 msgid "Heads up: these active plugins often reference images dynamically, which this scan cannot see — %s. Be extra careful with images they might use."
 msgstr "注意：这些已启用的插件常以动态方式引用图片，本次扫描无法识别——%s。对它们可能使用的图片请格外小心。"
 
 #. translators: %s: comma-separated plugin names.
-#: includes/admin/trait-media.php:1525
+#: includes/admin/trait-media.php:1529
 #, php-format
 msgid "These plugins keep their own list of unused media: %s. Each list is built with a different heuristic, so they will not agree — an item missing from one is not confirmation that the other is right. Check an item yourself before deleting it, whichever list you are looking at."
 msgstr "这些插件各自维护自己的未使用媒体列表：%s。每份列表采用不同的判定方式，因此不会一致——某一项不在其中一份列表里，并不能证明另一份是对的。无论你看的是哪一份列表，删除前都请自己核实每一项。"
 
-#: includes/admin/trait-media.php:1538
+#: includes/admin/trait-media.php:1542
 msgid "Detection was bounded on this large site, so some references may have been missed (more items may look unused than really are)."
 msgstr "在此大型网站上检测受到限制，因此可能遗漏了一些引用（看起来未使用的项目可能多于实际未使用的）。"
 
-#: includes/admin/trait-media.php:1538
+#: includes/admin/trait-media.php:1542
 msgid "Media deletions are backed up first and can be restored from the Backups tab."
 msgstr "媒体删除会先创建备份，可从「备份」标签页恢复。"
 
-#: includes/admin/trait-media.php:1564 includes/admin/trait-media.php:1662
-#: includes/admin/trait-media.php:1790 includes/admin/trait-media.php:2005
+#: includes/admin/trait-media.php:1568 includes/admin/trait-media.php:1666
+#: includes/admin/trait-media.php:1794 includes/admin/trait-media.php:2009
 msgid "Search files"
 msgstr "搜索文件"
 
-#: includes/admin/trait-media.php:1581
+#: includes/admin/trait-media.php:1585
 msgid "Mark selected as known"
 msgstr "将所选标记为已知"
 
-#: includes/admin/trait-media.php:1582
+#: includes/admin/trait-media.php:1586
 msgid "Mark all as known"
 msgstr "将全部标记为已知"
 
 #. translators: %d: number of selected attachments.
-#: includes/admin/trait-media.php:1585
+#: includes/admin/trait-media.php:1589
 #, php-format
 msgid "Mark the %d selected attachment(s) as known? They will stop appearing as unused."
 msgstr "将所选的 %d 个附件标记为已知？它们将不再显示为未使用。"
 
 #. translators: %d: number of attachments.
-#: includes/admin/trait-media.php:1587
+#: includes/admin/trait-media.php:1591
 #, php-format
 msgid "Mark ALL %d attachment(s) as known? They will stop appearing as unused."
 msgstr "将全部 %d 个附件标记为已知？它们将不再显示为未使用。"
 
-#: includes/admin/trait-media.php:1594 includes/admin/trait-media.php:1796
-#: includes/admin/trait-media.php:2012
+#: includes/admin/trait-media.php:1598 includes/admin/trait-media.php:1800
+#: includes/admin/trait-media.php:2016
 msgid "Delete all"
 msgstr "全部删除"
 
-#: includes/admin/trait-media.php:1596
+#: includes/admin/trait-media.php:1600
 msgid "A backup is saved to the Backups tab before deletion, and a file that could not be fully backed up is never deleted. Or mark items as known to keep them and hide them from this list."
 msgstr "删除前会在“备份”选项卡中保存备份，无法完整备份的文件绝不会被删除。或将项目标记为已知，以保留它们并从此列表中隐藏。"
 
 #. translators: %d: number of selected attachments.
-#: includes/admin/trait-media.php:1598
+#: includes/admin/trait-media.php:1602
 #, php-format
 msgid "Delete the %d selected attachment(s)? A backup is created first."
 msgstr "删除选中的 %d 个附件？将先创建备份。"
 
 #. translators: %d: number of filtered attachments.
-#: includes/admin/trait-media.php:1600
+#: includes/admin/trait-media.php:1604
 #, php-format
 msgid "Delete ALL %d filtered attachment(s)? A backup is created first — and remember this list is heuristic, so verify they are truly unused."
 msgstr "删除全部 %d 个已筛选的附件？将先创建备份——请记住此列表是启发式的，因此请确认它们确实未被使用。"
 
-#: includes/admin/trait-media.php:1614
+#: includes/admin/trait-media.php:1618
 msgid "Marking as known keeps these files and hides them from the unused list (reset the known list any time). Deletion is a Pro feature."
 msgstr "标记为已知会保留这些文件并将其从未使用列表中隐藏（可随时重置已知列表）。删除为 Pro 功能。"
 
-#: includes/admin/trait-media.php:1630
+#: includes/admin/trait-media.php:1634
 msgid "Listing duplicate images and merging them (one copy kept, its references reassigned) is not included in this plugin."
 msgstr "本插件不包含列出重复图片并合并它们（保留一份副本并重新分配其引用）。"
 
-#: includes/admin/trait-media.php:1667
+#: includes/admin/trait-media.php:1671
 msgid "Clean selected duplicates (keep one)"
 msgstr "清理所选重复项（保留一个）"
 
-#: includes/admin/trait-media.php:1668
+#: includes/admin/trait-media.php:1672
 msgid "Clean all duplicates"
 msgstr "清理所有重复项"
 
-#: includes/admin/trait-media.php:1669
+#: includes/admin/trait-media.php:1673
 msgid "Kept files and reassignment are permanent; deleted copies are backed up to the Backups tab."
 msgstr "保留的文件和重新指向是永久性的；已删除的副本会备份到“备份”选项卡。"
 
 #. translators: %d: number of selected duplicate sets.
-#: includes/admin/trait-media.php:1671
+#: includes/admin/trait-media.php:1675
 #, php-format
 msgid "Clean the %d selected duplicate set(s)? For each, the lowest-ID file is kept, references are reassigned to it, and the rest are deleted (a backup is made first)."
 msgstr "清理所选的 %d 个重复项组？对每一组，保留 ID 最小的文件，将引用重新指向它，其余文件删除（将先创建备份）。"
 
 #. translators: %d: number of filtered duplicate sets.
-#: includes/admin/trait-media.php:1673
+#: includes/admin/trait-media.php:1677
 #, php-format
 msgid "Clean ALL %d filtered duplicate set(s)? For each, the lowest-ID file is kept, references reassigned, and the rest deleted (a backup is made first)."
 msgstr "清理全部 %d 个已筛选重复项组？对每一组，保留 ID 最小的文件，将引用重新指向它，其余文件删除（将先创建备份）。"
 
-#: includes/admin/trait-media.php:1716
+#: includes/admin/trait-media.php:1720
 msgid "All reasons"
 msgstr "所有原因"
 
 #. translators: %d: number of selected files.
-#: includes/admin/trait-media.php:1800
+#: includes/admin/trait-media.php:1804
 #, php-format
 msgid "Delete the %d selected media file(s)? A backup is created first."
 msgstr "删除所选的 %d 个媒体文件？将先创建备份。"
 
 #. translators: %d: number of filtered files.
-#: includes/admin/trait-media.php:1802
+#: includes/admin/trait-media.php:1806
 #, php-format
 msgid "Delete ALL %d filtered media file(s)? A backup is created first."
 msgstr "删除全部 %d 个已筛选媒体文件？将先创建备份。"
 
 #. translators: %s: upgrade URL
-#: includes/admin/trait-media.php:1817
+#: includes/admin/trait-media.php:1821
 #, php-format
 msgid "Without a license you can see the full media analysis. <a href=\"%s\" target=\"_blank\" rel=\"noopener\">Get a license</a> to delete orphaned and duplicate images (with an automatic backup)."
 msgstr "没有许可证时，你可以查看完整的媒体分析。<a href=\"%s\" target=\"_blank\" rel=\"noopener\">获取许可证</a>以删除孤立和重复图片（含自动备份）。"
 
-#: includes/admin/trait-media.php:1934 includes/admin/trait-media.php:1940
+#: includes/admin/trait-media.php:1938 includes/admin/trait-media.php:1944
 msgid "Renamed-original backups"
 msgstr "重命名原图备份"
 
-#: includes/admin/trait-media.php:1935 includes/admin/trait-media.php:1941
+#: includes/admin/trait-media.php:1939 includes/admin/trait-media.php:1945
 msgid "Redundant original copies left by rename plugins such as Media File Renamer (the *-mfrh-original* files), kept as the attachment original_image. The renamed file is already served, so these are safe to remove. Deleting one saves a backup first and clears the leftover original_image reference."
 msgstr "由 Media File Renamer 等重命名插件留下的冗余原图副本（*-mfrh-original* 文件），作为附件的 original_image 保存。重命名后的文件已在提供服务，因此可以安全删除。删除时会先保存备份，并清除残留的 original_image 引用。"
 
-#: includes/admin/trait-media.php:1964
+#: includes/admin/trait-media.php:1968
 msgid "Leftover backups"
 msgstr "残留备份"
 
-#: includes/admin/trait-media.php:1974
+#: includes/admin/trait-media.php:1978
 msgid "No renamed-original backups were found."
 msgstr "未找到重命名原图备份。"
 
-#: includes/admin/trait-media.php:2014
+#: includes/admin/trait-media.php:2018
 msgid "A copy is saved to the Backups tab before deletion, and the leftover original_image reference is cleared."
 msgstr "删除前会在「备份」选项卡中保存一份副本，并清除残留的 original_image 引用。"
 
 #. translators: %d: number of selected files.
-#: includes/admin/trait-media.php:2016
+#: includes/admin/trait-media.php:2020
 #, php-format
 msgid "Delete the %d selected backup(s)? A backup is created first."
 msgstr "删除选中的 %d 个备份？会先创建备份。"
 
 #. translators: %d: number of filtered files.
-#: includes/admin/trait-media.php:2018
+#: includes/admin/trait-media.php:2022
 #, php-format
 msgid "Delete ALL %d filtered backup(s)? A backup is created first."
 msgstr "删除全部 %d 个已筛选备份？会先创建备份。"
 
 #. translators: %s: upgrade URL
-#: includes/admin/trait-media.php:2032
+#: includes/admin/trait-media.php:2036
 #, php-format
 msgid "Without a license the leftovers are only listed. <a href=\"%s\" target=\"_blank\" rel=\"noopener\">Get a license</a> to delete them (with an automatic backup)."
 msgstr "没有许可证时，这些残留文件只会被列出。<a href=\"%s\" target=\"_blank\" rel=\"noopener\">获取许可证</a>即可删除它们（含自动备份）。"
 
 #. translators: %s: folder name.
-#: includes/admin/trait-media.php:2181
+#: includes/admin/trait-media.php:2185
 #, php-format
 msgid "%s (unknown)"
 msgstr "%s（未知）"
 
-#: includes/admin/trait-media.php:2332
+#: includes/admin/trait-media.php:2336
 msgid "Old copy of a library image"
 msgstr "媒体库图片的旧副本"
 
-#: includes/admin/trait-media.php:2333
+#: includes/admin/trait-media.php:2337
 msgid "Left by a rename plugin"
 msgstr "重命名插件留下的文件"
 
-#: includes/admin/trait-media.php:2334
+#: includes/admin/trait-media.php:2338
 msgid "WebP/AVIF copy of a deleted image"
 msgstr "已删除图片的 WebP/AVIF 副本"
 
-#: includes/admin/trait-media.php:2335
+#: includes/admin/trait-media.php:2339
 msgid "No record anywhere"
 msgstr "任何地方都没有记录"
 
 #. translators: 1: deleted count, 2: skipped count
-#: includes/admin/trait-media.php:2932
+#: includes/admin/trait-media.php:2936
 #, php-format
 msgid "%1$d unused attachment(s) deleted (backup saved to the Backups tab). %2$d skipped."
 msgstr "已删除 %1$d 个未使用的附件（备份已保存到“备份”选项卡）。已跳过 %2$d 个。"
 
 #. translators: %s: number of attachments marked as known.
-#: includes/admin/trait-media.php:2971
+#: includes/admin/trait-media.php:2975
 #, php-format
 msgid "%s attachment is marked as known and hidden from this list."
 msgid_plural "%s attachments are marked as known and hidden from this list."
 msgstr[0] "已将 %s 个附件标记为已知并从此列表中隐藏。"
 
-#: includes/admin/trait-media.php:2975
+#: includes/admin/trait-media.php:2979
 msgid "Reset known list"
 msgstr "重置已知列表"
 
 #. translators: 1: sets, 2: files deleted, 3: posts, 4: featured images.
-#: includes/admin/trait-media.php:3032
+#: includes/admin/trait-media.php:3036
 #, php-format
 msgid "Cleaned %1$d duplicate set(s): %2$d files deleted, %3$d posts and %4$d featured images reassigned."
 msgstr "已清理 %1$d 个重复项组：删除 %2$d 个文件，重新指向 %3$d 篇文章和 %4$d 张特色图片。"
 
 #. translators: %d: number of duplicate records that shared one file.
-#: includes/admin/trait-media.php:3042
+#: includes/admin/trait-media.php:3046
 #, php-format
 msgid "%d duplicate shared the same file, so only its redundant record was removed (the file was kept)."
 msgid_plural "%d duplicates shared the same file, so only their redundant records were removed (the files were kept)."
 msgstr[0] "%d 个重复项共用同一个文件，因此仅移除了其冗余记录（文件已保留）。"
 
 #. translators: %d: number of files backed up.
-#: includes/admin/trait-media.php:3050
+#: includes/admin/trait-media.php:3054
 #, php-format
 msgid "A backup of %d file was saved to the Backups tab."
 msgid_plural "A backup of %d files was saved to the Backups tab."
 msgstr[0] "%d 个文件的备份已保存到备份标签页。"
 
 #. translators: %d: number of duplicate sets skipped.
-#: includes/admin/trait-media.php:3058
+#: includes/admin/trait-media.php:3062
 #, php-format
 msgid "%d set was skipped because its backup could not be created (nothing was deleted for it)."
 msgid_plural "%d sets were skipped because their backups could not be created (nothing was deleted for them)."
@@ -9693,7 +9697,7 @@ msgid "Every %d seconds"
 msgstr "每 %d 秒"
 
 #: includes/admin/trait-performance.php:567
-#: includes/admin/trait-performance.php:3971
+#: includes/admin/trait-performance.php:3973
 msgid "Heartbeat updated."
 msgstr "Heartbeat 已更新。"
 
@@ -10024,10 +10028,10 @@ msgstr "立即测量所有页面"
 #: includes/admin/trait-performance.php:1275
 #: includes/admin/trait-performance.php:1353
 #: includes/admin/trait-performance.php:1440
-#: includes/admin/trait-performance.php:1818
-#: includes/admin/trait-performance.php:1954
-#: includes/admin/trait-performance.php:2176
-#: includes/admin/trait-performance.php:2217
+#: includes/admin/trait-performance.php:1819
+#: includes/admin/trait-performance.php:1956
+#: includes/admin/trait-performance.php:2178
+#: includes/admin/trait-performance.php:2219
 msgid "You do not have permission."
 msgstr "您没有权限。"
 
@@ -10411,7 +10415,7 @@ msgid "Stop applying"
 msgstr "停止应用"
 
 #: includes/admin/trait-performance.php:1650
-#: includes/admin/trait-performance.php:1748
+#: includes/admin/trait-performance.php:1749
 msgid "Delete and revert"
 msgstr "删除并还原"
 
@@ -10449,800 +10453,804 @@ msgstr "测试模式：只有已登录的管理员能看到精简副本"
 msgid "Load the full stylesheets after (seconds, if nobody interacts)"
 msgstr "在以下时间后加载完整样式表（秒，若无人交互）"
 
-#: includes/admin/trait-performance.php:1716
+#: includes/admin/trait-performance.php:1715
+msgid "0, recommended: only when the visitor interacts. With a timer PageSpeed sees the full stylesheets arrive and reports them as unused CSS."
+msgstr "0（推荐）：仅在访客交互时加载。设置计时器后，PageSpeed 会看到完整样式表被加载，并将其报告为未使用的 CSS。"
+
+#: includes/admin/trait-performance.php:1717
 msgid "Classes added by scripts (one per line; end with * for a prefix)"
 msgstr "由脚本添加的类（每行一个；以 * 结尾表示前缀）"
 
 #. translators: %s: the filter name.
-#: includes/admin/trait-performance.php:1720
+#: includes/admin/trait-performance.php:1721
 #, php-format
 msgid "Their rules are always kept. Sliders, lightboxes, consent banners and the usual state classes are already included, and real visits teach the rest; developers can add more with the %s filter."
 msgstr "它们的规则始终保留。轮播、灯箱、同意横幅和常见的状态类已包含在内，其余由真实访问学习得到；开发者可以通过 %s 过滤器添加更多。"
 
-#: includes/admin/trait-performance.php:1727
+#: includes/admin/trait-performance.php:1728
 msgid "Never on these addresses (one path fragment per line)"
 msgstr "从不用于这些地址（每行一个路径片段）"
 
-#: includes/admin/trait-performance.php:1730
+#: includes/admin/trait-performance.php:1731
 msgid "Never reduce these stylesheets (one URL fragment per line)"
 msgstr "从不精简这些样式表（每行一个 URL 片段）"
 
-#: includes/admin/trait-performance.php:1735
+#: includes/admin/trait-performance.php:1736
 msgid "Never on these templates"
 msgstr "从不用于这些模板"
 
-#: includes/admin/trait-performance.php:1745
+#: includes/admin/trait-performance.php:1746
 msgid "Save and generate"
 msgstr "保存并生成"
 
 #. translators: %s: the bypass query parameter, linked.
-#: includes/admin/trait-performance.php:1755
+#: includes/admin/trait-performance.php:1756
 #, php-format
 msgid "Any page loaded with %s keeps its full stylesheets, so a layout problem can be attributed or ruled out without changing a setting."
 msgstr "任何带有 %s 加载的页面都会保留完整样式表，因此无需更改任何设置即可确认或排除布局问题的原因。"
 
-#: includes/admin/trait-performance.php:1775
-#: includes/admin/trait-performance.php:1900
+#: includes/admin/trait-performance.php:1776
+#: includes/admin/trait-performance.php:1902
 msgid "Template"
 msgstr "模板"
 
-#: includes/admin/trait-performance.php:1776
+#: includes/admin/trait-performance.php:1777
 msgid "Pages read"
 msgstr "已读取页面"
 
-#: includes/admin/trait-performance.php:1777
-#: includes/admin/trait-performance.php:1901
+#: includes/admin/trait-performance.php:1778
+#: includes/admin/trait-performance.php:1903
 msgid "Stylesheets"
 msgstr "样式表"
 
-#: includes/admin/trait-performance.php:1778
-#: includes/admin/trait-performance.php:1902
+#: includes/admin/trait-performance.php:1779
+#: includes/admin/trait-performance.php:1904
 msgid "Original"
 msgstr "原始"
 
-#: includes/admin/trait-performance.php:1779
+#: includes/admin/trait-performance.php:1780
 msgid "Reduced"
 msgstr "精简后"
 
-#: includes/admin/trait-performance.php:1780
+#: includes/admin/trait-performance.php:1781
 msgid "Pages not covered"
 msgstr "未覆盖的页面"
 
 #. translators: 1: size of the reduced copies, 2: percentage of the original.
 #. translators: 1: size of the inlined CSS, 2: percentage of the original.
-#: includes/admin/trait-performance.php:1799
-#: includes/admin/trait-performance.php:1927
+#: includes/admin/trait-performance.php:1800
+#: includes/admin/trait-performance.php:1929
 #, php-format
 msgid "%1$s (%2$s%%)"
 msgstr "%1$s（%2$s %%）"
 
-#: includes/admin/trait-performance.php:1825
-#: includes/admin/trait-performance.php:1961
+#: includes/admin/trait-performance.php:1826
+#: includes/admin/trait-performance.php:1963
 msgid "Critical CSS is a Pro feature."
 msgstr "关键 CSS 是 Pro 功能。"
 
-#: includes/admin/trait-performance.php:1831
+#: includes/admin/trait-performance.php:1832
 msgid "Reduced copies deleted. The site is serving its stylesheets exactly as before."
 msgstr "精简副本已删除。网站正按原样提供其样式表。"
 
-#: includes/admin/trait-performance.php:1857
+#: includes/admin/trait-performance.php:1859
 msgid "Generating the reduced copies in the background, one template at a time. You can leave this page: the result will be shown here when it ends."
 msgstr "正在后台逐个模板生成精简副本。你可以离开此页面：完成后结果会显示在这里。"
 
 #. translators: %s: number of templates that failed.
-#: includes/admin/trait-performance.php:1872
-#: includes/admin/trait-performance.php:2016
-#: includes/scanners/css-critical.php:718 includes/scanners/css-used.php:744
+#: includes/admin/trait-performance.php:1874
+#: includes/admin/trait-performance.php:2018
+#: includes/scanners/css-critical.php:718 includes/scanners/css-used.php:754
 #, php-format
 msgid "Generated, with %s template(s) that could not be read. Check the table before applying."
 msgstr "已生成，其中 %s 个模板无法读取。应用前请检查表格。"
 
-#: includes/admin/trait-performance.php:1875 includes/scanners/css-used.php:747
+#: includes/admin/trait-performance.php:1877 includes/scanners/css-used.php:757
 msgid "Reduced copies generated. Check them in test mode before showing them to visitors."
 msgstr "精简副本已生成。请先在测试模式下检查，再向访客展示。"
 
-#: includes/admin/trait-performance.php:1903
+#: includes/admin/trait-performance.php:1905
 msgid "Inlined"
 msgstr "已内联"
 
-#: includes/admin/trait-performance.php:1978
+#: includes/admin/trait-performance.php:1980
 msgid "Critical CSS deleted. The site is serving its stylesheets exactly as before."
 msgstr "关键 CSS 已删除。站点提供样式表的方式与之前完全一致。"
 
-#: includes/admin/trait-performance.php:1988
+#: includes/admin/trait-performance.php:1990
 msgid "Critical CSS is now being inlined."
 msgstr "关键 CSS 现已内联。"
 
-#: includes/admin/trait-performance.php:1989
+#: includes/admin/trait-performance.php:1991
 msgid "Critical CSS is stored but no longer inlined."
 msgstr "关键 CSS 已保存，但不再内联。"
 
-#: includes/admin/trait-performance.php:2001
+#: includes/admin/trait-performance.php:2003
 msgid "Generating critical CSS in the background, one template at a time. You can leave this page: the result will be shown here when it ends."
 msgstr "正在后台逐个模板生成关键 CSS。你可以离开此页面：完成后结果会显示在这里。"
 
-#: includes/admin/trait-performance.php:2019
+#: includes/admin/trait-performance.php:2021
 #: includes/scanners/css-critical.php:721
 msgid "Generated. Nothing has changed for visitors yet — review the sizes and the preview, then apply."
 msgstr "已生成。访客看到的内容尚未改变——查看大小与预览后再应用。"
 
-#: includes/admin/trait-performance.php:2055
+#: includes/admin/trait-performance.php:2057
 msgid "Delay JavaScript until the first interaction"
 msgstr "延迟 JavaScript 到首次交互"
 
-#: includes/admin/trait-performance.php:2056
+#: includes/admin/trait-performance.php:2058
 msgid "Holds scripts back until the visitor moves, taps, scrolls or types — the single biggest improvement to responsiveness, because that work leaves the load path entirely. Off by default, and conservative when on."
 msgstr "在访客移动、触摸、滚动或输入之前一直扣住脚本——对响应速度提升最大的一项，因为这部分工作完全离开了加载路径。默认关闭，开启后也保持保守。"
 
 #. translators: %s: detected asset-optimizer plugin name.
-#: includes/admin/trait-performance.php:2064
+#: includes/admin/trait-performance.php:2066
 #, php-format
 msgid "Another asset optimizer is active (%s). Delaying stays off: two plugins rewriting the same script tags is how a site ends up with scripts that never run."
 msgstr "已有另一个资源优化插件在运行（%s）。延迟保持关闭：两个插件改写同一批脚本标签，正是站点出现脚本永不执行的原因。"
 
-#: includes/admin/trait-performance.php:2073
+#: includes/admin/trait-performance.php:2075
 msgid "Delaying JavaScript until the first interaction is a Pro feature."
 msgstr "延迟 JavaScript 到首次交互是 Pro 功能。"
 
-#: includes/admin/trait-performance.php:2088
+#: includes/admin/trait-performance.php:2090
 #: includes/importers/importer.php:405
 msgid "What to delay"
 msgstr "延迟哪些"
 
-#: includes/admin/trait-performance.php:2092
+#: includes/admin/trait-performance.php:2094
 msgid "Known third parties only (recommended)"
 msgstr "仅限已知第三方（推荐）"
 
-#: includes/admin/trait-performance.php:2093
+#: includes/admin/trait-performance.php:2095
 msgid "Analytics, tag managers, pixels, chat widgets and social embeds. Your theme and plugins keep running exactly as they do now, so nothing that renders the page is affected."
 msgstr "分析统计、代码管理器、像素、聊天挂件和社交嵌入。你的主题和插件与现在完全一样地运行，绘制页面的部分不受影响。"
 
-#: includes/admin/trait-performance.php:2098
+#: includes/admin/trait-performance.php:2100
 msgid "Every script except the exclusions"
 msgstr "除排除项外的所有脚本"
 
-#: includes/admin/trait-performance.php:2099
+#: includes/admin/trait-performance.php:2101
 msgid "Faster, and the option that can break things: a slider, a menu or a cart that needs its script to run before the visitor touches anything will look broken until they do. Test the site before leaving this on."
 msgstr "更快，也是可能弄坏东西的选项：轮播、菜单或购物车如果需要在访客操作前就运行脚本，在那之前都会像是坏了。保持开启前请先测试站点。"
 
-#: includes/admin/trait-performance.php:2104
+#: includes/admin/trait-performance.php:2106
 msgid "Only the scripts in my list"
 msgstr "仅限我列表中的脚本"
 
-#: includes/admin/trait-performance.php:2105
+#: includes/admin/trait-performance.php:2107
 msgid "Nothing is delayed except the scripts you list in \"Also delay these\" below. Useful to keep the list you used with another plugin."
 msgstr "除了你在下方“同时延迟这些”中列出的脚本外，不延迟任何内容。便于保留你在其他插件中使用的列表。"
 
-#: includes/admin/trait-performance.php:2111
+#: includes/admin/trait-performance.php:2113
 #: includes/importers/importer.php:406
 msgid "Run anyway after"
 msgstr "无论如何在此秒数后执行"
 
-#: includes/admin/trait-performance.php:2113
+#: includes/admin/trait-performance.php:2115
 msgid "seconds"
 msgstr "秒"
 
-#: includes/admin/trait-performance.php:2114
+#: includes/admin/trait-performance.php:2116
 msgid "The safety timer. Without it a visit that never interacts would never load analytics, and every bounce would go uncounted — which is how a site owner stops trusting their numbers."
 msgstr "安全定时器。没有它，没有任何交互的访问就永远不会加载分析统计，每一次跳出都不会被计入——站点所有者正是这样开始不再相信自己的数据。"
 
-#: includes/admin/trait-performance.php:2118
+#: includes/admin/trait-performance.php:2120
 msgid "jQuery"
 msgstr "jQuery"
 
-#: includes/admin/trait-performance.php:2119
+#: includes/admin/trait-performance.php:2121
 msgid "WooCommerce cart and checkout"
 msgstr "WooCommerce 购物车和结账"
 
-#: includes/admin/trait-performance.php:2120
+#: includes/admin/trait-performance.php:2122
 msgid "Elementor"
 msgstr "Elementor"
 
-#: includes/admin/trait-performance.php:2121
+#: includes/admin/trait-performance.php:2123
 msgid "Other page builders (Avada, Divi, Bricks, Oxygen, Breakdance)"
 msgstr "其他页面构建器（Avada、Divi、Bricks、Oxygen、Breakdance）"
 
-#: includes/admin/trait-performance.php:2122
+#: includes/admin/trait-performance.php:2124
 msgid "Sliders and carousels"
 msgstr "滑块和轮播"
 
-#: includes/admin/trait-performance.php:2123
+#: includes/admin/trait-performance.php:2125
 msgid "Maps"
 msgstr "地图"
 
-#: includes/admin/trait-performance.php:2124
+#: includes/admin/trait-performance.php:2126
 msgid "Forms"
 msgstr "表单"
 
-#: includes/admin/trait-performance.php:2131
+#: includes/admin/trait-performance.php:2133
 msgid "Never delay these kinds of script"
 msgstr "永不延迟这些类型的脚本"
 
-#: includes/admin/trait-performance.php:2140
+#: includes/admin/trait-performance.php:2142
 msgid "The usual suspects when something stops working after delaying \"all scripts\": tick the ones your site uses."
 msgstr "延迟“所有脚本”后出问题时的常见元凶：勾选你的网站使用的那些。"
 
-#: includes/admin/trait-performance.php:2141
+#: includes/admin/trait-performance.php:2143
 #: includes/importers/importer.php:407
 msgid "Never delay these (one handle or URL fragment per line)"
 msgstr "绝不延迟这些（每行一个句柄或网址片段）"
 
-#: includes/admin/trait-performance.php:2144
+#: includes/admin/trait-performance.php:2146
 #: includes/importers/importer.php:408
 msgid "Also delay these (one handle or URL fragment per line)"
 msgstr "同时延迟这些（每行一个句柄或网址片段）"
 
-#: includes/admin/trait-performance.php:2145
+#: includes/admin/trait-performance.php:2147
 msgid "Adds to the recommended profile without switching to the aggressive one."
 msgstr "在不切换到激进模式的前提下扩充推荐配置。"
 
-#: includes/admin/trait-performance.php:2148
+#: includes/admin/trait-performance.php:2150
 msgid "Never delayed, whatever is set above: consent and cookie banners, payment providers and captchas. Delaying a consent banner is a compliance problem, not a speed one, and a delayed payment or captcha script fails silently — the form looks fine and submits nothing."
 msgstr "无论上面怎么设置都绝不延迟：同意与 Cookie 横幅、支付服务商和验证码。延迟同意横幅是合规问题而不是速度问题，而被延迟的支付或验证码脚本会悄无声息地失败——表单看起来正常，却什么也没提交。"
 
 #. translators: %s: a link to the current site with the bypass parameter.
-#: includes/admin/trait-performance.php:2153
+#: includes/admin/trait-performance.php:2155
 #, php-format
 msgid "To compare both versions of a page, add %s to any URL: that request loads every script immediately, without changing this setting."
 msgstr "要对比页面的两个版本，在任意网址后加上 %s：该请求会立即加载全部脚本，且不改动此设置。"
 
-#: includes/admin/trait-performance.php:2162
+#: includes/admin/trait-performance.php:2164
 msgid "Save delay settings"
 msgstr "保存延迟设置"
 
-#: includes/admin/trait-performance.php:2184
+#: includes/admin/trait-performance.php:2186
 msgid "Delaying JavaScript is a Pro feature."
 msgstr "延迟 JavaScript 是 Pro 功能。"
 
-#: includes/admin/trait-performance.php:2206
+#: includes/admin/trait-performance.php:2208
 msgid "Delay settings saved."
 msgstr "延迟设置已保存。"
 
-#: includes/admin/trait-performance.php:2246
+#: includes/admin/trait-performance.php:2248
 msgid "Minification settings saved."
 msgstr "压缩设置已保存。"
 
-#: includes/admin/trait-performance.php:2261
+#: includes/admin/trait-performance.php:2263
 msgid "Run a one-off, consented test that measures exactly where the server time goes — boot, plugin loading, routing, database and render. It does NOT affect your site in normal operation: nothing runs until you start a test, and it stops on its own after a few requests."
 msgstr "运行一次性的、经你同意的测试，精确测量服务器时间花在哪里：启动、插件加载、路由、数据库和渲染。在正常运行时它不会影响你的网站：在你启动测试之前不会运行任何内容，并会在若干请求后自动停止。"
 
-#: includes/admin/trait-performance.php:2282
+#: includes/admin/trait-performance.php:2284
 msgid "Run diagnostic test"
 msgstr "运行诊断测试"
 
-#: includes/admin/trait-performance.php:2283
+#: includes/admin/trait-performance.php:2285
 msgid "The deep analysis test profiles your requests to pinpoint the exact culprit. The TTFB diagnosis, levers and trend above stay free."
 msgstr "深度分析测试会对你的请求进行剖析，以精确定位罪魁祸首。上方的 TTFB 诊断、优化手段和趋势仍然免费。"
 
-#: includes/admin/trait-performance.php:2289
+#: includes/admin/trait-performance.php:2291
 msgid "Run profiling test"
 msgstr "运行性能分析测试"
 
-#: includes/admin/trait-performance.php:2294
+#: includes/admin/trait-performance.php:2296
 msgid "Profiles the next few front-end requests, then disarms automatically."
 msgstr "分析接下来的若干前端请求，然后自动解除。"
 
-#: includes/admin/trait-performance.php:2313
+#: includes/admin/trait-performance.php:2315
 msgid "Diagnostic report"
 msgstr "诊断报告"
 
-#: includes/admin/trait-performance.php:2314
+#: includes/admin/trait-performance.php:2316
 msgid "The detailed breakdown of your last profiling test: where the server time went, which hooks and plugins cost the most, and what to do about it."
 msgstr "上次诊断测试的详细分解：服务器时间花在哪里、哪些钩子和插件开销最大，以及该怎么办。"
 
-#: includes/admin/trait-performance.php:2323
+#: includes/admin/trait-performance.php:2325
 msgid "No profiling report yet. Run a diagnostic test from the assistant and it will appear here."
 msgstr "尚无诊断报告。在助手中运行一次诊断测试，报告即会显示在此。"
 
-#: includes/admin/trait-performance.php:2326
+#: includes/admin/trait-performance.php:2328
 msgid "Back to the assistant"
 msgstr "返回助手"
 
-#: includes/admin/trait-performance.php:2334
+#: includes/admin/trait-performance.php:2336
 msgid "Boot — loading PHP, WordPress and plugins"
 msgstr "启动 — 加载 PHP、WordPress 和插件"
 
-#: includes/admin/trait-performance.php:2335
+#: includes/admin/trait-performance.php:2337
 msgid "Plugin startup (init) — plugins set themselves up"
 msgstr "插件启动（init）— 插件进行自身初始化"
 
-#: includes/admin/trait-performance.php:2336
+#: includes/admin/trait-performance.php:2338
 msgid "Everything loaded (wp_loaded)"
 msgstr "全部加载完成（wp_loaded）"
 
-#: includes/admin/trait-performance.php:2337
+#: includes/admin/trait-performance.php:2339
 msgid "Routing — choosing the page"
 msgstr "路由 — 选择页面"
 
-#: includes/admin/trait-performance.php:2338
+#: includes/admin/trait-performance.php:2340
 msgid "Main query — fetching the content"
 msgstr "主查询 — 获取内容"
 
-#: includes/admin/trait-performance.php:2339
+#: includes/admin/trait-performance.php:2341
 msgid "Render — building and sending the page"
 msgstr "渲染 — 构建并发送页面"
 
-#: includes/admin/trait-performance.php:2344
+#: includes/admin/trait-performance.php:2346
 msgid "Most of the time is spent just loading WordPress and the active plugins — usually a sign of too many or very heavy plugins."
 msgstr "大部分时间仅花在加载 WordPress 和已启用的插件上——通常说明插件过多或过于沉重。"
 
-#: includes/admin/trait-performance.php:2345
+#: includes/admin/trait-performance.php:2347
 msgid "Most of the time is spent while plugins start up on every page load (the WordPress init step). The list below shows what ran and when — if the biggest entry is named after a plugin, that is the one to look at."
 msgstr "大部分时间花在插件于每次页面加载时进行初始化的过程中（WordPress 的 init 步骤）。下面的列表显示了运行了什么以及何时运行——如果最大的一项以某个插件命名，那就是该看的那个。"
 
-#: includes/admin/trait-performance.php:2346
+#: includes/admin/trait-performance.php:2348
 msgid "Most of the time is spent right after everything loaded — see the list below to find which hook is responsible."
 msgstr "大部分时间花在全部加载完成之后——请查看下方列表找出是哪个钩子导致的。"
 
-#: includes/admin/trait-performance.php:2347
+#: includes/admin/trait-performance.php:2349
 msgid "Most of the time is spent working out which page this is — permalink rules, redirects and anything hooked into routing."
 msgstr "大部分时间花在判断这是哪个页面上：固定链接规则、重定向，以及任何挂到路由上的东西。"
 
-#: includes/admin/trait-performance.php:2348
+#: includes/admin/trait-performance.php:2350
 msgid "Most of the time is spent on the query that fetches the content of this page — often slow queries or a plugin filtering them."
 msgstr "大部分时间花在获取本页内容的查询上——通常是慢查询，或者某个插件在过滤它们。"
 
-#: includes/admin/trait-performance.php:2349
+#: includes/admin/trait-performance.php:2351
 msgid "Most of the time is spent building and sending the page itself — this is the theme and, if you use one, the page builder."
 msgstr "大部分时间花在构建并发送页面本身上：这就是主题，以及你若使用了页面构建器的话，还有它。"
 
 #. translators: 1: measured TTFB in ms, 2: number of profiled requests, 3: relative time (e.g. "2 minutes").
-#: includes/admin/trait-performance.php:2376
+#: includes/admin/trait-performance.php:2378
 #, php-format
 msgid "Slowest of the last %2$d profiled requests: %1$d ms · captured %3$s ago."
 msgstr "最近 %2$d 次分析请求中最慢的一次：%1$d 毫秒 · 于 %3$s前捕获。"
 
 #. translators: 1: number of samples, 2: median ms, 3: 95th percentile ms, 4: fastest ms, 5: slowest ms.
-#: includes/admin/trait-performance.php:2389
+#: includes/admin/trait-performance.php:2391
 #, php-format
 msgid "%1$d samples · median %2$d ms · p95 %3$d ms · range %4$d–%5$d ms."
 msgstr "%1$d 次采样 · 中位数 %2$d ms · p95 %3$d ms · 区间 %4$d–%5$d ms。"
 
-#: includes/admin/trait-performance.php:2398
+#: includes/admin/trait-performance.php:2400
 msgid "One sample, so there is no spread to judge yet — run the test again to see whether this is typical."
 msgstr "只有一次采样，还判断不出波动范围——再跑一次测试，看看这是否具有代表性。"
 
-#: includes/admin/trait-performance.php:2408
+#: includes/admin/trait-performance.php:2410
 msgid "The object cache was COLD for this request: it had to be filled from the database. A warm request is considerably faster."
 msgstr "这次请求的对象缓存是冷的：它必须从数据库填充。缓存热起来之后的请求要快得多。"
 
-#: includes/admin/trait-performance.php:2409
+#: includes/admin/trait-performance.php:2411
 msgid "The object cache was warm for this request."
 msgstr "这次请求的对象缓存是热的。"
 
-#: includes/admin/trait-performance.php:2414
+#: includes/admin/trait-performance.php:2416
 msgid "a visit that runs WP-Cron is much slower than one that does not"
 msgstr "触发 WP-Cron 的访问比未触发的慢得多"
 
-#: includes/admin/trait-performance.php:2415
+#: includes/admin/trait-performance.php:2417
 msgid "a request that misses the object cache is much slower than one that hits it"
 msgstr "未命中对象缓存的请求比命中的慢得多"
 
 #. translators: %s: why one profiled request is slower than another.
-#: includes/admin/trait-performance.php:2418
+#: includes/admin/trait-performance.php:2420
 #, php-format
 msgid "This is one real request from the test. The TTFB shown in the Performance assistant above is instead a rolling average of recent visits, so the two numbers differ — front-end TTFB swings request to request (%s)."
 msgstr "这是测试中的一次真实请求。而上方性能助手显示的 TTFB 是近期访问的滑动平均值，因此两个数字不同——前端 TTFB 会因请求而异（%s）。"
 
 #. translators: %s: plain-language description of a WordPress internal step.
-#: includes/admin/trait-performance.php:2477
+#: includes/admin/trait-performance.php:2479
 #, php-format
 msgid "Here it is not one plugin: the biggest single step is WordPress itself (%s), which every plugin on the site shares."
 msgstr "这里没有哪个插件该负责：最大的单个步骤是 WordPress 本身（%s），站点上所有插件都共用它。"
 
-#: includes/admin/trait-performance.php:2491
+#: includes/admin/trait-performance.php:2493
 msgid "Where the time went (top hooks)"
 msgstr "时间都花在哪了（主要钩子）"
 
-#: includes/admin/trait-performance.php:2517
+#: includes/admin/trait-performance.php:2519
 msgid "first use — warms up after this"
 msgstr "首次使用——之后就热了"
 
 #. translators: %s: plugin or theme name that triggered the hook.
-#: includes/admin/trait-performance.php:2527
+#: includes/admin/trait-performance.php:2529
 #, php-format
 msgid "fired by %s"
 msgstr "由 %s 触发"
 
-#: includes/admin/trait-performance.php:2534
+#: includes/admin/trait-performance.php:2536
 msgid "These are the actions/filters that consumed the most server time, each with the stage it ran in — they do not all belong to the biggest bar above. A hook named after a plugin (e.g. woocommerce_, elementor/) points straight at that plugin; a slow generic hook means several plugins share the cost."
 msgstr "这些是消耗服务器时间最多的动作/过滤器，每一项都标注了它所处的阶段——它们并不都属于上面最大的那根柱子。以插件命名的钩子（例如 woocommerce_、elementor/）直接指向该插件；一个缓慢的通用钩子则意味着多个插件在分摊这份开销。"
 
-#: includes/admin/trait-performance.php:2540
+#: includes/admin/trait-performance.php:2542
 msgid "Database this request"
 msgstr "本次请求的数据库"
 
 #. translators: 1: number of queries, 2: total query time in ms, 3: slow query count.
-#: includes/admin/trait-performance.php:2543
+#: includes/admin/trait-performance.php:2545
 #, php-format
 msgid "%1$d queries · %2$d ms · %3$d slow (>50 ms)"
 msgstr "%1$d 次查询 · %2$d 毫秒 · %3$d 次慢查询（>50 毫秒）"
 
-#: includes/admin/trait-performance.php:2550
+#: includes/admin/trait-performance.php:2552
 msgid "Most repeated queries by source (plugin/theme):"
 msgstr "按来源（插件/主题）最常重复的查询："
 
-#: includes/admin/trait-performance.php:2593
+#: includes/admin/trait-performance.php:2595
 msgid "Full table scan with no usable index"
 msgstr "全表扫描，没有可用的索引"
 
-#: includes/admin/trait-performance.php:2594
+#: includes/admin/trait-performance.php:2596
 msgid "Full table scan"
 msgstr "全表扫描"
 
-#: includes/admin/trait-performance.php:2595
+#: includes/admin/trait-performance.php:2597
 msgid "Sorting rows without an index (filesort)"
 msgstr "在没有索引的情况下排序（filesort）"
 
-#: includes/admin/trait-performance.php:2596
+#: includes/admin/trait-performance.php:2598
 msgid "Building a temporary table"
 msgstr "创建临时表"
 
-#: includes/admin/trait-performance.php:2598
+#: includes/admin/trait-performance.php:2600
 msgid "Slow queries that may be missing an index"
 msgstr "可能缺少索引的慢查询"
 
 #. translators: 1: rows scanned (formatted), 2: query time in ms.
-#: includes/admin/trait-performance.php:2608
+#: includes/admin/trait-performance.php:2610
 #, php-format
 msgid "(~%1$s rows scanned · %2$d ms)"
 msgstr "（扫描约 %1$s 行 · %2$d 毫秒）"
 
-#: includes/admin/trait-performance.php:2619
+#: includes/admin/trait-performance.php:2621
 msgid "Suggested index:"
 msgstr "建议的索引："
 
-#: includes/admin/trait-performance.php:2621
+#: includes/admin/trait-performance.php:2623
 msgid "Create this index now? On a large table it can take a while and load the database meanwhile. You can remove it afterwards."
 msgstr "现在创建此索引吗？对大表来说可能需要一些时间，并在此期间增加数据库负载。之后可以删除它。"
 
-#: includes/admin/trait-performance.php:2626
+#: includes/admin/trait-performance.php:2628
 msgid "Apply index"
 msgstr "应用索引"
 
-#: includes/admin/trait-performance.php:2633
+#: includes/admin/trait-performance.php:2635
 msgid "These SELECTs scanned a large table without a usable index. Adding the suggested index usually makes them much faster. WPOptimizing only creates one when you press its button and confirm, and you can remove it again below; on a large table it can take a while and load the database meanwhile, so do it at a quiet time. Queries with a compound or range condition are listed without a suggestion because the right index depends on the exact query."
 msgstr "这些 SELECT 查询在没有可用索引的情况下扫描了一个大表。添加建议的索引通常能让它们快很多。只有在你点击按钮并确认后，WPOptimizing 才会创建索引，并且你可以在下方再次删除；对大表来说可能需要一些时间并增加数据库负载，请在空闲时进行。带有复合或范围条件的查询没有给出建议，因为合适的索引取决于具体查询。"
 
-#: includes/admin/trait-performance.php:2635
+#: includes/admin/trait-performance.php:2637
 msgid "Pro can create a suggested index for you with one click (and undo it just as easily)."
 msgstr "Pro可一键为您创建建议的索引（并同样轻松地撤销）。"
 
-#: includes/admin/trait-performance.php:2655
+#: includes/admin/trait-performance.php:2657
 msgid "Indexes WPOptimizing created"
 msgstr "WPOptimizing 创建的索引"
 
-#: includes/admin/trait-performance.php:2663
+#: includes/admin/trait-performance.php:2665
 msgid "on"
 msgstr "在"
 
-#: includes/admin/trait-performance.php:2665
+#: includes/admin/trait-performance.php:2667
 msgid "Remove this index?"
 msgstr "移除该索引？"
 
-#: includes/admin/trait-performance.php:2725
+#: includes/admin/trait-performance.php:2727
 msgid "See the CSS and JavaScript in Smart Assets"
 msgstr "在 Smart Assets 中查看 CSS 和 JavaScript"
 
-#: includes/admin/trait-performance.php:2728
+#: includes/admin/trait-performance.php:2730
 msgid "See its CSS and JavaScript in Smart Assets"
 msgstr "在 Smart Assets 中查看其 CSS 和 JavaScript"
 
-#: includes/admin/trait-performance.php:2731
+#: includes/admin/trait-performance.php:2733
 msgid "Find this file in Smart Assets"
 msgstr "在 Smart Assets 中查找此文件"
 
-#: includes/admin/trait-performance.php:2752
+#: includes/admin/trait-performance.php:2754
 msgid "What to do about it"
 msgstr "该怎么办"
 
-#: includes/admin/trait-performance.php:2754
+#: includes/admin/trait-performance.php:2756
 msgid "Nothing stands out: the server response time is healthy. The remaining time is your server/hosting (PHP version, OPcache, resources), which WPOptimizing cannot change."
 msgstr "没有突出问题：服务器响应时间良好。其余时间属于你的服务器/主机（PHP 版本、OPcache、资源），这是 WPOptimizing 无法改变的。"
 
-#: includes/admin/trait-performance.php:2769
+#: includes/admin/trait-performance.php:2771
 msgid "Anything left after these is your server/hosting (PHP version, OPcache, hosting resources, a light theme), which WPOptimizing cannot change."
 msgstr "在这些之后剩下的时间属于你的服务器/主机（PHP 版本、OPcache、主机资源、轻量主题），这是 WPOptimizing 无法改变的。"
 
-#: includes/admin/trait-performance.php:2791
+#: includes/admin/trait-performance.php:2793
 msgid "cold object cache or a visit that ran WP-Cron"
 msgstr "对象缓存未预热，或某次访问触发了 WP-Cron"
 
-#: includes/admin/trait-performance.php:2792
+#: includes/admin/trait-performance.php:2794
 msgid "cold object cache"
 msgstr "对象缓存未预热"
 
 #. translators: %d: milliseconds spent loading translations.
-#: includes/admin/trait-performance.php:2866
+#: includes/admin/trait-performance.php:2868
 #, php-format
 msgid "Translation loading (~%d ms)"
 msgstr "加载翻译（约 %d 毫秒）"
 
-#: includes/admin/trait-performance.php:2868
+#: includes/admin/trait-performance.php:2870
 msgid "Plugins translate their text on every page load. Keep WordPress and your plugins up to date (6.5+ caches translations), and remove language files for locales you do not use."
 msgstr "插件在每次页面加载时翻译其文本。请保持 WordPress 和插件更新（6.5+ 会缓存翻译），并删除你不使用的语言文件。"
 
 #. translators: 1: milliseconds, 2: human-readable autoload size.
-#: includes/admin/trait-performance.php:2887
+#: includes/admin/trait-performance.php:2889
 #, php-format
 msgid "Loading the options table (~%1$d ms this request)"
 msgstr "加载选项表（本次请求约 %1$d 毫秒）"
 
 #. translators: 1: human-readable autoload size, 2: likely cause of the one-off slow request.
-#: includes/admin/trait-performance.php:2891
+#: includes/admin/trait-performance.php:2893
 #, php-format
 msgid "Your autoload payload is already healthy (%1$s), so this is a slow one-off request (%2$s), not a size problem. Typical requests are much faster; no action needed."
 msgstr "你的自动加载体量已很健康（%1$s），所以这只是一次偶发的慢请求（%2$s），并非体量问题。正常请求要快得多，无需处理。"
 
 #. translators: %d: milliseconds spent loading the options table.
-#: includes/admin/trait-performance.php:2903
+#: includes/admin/trait-performance.php:2905
 #, php-format
 msgid "Loading the options table (~%d ms)"
 msgstr "加载选项表（约 %d 毫秒）"
 
-#: includes/admin/trait-performance.php:2905
+#: includes/admin/trait-performance.php:2907
 msgid "Too many autoloaded options are read on every request. Trim them from the Autoload tab (Smart Deactivation is reversible)."
 msgstr "每次请求都读取了过多的 autoload 选项。请在 Autoload 选项卡中精简它们（智能停用可撤销）。"
 
-#: includes/admin/trait-performance.php:2909
+#: includes/admin/trait-performance.php:2911
 msgid "Open Autoload"
 msgstr "打开 Autoload"
 
 #. translators: %d: milliseconds spent looking up options that are not stored.
-#: includes/admin/trait-performance.php:2925
+#: includes/admin/trait-performance.php:2927
 #, php-format
 msgid "Options that do not exist (~%d ms)"
 msgstr "不存在的选项（~%d ms）"
 
 #. translators: %s: comma-separated option names.
-#: includes/admin/trait-performance.php:2928
+#: includes/admin/trait-performance.php:2930
 #, php-format
 msgid "These options are asked for on every request but are not stored, so each lookup returns nothing: %s. This is the plugin that owns them falling back to a default, not a fault of your site — it is worth reporting to its author."
 msgstr "这些选项在每次请求时都会被查询，但并未存储，因此每次查找都返回空：%s。这是拥有它们的插件回退到了默认值，并不是你站点的故障——值得反馈给它的作者。"
 
 #. translators: 1: theme name, 2: milliseconds.
-#: includes/admin/trait-performance.php:2954
+#: includes/admin/trait-performance.php:2956
 #, php-format
 msgid "Your theme %1$s is doing heavy work (~%2$d ms)"
 msgstr "你的主题 %1$s 正在进行繁重的工作（~%2$d 毫秒）"
 
-#: includes/admin/trait-performance.php:2955
+#: includes/admin/trait-performance.php:2957
 msgid "The active theme runs real work on every page load. You cannot deactivate the active theme, but a lighter one would cut this — or review the theme / page-builder options and switch off elements and features you do not use."
 msgstr "当前主题在每次页面加载时都会执行实际工作。你无法停用当前主题，但更轻量的主题能减少这一点——或检查主题/页面构建器的选项，关闭你不使用的元素和功能。"
 
 #. translators: 1: plugin name, 2: milliseconds.
-#: includes/admin/trait-performance.php:2966
+#: includes/admin/trait-performance.php:2968
 #, php-format
 msgid "%1$s is doing heavy work (~%2$d ms)"
 msgstr "%1$s 正在做繁重的工作（~%2$d ms）"
 
-#: includes/admin/trait-performance.php:2967
+#: includes/admin/trait-performance.php:2969
 msgid "Your site depends on this one, so switching it off is not an option — but it rarely needs everything it loads. Check its own settings for features you do not use, and stop its CSS and JavaScript loading on the pages that do not need them from the Smart Assets tab."
 msgstr "你的站点依赖它，关闭并不是选项——但它很少需要自己加载的全部内容。在它自己的设置里看看有没有你不用的功能，并在 Smart Assets 标签页里让它的 CSS 和 JavaScript 不要加载到不需要的页面上。"
 
 #. translators: 1: plugin name, 2: milliseconds.
-#: includes/admin/trait-performance.php:2978
+#: includes/admin/trait-performance.php:2980
 #, php-format
 msgid "The plugin %1$s is doing heavy work (~%2$d ms)"
 msgstr "插件 %1$s 正在进行繁重的工作（~%2$d 毫秒）"
 
-#: includes/admin/trait-performance.php:2979
+#: includes/admin/trait-performance.php:2981
 msgid "This plugin spends real time on every page load. Deactivate it if you no longer need it, or look for a lighter alternative."
 msgstr "该插件在每次页面加载时都消耗实际时间。若不再需要请停用它，或寻找更轻量的替代方案。"
 
 #. translators: 1: number of queries, 2: total query time in ms.
-#: includes/admin/trait-performance.php:2997
+#: includes/admin/trait-performance.php:2999
 #, php-format
 msgid "Database queries (%1$d queries · %2$d ms this request)"
 msgstr "数据库查询（%1$d 条查询 · 本次请求 %2$d 毫秒）"
 
 #. translators: %s: likely cause of the outlier request.
-#: includes/admin/trait-performance.php:3000
+#: includes/admin/trait-performance.php:3002
 #, php-format
 msgid "A persistent object cache is already active, so these are uncached queries on this specific request (often a %s outlier). If the query time stays high across requests, the heaviest plugin listed above is the place to look."
 msgstr "持久对象缓存已启用，因此这些是本次特定请求中未缓存的查询（通常是%s导致的离群值）。若查询时间在所有请求中都居高不下，请查看上面列表中开销最大的插件。"
 
 #. translators: 1: number of queries, 2: total query time in ms.
-#: includes/admin/trait-performance.php:3010
+#: includes/admin/trait-performance.php:3012
 #, php-format
 msgid "Database queries (%1$d queries · %2$d ms)"
 msgstr "数据库查询（%1$d 次查询 · %2$d 毫秒）"
 
-#: includes/admin/trait-performance.php:3011
+#: includes/admin/trait-performance.php:3013
 msgid "A persistent object cache keeps expensive queries in memory and is the single biggest server-TTFB win. Enable it from the Cache tab."
 msgstr "持久对象缓存将昂贵的查询保留在内存中，是提升服务器 TTFB 的最大手段。请在缓存选项卡中启用它。"
 
-#: includes/admin/trait-performance.php:3013
+#: includes/admin/trait-performance.php:3015
 msgid "Open Cache"
 msgstr "打开缓存"
 
 #. translators: 1: asset handle, 2: human-readable size.
-#: includes/admin/trait-performance.php:3073
+#: includes/admin/trait-performance.php:3075
 #, php-format
 msgid "One file accounts for most of your CSS and JavaScript: %1$s (%2$s)"
 msgstr "一个文件就占了你大部分的 CSS 和 JavaScript：%1$s（%2$s）"
 
 #. translators: %s: human-readable total size.
-#: includes/admin/trait-performance.php:3079
+#: includes/admin/trait-performance.php:3081
 #, php-format
 msgid "Your pages ship %s of CSS and JavaScript"
 msgstr "你的页面会发送 %s 的 CSS 和 JavaScript"
 
 #. translators: 1: CSS size, 2: JS size, 3: number of assets measured.
-#: includes/admin/trait-performance.php:3084
+#: includes/admin/trait-performance.php:3086
 #, php-format
 msgid "Measured across the %3$d assets this site enqueues: %1$s of CSS and %2$s of JavaScript. Every visitor downloads this before the page can finish. The biggest win is usually not making the files smaller but not sending them where they are not used — Smart Assets shows which plugin owns each one and lets you unload it per page."
 msgstr "基于本站点加入队列的 %3$d 个资源测得：CSS %1$s，JavaScript %2$s。每位访客都要先下载这些，页面才能完成。最大的收益通常不是把文件变小，而是不要把它们发送到用不到的地方——Smart Assets 会显示每个文件属于哪个插件，并允许你按页面卸载它。"
 
-#: includes/admin/trait-performance.php:3116
+#: includes/admin/trait-performance.php:3118
 msgid "Without those two attributes the browser cannot reserve the space, so everything below each image jumps down when it finally arrives. This is what Core Web Vitals measures as layout shift, and it is the single most irritating thing a page can do to a reader. Turn on “Optimize content image loading” in Page & browser › Loading & delivery: it adds the missing size to the images stored on this site. For images printed by the theme rather than by the content, ask its author — or replace them with images from the media library, which carry their size."
 msgstr "缺少这两个属性，浏览器就无法预留空间，于是每张图片下方的内容都会在图片终于加载出来时向下跳动。这正是 Core Web Vitals 所衡量的布局偏移，也是一个页面能对读者做的最恼人的事。请在“页面与浏览器 › 加载与交付”中开启“优化内容图片加载”：它会为本站存储的图片补上缺失的尺寸。对于由主题而非内容输出的图片，请咨询主题作者——或者改用媒体库中的图片，它们自带尺寸信息。"
 
-#: includes/admin/trait-performance.php:3118
+#: includes/admin/trait-performance.php:3120
 msgid "Without those two attributes the browser cannot reserve the space, so everything below each image jumps down when it finally arrives. This is what Core Web Vitals measures as layout shift, and it is the single most irritating thing a page can do to a reader. Turn on “Optimize content image loading” in Page & browser › Loading & delivery: it adds the missing size to the images stored on this site. With “Also outside the content” and the page cache on, it does the same for the theme’s header, sidebars and footer."
 msgstr "缺少这两个属性，浏览器就无法预留空间，于是每张图片下方的内容都会在图片终于加载出来时向下跳动。这正是 Core Web Vitals 所衡量的布局偏移，也是一个页面能对读者做的最恼人的事。请在“页面与浏览器 › 加载与交付”中开启“优化内容图片加载”：它会为本站存储的图片补上缺失的尺寸。开启“也处理内容之外”并启用页面缓存后，主题的页头、侧边栏和页脚也会同样处理。"
 
 #. translators: 1: number of images, 2: total images on the page.
-#: includes/admin/trait-performance.php:3126
+#: includes/admin/trait-performance.php:3128
 #, php-format
 msgid "%1$d of the %2$d images on your home page have no width and height"
 msgstr "首页 %2$d 张图片中有 %1$d 张没有设置宽度和高度"
 
 #. translators: 1: number of images, 2: total images on the page.
-#: includes/admin/trait-performance.php:3140
+#: includes/admin/trait-performance.php:3142
 #, php-format
 msgid "%1$d of the %2$d images on your home page load immediately"
 msgstr "首页 %2$d 张图片中有 %1$d 张会立即加载"
 
-#: includes/admin/trait-performance.php:3144
+#: includes/admin/trait-performance.php:3146
 msgid "Images the visitor has not scrolled to yet are competing for bandwidth with the ones they can already see, so the visible part of the page finishes later than it needs to. Content image optimization adds the deferral automatically and leaves the first image eager, which is the one that should load first."
 msgstr "访客还没有滚动到的图片，正在与他们已经看得见的图片争抢带宽，于是页面可见部分的加载比实际需要的更晚完成。内容图片优化会自动添加延迟加载，并让第一张图片保持立即加载——那正是应当最先到达的一张。"
 
 #. translators: 1: number of images, 2: total images on the page.
-#: includes/admin/trait-performance.php:3154
+#: includes/admin/trait-performance.php:3156
 #, php-format
 msgid "%1$d of the %2$d images on your home page offer only one size"
 msgstr "首页 %2$d 张图片中有 %1$d 张只提供一种尺寸"
 
-#: includes/admin/trait-performance.php:3158
+#: includes/admin/trait-performance.php:3160
 msgid "With no list of alternative sizes, a phone downloads the same file a desktop does — often several times larger than its screen can show. Images inserted from the media library get that list from WordPress automatically; ones hard-coded in a template or pasted as raw HTML do not."
 msgstr "没有备选尺寸列表时，手机会下载与桌面端完全相同的文件——往往比屏幕能显示的大好几倍。从媒体库插入的图片会自动从 WordPress 获得这个列表；而写死在模板里或以原始 HTML 粘贴的图片则不会。"
 
 #. translators: %d: number of HTML elements.
-#: includes/admin/trait-performance.php:3167
+#: includes/admin/trait-performance.php:3169
 #, php-format
 msgid "Your home page is built from %d HTML elements"
 msgstr "你的首页由 %d 个 HTML 元素构成"
 
-#: includes/admin/trait-performance.php:3170
+#: includes/admin/trait-performance.php:3172
 msgid "Past roughly 1,400 elements the browser spends real time on style and layout for every change on the page, and past 2,500 it is the dominant cost — whatever the server does. The usual cause is a page builder nesting rows inside columns inside containers, or a very long archive. Showing fewer items per page, or flattening the sections you build most often, does more here than any server-side setting."
 msgstr "超过大约 1,400 个元素后，页面每次变化都会让浏览器在样式和布局上花费实实在在的时间；超过 2,500 个后，无论服务器多快，这都会成为主要开销。常见原因是页面构建器把行嵌进列、再嵌进容器，或者归档页过长。减少每页显示的条目数，或把你最常搭建的区块结构扁平化，比任何服务器端设置都更有效。"
 
 #. translators: %d: number of elements carrying a style attribute.
-#: includes/admin/trait-performance.php:3179
+#: includes/admin/trait-performance.php:3181
 #, php-format
 msgid "%d elements on your home page carry their own inline styles"
 msgstr "首页有 %d 个元素带有各自的内联样式"
 
-#: includes/admin/trait-performance.php:3182
+#: includes/admin/trait-performance.php:3184
 msgid "A style attribute cannot be cached, minified or reused between pages: it is re-sent in full with every request. At this volume a builder is writing a stylesheet one element at a time. Check whether it offers a “load CSS as a file” or “combine styles” option — that alone moves the weight into something the browser can cache."
 msgstr "style 属性无法缓存、无法压缩，也无法在页面之间复用：每次请求都要完整重新传输。达到这个数量，说明构建器正在逐个元素地写样式表。请检查它是否提供「将 CSS 作为文件加载」或「合并样式」的选项——仅此一项就能把这部分重量转移到浏览器可以缓存的地方。"
 
-#: includes/admin/trait-performance.php:3198
+#: includes/admin/trait-performance.php:3200
 msgid "Open the image loading settings"
 msgstr "打开图片加载设置"
 
 #. translators: 1: percentage of the request, 2: hook name or plain-language label.
-#: includes/admin/trait-performance.php:3236
+#: includes/admin/trait-performance.php:3238
 #, php-format
 msgid "%1$d%% of this request went into one thing: %2$s"
 msgstr "这次请求有 %1$d%% 花在了一件事上：%2$s"
 
 #. translators: %s: hook name.
-#: includes/admin/trait-performance.php:3242
+#: includes/admin/trait-performance.php:3244
 #, php-format
 msgid "Everything else on this page was faster than this single step (%s). Whatever is worth improving here, it is that — not the sum of the small things."
 msgstr "这个页面上其他所有环节都比这一步（%s）更快。如果这里有什么值得改进的，就是它，而不是那些小事的总和。"
 
 #. translators: %d: milliseconds spent booting PHP, WordPress and plugins.
-#: includes/admin/trait-performance.php:3257
+#: includes/admin/trait-performance.php:3259
 #, php-format
 msgid "Loading PHP, WordPress and plugins (~%d ms)"
 msgstr "加载 PHP、WordPress 和插件（约 %d 毫秒）"
 
-#: includes/admin/trait-performance.php:3258
+#: includes/admin/trait-performance.php:3260
 msgid "Every active plugin adds boot time. Deactivate the ones you no longer use; a high count here usually means too many plugins."
 msgstr "每个启用的插件都会增加启动时间。停用你不再使用的插件；此处数值偏高通常意味着插件过多。"
 
 #. translators: 1: hook name, 2: milliseconds.
-#: includes/admin/trait-performance.php:3464
+#: includes/admin/trait-performance.php:3466
 #, php-format
 msgid "%1$s %2$d ms"
 msgstr "%1$s %2$d ms"
 
 #. translators: %d: milliseconds spent in the remaining hooks.
-#: includes/admin/trait-performance.php:3476
+#: includes/admin/trait-performance.php:3478
 #, php-format
 msgid "the rest %d ms"
 msgstr "其余 %d ms"
 
 #. translators: %s: comma-separated list of hooks and their milliseconds.
-#: includes/admin/trait-performance.php:3483
+#: includes/admin/trait-performance.php:3485
 #, php-format
 msgid "Made up of: %s."
 msgstr "由以下组成：%s。"
 
 #. translators: %s: option name.
-#: includes/admin/trait-performance.php:3569
+#: includes/admin/trait-performance.php:3571
 #, php-format
 msgid "looking up an option that is not stored — %s"
 msgstr "查找一个未存储的选项 — %s"
 
-#: includes/admin/trait-performance.php:3573
+#: includes/admin/trait-performance.php:3575
 msgid "loading the options table (autoload)"
 msgstr "加载选项表（autoload）"
 
-#: includes/admin/trait-performance.php:3574
+#: includes/admin/trait-performance.php:3576
 msgid "reading an option"
 msgstr "读取某个选项"
 
-#: includes/admin/trait-performance.php:3577
+#: includes/admin/trait-performance.php:3579
 msgid "database queries"
 msgstr "数据库查询"
 
-#: includes/admin/trait-performance.php:3580
+#: includes/admin/trait-performance.php:3582
 msgid "registering blocks"
 msgstr "注册区块"
 
-#: includes/admin/trait-performance.php:3583
+#: includes/admin/trait-performance.php:3585
 msgid "sanitising/escaping data"
 msgstr "数据清理/转义"
 
-#: includes/admin/trait-performance.php:3586
+#: includes/admin/trait-performance.php:3588
 msgid "WordPress itself"
 msgstr "WordPress 本身"
 
 #. translators: %s: text domain (usually a plugin/theme slug).
-#: includes/admin/trait-performance.php:3600
+#: includes/admin/trait-performance.php:3602
 #, php-format
 msgid "translation loading — %s"
 msgstr "加载翻译 — %s"
 
-#: includes/admin/trait-performance.php:3602
+#: includes/admin/trait-performance.php:3604
 msgid "translation loading"
 msgstr "加载翻译"
 
-#: includes/admin/trait-performance.php:3804
+#: includes/admin/trait-performance.php:3806
 msgid "The deep analysis test is a Pro feature."
 msgstr "深度分析测试是 Pro 功能。"
 
-#: includes/admin/trait-performance.php:3816
+#: includes/admin/trait-performance.php:3818
 msgid "Could not start the test: the data folder is not writable."
 msgstr "无法启动测试：数据文件夹不可写。"
 
-#: includes/admin/trait-performance.php:3852
+#: includes/admin/trait-performance.php:3854
 msgid "Profiling test completed — see the breakdown below."
 msgstr "性能分析测试已完成——请查看下方明细。"
 
-#: includes/admin/trait-performance.php:3853
+#: includes/admin/trait-performance.php:3855
 msgid "Profiling test armed. Open the public side of your site once, then reload this page to see the breakdown."
 msgstr "性能分析测试已就绪。请打开你网站的前台一次，然后重新加载此页面以查看明细。"
 
 #. translators: %s: plugin name.
-#: includes/admin/trait-performance.php:3902
+#: includes/admin/trait-performance.php:3904
 #, php-format
 msgid "Active with %s"
 msgstr "已通过 %s 启用"
 
-#: includes/admin/trait-performance.php:3930
+#: includes/admin/trait-performance.php:3932
 msgid "Done"
 msgstr "完成"
 
-#: includes/admin/trait-performance.php:3941
+#: includes/admin/trait-performance.php:3943
 msgid "Manual step"
 msgstr "手动步骤"
 
-#: includes/admin/trait-performance.php:3971
+#: includes/admin/trait-performance.php:3973
 msgid "Heartbeat disabled."
 msgstr "Heartbeat 已关闭。"
 
@@ -16611,7 +16619,7 @@ msgstr "正在分析媒体库"
 msgid "Generating critical CSS…"
 msgstr "正在生成关键 CSS…"
 
-#: includes/jobs.php:209 includes/scanners/css-used.php:785
+#: includes/jobs.php:209 includes/scanners/css-used.php:795
 msgid "Generating the reduced stylesheet copies…"
 msgstr "正在生成样式表的精简副本…"
 
@@ -16973,11 +16981,11 @@ msgstr "这些按钮没有无障碍名称：添加文字或 aria-label。"
 msgid "These switches have no accessible name: add text or an aria-label."
 msgstr "这些开关没有无障碍名称：添加文字或 aria-label。"
 
-#: includes/pagespeed-monitor.php:885
+#: includes/pagespeed-monitor.php:933
 msgid "Loading and delivery"
 msgstr "加载和交付"
 
-#: includes/pagespeed-monitor.php:886
+#: includes/pagespeed-monitor.php:934
 msgid "Smart Assets rules"
 msgstr "智能资源规则"
 
@@ -16989,85 +16997,85 @@ msgstr "Google 暂时还没有此站点的真实访客数据：需要足够多�
 msgid "The Chrome UX Report history needs a Google API key."
 msgstr "Chrome UX Report 历史需要 Google API 密钥。"
 
-#: includes/pagespeed.php:468
+#: includes/pagespeed.php:492
 msgid "No URL to test."
 msgstr "没有可测试的网址。"
 
-#: includes/pagespeed.php:488
+#: includes/pagespeed.php:512
 msgid "PageSpeed Insights returned an unreadable response."
 msgstr "PageSpeed Insights 返回了无法读取的响应。"
 
-#: includes/pagespeed.php:531
+#: includes/pagespeed.php:555
 msgid "The daily quota of your API key for the Chrome UX Report API is used up. Try again tomorrow."
 msgstr "你的 API 密钥用于 Chrome UX Report API 的每日配额已用完。请明天再试。"
 
-#: includes/pagespeed.php:533
+#: includes/pagespeed.php:557
 msgid "Google rejected the API key: the Chrome UX Report API is not enabled in the key's Google Cloud project. Enable it in the API library (see the key's help) and try again in a few minutes."
 msgstr "Google 拒绝了 API 密钥：该密钥所在的 Google Cloud 项目未启用 Chrome UX Report API。请在 API 库中启用它（参见密钥帮助），几分钟后再试。"
 
-#: includes/pagespeed.php:535 includes/pagespeed.php:589
+#: includes/pagespeed.php:559 includes/pagespeed.php:613
 msgid "Google rejected the API key: it is restricted to websites (HTTP referrers), and the measurements come from your server, which sends none. In the key's «Application restrictions» choose «None» or «IP addresses» with your server's IP."
 msgstr "Google 拒绝了 API 密钥：它被限制为网站（HTTP 引荐来源），而测量从你的服务器发出，不会发送引荐来源。请在密钥的“应用限制”中选择“无”或“IP 地址”并填入服务器 IP。"
 
-#: includes/pagespeed.php:537 includes/pagespeed.php:591
+#: includes/pagespeed.php:561 includes/pagespeed.php:615
 msgid "Google rejected the API key: it is restricted to IP addresses and your server's is not among them. Add your server's IP to the key's «Application restrictions», or choose «None»."
 msgstr "Google 拒绝了 API 密钥：它被限制为特定 IP 地址，而你的服务器 IP 不在其中。请在密钥的“应用限制”中加入服务器 IP，或选择“无”。"
 
-#: includes/pagespeed.php:539
+#: includes/pagespeed.php:563
 msgid "Google rejected the API key: its «API restrictions» do not include the Chrome UX Report API. Add it to the key's allowed APIs."
 msgstr "Google 拒绝了 API 密钥：其“API 限制”中不包含 Chrome UX Report API。请将其加入该密钥允许的 API。"
 
-#: includes/pagespeed.php:541 includes/pagespeed.php:595
+#: includes/pagespeed.php:565 includes/pagespeed.php:619
 msgid "Google rejected the API key: it is not a valid key. Copy it again, whole, from Credentials in Google Cloud."
 msgstr "Google 拒绝了 API 密钥：这不是有效的密钥。请从 Google Cloud 的“凭据”中重新完整复制。"
 
-#: includes/pagespeed.php:543
+#: includes/pagespeed.php:567
 msgid "Google does not let this API key use the Chrome UX Report API. Enable that API in the key's Google Cloud project and, if the key has «API restrictions», add it to the allowed APIs next to PageSpeed Insights."
 msgstr "Google 不允许此 API 密钥使用 Chrome UX Report API。请在该密钥的 Google Cloud 项目中启用此 API；如果密钥设置了“API 限制”，请将其与 PageSpeed Insights 一起加入允许的 API。"
 
 #. translators: %d: HTTP status code.
-#: includes/pagespeed.php:546
+#: includes/pagespeed.php:570
 #, php-format
 msgid "The Chrome UX Report API returned HTTP %d."
 msgstr "Chrome UX Report API 返回了 HTTP %d。"
 
 #. translators: 1: our explanation, 2: Google's own message, in English.
-#: includes/pagespeed.php:550 includes/pagespeed.php:601
-#: includes/pagespeed.php:623
+#: includes/pagespeed.php:574 includes/pagespeed.php:625
+#: includes/pagespeed.php:647
 #, php-format
 msgid "%1$s (Google: %2$s)"
 msgstr "%1$s（Google：%2$s）"
 
-#: includes/pagespeed.php:570
+#: includes/pagespeed.php:594
 msgid "The shared quota for tests without an API key is used up for today (it is shared by every site that has no key). A free API key gives this site its own quota."
 msgstr "无 API 密钥测试的共享配额今天已用完（由所有没有密钥的网站共享）。免费的 API 密钥可为本网站提供独立配额。"
 
-#: includes/pagespeed.php:571
+#: includes/pagespeed.php:595
 msgid "The daily quota of your API key is used up. The pending tests run again later on their own."
 msgstr "你的 API 密钥的每日配额已用完。待处理的测试稍后会自动重新运行。"
 
-#: includes/pagespeed.php:587
+#: includes/pagespeed.php:611
 msgid "Google rejected the API key: the PageSpeed Insights API is not enabled in the key's Google Cloud project. Enable it in the API library (step 2 of the help) and try again in a few minutes."
 msgstr "Google 拒绝了 API 密钥：该密钥所在的 Google Cloud 项目未启用 PageSpeed Insights API。请在 API 库中启用它（帮助中的第 2 步），几分钟后再试。"
 
-#: includes/pagespeed.php:593
+#: includes/pagespeed.php:617
 msgid "Google rejected the API key: its «API restrictions» do not include the PageSpeed Insights API. Add it to the key's allowed APIs."
 msgstr "Google 拒绝了 API 密钥：其“API 限制”中不包含 PageSpeed Insights API。请将其加入该密钥允许的 API。"
 
-#: includes/pagespeed.php:597
+#: includes/pagespeed.php:621
 msgid "Google rejected the API key: check that it is copied whole and that the PageSpeed Insights API is enabled for it."
 msgstr "Google 拒绝了该 API 密钥：请检查是否完整复制，以及是否已为其启用 PageSpeed Insights API。"
 
-#: includes/pagespeed.php:614
+#: includes/pagespeed.php:638
 msgid "PageSpeed Insights could not measure the page right now (a fault on Google's side or the page took too long). The test is repeated later on its own."
 msgstr "PageSpeed Insights 暂时无法测量该页面（Google 端故障或页面耗时过长）。稍后会自动重新测试。"
 
-#: includes/pagespeed.php:616
+#: includes/pagespeed.php:640
 msgid "PageSpeed Insights could not load the page: check that it opens from outside (no maintenance mode, login, firewall or blocked robots) and try again."
 msgstr "PageSpeed Insights 无法加载该页面：请确认页面可从外部打开（没有维护模式、登录、防火墙或被屏蔽的爬虫），然后重试。"
 
 #. translators: %d: HTTP status code.
-#: includes/pagespeed.php:619
+#: includes/pagespeed.php:643
 #, php-format
 msgid "PageSpeed Insights returned HTTP %d."
 msgstr "PageSpeed Insights 返回了 HTTP %d。"
@@ -17329,7 +17337,7 @@ msgstr "单篇：%s"
 msgid "Archive: %s"
 msgstr "归档：%s"
 
-#: includes/scanners/css-critical.php:437 includes/scanners/css-used.php:469
+#: includes/scanners/css-critical.php:437 includes/scanners/css-used.php:479
 msgid "The page could not be fetched."
 msgstr "无法获取该页面。"
 
@@ -17337,7 +17345,7 @@ msgstr "无法获取该页面。"
 msgid "The page links no local stylesheets."
 msgstr "该页面没有链接任何本地样式表。"
 
-#: includes/scanners/css-critical.php:467 includes/scanners/css-used.php:500
+#: includes/scanners/css-critical.php:467 includes/scanners/css-used.php:510
 msgid "No stylesheet could be read."
 msgstr "无法读取任何样式表。"
 
@@ -17345,8 +17353,8 @@ msgstr "无法读取任何样式表。"
 msgid "The critical CSS came out almost as large as the whole stylesheets, so it was not kept."
 msgstr "关键 CSS 几乎与完整样式表一样大，因此未予保留。"
 
-#: includes/scanners/css-critical.php:602 includes/scanners/css-used.php:523
-#: includes/scanners/css-used.php:540
+#: includes/scanners/css-critical.php:602 includes/scanners/css-used.php:533
+#: includes/scanners/css-used.php:550
 msgid "The generated file could not be written."
 msgstr "无法写入生成的文件。"
 
@@ -17358,11 +17366,11 @@ msgstr "读取此页面导致服务器请求中断。请重试，或排除使其
 msgid "Critical CSS generation stopped. Nothing has changed: the previous files are still the ones in use."
 msgstr "关键 CSS 生成已停止。没有任何更改：仍在使用之前的文件。"
 
-#: includes/scanners/css-used.php:715
+#: includes/scanners/css-used.php:725
 msgid "Reading this template's pages stopped the server request. Try again, or exclude the template."
 msgstr "读取此模板的页面导致服务器请求中断。请重试，或排除该模板。"
 
-#: includes/scanners/css-used.php:731
+#: includes/scanners/css-used.php:741
 msgid "Generation of the reduced copies stopped. Nothing has changed: the previous copies are still the ones in use."
 msgstr "精简副本生成已停止。没有任何更改：仍在使用之前的副本。"
 

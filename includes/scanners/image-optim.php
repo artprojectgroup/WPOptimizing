@@ -260,6 +260,39 @@ function wpoptimizing_image_opt_worst( array $images, array $opts = array(), $li
 }
 
 /**
+ * The transient that holds the image summary. One name for the scan, the screens that read it
+ * and the jobs that clear it: when the scan's shape changes the name changes everywhere at once
+ * (a copy of the old name left the heaviest-images list reading a summary nobody wrote).
+ *
+ * @return string
+ */
+function wpoptimizing_image_opt_cache_key() {
+	return 'wpoptimizing_image_opt_v8';
+}
+
+/**
+ * Whether a next-gen copy (foo.jpg.webp, or foo.webp beside foo.jpg) is the copy of an image
+ * the media library serves. A copy of a leftover is a leftover too.
+ *
+ * @param string $abs Absolute path of the .webp/.avif file.
+ * @param string $rel The same, relative to uploads/.
+ * @return bool
+ */
+function wpoptimizing_image_nextgen_of_library( $abs, $rel ) {
+	$base     = (string) preg_replace( '/\.(webp|avif)$/i', '', (string) $rel );
+	$base_abs = (string) preg_replace( '/\.(webp|avif)$/i', '', (string) $abs );
+	if ( preg_match( '/\.(jpe?g|png|gif|bmp|tiff?)$/i', $base ) ) {
+		return ! wpoptimizing_image_outside_library( $base );
+	}
+	foreach ( array( 'jpg', 'jpeg', 'png', 'gif' ) as $ext ) {
+		if ( is_file( $base_abs . '.' . $ext ) && ! wpoptimizing_image_outside_library( $base . '.' . $ext ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
  * Scan /uploads for images and return the cached summary. Read-only; cached daily
  * (transient) because it walks the filesystem. Skips next-gen derivatives as sources.
  *
@@ -267,12 +300,14 @@ function wpoptimizing_image_opt_worst( array $images, array $opts = array(), $li
  * @return array Summary from wpoptimizing_image_opt_summary() + 'scanned_at' + 'capped'.
  */
 function wpoptimizing_image_opt_scan( $force = false ) {
+	// v8: a WebP the media library serves is an image even with a leftover JPEG beside it (it
+	// counted as a copy), and the copies of leftovers count with the leftovers.
 	// v7: only the images the media library serves (leftovers of other optimizers are counted
 	// apart), and none on a site that shares another site's library.
 	// v6: each image also carries whether the bulk jobs will take it on (the buttons count those).
 	// v5: the cached 'worst' list no longer carries the original that WordPress keeps beside a
 	// -scaled upload; a new key keeps a day-old v4 list from showing it twice after an update.
-	$cache_key = 'wpoptimizing_image_opt_v7';
+	$cache_key = wpoptimizing_image_opt_cache_key();
 	if ( ! $force ) {
 		$cached = get_transient( $cache_key );
 		if ( is_array( $cached ) ) {
@@ -280,17 +315,18 @@ function wpoptimizing_image_opt_scan( $force = false ) {
 		}
 	}
 
-	$uploads = wp_get_upload_dir();
-	$base    = isset( $uploads['basedir'] ) ? (string) $uploads['basedir'] : '';
-	$images  = array();
-	$gen     = array(); // Next-gen derivatives (our copies), tallied by format.
-	$capped  = false;
-	$outside = array(
+	$uploads      = wp_get_upload_dir();
+	$base         = isset( $uploads['basedir'] ) ? (string) $uploads['basedir'] : '';
+	$images       = array();
+	$gen          = array(); // Next-gen derivatives (our copies), tallied by format.
+	$capped       = false;
+	$outside      = array(
 		'count' => 0,
 		'bytes' => 0,
 	);
-	$owner   = wpoptimizing_image_library_is_owner();
-	$cap     = (int) apply_filters( 'wpoptimizing_image_opt_cap', 50000 );
+	$owner        = wpoptimizing_image_library_is_owner();
+	$library_only = (bool) apply_filters( 'wpoptimizing_image_library_only', true );
+	$cap          = (int) apply_filters( 'wpoptimizing_image_opt_cap', 50000 );
 
 	// Hard time budget so the walk never hangs a request on a huge library — whatever is
 	// gathered before the budget runs out is summarized and cached; the rest is marked
@@ -328,9 +364,19 @@ function wpoptimizing_image_opt_scan( $force = false ) {
 					continue;
 				}
 				$ext = strtolower( (string) pathinfo( $abs, PATHINFO_EXTENSION ) );
+				$rel = str_replace( '\\', '/', ltrim( substr( $abs, strlen( $base ) ), '/\\' ) );
 				// Don't count optimizer-made next-gen copies as their own "images";
-				// tally them separately (count + weight) so the UI can show them.
-				if ( ( 'webp' === $ext || 'avif' === $ext ) && WPOPT_Media_Analyzer::is_nextgen_derivative( $abs ) ) {
+				// tally them separately (count + weight) so the UI can show them. A WebP the
+				// media library serves is an image, though, even with a JPEG beside it: a
+				// library converted to WebP by another optimizer keeps the old JPEGs, and
+				// reading the WebP as their copy hid the library itself.
+				$nextgen = 'webp' === $ext || 'avif' === $ext;
+				if ( $nextgen && ( ! $library_only || wpoptimizing_image_outside_library( $rel ) ) && WPOPT_Media_Analyzer::is_nextgen_derivative( $abs ) ) {
+					if ( $library_only && ! wpoptimizing_image_nextgen_of_library( $abs, $rel ) ) {
+						++$outside['count'];
+						$outside['bytes'] += (int) $file->getSize();
+						continue;
+					}
 					if ( ! isset( $gen[ $ext ] ) ) {
 						$gen[ $ext ] = array(
 							'count' => 0,
@@ -341,7 +387,6 @@ function wpoptimizing_image_opt_scan( $force = false ) {
 					$gen[ $ext ]['bytes'] += (int) $file->getSize();
 					continue;
 				}
-				$rel = str_replace( '\\', '/', ltrim( substr( $abs, strlen( $base ) ), '/\\' ) );
 				if ( wpoptimizing_image_outside_library( $rel ) ) {
 					++$outside['count'];
 					$outside['bytes'] += (int) $file->getSize();
@@ -425,7 +470,7 @@ function wpoptimizing_image_opt_scan( $force = false ) {
  * @return array|null
  */
 function wpoptimizing_image_opt_cached() {
-	$cached = get_transient( 'wpoptimizing_image_opt_v6' );
+	$cached = get_transient( wpoptimizing_image_opt_cache_key() );
 	return is_array( $cached ) ? $cached : null;
 }
 

@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-03T12:22:46+00:00\n"
+"POT-Creation-Date: 2026-12-03T14:46:28+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wpoptimizing\n"
@@ -352,8 +352,8 @@ msgstr ""
 #: includes/admin/class-admin-list-tables.php:1396
 #: includes/admin/class-admin-list-tables.php:1844
 #: includes/admin/trait-backups.php:156
-#: includes/admin/trait-media-audit.php:227 includes/admin/trait-media.php:1020
-#: includes/admin/trait-media.php:1181 includes/admin/trait-settings.php:237
+#: includes/admin/trait-media-audit.php:227 includes/admin/trait-media.php:1024
+#: includes/admin/trait-media.php:1185 includes/admin/trait-settings.php:237
 msgid "Size"
 msgstr ""
 
@@ -397,7 +397,7 @@ msgid "Crowd"
 msgstr ""
 
 #: includes/admin/class-admin-list-tables.php:746
-#: includes/admin/trait-media.php:689 includes/admin/trait-media.php:726
+#: includes/admin/trait-media.php:693 includes/admin/trait-media.php:730
 msgid "Weight"
 msgstr ""
 
@@ -459,7 +459,7 @@ msgstr ""
 #: includes/admin/class-admin-list-tables.php:897
 #: includes/admin/class-admin-list-tables.php:1218
 #: includes/admin/class-admin-list-tables.php:1392
-#: includes/admin/trait-performance.php:1904
+#: includes/admin/trait-performance.php:1906
 msgid "Preview"
 msgstr ""
 
@@ -502,7 +502,7 @@ msgstr ""
 #: includes/admin/class-network-dashboard.php:290
 #: includes/admin/class-network-dashboard.php:1608
 #: includes/admin/class-network-dashboard.php:1642
-#: includes/admin/trait-media.php:1471 includes/admin/trait-media.php:1969
+#: includes/admin/trait-media.php:1475 includes/admin/trait-media.php:1973
 msgid "Reclaimable"
 msgstr ""
 
@@ -529,7 +529,7 @@ msgid "No matching attachments."
 msgstr ""
 
 #: includes/admin/class-admin-list-tables.php:1322
-#: includes/admin/trait-media.php:2561
+#: includes/admin/trait-media.php:2565
 msgid "Edit attachment"
 msgstr ""
 
@@ -538,7 +538,7 @@ msgid "Image"
 msgstr ""
 
 #: includes/admin/class-admin-list-tables.php:1395
-#: includes/admin/trait-media.php:1020
+#: includes/admin/trait-media.php:1024
 msgid "Dimensions"
 msgstr ""
 
@@ -551,7 +551,7 @@ msgid "Est. saving"
 msgstr ""
 
 #: includes/admin/class-admin-list-tables.php:1499
-#: includes/admin/trait-media.php:2118
+#: includes/admin/trait-media.php:2122
 msgid "View image"
 msgstr ""
 
@@ -650,7 +650,7 @@ msgstr ""
 #: includes/admin/trait-cache.php:1035 includes/admin/trait-cache.php:1912
 #: includes/admin/trait-cache.php:2075 includes/admin/trait-cache.php:2406
 #: includes/admin/trait-docs.php:482 includes/admin/trait-media-audit.php:873
-#: includes/admin/trait-media.php:560 includes/admin/trait-performance.php:381
+#: includes/admin/trait-media.php:564 includes/admin/trait-performance.php:381
 #: includes/admin/trait-performance.php:399
 #: includes/admin/trait-settings.php:222
 msgid "Active"
@@ -797,7 +797,7 @@ msgid "Undo this action? What it changed is put back as it was before."
 msgstr ""
 
 #: includes/admin/class-admin-ui.php:141
-#: includes/admin/trait-performance.php:2670
+#: includes/admin/trait-performance.php:2672
 msgid "Undo"
 msgstr ""
 
@@ -1064,7 +1064,7 @@ msgstr ""
 #: includes/admin/class-help.php:1016 includes/admin/screen.php:729
 #: includes/admin/screen.php:730 includes/admin/trait-cache.php:1892
 #: includes/admin/trait-cleanup-tab.php:1208 includes/admin/trait-docs.php:523
-#: includes/admin/trait-media.php:1422 includes/admin/trait-settings.php:349
+#: includes/admin/trait-media.php:1426 includes/admin/trait-settings.php:349
 #: includes/lifecycle.php:95
 msgid "Settings"
 msgstr ""
@@ -1238,7 +1238,7 @@ msgstr ""
 #: includes/admin/class-network-dashboard.php:288
 #: includes/admin/class-network-dashboard.php:1640
 #: includes/admin/trait-autoload.php:81 includes/admin/trait-autoload.php:188
-#: includes/admin/trait-docs.php:460 includes/admin/trait-media.php:1383
+#: includes/admin/trait-docs.php:460 includes/admin/trait-media.php:1387
 msgid "Orphans"
 msgstr ""
 
@@ -1506,7 +1506,7 @@ msgstr ""
 #: includes/admin/class-admin-ui.php:2910
 #: includes/admin/class-admin-ui.php:3022 includes/admin/screen.php:890
 #: includes/admin/trait-cache.php:2449 includes/admin/trait-performance.php:226
-#: includes/admin/trait-performance.php:2359
+#: includes/admin/trait-performance.php:2361
 #: includes/maintenance-report.php:105
 msgid "Good"
 msgstr ""
@@ -1604,8 +1604,8 @@ msgstr ""
 
 #: includes/admin/class-admin-ui.php:3524 includes/admin/class-help.php:1047
 #: includes/admin/trait-media-audit.php:472
-#: includes/admin/trait-media-audit.php:592 includes/admin/trait-media.php:1593
-#: includes/admin/trait-media.php:1795 includes/admin/trait-media.php:2011
+#: includes/admin/trait-media-audit.php:592 includes/admin/trait-media.php:1597
+#: includes/admin/trait-media.php:1799 includes/admin/trait-media.php:2015
 msgid "Delete selected"
 msgstr ""
 
@@ -1636,11 +1636,11 @@ msgid ""
 msgstr ""
 
 #: includes/admin/class-admin-ui.php:3587
-#: includes/admin/trait-cleanup-tab.php:998 includes/admin/trait-media.php:926
+#: includes/admin/trait-cleanup-tab.php:998 includes/admin/trait-media.php:930
 msgid "WPOptimizing — Working…"
 msgstr ""
 
-#: includes/admin/class-admin-ui.php:3592 includes/admin/trait-media.php:932
+#: includes/admin/class-admin-ui.php:3592 includes/admin/trait-media.php:936
 #: includes/background-job.php:667
 msgid "Stop"
 msgstr ""
@@ -1704,13 +1704,13 @@ msgstr ""
 
 #. translators: %s: server load in percent, e.g. "73%".
 #. translators: %s: CPU load, with its percent sign (for example 72%).
-#: includes/admin/class-admin-ui.php:3716 includes/admin/trait-media.php:939
+#: includes/admin/class-admin-ui.php:3716 includes/admin/trait-media.php:943
 #: includes/background-job.php:675
 #, php-format
 msgid "The server is busy (CPU at %s): waiting for it to calm down…"
 msgstr ""
 
-#: includes/admin/class-admin-ui.php:3717 includes/admin/trait-media.php:940
+#: includes/admin/class-admin-ui.php:3717 includes/admin/trait-media.php:944
 #: includes/background-job.php:669
 msgid "It runs in the background: you can close this page and it will go on."
 msgstr ""
@@ -1761,7 +1761,7 @@ msgid ""
 "selections are confirmed first."
 msgstr ""
 
-#: includes/admin/class-admin-ui.php:3963 includes/admin/trait-media.php:1798
+#: includes/admin/class-admin-ui.php:3963 includes/admin/trait-media.php:1802
 msgid "A copy is saved to the Backups tab before deletion."
 msgstr ""
 
@@ -1785,7 +1785,7 @@ msgid ""
 msgstr ""
 
 #: includes/admin/class-admin-ui.php:4001 includes/admin/class-help.php:1135
-#: includes/admin/trait-backups.php:134 includes/admin/trait-media.php:1212
+#: includes/admin/trait-backups.php:134 includes/admin/trait-media.php:1216
 msgid "Delete"
 msgstr ""
 
@@ -2057,7 +2057,7 @@ msgstr ""
 
 #: includes/admin/class-help.php:691
 #: includes/admin/class-network-dashboard.php:1585
-#: includes/admin/screen.php:1168 includes/admin/trait-performance.php:2292
+#: includes/admin/screen.php:1168 includes/admin/trait-performance.php:2294
 msgid "View report"
 msgstr ""
 
@@ -2113,7 +2113,7 @@ msgid ""
 "share of TTFB) and lists what can make it faster."
 msgstr ""
 
-#: includes/admin/class-help.php:731 includes/admin/trait-media.php:1420
+#: includes/admin/class-help.php:731 includes/admin/trait-media.php:1424
 #: includes/admin/trait-performance.php:183
 msgid "Summary"
 msgstr ""
@@ -2184,7 +2184,7 @@ msgid ""
 "database and Redis."
 msgstr ""
 
-#: includes/admin/class-help.php:740 includes/admin/trait-performance.php:2260
+#: includes/admin/class-help.php:740 includes/admin/trait-performance.php:2262
 msgid "Deep analysis (optional)"
 msgstr ""
 
@@ -2405,7 +2405,7 @@ msgstr ""
 
 #: includes/admin/class-help.php:832 includes/admin/network-settings-ui.php:42
 #: includes/admin/trait-performance.php:57
-#: includes/admin/trait-performance.php:2084
+#: includes/admin/trait-performance.php:2086
 #: includes/importers/importer.php:403
 #: includes/importers/source-hummingbird.php:154
 #: includes/importers/source-hummingbird.php:161
@@ -2416,7 +2416,7 @@ msgstr ""
 #: includes/importers/source-xspeed.php:242
 #: includes/importers/source-xspeed.php:246
 #: includes/importers/source-xspeed.php:252
-#: includes/importers/source-xspeed.php:269 includes/pagespeed-monitor.php:883
+#: includes/importers/source-xspeed.php:269 includes/pagespeed-monitor.php:931
 msgid "Delay JavaScript"
 msgstr ""
 
@@ -2434,7 +2434,7 @@ msgstr ""
 #: includes/importers/source-autoptimize.php:147
 #: includes/importers/source-hummingbird.php:177
 #: includes/importers/source-speedycache.php:259
-#: includes/pagespeed-monitor.php:904
+#: includes/pagespeed-monitor.php:952
 msgid "Critical CSS"
 msgstr ""
 
@@ -2784,7 +2784,7 @@ msgid ""
 "tables whose owner is not active, or that are very large for the database."
 msgstr ""
 
-#: includes/admin/class-help.php:953 includes/admin/trait-media.php:291
+#: includes/admin/class-help.php:953 includes/admin/trait-media.php:295
 #: includes/admin/trait-tables.php:954
 msgid "Optimize selected"
 msgstr ""
@@ -2877,7 +2877,7 @@ msgid ""
 msgstr ""
 
 #: includes/admin/class-help.php:1001 includes/admin/trait-media.php:27
-#: includes/admin/trait-media.php:1385
+#: includes/admin/trait-media.php:1389
 msgid "Duplicate sets"
 msgstr ""
 
@@ -2889,7 +2889,7 @@ msgid ""
 msgstr ""
 
 #: includes/admin/class-help.php:1003 includes/admin/trait-media.php:28
-#: includes/admin/trait-media.php:1387
+#: includes/admin/trait-media.php:1391
 msgid "Unused attachments"
 msgstr ""
 
@@ -2901,8 +2901,8 @@ msgid ""
 "when the search was incomplete."
 msgstr ""
 
-#: includes/admin/class-help.php:1004 includes/admin/trait-media.php:1150
-#: includes/admin/trait-media.php:1391
+#: includes/admin/class-help.php:1004 includes/admin/trait-media.php:1154
+#: includes/admin/trait-media.php:1395
 msgid "Trash"
 msgstr ""
 
@@ -2913,8 +2913,8 @@ msgid ""
 msgstr ""
 
 #: includes/admin/class-help.php:1008 includes/admin/screen.php:2107
-#: includes/admin/trait-docs.php:345 includes/admin/trait-media.php:635
-#: includes/admin/trait-media.php:1389
+#: includes/admin/trait-docs.php:345 includes/admin/trait-media.php:639
+#: includes/admin/trait-media.php:1393
 msgid "Image optimization"
 msgstr ""
 
@@ -2924,7 +2924,7 @@ msgid ""
 "analysis runs with \"Analyze now\"."
 msgstr ""
 
-#: includes/admin/class-help.php:1013 includes/admin/trait-media.php:816
+#: includes/admin/class-help.php:1013 includes/admin/trait-media.php:820
 msgid "Optimize originals"
 msgstr ""
 
@@ -2935,7 +2935,7 @@ msgid ""
 "them back."
 msgstr ""
 
-#: includes/admin/class-help.php:1014 includes/admin/trait-media.php:846
+#: includes/admin/class-help.php:1014 includes/admin/trait-media.php:850
 msgid "Generate next-gen copies"
 msgstr ""
 
@@ -2953,7 +2953,7 @@ msgid ""
 "by default."
 msgstr ""
 
-#: includes/admin/class-help.php:1017 includes/admin/trait-media.php:540
+#: includes/admin/class-help.php:1017 includes/admin/trait-media.php:544
 msgid "Serve WebP/AVIF from the server"
 msgstr ""
 
@@ -2964,7 +2964,7 @@ msgid ""
 msgstr ""
 
 #: includes/admin/class-help.php:1021 includes/admin/trait-media-audit.php:311
-#: includes/admin/trait-media.php:1393
+#: includes/admin/trait-media.php:1397
 msgid "Library audit"
 msgstr ""
 
@@ -3243,7 +3243,7 @@ msgid ""
 msgstr ""
 
 #: includes/admin/class-help.php:1134 includes/admin/trait-backups.php:133
-#: includes/admin/trait-media.php:1211
+#: includes/admin/trait-media.php:1215
 msgid "Restore"
 msgstr ""
 
@@ -4093,12 +4093,12 @@ msgid "Total size of everything scanned (database + files)"
 msgstr ""
 
 #: includes/admin/class-network-dashboard.php:1647
-#: includes/admin/trait-backups.php:157 includes/admin/trait-media.php:1182
+#: includes/admin/trait-backups.php:157 includes/admin/trait-media.php:1186
 msgid "Actions"
 msgstr ""
 
 #: includes/admin/class-network-dashboard.php:1711
-#: includes/admin/trait-performance.php:1940
+#: includes/admin/trait-performance.php:1942
 msgid "Open"
 msgstr ""
 
@@ -4282,7 +4282,7 @@ msgid "Contact us by "
 msgstr ""
 
 #: includes/admin/network-settings-ui.php:26 includes/compat/registry.php:69
-#: includes/pagespeed-monitor.php:884
+#: includes/pagespeed-monitor.php:932
 msgid "CSS and JavaScript minification"
 msgstr ""
 
@@ -4358,7 +4358,7 @@ msgid "History retention"
 msgstr ""
 
 #: includes/admin/network-settings-ui.php:50 includes/admin/screen.php:1741
-#: includes/admin/trait-media.php:680 includes/admin/trait-media.php:689
+#: includes/admin/trait-media.php:684 includes/admin/trait-media.php:693
 msgid "Images"
 msgstr ""
 
@@ -5150,15 +5150,15 @@ msgstr ""
 msgid "Quality 40–100 (82 is a good balance). 0 on an axis disables resizing."
 msgstr ""
 
-#: includes/admin/screen.php:2169 includes/admin/trait-media.php:453
+#: includes/admin/screen.php:2169 includes/admin/trait-media.php:457
 msgid "Conversion quality"
 msgstr ""
 
-#: includes/admin/screen.php:2171 includes/admin/trait-media.php:490
+#: includes/admin/screen.php:2171 includes/admin/trait-media.php:494
 msgid "Max width in pixels"
 msgstr ""
 
-#: includes/admin/screen.php:2172 includes/admin/trait-media.php:495
+#: includes/admin/screen.php:2172 includes/admin/trait-media.php:499
 msgid "Max height in pixels"
 msgstr ""
 
@@ -5251,7 +5251,7 @@ msgid "Unknown"
 msgstr ""
 
 #: includes/admin/trait-activity.php:93 includes/admin/trait-backups.php:155
-#: includes/admin/trait-history.php:308 includes/admin/trait-media.php:1180
+#: includes/admin/trait-history.php:308 includes/admin/trait-media.php:1184
 #: includes/admin/trait-performance.php:1152
 #: includes/admin/trait-settings.php:277
 msgid "Date"
@@ -5642,7 +5642,7 @@ msgid "No backups available."
 msgstr ""
 
 #: includes/admin/trait-backups.php:125 includes/admin/trait-backups.php:255
-#: includes/admin/trait-media.php:1196
+#: includes/admin/trait-media.php:1200
 msgid "item"
 msgid_plural "items"
 msgstr[0] ""
@@ -5662,11 +5662,11 @@ msgstr ""
 msgid "Last updated %s"
 msgstr ""
 
-#: includes/admin/trait-backups.php:153 includes/admin/trait-media.php:1178
+#: includes/admin/trait-backups.php:153 includes/admin/trait-media.php:1182
 msgid "Operation"
 msgstr ""
 
-#: includes/admin/trait-backups.php:154 includes/admin/trait-media.php:1179
+#: includes/admin/trait-backups.php:154 includes/admin/trait-media.php:1183
 msgid "Contents"
 msgstr ""
 
@@ -5850,7 +5850,7 @@ msgid ""
 msgstr ""
 
 #: includes/admin/trait-backups.php:2047
-#: includes/admin/trait-performance.php:1888
+#: includes/admin/trait-performance.php:1890
 msgid "Settings saved."
 msgstr ""
 
@@ -5964,14 +5964,14 @@ msgid "Import from another plugin"
 msgstr ""
 
 #. translators: 1: file name, 2: plugin name.
-#: includes/admin/trait-cache.php:190 includes/admin/trait-performance.php:3892
+#: includes/admin/trait-cache.php:190 includes/admin/trait-performance.php:3894
 #, php-format
 msgid ""
 "WPOptimizing can take its place: the current %1$s is kept and put back when "
 "you disable this. Meanwhile, whatever %2$s does with that file stops."
 msgstr ""
 
-#: includes/admin/trait-cache.php:192 includes/admin/trait-performance.php:3885
+#: includes/admin/trait-cache.php:192 includes/admin/trait-performance.php:3887
 msgid "the other plugin"
 msgstr ""
 
@@ -6393,7 +6393,7 @@ msgid ""
 msgstr ""
 
 #: includes/admin/trait-cache.php:1036 includes/admin/trait-cache.php:2366
-#: includes/admin/trait-media.php:561
+#: includes/admin/trait-media.php:565
 msgid "Check now"
 msgstr ""
 
@@ -7469,7 +7469,7 @@ msgid ""
 msgstr ""
 
 #: includes/admin/trait-cache.php:2294 includes/admin/trait-cache.php:2362
-#: includes/admin/trait-media.php:524 includes/admin/trait-performance.php:536
+#: includes/admin/trait-media.php:528 includes/admin/trait-performance.php:536
 #: includes/admin/trait-settings.php:1588
 #: includes/admin/trait-settings.php:1590
 msgid "Save settings"
@@ -7601,12 +7601,12 @@ msgid "Overall hit rate"
 msgstr ""
 
 #: includes/admin/trait-cache.php:2450 includes/admin/trait-performance.php:227
-#: includes/admin/trait-performance.php:2360
+#: includes/admin/trait-performance.php:2362
 msgid "Improvable"
 msgstr ""
 
 #: includes/admin/trait-cache.php:2451 includes/admin/trait-performance.php:228
-#: includes/admin/trait-performance.php:2361
+#: includes/admin/trait-performance.php:2363
 msgid "High"
 msgstr ""
 
@@ -7888,7 +7888,7 @@ msgstr ""
 msgid "Add rule"
 msgstr ""
 
-#: includes/admin/trait-cleanup-tab.php:351 includes/admin/trait-media.php:1706
+#: includes/admin/trait-cleanup-tab.php:351 includes/admin/trait-media.php:1710
 #: includes/admin/trait-settings.php:2200 includes/frontend-assets.php:1714
 msgid "All owners"
 msgstr ""
@@ -8032,12 +8032,12 @@ msgstr ""
 msgid "Waiting for the background pass to finish…"
 msgstr ""
 
-#: includes/admin/trait-cleanup-tab.php:1009 includes/admin/trait-media.php:941
+#: includes/admin/trait-cleanup-tab.php:1009 includes/admin/trait-media.php:945
 #: includes/admin/trait-settings.php:1341
 msgid "Done. Reloading…"
 msgstr ""
 
-#: includes/admin/trait-cleanup-tab.php:1010 includes/admin/trait-media.php:942
+#: includes/admin/trait-cleanup-tab.php:1010 includes/admin/trait-media.php:946
 #: includes/admin/trait-settings.php:1342
 msgid "Something went wrong. Please retry."
 msgstr ""
@@ -10813,7 +10813,7 @@ msgstr ""
 
 #: includes/admin/trait-history.php:128
 #: includes/admin/trait-performance.php:982
-#: includes/admin/trait-performance.php:1743
+#: includes/admin/trait-performance.php:1744
 msgid "Save"
 msgstr ""
 
@@ -10851,7 +10851,7 @@ msgstr ""
 msgid "Autoload size"
 msgstr ""
 
-#: includes/admin/trait-history.php:429 includes/admin/trait-media.php:505
+#: includes/admin/trait-history.php:429 includes/admin/trait-media.php:509
 #: includes/maintenance-report.php:126
 msgid "Options"
 msgstr ""
@@ -10931,7 +10931,7 @@ msgstr ""
 msgid "The protection rules were removed from the uploads folder."
 msgstr ""
 
-#: includes/admin/trait-media-audit.php:118 includes/admin/trait-media.php:331
+#: includes/admin/trait-media-audit.php:118 includes/admin/trait-media.php:335
 msgid ""
 "The .htaccess file in the uploads folder could not be written. Nothing was "
 "changed."
@@ -11150,17 +11150,17 @@ msgid ""
 msgstr ""
 
 #: includes/admin/trait-media-audit.php:661 includes/admin/trait-media.php:24
-#: includes/admin/trait-media.php:1312 includes/admin/trait-media.php:1446
+#: includes/admin/trait-media.php:1316 includes/admin/trait-media.php:1450
 msgid "Orphan files"
 msgstr ""
 
 #: includes/admin/trait-media-audit.php:662 includes/admin/trait-media.php:25
-#: includes/admin/trait-media.php:1313 includes/admin/trait-media.php:1447
+#: includes/admin/trait-media.php:1317 includes/admin/trait-media.php:1451
 msgid "Orphan thumbnails"
 msgstr ""
 
 #: includes/admin/trait-media-audit.php:663 includes/admin/trait-media.php:26
-#: includes/admin/trait-media.php:1314 includes/admin/trait-media.php:1448
+#: includes/admin/trait-media.php:1318 includes/admin/trait-media.php:1452
 msgid "Other files"
 msgstr ""
 
@@ -11298,7 +11298,7 @@ msgid ""
 "want and optimize them in one go."
 msgstr ""
 
-#: includes/admin/trait-media.php:174 includes/admin/trait-media.php:1421
+#: includes/admin/trait-media.php:174 includes/admin/trait-media.php:1425
 msgid "Heaviest images"
 msgstr ""
 
@@ -11308,100 +11308,107 @@ msgid ""
 "populate this list."
 msgstr ""
 
-#: includes/admin/trait-media.php:206 includes/admin/trait-media.php:785
+#: includes/admin/trait-media.php:190
+msgid ""
+"No image needs work: every JPEG and PNG is under 300 KB, within your maximum "
+"size and has its WebP or AVIF copy. Images already in WebP or AVIF are not "
+"listed."
+msgstr ""
+
+#: includes/admin/trait-media.php:210 includes/admin/trait-media.php:789
 msgid ""
 "Bulk optimization of existing images (recompressing originals and generating "
 "their WebP/AVIF copies) is not included in this plugin."
 msgstr ""
 
-#: includes/admin/trait-media.php:208
+#: includes/admin/trait-media.php:212
 msgid "Optimizing images is a Pro feature — this diagnostic list is free."
 msgstr ""
 
-#: includes/admin/trait-media.php:215
+#: includes/admin/trait-media.php:219
 msgid ""
 "Your server cannot process images yet (it needs the GD or Imagick PHP "
 "extension), so these are shown for information only."
 msgstr ""
 
-#: includes/admin/trait-media.php:242
+#: includes/admin/trait-media.php:246
 msgid "Images to act on"
 msgstr ""
 
-#: includes/admin/trait-media.php:247
+#: includes/admin/trait-media.php:251
 msgid "Combined weight"
 msgstr ""
 
-#: includes/admin/trait-media.php:284
+#: includes/admin/trait-media.php:288
 msgid "Search images"
 msgstr ""
 
-#: includes/admin/trait-media.php:292 includes/admin/trait-tables.php:955
+#: includes/admin/trait-media.php:296 includes/admin/trait-tables.php:955
 msgid "Optimize all"
 msgstr ""
 
-#: includes/admin/trait-media.php:294
+#: includes/admin/trait-media.php:298
 msgid ""
 "Recompresses/resizes each original (backup-first, reversible from the "
 "Backups tab) and creates the missing WebP/AVIF copies your server supports."
 msgstr ""
 
 #. translators: %d: number of selected images.
-#: includes/admin/trait-media.php:296
+#: includes/admin/trait-media.php:300
 #, php-format
 msgid "Optimize the %d selected image(s)? Originals are backed up first."
 msgstr ""
 
 #. translators: %d: number of filtered images.
-#: includes/admin/trait-media.php:298
+#: includes/admin/trait-media.php:302
 #, php-format
 msgid "Optimize ALL %d filtered image(s)? Originals are backed up first."
 msgstr ""
 
 #. translators: %s: plugin name.
-#: includes/admin/trait-media.php:327
+#: includes/admin/trait-media.php:331
 #, php-format
 msgid "%s already serves WebP/AVIF, so the rule was not added."
 msgstr ""
 
-#: includes/admin/trait-media.php:337
+#: includes/admin/trait-media.php:341
 msgid "The WebP/AVIF rule was removed from the uploads folder."
 msgstr ""
 
 #. translators: %s: image format, AVIF or WebP.
-#: includes/admin/trait-media.php:357
+#: includes/admin/trait-media.php:361
 #, php-format
 msgid ""
 "Works: asked for a JPEG/PNG the way a browser does, the server answered with "
 "its %s copy."
 msgstr ""
 
-#: includes/admin/trait-media.php:359
+#: includes/admin/trait-media.php:363
 msgid ""
 "The server still answers with the original image. mod_rewrite may be off, or "
 "another rule answers first: ask your host, or use the <picture> serving."
 msgstr ""
 
-#: includes/admin/trait-media.php:361
+#: includes/admin/trait-media.php:365
 msgid ""
 "The test image could not be requested from the server, so nothing could be "
 "checked."
 msgstr ""
 
-#: includes/admin/trait-media.php:364
+#: includes/admin/trait-media.php:368
 msgid "No image has a WebP or AVIF copy yet, so there is nothing to check."
 msgstr ""
 
-#: includes/admin/trait-media.php:366
+#: includes/admin/trait-media.php:370
 msgid ""
 "No image has a WebP or AVIF copy yet. Generate the copies, then check again."
 msgstr ""
 
-#: includes/admin/trait-media.php:382 includes/pagespeed-monitor.php:887
+#: includes/admin/trait-media.php:386 includes/pagespeed-monitor.php:935
 msgid "Image settings"
 msgstr ""
 
-#: includes/admin/trait-media.php:383
+#: includes/admin/trait-media.php:387
 msgid ""
 "How images are compressed and resized, what happens when one is uploaded, "
 "which sizes WordPress generates and how the WebP/AVIF copies reach the "
@@ -11409,39 +11416,39 @@ msgid ""
 "in Page & browser › Loading & delivery."
 msgstr ""
 
-#: includes/admin/trait-media.php:427
+#: includes/admin/trait-media.php:431
 msgid "Image settings saved."
 msgstr ""
 
-#: includes/admin/trait-media.php:458
+#: includes/admin/trait-media.php:462
 msgid ""
 "For WebP, AVIF and lossy JPEG recompression (40–100). 82 is a good balance; "
 "PNG is always lossless."
 msgstr ""
 
-#: includes/admin/trait-media.php:461
+#: includes/admin/trait-media.php:465
 msgid "Quality by format"
 msgstr ""
 
-#: includes/admin/trait-media.php:465
+#: includes/admin/trait-media.php:469
 msgid "WebP quality"
 msgstr ""
 
-#: includes/admin/trait-media.php:470
+#: includes/admin/trait-media.php:474
 msgid "AVIF quality"
 msgstr ""
 
-#: includes/admin/trait-media.php:472
+#: includes/admin/trait-media.php:476
 msgid ""
 "0 uses the conversion quality above. AVIF usually looks the same as WebP at "
 "a noticeably lower number, around 60."
 msgstr ""
 
-#: includes/admin/trait-media.php:475
+#: includes/admin/trait-media.php:479
 msgid "Never optimize"
 msgstr ""
 
-#: includes/admin/trait-media.php:478
+#: includes/admin/trait-media.php:482
 msgid ""
 "One per line, relative to the uploads folder: a folder (everything inside "
 "it), a file name, or a pattern with * such as *-print.jpg. These images are "
@@ -11449,7 +11456,7 @@ msgid ""
 "forms are always left alone."
 msgstr ""
 
-#: includes/admin/trait-media.php:480
+#: includes/admin/trait-media.php:484
 msgid ""
 "One per line, relative to the uploads folder: a folder (everything inside "
 "it), a file name, or a pattern with * such as *-print.jpg. These images are "
@@ -11457,69 +11464,69 @@ msgid ""
 "shops and forms are always left alone."
 msgstr ""
 
-#: includes/admin/trait-media.php:486 includes/importers/importer.php:439
+#: includes/admin/trait-media.php:490 includes/importers/importer.php:439
 msgid "Max dimensions (px)"
 msgstr ""
 
-#: includes/admin/trait-media.php:497
+#: includes/admin/trait-media.php:501
 msgid ""
 "Uploads larger than this (width × height) are scaled down when they are "
 "uploaded; the full-size original is kept. 0 on an axis disables it."
 msgstr ""
 
-#: includes/admin/trait-media.php:499
+#: includes/admin/trait-media.php:503
 msgid ""
 "Down-size images that exceed these (width × height). 0 on an axis disables "
 "it. Applies when recompressing."
 msgstr ""
 
-#: includes/admin/trait-media.php:506
+#: includes/admin/trait-media.php:510
 msgid "Image options"
 msgstr ""
 
-#: includes/admin/trait-media.php:507 includes/importers/importer.php:440
+#: includes/admin/trait-media.php:511 includes/importers/importer.php:440
 msgid ""
 "Scale down oversized uploads to the max dimensions — the full-size original "
 "is preserved"
 msgstr ""
 
-#: includes/admin/trait-media.php:509
+#: includes/admin/trait-media.php:513
 msgid "Lossless mode (do not reduce image quality)"
 msgstr ""
 
-#: includes/admin/trait-media.php:510
+#: includes/admin/trait-media.php:514
 msgid ""
 "Strip metadata (EXIF, comments) for smaller files; the colour profile and "
 "orientation are kept"
 msgstr ""
 
-#: includes/admin/trait-media.php:511
+#: includes/admin/trait-media.php:515
 msgid ""
 "Optimize new uploads: resize oversized images, recompress them and strip "
 "their metadata — the full-size original is preserved"
 msgstr ""
 
-#: includes/admin/trait-media.php:514 includes/importers/importer.php:441
+#: includes/admin/trait-media.php:518 includes/importers/importer.php:441
 msgid ""
 "Serve WebP/AVIF on the front-end (as <picture> sources, falling back to the "
 "original)"
 msgstr ""
 
-#: includes/admin/trait-media.php:516
+#: includes/admin/trait-media.php:520
 msgid ""
 "Also backgrounds and theme images: on pages saved by the page cache, inline "
 "CSS backgrounds get their WebP/AVIF through image-set() and images outside "
 "the content get <picture> sources (the original stays as the fallback)"
 msgstr ""
 
-#: includes/admin/trait-media.php:519 includes/importers/importer.php:442
+#: includes/admin/trait-media.php:523 includes/importers/importer.php:442
 msgid ""
 "Generate a WebP copy on upload — new images get their copy immediately, "
 "without waiting for the bulk pass. AVIF stays a bulk action (too slow per "
 "upload)."
 msgstr ""
 
-#: includes/admin/trait-media.php:541
+#: includes/admin/trait-media.php:545
 msgid ""
 "A rule in the uploads folder answers each request for a JPEG, PNG or GIF "
 "with its AVIF or WebP copy when the browser accepts it. The address does not "
@@ -11528,27 +11535,27 @@ msgid ""
 "always."
 msgstr ""
 
-#: includes/admin/trait-media.php:545
+#: includes/admin/trait-media.php:549
 msgid ""
 "This server runs Nginx, which does not read .htaccess. Add this to its "
 "configuration, or ask your host to:"
 msgstr ""
 
 #. translators: %s: plugin name.
-#: includes/admin/trait-media.php:553
+#: includes/admin/trait-media.php:557
 #, php-format
 msgid "%s already serves WebP/AVIF on this site, so this stays off."
 msgstr ""
 
-#: includes/admin/trait-media.php:562
+#: includes/admin/trait-media.php:566
 msgid "Remove the rule"
 msgstr ""
 
-#: includes/admin/trait-media.php:564
+#: includes/admin/trait-media.php:568
 msgid "Add the rule and check it"
 msgstr ""
 
-#: includes/admin/trait-media.php:571
+#: includes/admin/trait-media.php:575
 msgid ""
 "The answer carries no \"Vary: Accept\" header (mod_headers may be off): a "
 "shared cache could hand an AVIF to a browser that cannot show it. Ask your "
@@ -11556,7 +11563,7 @@ msgid ""
 msgstr ""
 
 #. translators: %s: CDN or cache name(s).
-#: includes/admin/trait-media.php:575
+#: includes/admin/trait-media.php:579
 #, php-format
 msgid ""
 "The images pass through %s. It has to keep one copy per format (Vary: "
@@ -11564,7 +11571,7 @@ msgid ""
 "serving, which works behind any CDN."
 msgstr ""
 
-#: includes/admin/trait-media.php:589
+#: includes/admin/trait-media.php:593
 msgid ""
 "This site shares the media library of the main site, so its images are "
 "optimized from the main site. Here they are only shown: optimizing them from "
@@ -11572,7 +11579,7 @@ msgid ""
 msgstr ""
 
 #. translators: 1: number of images, 2: their weight.
-#: includes/admin/trait-media.php:620
+#: includes/admin/trait-media.php:624
 #, php-format
 msgid ""
 "%1$s image on disk (%2$s) is not one the media library serves and is left "
@@ -11586,18 +11593,18 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/trait-media.php:625
+#: includes/admin/trait-media.php:629
 msgid "Review them in Orphan files"
 msgstr ""
 
-#: includes/admin/trait-media.php:630
+#: includes/admin/trait-media.php:634
 msgid ""
 "Analyze the images in your uploads — total weight, formats, large files and "
 "how many lack a WebP/AVIF copy. Oversized new uploads are scaled down as "
 "they arrive, and serving the next-gen copies on the front-end is built in."
 msgstr ""
 
-#: includes/admin/trait-media.php:632
+#: includes/admin/trait-media.php:636
 msgid ""
 "Analyze the images in your uploads — total weight, formats, large files and "
 "how many lack a WebP/AVIF copy — then recompress originals (backup-first, "
@@ -11605,72 +11612,72 @@ msgid ""
 "uploads. Serving the next-gen copies on the front-end is built in."
 msgstr ""
 
-#: includes/admin/trait-media.php:673
+#: includes/admin/trait-media.php:677
 msgid ""
 "The image analysis runs as part of “Analyze now”. Run it to see weight, "
 "formats and savings here"
 msgstr ""
 
-#: includes/admin/trait-media.php:674
+#: includes/admin/trait-media.php:678
 msgid "or scan images now"
 msgstr ""
 
-#: includes/admin/trait-media.php:681
+#: includes/admin/trait-media.php:685
 msgid "Total image weight"
 msgstr ""
 
-#: includes/admin/trait-media.php:682
+#: includes/admin/trait-media.php:686
 msgid "Large images (≥ 300 KB)"
 msgstr ""
 
-#: includes/admin/trait-media.php:683
+#: includes/admin/trait-media.php:687
 msgid "Larger than max size"
 msgstr ""
 
-#: includes/admin/trait-media.php:684
+#: includes/admin/trait-media.php:688
 msgid "Without WebP/AVIF copy"
 msgstr ""
 
-#: includes/admin/trait-media.php:685
+#: includes/admin/trait-media.php:689
 msgid "Estimated WebP savings"
 msgstr ""
 
-#: includes/admin/trait-media.php:689
+#: includes/admin/trait-media.php:693
 msgid "Format"
 msgstr ""
 
-#: includes/admin/trait-media.php:711
+#: includes/admin/trait-media.php:715
 msgid "See the heaviest images →"
 msgstr ""
 
-#: includes/admin/trait-media.php:725
+#: includes/admin/trait-media.php:729
 msgid ""
 "Generated next-gen copies (created next to each original, served on the "
 "front-end):"
 msgstr ""
 
-#: includes/admin/trait-media.php:726
+#: includes/admin/trait-media.php:730
 msgid "Copy format"
 msgstr ""
 
-#: includes/admin/trait-media.php:726
+#: includes/admin/trait-media.php:730
 msgid "Copies"
 msgstr ""
 
-#: includes/admin/trait-media.php:779
+#: includes/admin/trait-media.php:783
 msgid ""
 "Your server cannot process images yet (it needs the GD or Imagick PHP "
 "extension)."
 msgstr ""
 
-#: includes/admin/trait-media.php:787
+#: includes/admin/trait-media.php:791
 msgid ""
 "Optimizing originals and generating WebP/AVIF copies are Pro features — the "
 "analysis above is free."
 msgstr ""
 
 #. translators: %s: number of images.
-#: includes/admin/trait-media.php:805
+#: includes/admin/trait-media.php:809
 #, php-format
 msgid ""
 "%s image could not be processed in the last run and has been left out; the "
@@ -11681,7 +11688,7 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/trait-media.php:817
+#: includes/admin/trait-media.php:821
 msgid ""
 "Shrinks your JPEG/PNG originals (and resizes any larger than your max size) "
 "without a visible loss of quality. Backup-first and fully reversible with "
@@ -11690,39 +11697,39 @@ msgid ""
 msgstr ""
 
 #. translators: %s: number of images.
-#: includes/admin/trait-media.php:827
+#: includes/admin/trait-media.php:831
 #, php-format
 msgid "Optimize %s image"
 msgid_plural "Optimize %s images"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/trait-media.php:837
+#: includes/admin/trait-media.php:841
 msgid "Restore originals"
 msgstr ""
 
-#: includes/admin/trait-media.php:847
+#: includes/admin/trait-media.php:851
 msgid ""
 "Creates .webp / .avif copies next to each image (originals never change) and "
 "serves them automatically on the front-end, with a fallback to the original."
 msgstr ""
 
 #. translators: %s: plugin name.
-#: includes/admin/trait-media.php:852
+#: includes/admin/trait-media.php:856
 #, php-format
 msgid ""
 "%s is active and already serves WebP/AVIF on the front-end, so WPOptimizing "
 "will not — you can still generate copies here."
 msgstr ""
 
-#: includes/admin/trait-media.php:858
+#: includes/admin/trait-media.php:862
 msgid ""
 "Optimize the originals first: the copies are then created from the lighter, "
 "optimized images."
 msgstr ""
 
 #. translators: %s: number of images.
-#: includes/admin/trait-media.php:871
+#: includes/admin/trait-media.php:875
 #, php-format
 msgid "Generate %s WebP copy"
 msgid_plural "Generate %s WebP copies"
@@ -11730,7 +11737,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of copies.
-#: includes/admin/trait-media.php:884
+#: includes/admin/trait-media.php:888
 #, php-format
 msgid "Remove %s WebP copy"
 msgid_plural "Remove %s WebP copies"
@@ -11738,7 +11745,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of images.
-#: includes/admin/trait-media.php:899
+#: includes/admin/trait-media.php:903
 #, php-format
 msgid "Generate %s AVIF copy"
 msgid_plural "Generate %s AVIF copies"
@@ -11746,80 +11753,80 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of copies.
-#: includes/admin/trait-media.php:912
+#: includes/admin/trait-media.php:916
 #, php-format
 msgid "Remove %s AVIF copy"
 msgid_plural "Remove %s AVIF copies"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/trait-media.php:918
+#: includes/admin/trait-media.php:922
 msgid ""
 "AVIF needs a newer server (PHP 8.1+ GD with AVIF, or Imagick with libheif). "
 "WebP is available."
 msgstr ""
 
 #. translators: %s: number processed.
-#: includes/admin/trait-media.php:937
+#: includes/admin/trait-media.php:941
 #, php-format
 msgid "Processed %s…"
 msgstr ""
 
-#: includes/admin/trait-media.php:943 includes/image-bulk-job.php:256
+#: includes/admin/trait-media.php:947 includes/image-bulk-job.php:256
 msgid "Another image optimization is still running."
 msgstr ""
 
-#: includes/admin/trait-media.php:978
+#: includes/admin/trait-media.php:982
 msgid "Image settings →"
 msgstr ""
 
 #. translators: %s: human-readable time difference, e.g. "2 hours".
-#: includes/admin/trait-media.php:997
+#: includes/admin/trait-media.php:1001
 #, php-format
 msgid "Analyzed %s ago."
 msgstr ""
 
-#: includes/admin/trait-media.php:1001
+#: includes/admin/trait-media.php:1005
 msgid "Large library: only the first batch was analyzed."
 msgstr ""
 
-#: includes/admin/trait-media.php:1003
+#: includes/admin/trait-media.php:1007
 msgid "Re-scan now"
 msgstr ""
 
-#: includes/admin/trait-media.php:1019
+#: includes/admin/trait-media.php:1023
 msgid "Image sizes"
 msgstr ""
 
-#: includes/admin/trait-media.php:1020
+#: includes/admin/trait-media.php:1024
 msgid "Posts showing it"
 msgstr ""
 
-#: includes/admin/trait-media.php:1020
+#: includes/admin/trait-media.php:1024
 msgid "Stop generating"
 msgstr ""
 
 #. translators: %d: width in pixels.
-#: includes/admin/trait-media.php:1029
+#: includes/admin/trait-media.php:1033
 #, php-format
 msgid "%d px wide"
 msgstr ""
 
 #. translators: %d: height in pixels.
-#: includes/admin/trait-media.php:1032
+#: includes/admin/trait-media.php:1036
 #, php-format
 msgid "%d px high"
 msgstr ""
 
-#: includes/admin/trait-media.php:1034
+#: includes/admin/trait-media.php:1038
 msgid "cropped"
 msgstr ""
 
-#: includes/admin/trait-media.php:1037
+#: includes/admin/trait-media.php:1041
 msgid "Used by the Media Library"
 msgstr ""
 
-#: includes/admin/trait-media.php:1044
+#: includes/admin/trait-media.php:1048
 msgid ""
 "Each size is one more file written for every upload. A size switched off is "
 "no longer generated for new uploads; existing files stay. The count only "
@@ -11829,16 +11836,16 @@ msgid ""
 msgstr ""
 
 #. translators: %s: number of file-backup sets.
-#: includes/admin/trait-media.php:1106
+#: includes/admin/trait-media.php:1110
 #, php-format
 msgid "Deleted media is recoverable — file backups available: %s."
 msgstr ""
 
-#: includes/admin/trait-media.php:1110
+#: includes/admin/trait-media.php:1114
 msgid "Restore from Backups"
 msgstr ""
 
-#: includes/admin/trait-media.php:1145
+#: includes/admin/trait-media.php:1149
 msgid ""
 "Files removed from the media sections (unused attachments, orphan files and "
 "thumbnails) are backed up first and can be restored here. Restoring puts the "
@@ -11846,7 +11853,7 @@ msgid ""
 "same set of copies as the Backups tab."
 msgstr ""
 
-#: includes/admin/trait-media.php:1147
+#: includes/admin/trait-media.php:1151
 msgid ""
 "Files removed from the media sections (unused attachments, duplicates, "
 "orphan files and thumbnails) are backed up first and can be restored here. "
@@ -11854,20 +11861,20 @@ msgid ""
 "space. This is the same set of copies as the Backups tab."
 msgstr ""
 
-#: includes/admin/trait-media.php:1172
+#: includes/admin/trait-media.php:1176
 msgid ""
 "The media trash is empty — nothing has been deleted, or the backups have "
 "been pruned."
 msgstr ""
 
-#: includes/admin/trait-media.php:1231
+#: includes/admin/trait-media.php:1235
 msgid ""
 "Finds files in /uploads with no record in the database, orphaned thumbnails "
 "and unused attachments, and counts the duplicate media. Media deletions are "
 "backed up first and can be restored from the Backups tab."
 msgstr ""
 
-#: includes/admin/trait-media.php:1233
+#: includes/admin/trait-media.php:1237
 msgid ""
 "Finds files in /uploads with no record in the database, orphaned thumbnails, "
 "and duplicate media (kept one, reassigned). Free shows everything; deletion "
@@ -11875,79 +11882,79 @@ msgid ""
 "from the Backups tab."
 msgstr ""
 
-#: includes/admin/trait-media.php:1236
+#: includes/admin/trait-media.php:1240
 msgid "Media & uploads"
 msgstr ""
 
-#: includes/admin/trait-media.php:1256
+#: includes/admin/trait-media.php:1260
 msgid "Media is analysed automatically as part of “Analyze now”."
 msgstr ""
 
 #. translators: %s: date
-#: includes/admin/trait-media.php:1258
+#: includes/admin/trait-media.php:1262
 #, php-format
 msgid "Last analyzed: %s"
 msgstr ""
 
-#: includes/admin/trait-media.php:1263
+#: includes/admin/trait-media.php:1267
 msgid "Run “Analyze now” to see orphaned and duplicate media here."
 msgstr ""
 
-#: includes/admin/trait-media.php:1311
+#: includes/admin/trait-media.php:1315
 msgid "Files scanned"
 msgstr ""
 
 #. translators: card showing N duplicate sets reclaiming X space.
-#: includes/admin/trait-media.php:1317 includes/admin/trait-media.php:1470
+#: includes/admin/trait-media.php:1321 includes/admin/trait-media.php:1474
 msgid "Duplicate set"
 msgid_plural "Duplicate sets"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/trait-media.php:1322
+#: includes/admin/trait-media.php:1326
 msgid "Potentially unused"
 msgstr ""
 
-#: includes/admin/trait-media.php:1342
+#: includes/admin/trait-media.php:1346
 msgid "The scan hit its file limit; results are partial."
 msgstr ""
 
 #. translators: %s: number of attachments compared
-#: includes/admin/trait-media.php:1345
+#: includes/admin/trait-media.php:1349
 #, php-format
 msgid ""
 "Duplicate detection is partial: %s of the media items that share their size "
 "with another one were compared (disk read limit)."
 msgstr ""
 
-#: includes/admin/trait-media.php:1408
+#: includes/admin/trait-media.php:1412
 msgid ""
 "The media library audit (stranded and competing files, leftover sizes, "
 "downloadable dumps and logs, and the uploads protection) is not included in "
 "this plugin."
 msgstr ""
 
-#: includes/admin/trait-media.php:1410
+#: includes/admin/trait-media.php:1414
 msgid "The media library audit is part of Pro and needs an active license."
 msgstr ""
 
-#: includes/admin/trait-media.php:1425
+#: includes/admin/trait-media.php:1429
 msgid "Image optimization views"
 msgstr ""
 
-#: includes/admin/trait-media.php:1451
+#: includes/admin/trait-media.php:1455
 msgid "Filter the orphans by kind"
 msgstr ""
 
-#: includes/admin/trait-media.php:1470 includes/admin/trait-settings.php:280
+#: includes/admin/trait-media.php:1474 includes/admin/trait-settings.php:280
 msgid "Items"
 msgstr ""
 
-#: includes/admin/trait-media.php:1471 includes/admin/trait-tables.php:836
+#: includes/admin/trait-media.php:1475 includes/admin/trait-tables.php:836
 msgid "Total size"
 msgstr ""
 
-#: includes/admin/trait-media.php:1498
+#: includes/admin/trait-media.php:1502
 msgid ""
 "<strong>Heuristic — verify before deleting.</strong> These attachments have "
 "no detectable reference in featured images, post content, post meta (incl. "
@@ -11958,7 +11965,7 @@ msgid ""
 msgstr ""
 
 #. translators: %s: comma-separated plugin names.
-#: includes/admin/trait-media.php:1504
+#: includes/admin/trait-media.php:1508
 #, php-format
 msgid ""
 "Heads up: these active plugins often reference images dynamically, which "
@@ -11966,7 +11973,7 @@ msgid ""
 msgstr ""
 
 #. translators: %s: comma-separated plugin names.
-#: includes/admin/trait-media.php:1525
+#: includes/admin/trait-media.php:1529
 #, php-format
 msgid ""
 "These plugins keep their own list of unused media: %s. Each list is built "
@@ -11975,32 +11982,32 @@ msgid ""
 "before deleting it, whichever list you are looking at."
 msgstr ""
 
-#: includes/admin/trait-media.php:1538
+#: includes/admin/trait-media.php:1542
 msgid ""
 "Detection was bounded on this large site, so some references may have been "
 "missed (more items may look unused than really are)."
 msgstr ""
 
-#: includes/admin/trait-media.php:1538
+#: includes/admin/trait-media.php:1542
 msgid ""
 "Media deletions are backed up first and can be restored from the Backups tab."
 msgstr ""
 
-#: includes/admin/trait-media.php:1564 includes/admin/trait-media.php:1662
-#: includes/admin/trait-media.php:1790 includes/admin/trait-media.php:2005
+#: includes/admin/trait-media.php:1568 includes/admin/trait-media.php:1666
+#: includes/admin/trait-media.php:1794 includes/admin/trait-media.php:2009
 msgid "Search files"
 msgstr ""
 
-#: includes/admin/trait-media.php:1581
+#: includes/admin/trait-media.php:1585
 msgid "Mark selected as known"
 msgstr ""
 
-#: includes/admin/trait-media.php:1582
+#: includes/admin/trait-media.php:1586
 msgid "Mark all as known"
 msgstr ""
 
 #. translators: %d: number of selected attachments.
-#: includes/admin/trait-media.php:1585
+#: includes/admin/trait-media.php:1589
 #, php-format
 msgid ""
 "Mark the %d selected attachment(s) as known? They will stop appearing as "
@@ -12008,17 +12015,17 @@ msgid ""
 msgstr ""
 
 #. translators: %d: number of attachments.
-#: includes/admin/trait-media.php:1587
+#: includes/admin/trait-media.php:1591
 #, php-format
 msgid "Mark ALL %d attachment(s) as known? They will stop appearing as unused."
 msgstr ""
 
-#: includes/admin/trait-media.php:1594 includes/admin/trait-media.php:1796
-#: includes/admin/trait-media.php:2012
+#: includes/admin/trait-media.php:1598 includes/admin/trait-media.php:1800
+#: includes/admin/trait-media.php:2016
 msgid "Delete all"
 msgstr ""
 
-#: includes/admin/trait-media.php:1596
+#: includes/admin/trait-media.php:1600
 msgid ""
 "A backup is saved to the Backups tab before deletion, and a file that could "
 "not be fully backed up is never deleted. Or mark items as known to keep them "
@@ -12026,47 +12033,47 @@ msgid ""
 msgstr ""
 
 #. translators: %d: number of selected attachments.
-#: includes/admin/trait-media.php:1598
+#: includes/admin/trait-media.php:1602
 #, php-format
 msgid "Delete the %d selected attachment(s)? A backup is created first."
 msgstr ""
 
 #. translators: %d: number of filtered attachments.
-#: includes/admin/trait-media.php:1600
+#: includes/admin/trait-media.php:1604
 #, php-format
 msgid ""
 "Delete ALL %d filtered attachment(s)? A backup is created first — and "
 "remember this list is heuristic, so verify they are truly unused."
 msgstr ""
 
-#: includes/admin/trait-media.php:1614
+#: includes/admin/trait-media.php:1618
 msgid ""
 "Marking as known keeps these files and hides them from the unused list "
 "(reset the known list any time). Deletion is a Pro feature."
 msgstr ""
 
-#: includes/admin/trait-media.php:1630
+#: includes/admin/trait-media.php:1634
 msgid ""
 "Listing duplicate images and merging them (one copy kept, its references "
 "reassigned) is not included in this plugin."
 msgstr ""
 
-#: includes/admin/trait-media.php:1667
+#: includes/admin/trait-media.php:1671
 msgid "Clean selected duplicates (keep one)"
 msgstr ""
 
-#: includes/admin/trait-media.php:1668
+#: includes/admin/trait-media.php:1672
 msgid "Clean all duplicates"
 msgstr ""
 
-#: includes/admin/trait-media.php:1669
+#: includes/admin/trait-media.php:1673
 msgid ""
 "Kept files and reassignment are permanent; deleted copies are backed up to "
 "the Backups tab."
 msgstr ""
 
 #. translators: %d: number of selected duplicate sets.
-#: includes/admin/trait-media.php:1671
+#: includes/admin/trait-media.php:1675
 #, php-format
 msgid ""
 "Clean the %d selected duplicate set(s)? For each, the lowest-ID file is "
@@ -12075,31 +12082,31 @@ msgid ""
 msgstr ""
 
 #. translators: %d: number of filtered duplicate sets.
-#: includes/admin/trait-media.php:1673
+#: includes/admin/trait-media.php:1677
 #, php-format
 msgid ""
 "Clean ALL %d filtered duplicate set(s)? For each, the lowest-ID file is "
 "kept, references reassigned, and the rest deleted (a backup is made first)."
 msgstr ""
 
-#: includes/admin/trait-media.php:1716
+#: includes/admin/trait-media.php:1720
 msgid "All reasons"
 msgstr ""
 
 #. translators: %d: number of selected files.
-#: includes/admin/trait-media.php:1800
+#: includes/admin/trait-media.php:1804
 #, php-format
 msgid "Delete the %d selected media file(s)? A backup is created first."
 msgstr ""
 
 #. translators: %d: number of filtered files.
-#: includes/admin/trait-media.php:1802
+#: includes/admin/trait-media.php:1806
 #, php-format
 msgid "Delete ALL %d filtered media file(s)? A backup is created first."
 msgstr ""
 
 #. translators: %s: upgrade URL
-#: includes/admin/trait-media.php:1817
+#: includes/admin/trait-media.php:1821
 #, php-format
 msgid ""
 "Without a license you can see the full media analysis. <a href=\"%s\" "
@@ -12107,11 +12114,11 @@ msgid ""
 "duplicate images (with an automatic backup)."
 msgstr ""
 
-#: includes/admin/trait-media.php:1934 includes/admin/trait-media.php:1940
+#: includes/admin/trait-media.php:1938 includes/admin/trait-media.php:1944
 msgid "Renamed-original backups"
 msgstr ""
 
-#: includes/admin/trait-media.php:1935 includes/admin/trait-media.php:1941
+#: includes/admin/trait-media.php:1939 includes/admin/trait-media.php:1945
 msgid ""
 "Redundant original copies left by rename plugins such as Media File Renamer "
 "(the *-mfrh-original* files), kept as the attachment original_image. The "
@@ -12119,34 +12126,34 @@ msgid ""
 "saves a backup first and clears the leftover original_image reference."
 msgstr ""
 
-#: includes/admin/trait-media.php:1964
+#: includes/admin/trait-media.php:1968
 msgid "Leftover backups"
 msgstr ""
 
-#: includes/admin/trait-media.php:1974
+#: includes/admin/trait-media.php:1978
 msgid "No renamed-original backups were found."
 msgstr ""
 
-#: includes/admin/trait-media.php:2014
+#: includes/admin/trait-media.php:2018
 msgid ""
 "A copy is saved to the Backups tab before deletion, and the leftover "
 "original_image reference is cleared."
 msgstr ""
 
 #. translators: %d: number of selected files.
-#: includes/admin/trait-media.php:2016
+#: includes/admin/trait-media.php:2020
 #, php-format
 msgid "Delete the %d selected backup(s)? A backup is created first."
 msgstr ""
 
 #. translators: %d: number of filtered files.
-#: includes/admin/trait-media.php:2018
+#: includes/admin/trait-media.php:2022
 #, php-format
 msgid "Delete ALL %d filtered backup(s)? A backup is created first."
 msgstr ""
 
 #. translators: %s: upgrade URL
-#: includes/admin/trait-media.php:2032
+#: includes/admin/trait-media.php:2036
 #, php-format
 msgid ""
 "Without a license the leftovers are only listed. <a href=\"%s\" "
@@ -12155,29 +12162,29 @@ msgid ""
 msgstr ""
 
 #. translators: %s: folder name.
-#: includes/admin/trait-media.php:2181
+#: includes/admin/trait-media.php:2185
 #, php-format
 msgid "%s (unknown)"
 msgstr ""
 
-#: includes/admin/trait-media.php:2332
+#: includes/admin/trait-media.php:2336
 msgid "Old copy of a library image"
 msgstr ""
 
-#: includes/admin/trait-media.php:2333
+#: includes/admin/trait-media.php:2337
 msgid "Left by a rename plugin"
 msgstr ""
 
-#: includes/admin/trait-media.php:2334
+#: includes/admin/trait-media.php:2338
 msgid "WebP/AVIF copy of a deleted image"
 msgstr ""
 
-#: includes/admin/trait-media.php:2335
+#: includes/admin/trait-media.php:2339
 msgid "No record anywhere"
 msgstr ""
 
 #. translators: 1: deleted count, 2: skipped count
-#: includes/admin/trait-media.php:2932
+#: includes/admin/trait-media.php:2936
 #, php-format
 msgid ""
 "%1$d unused attachment(s) deleted (backup saved to the Backups tab). %2$d "
@@ -12185,19 +12192,19 @@ msgid ""
 msgstr ""
 
 #. translators: %s: number of attachments marked as known.
-#: includes/admin/trait-media.php:2971
+#: includes/admin/trait-media.php:2975
 #, php-format
 msgid "%s attachment is marked as known and hidden from this list."
 msgid_plural "%s attachments are marked as known and hidden from this list."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/trait-media.php:2975
+#: includes/admin/trait-media.php:2979
 msgid "Reset known list"
 msgstr ""
 
 #. translators: 1: sets, 2: files deleted, 3: posts, 4: featured images.
-#: includes/admin/trait-media.php:3032
+#: includes/admin/trait-media.php:3036
 #, php-format
 msgid ""
 "Cleaned %1$d duplicate set(s): %2$d files deleted, %3$d posts and %4$d "
@@ -12205,7 +12212,7 @@ msgid ""
 msgstr ""
 
 #. translators: %d: number of duplicate records that shared one file.
-#: includes/admin/trait-media.php:3042
+#: includes/admin/trait-media.php:3046
 #, php-format
 msgid ""
 "%d duplicate shared the same file, so only its redundant record was removed "
@@ -12217,7 +12224,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of files backed up.
-#: includes/admin/trait-media.php:3050
+#: includes/admin/trait-media.php:3054
 #, php-format
 msgid "A backup of %d file was saved to the Backups tab."
 msgid_plural "A backup of %d files was saved to the Backups tab."
@@ -12225,7 +12232,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of duplicate sets skipped.
-#: includes/admin/trait-media.php:3058
+#: includes/admin/trait-media.php:3062
 #, php-format
 msgid ""
 "%d set was skipped because its backup could not be created (nothing was "
@@ -12509,7 +12516,7 @@ msgid "Every %d seconds"
 msgstr ""
 
 #: includes/admin/trait-performance.php:567
-#: includes/admin/trait-performance.php:3971
+#: includes/admin/trait-performance.php:3973
 msgid "Heartbeat updated."
 msgstr ""
 
@@ -12877,10 +12884,10 @@ msgstr ""
 #: includes/admin/trait-performance.php:1275
 #: includes/admin/trait-performance.php:1353
 #: includes/admin/trait-performance.php:1440
-#: includes/admin/trait-performance.php:1818
-#: includes/admin/trait-performance.php:1954
-#: includes/admin/trait-performance.php:2176
-#: includes/admin/trait-performance.php:2217
+#: includes/admin/trait-performance.php:1819
+#: includes/admin/trait-performance.php:1956
+#: includes/admin/trait-performance.php:2178
+#: includes/admin/trait-performance.php:2219
 msgid "You do not have permission."
 msgstr ""
 
@@ -13332,7 +13339,7 @@ msgid "Stop applying"
 msgstr ""
 
 #: includes/admin/trait-performance.php:1650
-#: includes/admin/trait-performance.php:1748
+#: includes/admin/trait-performance.php:1749
 msgid "Delete and revert"
 msgstr ""
 
@@ -13383,12 +13390,18 @@ msgstr ""
 msgid "Load the full stylesheets after (seconds, if nobody interacts)"
 msgstr ""
 
-#: includes/admin/trait-performance.php:1716
+#: includes/admin/trait-performance.php:1715
+msgid ""
+"0, recommended: only when the visitor interacts. With a timer PageSpeed sees "
+"the full stylesheets arrive and reports them as unused CSS."
+msgstr ""
+
+#: includes/admin/trait-performance.php:1717
 msgid "Classes added by scripts (one per line; end with * for a prefix)"
 msgstr ""
 
 #. translators: %s: the filter name.
-#: includes/admin/trait-performance.php:1720
+#: includes/admin/trait-performance.php:1721
 #, php-format
 msgid ""
 "Their rules are always kept. Sliders, lightboxes, consent banners and the "
@@ -13396,133 +13409,133 @@ msgid ""
 "developers can add more with the %s filter."
 msgstr ""
 
-#: includes/admin/trait-performance.php:1727
+#: includes/admin/trait-performance.php:1728
 msgid "Never on these addresses (one path fragment per line)"
 msgstr ""
 
-#: includes/admin/trait-performance.php:1730
+#: includes/admin/trait-performance.php:1731
 msgid "Never reduce these stylesheets (one URL fragment per line)"
 msgstr ""
 
-#: includes/admin/trait-performance.php:1735
+#: includes/admin/trait-performance.php:1736
 msgid "Never on these templates"
 msgstr ""
 
-#: includes/admin/trait-performance.php:1745
+#: includes/admin/trait-performance.php:1746
 msgid "Save and generate"
 msgstr ""
 
 #. translators: %s: the bypass query parameter, linked.
-#: includes/admin/trait-performance.php:1755
+#: includes/admin/trait-performance.php:1756
 #, php-format
 msgid ""
 "Any page loaded with %s keeps its full stylesheets, so a layout problem can "
 "be attributed or ruled out without changing a setting."
 msgstr ""
 
-#: includes/admin/trait-performance.php:1775
-#: includes/admin/trait-performance.php:1900
+#: includes/admin/trait-performance.php:1776
+#: includes/admin/trait-performance.php:1902
 msgid "Template"
 msgstr ""
 
-#: includes/admin/trait-performance.php:1776
+#: includes/admin/trait-performance.php:1777
 msgid "Pages read"
 msgstr ""
 
-#: includes/admin/trait-performance.php:1777
-#: includes/admin/trait-performance.php:1901
+#: includes/admin/trait-performance.php:1778
+#: includes/admin/trait-performance.php:1903
 msgid "Stylesheets"
 msgstr ""
 
-#: includes/admin/trait-performance.php:1778
-#: includes/admin/trait-performance.php:1902
+#: includes/admin/trait-performance.php:1779
+#: includes/admin/trait-performance.php:1904
 msgid "Original"
 msgstr ""
 
-#: includes/admin/trait-performance.php:1779
+#: includes/admin/trait-performance.php:1780
 msgid "Reduced"
 msgstr ""
 
-#: includes/admin/trait-performance.php:1780
+#: includes/admin/trait-performance.php:1781
 msgid "Pages not covered"
 msgstr ""
 
 #. translators: 1: size of the reduced copies, 2: percentage of the original.
 #. translators: 1: size of the inlined CSS, 2: percentage of the original.
-#: includes/admin/trait-performance.php:1799
-#: includes/admin/trait-performance.php:1927
+#: includes/admin/trait-performance.php:1800
+#: includes/admin/trait-performance.php:1929
 #, php-format
 msgid "%1$s (%2$s%%)"
 msgstr ""
 
-#: includes/admin/trait-performance.php:1825
-#: includes/admin/trait-performance.php:1961
+#: includes/admin/trait-performance.php:1826
+#: includes/admin/trait-performance.php:1963
 msgid "Critical CSS is a Pro feature."
 msgstr ""
 
-#: includes/admin/trait-performance.php:1831
+#: includes/admin/trait-performance.php:1832
 msgid ""
 "Reduced copies deleted. The site is serving its stylesheets exactly as "
 "before."
 msgstr ""
 
-#: includes/admin/trait-performance.php:1857
+#: includes/admin/trait-performance.php:1859
 msgid ""
 "Generating the reduced copies in the background, one template at a time. You "
 "can leave this page: the result will be shown here when it ends."
 msgstr ""
 
 #. translators: %s: number of templates that failed.
-#: includes/admin/trait-performance.php:1872
-#: includes/admin/trait-performance.php:2016
-#: includes/scanners/css-critical.php:718 includes/scanners/css-used.php:744
+#: includes/admin/trait-performance.php:1874
+#: includes/admin/trait-performance.php:2018
+#: includes/scanners/css-critical.php:718 includes/scanners/css-used.php:754
 #, php-format
 msgid ""
 "Generated, with %s template(s) that could not be read. Check the table "
 "before applying."
 msgstr ""
 
-#: includes/admin/trait-performance.php:1875 includes/scanners/css-used.php:747
+#: includes/admin/trait-performance.php:1877 includes/scanners/css-used.php:757
 msgid ""
 "Reduced copies generated. Check them in test mode before showing them to "
 "visitors."
 msgstr ""
 
-#: includes/admin/trait-performance.php:1903
+#: includes/admin/trait-performance.php:1905
 msgid "Inlined"
 msgstr ""
 
-#: includes/admin/trait-performance.php:1978
+#: includes/admin/trait-performance.php:1980
 msgid ""
 "Critical CSS deleted. The site is serving its stylesheets exactly as before."
 msgstr ""
 
-#: includes/admin/trait-performance.php:1988
+#: includes/admin/trait-performance.php:1990
 msgid "Critical CSS is now being inlined."
 msgstr ""
 
-#: includes/admin/trait-performance.php:1989
+#: includes/admin/trait-performance.php:1991
 msgid "Critical CSS is stored but no longer inlined."
 msgstr ""
 
-#: includes/admin/trait-performance.php:2001
+#: includes/admin/trait-performance.php:2003
 msgid ""
 "Generating critical CSS in the background, one template at a time. You can "
 "leave this page: the result will be shown here when it ends."
 msgstr ""
 
-#: includes/admin/trait-performance.php:2019
+#: includes/admin/trait-performance.php:2021
 #: includes/scanners/css-critical.php:721
 msgid ""
 "Generated. Nothing has changed for visitors yet — review the sizes and the "
 "preview, then apply."
 msgstr ""
 
-#: includes/admin/trait-performance.php:2055
+#: includes/admin/trait-performance.php:2057
 msgid "Delay JavaScript until the first interaction"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2056
+#: includes/admin/trait-performance.php:2058
 msgid ""
 "Holds scripts back until the visitor moves, taps, scrolls or types — the "
 "single biggest improvement to responsiveness, because that work leaves the "
@@ -13530,7 +13543,7 @@ msgid ""
 msgstr ""
 
 #. translators: %s: detected asset-optimizer plugin name.
-#: includes/admin/trait-performance.php:2064
+#: includes/admin/trait-performance.php:2066
 #, php-format
 msgid ""
 "Another asset optimizer is active (%s). Delaying stays off: two plugins "
@@ -13538,117 +13551,117 @@ msgid ""
 "run."
 msgstr ""
 
-#: includes/admin/trait-performance.php:2073
+#: includes/admin/trait-performance.php:2075
 msgid "Delaying JavaScript until the first interaction is a Pro feature."
 msgstr ""
 
-#: includes/admin/trait-performance.php:2088
+#: includes/admin/trait-performance.php:2090
 #: includes/importers/importer.php:405
 msgid "What to delay"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2092
+#: includes/admin/trait-performance.php:2094
 msgid "Known third parties only (recommended)"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2093
+#: includes/admin/trait-performance.php:2095
 msgid ""
 "Analytics, tag managers, pixels, chat widgets and social embeds. Your theme "
 "and plugins keep running exactly as they do now, so nothing that renders the "
 "page is affected."
 msgstr ""
 
-#: includes/admin/trait-performance.php:2098
+#: includes/admin/trait-performance.php:2100
 msgid "Every script except the exclusions"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2099
+#: includes/admin/trait-performance.php:2101
 msgid ""
 "Faster, and the option that can break things: a slider, a menu or a cart "
 "that needs its script to run before the visitor touches anything will look "
 "broken until they do. Test the site before leaving this on."
 msgstr ""
 
-#: includes/admin/trait-performance.php:2104
+#: includes/admin/trait-performance.php:2106
 msgid "Only the scripts in my list"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2105
+#: includes/admin/trait-performance.php:2107
 msgid ""
 "Nothing is delayed except the scripts you list in \"Also delay these\" "
 "below. Useful to keep the list you used with another plugin."
 msgstr ""
 
-#: includes/admin/trait-performance.php:2111
+#: includes/admin/trait-performance.php:2113
 #: includes/importers/importer.php:406
 msgid "Run anyway after"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2113
+#: includes/admin/trait-performance.php:2115
 msgid "seconds"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2114
+#: includes/admin/trait-performance.php:2116
 msgid ""
 "The safety timer. Without it a visit that never interacts would never load "
 "analytics, and every bounce would go uncounted — which is how a site owner "
 "stops trusting their numbers."
 msgstr ""
 
-#: includes/admin/trait-performance.php:2118
+#: includes/admin/trait-performance.php:2120
 msgid "jQuery"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2119
+#: includes/admin/trait-performance.php:2121
 msgid "WooCommerce cart and checkout"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2120
+#: includes/admin/trait-performance.php:2122
 msgid "Elementor"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2121
+#: includes/admin/trait-performance.php:2123
 msgid "Other page builders (Avada, Divi, Bricks, Oxygen, Breakdance)"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2122
+#: includes/admin/trait-performance.php:2124
 msgid "Sliders and carousels"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2123
+#: includes/admin/trait-performance.php:2125
 msgid "Maps"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2124
+#: includes/admin/trait-performance.php:2126
 msgid "Forms"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2131
+#: includes/admin/trait-performance.php:2133
 msgid "Never delay these kinds of script"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2140
+#: includes/admin/trait-performance.php:2142
 msgid ""
 "The usual suspects when something stops working after delaying \"all "
 "scripts\": tick the ones your site uses."
 msgstr ""
 
-#: includes/admin/trait-performance.php:2141
+#: includes/admin/trait-performance.php:2143
 #: includes/importers/importer.php:407
 msgid "Never delay these (one handle or URL fragment per line)"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2144
+#: includes/admin/trait-performance.php:2146
 #: includes/importers/importer.php:408
 msgid "Also delay these (one handle or URL fragment per line)"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2145
+#: includes/admin/trait-performance.php:2147
 msgid ""
 "Adds to the recommended profile without switching to the aggressive one."
 msgstr ""
 
-#: includes/admin/trait-performance.php:2148
+#: includes/admin/trait-performance.php:2150
 msgid ""
 "Never delayed, whatever is set above: consent and cookie banners, payment "
 "providers and captchas. Delaying a consent banner is a compliance problem, "
@@ -13657,30 +13670,30 @@ msgid ""
 msgstr ""
 
 #. translators: %s: a link to the current site with the bypass parameter.
-#: includes/admin/trait-performance.php:2153
+#: includes/admin/trait-performance.php:2155
 #, php-format
 msgid ""
 "To compare both versions of a page, add %s to any URL: that request loads "
 "every script immediately, without changing this setting."
 msgstr ""
 
-#: includes/admin/trait-performance.php:2162
+#: includes/admin/trait-performance.php:2164
 msgid "Save delay settings"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2184
+#: includes/admin/trait-performance.php:2186
 msgid "Delaying JavaScript is a Pro feature."
 msgstr ""
 
-#: includes/admin/trait-performance.php:2206
+#: includes/admin/trait-performance.php:2208
 msgid "Delay settings saved."
 msgstr ""
 
-#: includes/admin/trait-performance.php:2246
+#: includes/admin/trait-performance.php:2248
 msgid "Minification settings saved."
 msgstr ""
 
-#: includes/admin/trait-performance.php:2261
+#: includes/admin/trait-performance.php:2263
 msgid ""
 "Run a one-off, consented test that measures exactly where the server time "
 "goes — boot, plugin loading, routing, database and render. It does NOT "
@@ -13688,145 +13701,145 @@ msgid ""
 "and it stops on its own after a few requests."
 msgstr ""
 
-#: includes/admin/trait-performance.php:2282
+#: includes/admin/trait-performance.php:2284
 msgid "Run diagnostic test"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2283
+#: includes/admin/trait-performance.php:2285
 msgid ""
 "The deep analysis test profiles your requests to pinpoint the exact culprit. "
 "The TTFB diagnosis, levers and trend above stay free."
 msgstr ""
 
-#: includes/admin/trait-performance.php:2289
+#: includes/admin/trait-performance.php:2291
 msgid "Run profiling test"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2294
+#: includes/admin/trait-performance.php:2296
 msgid "Profiles the next few front-end requests, then disarms automatically."
 msgstr ""
 
-#: includes/admin/trait-performance.php:2313
+#: includes/admin/trait-performance.php:2315
 msgid "Diagnostic report"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2314
+#: includes/admin/trait-performance.php:2316
 msgid ""
 "The detailed breakdown of your last profiling test: where the server time "
 "went, which hooks and plugins cost the most, and what to do about it."
 msgstr ""
 
-#: includes/admin/trait-performance.php:2323
+#: includes/admin/trait-performance.php:2325
 msgid ""
 "No profiling report yet. Run a diagnostic test from the assistant and it "
 "will appear here."
 msgstr ""
 
-#: includes/admin/trait-performance.php:2326
+#: includes/admin/trait-performance.php:2328
 msgid "Back to the assistant"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2334
+#: includes/admin/trait-performance.php:2336
 msgid "Boot — loading PHP, WordPress and plugins"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2335
+#: includes/admin/trait-performance.php:2337
 msgid "Plugin startup (init) — plugins set themselves up"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2336
+#: includes/admin/trait-performance.php:2338
 msgid "Everything loaded (wp_loaded)"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2337
+#: includes/admin/trait-performance.php:2339
 msgid "Routing — choosing the page"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2338
+#: includes/admin/trait-performance.php:2340
 msgid "Main query — fetching the content"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2339
+#: includes/admin/trait-performance.php:2341
 msgid "Render — building and sending the page"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2344
+#: includes/admin/trait-performance.php:2346
 msgid ""
 "Most of the time is spent just loading WordPress and the active plugins — "
 "usually a sign of too many or very heavy plugins."
 msgstr ""
 
-#: includes/admin/trait-performance.php:2345
+#: includes/admin/trait-performance.php:2347
 msgid ""
 "Most of the time is spent while plugins start up on every page load (the "
 "WordPress init step). The list below shows what ran and when — if the "
 "biggest entry is named after a plugin, that is the one to look at."
 msgstr ""
 
-#: includes/admin/trait-performance.php:2346
+#: includes/admin/trait-performance.php:2348
 msgid ""
 "Most of the time is spent right after everything loaded — see the list below "
 "to find which hook is responsible."
 msgstr ""
 
-#: includes/admin/trait-performance.php:2347
+#: includes/admin/trait-performance.php:2349
 msgid ""
 "Most of the time is spent working out which page this is — permalink rules, "
 "redirects and anything hooked into routing."
 msgstr ""
 
-#: includes/admin/trait-performance.php:2348
+#: includes/admin/trait-performance.php:2350
 msgid ""
 "Most of the time is spent on the query that fetches the content of this page "
 "— often slow queries or a plugin filtering them."
 msgstr ""
 
-#: includes/admin/trait-performance.php:2349
+#: includes/admin/trait-performance.php:2351
 msgid ""
 "Most of the time is spent building and sending the page itself — this is the "
 "theme and, if you use one, the page builder."
 msgstr ""
 
 #. translators: 1: measured TTFB in ms, 2: number of profiled requests, 3: relative time (e.g. "2 minutes").
-#: includes/admin/trait-performance.php:2376
+#: includes/admin/trait-performance.php:2378
 #, php-format
 msgid ""
 "Slowest of the last %2$d profiled requests: %1$d ms · captured %3$s ago."
 msgstr ""
 
 #. translators: 1: number of samples, 2: median ms, 3: 95th percentile ms, 4: fastest ms, 5: slowest ms.
-#: includes/admin/trait-performance.php:2389
+#: includes/admin/trait-performance.php:2391
 #, php-format
 msgid "%1$d samples · median %2$d ms · p95 %3$d ms · range %4$d–%5$d ms."
 msgstr ""
 
-#: includes/admin/trait-performance.php:2398
+#: includes/admin/trait-performance.php:2400
 msgid ""
 "One sample, so there is no spread to judge yet — run the test again to see "
 "whether this is typical."
 msgstr ""
 
-#: includes/admin/trait-performance.php:2408
+#: includes/admin/trait-performance.php:2410
 msgid ""
 "The object cache was COLD for this request: it had to be filled from the "
 "database. A warm request is considerably faster."
 msgstr ""
 
-#: includes/admin/trait-performance.php:2409
+#: includes/admin/trait-performance.php:2411
 msgid "The object cache was warm for this request."
 msgstr ""
 
-#: includes/admin/trait-performance.php:2414
+#: includes/admin/trait-performance.php:2416
 msgid "a visit that runs WP-Cron is much slower than one that does not"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2415
+#: includes/admin/trait-performance.php:2417
 msgid ""
 "a request that misses the object cache is much slower than one that hits it"
 msgstr ""
 
 #. translators: %s: why one profiled request is slower than another.
-#: includes/admin/trait-performance.php:2418
+#: includes/admin/trait-performance.php:2420
 #, php-format
 msgid ""
 "This is one real request from the test. The TTFB shown in the Performance "
@@ -13835,28 +13848,28 @@ msgid ""
 msgstr ""
 
 #. translators: %s: plain-language description of a WordPress internal step.
-#: includes/admin/trait-performance.php:2477
+#: includes/admin/trait-performance.php:2479
 #, php-format
 msgid ""
 "Here it is not one plugin: the biggest single step is WordPress itself (%s), "
 "which every plugin on the site shares."
 msgstr ""
 
-#: includes/admin/trait-performance.php:2491
+#: includes/admin/trait-performance.php:2493
 msgid "Where the time went (top hooks)"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2517
+#: includes/admin/trait-performance.php:2519
 msgid "first use — warms up after this"
 msgstr ""
 
 #. translators: %s: plugin or theme name that triggered the hook.
-#: includes/admin/trait-performance.php:2527
+#: includes/admin/trait-performance.php:2529
 #, php-format
 msgid "fired by %s"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2534
+#: includes/admin/trait-performance.php:2536
 msgid ""
 "These are the actions/filters that consumed the most server time, each with "
 "the stage it ran in — they do not all belong to the biggest bar above. A "
@@ -13864,61 +13877,61 @@ msgid ""
 "that plugin; a slow generic hook means several plugins share the cost."
 msgstr ""
 
-#: includes/admin/trait-performance.php:2540
+#: includes/admin/trait-performance.php:2542
 msgid "Database this request"
 msgstr ""
 
 #. translators: 1: number of queries, 2: total query time in ms, 3: slow query count.
-#: includes/admin/trait-performance.php:2543
+#: includes/admin/trait-performance.php:2545
 #, php-format
 msgid "%1$d queries · %2$d ms · %3$d slow (>50 ms)"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2550
+#: includes/admin/trait-performance.php:2552
 msgid "Most repeated queries by source (plugin/theme):"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2593
+#: includes/admin/trait-performance.php:2595
 msgid "Full table scan with no usable index"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2594
+#: includes/admin/trait-performance.php:2596
 msgid "Full table scan"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2595
+#: includes/admin/trait-performance.php:2597
 msgid "Sorting rows without an index (filesort)"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2596
+#: includes/admin/trait-performance.php:2598
 msgid "Building a temporary table"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2598
+#: includes/admin/trait-performance.php:2600
 msgid "Slow queries that may be missing an index"
 msgstr ""
 
 #. translators: 1: rows scanned (formatted), 2: query time in ms.
-#: includes/admin/trait-performance.php:2608
+#: includes/admin/trait-performance.php:2610
 #, php-format
 msgid "(~%1$s rows scanned · %2$d ms)"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2619
+#: includes/admin/trait-performance.php:2621
 msgid "Suggested index:"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2621
+#: includes/admin/trait-performance.php:2623
 msgid ""
 "Create this index now? On a large table it can take a while and load the "
 "database meanwhile. You can remove it afterwards."
 msgstr ""
 
-#: includes/admin/trait-performance.php:2626
+#: includes/admin/trait-performance.php:2628
 msgid "Apply index"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2633
+#: includes/admin/trait-performance.php:2635
 msgid ""
 "These SELECTs scanned a large table without a usable index. Adding the "
 "suggested index usually makes them much faster. WPOptimizing only creates "
@@ -13929,68 +13942,68 @@ msgid ""
 "query."
 msgstr ""
 
-#: includes/admin/trait-performance.php:2635
+#: includes/admin/trait-performance.php:2637
 msgid ""
 "Pro can create a suggested index for you with one click (and undo it just as "
 "easily)."
 msgstr ""
 
-#: includes/admin/trait-performance.php:2655
+#: includes/admin/trait-performance.php:2657
 msgid "Indexes WPOptimizing created"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2663
+#: includes/admin/trait-performance.php:2665
 msgid "on"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2665
+#: includes/admin/trait-performance.php:2667
 msgid "Remove this index?"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2725
+#: includes/admin/trait-performance.php:2727
 msgid "See the CSS and JavaScript in Smart Assets"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2728
+#: includes/admin/trait-performance.php:2730
 msgid "See its CSS and JavaScript in Smart Assets"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2731
+#: includes/admin/trait-performance.php:2733
 msgid "Find this file in Smart Assets"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2752
+#: includes/admin/trait-performance.php:2754
 msgid "What to do about it"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2754
+#: includes/admin/trait-performance.php:2756
 msgid ""
 "Nothing stands out: the server response time is healthy. The remaining time "
 "is your server/hosting (PHP version, OPcache, resources), which WPOptimizing "
 "cannot change."
 msgstr ""
 
-#: includes/admin/trait-performance.php:2769
+#: includes/admin/trait-performance.php:2771
 msgid ""
 "Anything left after these is your server/hosting (PHP version, OPcache, "
 "hosting resources, a light theme), which WPOptimizing cannot change."
 msgstr ""
 
-#: includes/admin/trait-performance.php:2791
+#: includes/admin/trait-performance.php:2793
 msgid "cold object cache or a visit that ran WP-Cron"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2792
+#: includes/admin/trait-performance.php:2794
 msgid "cold object cache"
 msgstr ""
 
 #. translators: %d: milliseconds spent loading translations.
-#: includes/admin/trait-performance.php:2866
+#: includes/admin/trait-performance.php:2868
 #, php-format
 msgid "Translation loading (~%d ms)"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2868
+#: includes/admin/trait-performance.php:2870
 msgid ""
 "Plugins translate their text on every page load. Keep WordPress and your "
 "plugins up to date (6.5+ caches translations), and remove language files for "
@@ -13998,13 +14011,13 @@ msgid ""
 msgstr ""
 
 #. translators: 1: milliseconds, 2: human-readable autoload size.
-#: includes/admin/trait-performance.php:2887
+#: includes/admin/trait-performance.php:2889
 #, php-format
 msgid "Loading the options table (~%1$d ms this request)"
 msgstr ""
 
 #. translators: 1: human-readable autoload size, 2: likely cause of the one-off slow request.
-#: includes/admin/trait-performance.php:2891
+#: includes/admin/trait-performance.php:2893
 #, php-format
 msgid ""
 "Your autoload payload is already healthy (%1$s), so this is a slow one-off "
@@ -14013,29 +14026,29 @@ msgid ""
 msgstr ""
 
 #. translators: %d: milliseconds spent loading the options table.
-#: includes/admin/trait-performance.php:2903
+#: includes/admin/trait-performance.php:2905
 #, php-format
 msgid "Loading the options table (~%d ms)"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2905
+#: includes/admin/trait-performance.php:2907
 msgid ""
 "Too many autoloaded options are read on every request. Trim them from the "
 "Autoload tab (Smart Deactivation is reversible)."
 msgstr ""
 
-#: includes/admin/trait-performance.php:2909
+#: includes/admin/trait-performance.php:2911
 msgid "Open Autoload"
 msgstr ""
 
 #. translators: %d: milliseconds spent looking up options that are not stored.
-#: includes/admin/trait-performance.php:2925
+#: includes/admin/trait-performance.php:2927
 #, php-format
 msgid "Options that do not exist (~%d ms)"
 msgstr ""
 
 #. translators: %s: comma-separated option names.
-#: includes/admin/trait-performance.php:2928
+#: includes/admin/trait-performance.php:2930
 #, php-format
 msgid ""
 "These options are asked for on every request but are not stored, so each "
@@ -14044,12 +14057,12 @@ msgid ""
 msgstr ""
 
 #. translators: 1: theme name, 2: milliseconds.
-#: includes/admin/trait-performance.php:2954
+#: includes/admin/trait-performance.php:2956
 #, php-format
 msgid "Your theme %1$s is doing heavy work (~%2$d ms)"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2955
+#: includes/admin/trait-performance.php:2957
 msgid ""
 "The active theme runs real work on every page load. You cannot deactivate "
 "the active theme, but a lighter one would cut this — or review the theme / "
@@ -14057,12 +14070,12 @@ msgid ""
 msgstr ""
 
 #. translators: 1: plugin name, 2: milliseconds.
-#: includes/admin/trait-performance.php:2966
+#: includes/admin/trait-performance.php:2968
 #, php-format
 msgid "%1$s is doing heavy work (~%2$d ms)"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2967
+#: includes/admin/trait-performance.php:2969
 msgid ""
 "Your site depends on this one, so switching it off is not an option — but it "
 "rarely needs everything it loads. Check its own settings for features you do "
@@ -14071,25 +14084,25 @@ msgid ""
 msgstr ""
 
 #. translators: 1: plugin name, 2: milliseconds.
-#: includes/admin/trait-performance.php:2978
+#: includes/admin/trait-performance.php:2980
 #, php-format
 msgid "The plugin %1$s is doing heavy work (~%2$d ms)"
 msgstr ""
 
-#: includes/admin/trait-performance.php:2979
+#: includes/admin/trait-performance.php:2981
 msgid ""
 "This plugin spends real time on every page load. Deactivate it if you no "
 "longer need it, or look for a lighter alternative."
 msgstr ""
 
 #. translators: 1: number of queries, 2: total query time in ms.
-#: includes/admin/trait-performance.php:2997
+#: includes/admin/trait-performance.php:2999
 #, php-format
 msgid "Database queries (%1$d queries · %2$d ms this request)"
 msgstr ""
 
 #. translators: %s: likely cause of the outlier request.
-#: includes/admin/trait-performance.php:3000
+#: includes/admin/trait-performance.php:3002
 #, php-format
 msgid ""
 "A persistent object cache is already active, so these are uncached queries "
@@ -14098,35 +14111,35 @@ msgid ""
 msgstr ""
 
 #. translators: 1: number of queries, 2: total query time in ms.
-#: includes/admin/trait-performance.php:3010
+#: includes/admin/trait-performance.php:3012
 #, php-format
 msgid "Database queries (%1$d queries · %2$d ms)"
 msgstr ""
 
-#: includes/admin/trait-performance.php:3011
+#: includes/admin/trait-performance.php:3013
 msgid ""
 "A persistent object cache keeps expensive queries in memory and is the "
 "single biggest server-TTFB win. Enable it from the Cache tab."
 msgstr ""
 
-#: includes/admin/trait-performance.php:3013
+#: includes/admin/trait-performance.php:3015
 msgid "Open Cache"
 msgstr ""
 
 #. translators: 1: asset handle, 2: human-readable size.
-#: includes/admin/trait-performance.php:3073
+#: includes/admin/trait-performance.php:3075
 #, php-format
 msgid "One file accounts for most of your CSS and JavaScript: %1$s (%2$s)"
 msgstr ""
 
 #. translators: %s: human-readable total size.
-#: includes/admin/trait-performance.php:3079
+#: includes/admin/trait-performance.php:3081
 #, php-format
 msgid "Your pages ship %s of CSS and JavaScript"
 msgstr ""
 
 #. translators: 1: CSS size, 2: JS size, 3: number of assets measured.
-#: includes/admin/trait-performance.php:3084
+#: includes/admin/trait-performance.php:3086
 #, php-format
 msgid ""
 "Measured across the %3$d assets this site enqueues: %1$s of CSS and %2$s of "
@@ -14136,7 +14149,7 @@ msgid ""
 "lets you unload it per page."
 msgstr ""
 
-#: includes/admin/trait-performance.php:3116
+#: includes/admin/trait-performance.php:3118
 msgid ""
 "Without those two attributes the browser cannot reserve the space, so "
 "everything below each image jumps down when it finally arrives. This is what "
@@ -14148,7 +14161,7 @@ msgid ""
 "library, which carry their size."
 msgstr ""
 
-#: includes/admin/trait-performance.php:3118
+#: includes/admin/trait-performance.php:3120
 msgid ""
 "Without those two attributes the browser cannot reserve the space, so "
 "everything below each image jumps down when it finally arrives. This is what "
@@ -14160,18 +14173,18 @@ msgid ""
 msgstr ""
 
 #. translators: 1: number of images, 2: total images on the page.
-#: includes/admin/trait-performance.php:3126
+#: includes/admin/trait-performance.php:3128
 #, php-format
 msgid "%1$d of the %2$d images on your home page have no width and height"
 msgstr ""
 
 #. translators: 1: number of images, 2: total images on the page.
-#: includes/admin/trait-performance.php:3140
+#: includes/admin/trait-performance.php:3142
 #, php-format
 msgid "%1$d of the %2$d images on your home page load immediately"
 msgstr ""
 
-#: includes/admin/trait-performance.php:3144
+#: includes/admin/trait-performance.php:3146
 msgid ""
 "Images the visitor has not scrolled to yet are competing for bandwidth with "
 "the ones they can already see, so the visible part of the page finishes "
@@ -14181,12 +14194,12 @@ msgid ""
 msgstr ""
 
 #. translators: 1: number of images, 2: total images on the page.
-#: includes/admin/trait-performance.php:3154
+#: includes/admin/trait-performance.php:3156
 #, php-format
 msgid "%1$d of the %2$d images on your home page offer only one size"
 msgstr ""
 
-#: includes/admin/trait-performance.php:3158
+#: includes/admin/trait-performance.php:3160
 msgid ""
 "With no list of alternative sizes, a phone downloads the same file a desktop "
 "does — often several times larger than its screen can show. Images inserted "
@@ -14195,12 +14208,12 @@ msgid ""
 msgstr ""
 
 #. translators: %d: number of HTML elements.
-#: includes/admin/trait-performance.php:3167
+#: includes/admin/trait-performance.php:3169
 #, php-format
 msgid "Your home page is built from %d HTML elements"
 msgstr ""
 
-#: includes/admin/trait-performance.php:3170
+#: includes/admin/trait-performance.php:3172
 msgid ""
 "Past roughly 1,400 elements the browser spends real time on style and layout "
 "for every change on the page, and past 2,500 it is the dominant cost — "
@@ -14211,12 +14224,12 @@ msgid ""
 msgstr ""
 
 #. translators: %d: number of elements carrying a style attribute.
-#: includes/admin/trait-performance.php:3179
+#: includes/admin/trait-performance.php:3181
 #, php-format
 msgid "%d elements on your home page carry their own inline styles"
 msgstr ""
 
-#: includes/admin/trait-performance.php:3182
+#: includes/admin/trait-performance.php:3184
 msgid ""
 "A style attribute cannot be cached, minified or reused between pages: it is "
 "re-sent in full with every request. At this volume a builder is writing a "
@@ -14225,18 +14238,18 @@ msgid ""
 "something the browser can cache."
 msgstr ""
 
-#: includes/admin/trait-performance.php:3198
+#: includes/admin/trait-performance.php:3200
 msgid "Open the image loading settings"
 msgstr ""
 
 #. translators: 1: percentage of the request, 2: hook name or plain-language label.
-#: includes/admin/trait-performance.php:3236
+#: includes/admin/trait-performance.php:3238
 #, php-format
 msgid "%1$d%% of this request went into one thing: %2$s"
 msgstr ""
 
 #. translators: %s: hook name.
-#: includes/admin/trait-performance.php:3242
+#: includes/admin/trait-performance.php:3244
 #, php-format
 msgid ""
 "Everything else on this page was faster than this single step (%s). Whatever "
@@ -14244,108 +14257,108 @@ msgid ""
 msgstr ""
 
 #. translators: %d: milliseconds spent booting PHP, WordPress and plugins.
-#: includes/admin/trait-performance.php:3257
+#: includes/admin/trait-performance.php:3259
 #, php-format
 msgid "Loading PHP, WordPress and plugins (~%d ms)"
 msgstr ""
 
-#: includes/admin/trait-performance.php:3258
+#: includes/admin/trait-performance.php:3260
 msgid ""
 "Every active plugin adds boot time. Deactivate the ones you no longer use; a "
 "high count here usually means too many plugins."
 msgstr ""
 
 #. translators: 1: hook name, 2: milliseconds.
-#: includes/admin/trait-performance.php:3464
+#: includes/admin/trait-performance.php:3466
 #, php-format
 msgid "%1$s %2$d ms"
 msgstr ""
 
 #. translators: %d: milliseconds spent in the remaining hooks.
-#: includes/admin/trait-performance.php:3476
+#: includes/admin/trait-performance.php:3478
 #, php-format
 msgid "the rest %d ms"
 msgstr ""
 
 #. translators: %s: comma-separated list of hooks and their milliseconds.
-#: includes/admin/trait-performance.php:3483
+#: includes/admin/trait-performance.php:3485
 #, php-format
 msgid "Made up of: %s."
 msgstr ""
 
 #. translators: %s: option name.
-#: includes/admin/trait-performance.php:3569
+#: includes/admin/trait-performance.php:3571
 #, php-format
 msgid "looking up an option that is not stored — %s"
 msgstr ""
 
-#: includes/admin/trait-performance.php:3573
+#: includes/admin/trait-performance.php:3575
 msgid "loading the options table (autoload)"
 msgstr ""
 
-#: includes/admin/trait-performance.php:3574
+#: includes/admin/trait-performance.php:3576
 msgid "reading an option"
 msgstr ""
 
-#: includes/admin/trait-performance.php:3577
+#: includes/admin/trait-performance.php:3579
 msgid "database queries"
 msgstr ""
 
-#: includes/admin/trait-performance.php:3580
+#: includes/admin/trait-performance.php:3582
 msgid "registering blocks"
 msgstr ""
 
-#: includes/admin/trait-performance.php:3583
+#: includes/admin/trait-performance.php:3585
 msgid "sanitising/escaping data"
 msgstr ""
 
-#: includes/admin/trait-performance.php:3586
+#: includes/admin/trait-performance.php:3588
 msgid "WordPress itself"
 msgstr ""
 
 #. translators: %s: text domain (usually a plugin/theme slug).
-#: includes/admin/trait-performance.php:3600
+#: includes/admin/trait-performance.php:3602
 #, php-format
 msgid "translation loading — %s"
 msgstr ""
 
-#: includes/admin/trait-performance.php:3602
+#: includes/admin/trait-performance.php:3604
 msgid "translation loading"
 msgstr ""
 
-#: includes/admin/trait-performance.php:3804
+#: includes/admin/trait-performance.php:3806
 msgid "The deep analysis test is a Pro feature."
 msgstr ""
 
-#: includes/admin/trait-performance.php:3816
+#: includes/admin/trait-performance.php:3818
 msgid "Could not start the test: the data folder is not writable."
 msgstr ""
 
-#: includes/admin/trait-performance.php:3852
+#: includes/admin/trait-performance.php:3854
 msgid "Profiling test completed — see the breakdown below."
 msgstr ""
 
-#: includes/admin/trait-performance.php:3853
+#: includes/admin/trait-performance.php:3855
 msgid ""
 "Profiling test armed. Open the public side of your site once, then reload "
 "this page to see the breakdown."
 msgstr ""
 
 #. translators: %s: plugin name.
-#: includes/admin/trait-performance.php:3902
+#: includes/admin/trait-performance.php:3904
 #, php-format
 msgid "Active with %s"
 msgstr ""
 
-#: includes/admin/trait-performance.php:3930
+#: includes/admin/trait-performance.php:3932
 msgid "Done"
 msgstr ""
 
-#: includes/admin/trait-performance.php:3941
+#: includes/admin/trait-performance.php:3943
 msgid "Manual step"
 msgstr ""
 
-#: includes/admin/trait-performance.php:3971
+#: includes/admin/trait-performance.php:3973
 msgid "Heartbeat disabled."
 msgstr ""
 
@@ -20421,7 +20434,7 @@ msgstr ""
 msgid "Generating critical CSS…"
 msgstr ""
 
-#: includes/jobs.php:209 includes/scanners/css-used.php:785
+#: includes/jobs.php:209 includes/scanners/css-used.php:795
 msgid "Generating the reduced stylesheet copies…"
 msgstr ""
 
@@ -20912,11 +20925,11 @@ msgstr ""
 msgid "These switches have no accessible name: add text or an aria-label."
 msgstr ""
 
-#: includes/pagespeed-monitor.php:885
+#: includes/pagespeed-monitor.php:933
 msgid "Loading and delivery"
 msgstr ""
 
-#: includes/pagespeed-monitor.php:886
+#: includes/pagespeed-monitor.php:934
 msgid "Smart Assets rules"
 msgstr ""
 
@@ -20931,28 +20944,28 @@ msgstr ""
 msgid "The Chrome UX Report history needs a Google API key."
 msgstr ""
 
-#: includes/pagespeed.php:468
+#: includes/pagespeed.php:492
 msgid "No URL to test."
 msgstr ""
 
-#: includes/pagespeed.php:488
+#: includes/pagespeed.php:512
 msgid "PageSpeed Insights returned an unreadable response."
 msgstr ""
 
-#: includes/pagespeed.php:531
+#: includes/pagespeed.php:555
 msgid ""
 "The daily quota of your API key for the Chrome UX Report API is used up. Try "
 "again tomorrow."
 msgstr ""
 
-#: includes/pagespeed.php:533
+#: includes/pagespeed.php:557
 msgid ""
 "Google rejected the API key: the Chrome UX Report API is not enabled in the "
 "key's Google Cloud project. Enable it in the API library (see the key's "
 "help) and try again in a few minutes."
 msgstr ""
 
-#: includes/pagespeed.php:535 includes/pagespeed.php:589
+#: includes/pagespeed.php:559 includes/pagespeed.php:613
 msgid ""
 "Google rejected the API key: it is restricted to websites (HTTP referrers), "
 "and the measurements come from your server, which sends none. In the key's "
@@ -20960,26 +20973,26 @@ msgid ""
 "server's IP."
 msgstr ""
 
-#: includes/pagespeed.php:537 includes/pagespeed.php:591
+#: includes/pagespeed.php:561 includes/pagespeed.php:615
 msgid ""
 "Google rejected the API key: it is restricted to IP addresses and your "
 "server's is not among them. Add your server's IP to the key's «Application "
 "restrictions», or choose «None»."
 msgstr ""
 
-#: includes/pagespeed.php:539
+#: includes/pagespeed.php:563
 msgid ""
 "Google rejected the API key: its «API restrictions» do not include the "
 "Chrome UX Report API. Add it to the key's allowed APIs."
 msgstr ""
 
-#: includes/pagespeed.php:541 includes/pagespeed.php:595
+#: includes/pagespeed.php:565 includes/pagespeed.php:619
 msgid ""
 "Google rejected the API key: it is not a valid key. Copy it again, whole, "
 "from Credentials in Google Cloud."
 msgstr ""
 
-#: includes/pagespeed.php:543
+#: includes/pagespeed.php:567
 msgid ""
 "Google does not let this API key use the Chrome UX Report API. Enable that "
 "API in the key's Google Cloud project and, if the key has «API "
@@ -20987,64 +21000,64 @@ msgid ""
 msgstr ""
 
 #. translators: %d: HTTP status code.
-#: includes/pagespeed.php:546
+#: includes/pagespeed.php:570
 #, php-format
 msgid "The Chrome UX Report API returned HTTP %d."
 msgstr ""
 
 #. translators: 1: our explanation, 2: Google's own message, in English.
-#: includes/pagespeed.php:550 includes/pagespeed.php:601
-#: includes/pagespeed.php:623
+#: includes/pagespeed.php:574 includes/pagespeed.php:625
+#: includes/pagespeed.php:647
 #, php-format
 msgid "%1$s (Google: %2$s)"
 msgstr ""
 
-#: includes/pagespeed.php:570
+#: includes/pagespeed.php:594
 msgid ""
 "The shared quota for tests without an API key is used up for today (it is "
 "shared by every site that has no key). A free API key gives this site its "
 "own quota."
 msgstr ""
 
-#: includes/pagespeed.php:571
+#: includes/pagespeed.php:595
 msgid ""
 "The daily quota of your API key is used up. The pending tests run again "
 "later on their own."
 msgstr ""
 
-#: includes/pagespeed.php:587
+#: includes/pagespeed.php:611
 msgid ""
 "Google rejected the API key: the PageSpeed Insights API is not enabled in "
 "the key's Google Cloud project. Enable it in the API library (step 2 of the "
 "help) and try again in a few minutes."
 msgstr ""
 
-#: includes/pagespeed.php:593
+#: includes/pagespeed.php:617
 msgid ""
 "Google rejected the API key: its «API restrictions» do not include the "
 "PageSpeed Insights API. Add it to the key's allowed APIs."
 msgstr ""
 
-#: includes/pagespeed.php:597
+#: includes/pagespeed.php:621
 msgid ""
 "Google rejected the API key: check that it is copied whole and that the "
 "PageSpeed Insights API is enabled for it."
 msgstr ""
 
-#: includes/pagespeed.php:614
+#: includes/pagespeed.php:638
 msgid ""
 "PageSpeed Insights could not measure the page right now (a fault on Google's "
 "side or the page took too long). The test is repeated later on its own."
 msgstr ""
 
-#: includes/pagespeed.php:616
+#: includes/pagespeed.php:640
 msgid ""
 "PageSpeed Insights could not load the page: check that it opens from outside "
 "(no maintenance mode, login, firewall or blocked robots) and try again."
 msgstr ""
 
 #. translators: %d: HTTP status code.
-#: includes/pagespeed.php:619
+#: includes/pagespeed.php:643
 #, php-format
 msgid "PageSpeed Insights returned HTTP %d."
 msgstr ""
@@ -21322,7 +21335,7 @@ msgstr ""
 msgid "Archive: %s"
 msgstr ""
 
-#: includes/scanners/css-critical.php:437 includes/scanners/css-used.php:469
+#: includes/scanners/css-critical.php:437 includes/scanners/css-used.php:479
 msgid "The page could not be fetched."
 msgstr ""
 
@@ -21330,7 +21343,7 @@ msgstr ""
 msgid "The page links no local stylesheets."
 msgstr ""
 
-#: includes/scanners/css-critical.php:467 includes/scanners/css-used.php:500
+#: includes/scanners/css-critical.php:467 includes/scanners/css-used.php:510
 msgid "No stylesheet could be read."
 msgstr ""
 
@@ -21340,8 +21353,8 @@ msgid ""
 "was not kept."
 msgstr ""
 
-#: includes/scanners/css-critical.php:602 includes/scanners/css-used.php:523
-#: includes/scanners/css-used.php:540
+#: includes/scanners/css-critical.php:602 includes/scanners/css-used.php:533
+#: includes/scanners/css-used.php:550
 msgid "The generated file could not be written."
 msgstr ""
 
@@ -21357,13 +21370,13 @@ msgid ""
 "still the ones in use."
 msgstr ""
 
-#: includes/scanners/css-used.php:715
+#: includes/scanners/css-used.php:725
 msgid ""
 "Reading this template's pages stopped the server request. Try again, or "
 "exclude the template."
 msgstr ""
 
-#: includes/scanners/css-used.php:731
+#: includes/scanners/css-used.php:741
 msgid ""
 "Generation of the reduced copies stopped. Nothing has changed: the previous "
 "copies are still the ones in use."

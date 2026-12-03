@@ -179,8 +179,12 @@ trait WPOptimizing_Media_Trait {
 		$s = function_exists( 'wpoptimizing_image_opt_cached' )
 			? wpoptimizing_image_opt_cached()
 			: ( function_exists( 'wpoptimizing_image_opt_scan' ) ? wpoptimizing_image_opt_scan( false ) : null );
-		if ( ! is_array( $s ) || empty( $s['worst'] ) || ! is_array( $s['worst'] ) ) {
+		if ( ! is_array( $s ) ) {
 			$this->render_empty_section_notice( __( 'No heavy images found yet. Open “Image optimization” and run the analysis to populate this list.', 'wpoptimizing' ) );
+			return;
+		}
+		if ( empty( $s['worst'] ) || ! is_array( $s['worst'] ) ) {
+			$this->render_empty_section_notice( __( 'No image needs work: every JPEG and PNG is under 300 KB, within your maximum size and has its WebP or AVIF copy. Images already in WebP or AVIF are not listed.', 'wpoptimizing' ) );
 			return;
 		}
 
