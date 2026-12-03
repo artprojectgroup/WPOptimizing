@@ -31,6 +31,7 @@ class WPOPT_Admin_UI {
 	use WPOptimizing_Backups_Trait;
 	use WPOptimizing_History_Trait;
 	use WPOptimizing_Activity_Trait;
+	use WPOptimizing_Tasks_Trait;
 	use WPOptimizing_Media_Trait;
 	use WPOptimizing_Autoload_Trait;
 	use WPOptimizing_Cron_Trait;
@@ -1367,15 +1368,15 @@ class WPOPT_Admin_UI {
 		if ( $this->scan_rows_capped ) {
 			$max_rows = defined( 'WPOPT_MAX_SCAN_ROWS' ) ? (int) WPOPT_MAX_SCAN_ROWS : 50000;
 			printf(
-				'<div class="notice notice-warning inline wpopt-notice"><p>%s</p></div>',
+				'<div class="notice notice-warning inline wpopt-notice"><p>%s</p><pre class="wpopt-snippet"><code>%s</code></pre></div>',
 				wp_kses_post(
 					sprintf(
-					/* translators: 1: row limit, 2: constant name */
-						__( '<strong>Large installation:</strong> Results are limited to %1$d rows to prevent memory exhaustion. Add <code>define( \'%2$s\', 100000 );</code> to wp-config.php to raise the limit.', 'wpoptimizing' ),
-						$max_rows,
-						'WPOPT_MAX_SCAN_ROWS'
+					/* translators: %d: row limit */
+						__( '<strong>Large installation:</strong> Results are limited to %d rows to prevent memory exhaustion. To raise the limit, add this line to wp-config.php:', 'wpoptimizing' ),
+						$max_rows
 					)
-				)
+				),
+				esc_html( "define( 'WPOPT_MAX_SCAN_ROWS', 100000 );" )
 			);
 		}
 
@@ -2037,6 +2038,8 @@ class WPOPT_Admin_UI {
 			$this->render_frontend_tab();
 		} elseif ( 'activity' === $tab ) {
 			$this->render_activity_tab();
+		} elseif ( 'tasks' === $tab ) {
+			$this->render_tasks_tab();
 		} elseif ( 'backups' === $tab ) {
 			$this->render_backups_tab();
 		} elseif ( 'history' === $tab ) {
@@ -2240,6 +2243,7 @@ class WPOPT_Admin_UI {
 				'label' => __( 'History & recovery', 'wpoptimizing' ),
 				'tabs'  => array(
 					'activity' => __( 'Activity', 'wpoptimizing' ),
+					'tasks'    => __( 'Background tasks', 'wpoptimizing' ),
 					'backups'  => __( 'Backups', 'wpoptimizing' ),
 				),
 			),
@@ -2316,6 +2320,7 @@ class WPOPT_Admin_UI {
 			'cache'       => 'cloud',
 			'backups'     => 'backup',
 			'activity'    => 'list-view',
+			'tasks'       => 'update',
 			'docs'        => 'editor-help',
 		);
 		$icon  = isset( $icons[ $key ] ) ? $icons[ $key ] : 'admin-generic';

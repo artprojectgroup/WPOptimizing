@@ -71,6 +71,19 @@ function wpoptimizing_psi_monitor_save( array $st ) {
 }
 
 /**
+ * Drop the measurements waiting («Stop» in the background tasks). The results already taken stay.
+ *
+ * @since 0.1.0
+ * @return void
+ */
+function wpoptimizing_psi_monitor_clear_queue() {
+	$st          = wpoptimizing_psi_monitor_state();
+	$st['queue'] = array();
+	wpoptimizing_psi_monitor_save( $st );
+	wp_clear_scheduled_hook( WPOPTIMIZING_PSI_MONITOR_TICK );
+}
+
+/**
  * Markdown links and code marks out of a Lighthouse description. Pure.
  *
  * @param string $text Description.
@@ -728,6 +741,38 @@ function wpoptimizing_psi_monitor_ensure_scheduled() {
 	}
 }
 add_action( 'admin_init', 'wpoptimizing_psi_monitor_ensure_scheduled' );
+
+/**
+ * Measurements waiting with nothing scheduled to take them: schedule the tick again.
+ *
+ * The tick is a single event that schedules the next one itself, so once it is lost the queue
+ * waits for ever. It was lost on artprojectgroup.com with twelve pages queued and nothing
+ * measured for twelve hours (03/12/2026), most likely overwritten by a concurrent write of the
+ * cron array. Checked on admin pages and on every cron run, both cheap: one option already
+ * read for the screen, and the cron array WordPress has just loaded.
+ *
+ * @since 0.1.0
+ * @return void
+ */
+function wpoptimizing_psi_monitor_heal_tick() {
+	if ( ! is_admin() && ! wp_doing_cron() ) {
+		return;
+	}
+	if ( wp_next_scheduled( WPOPTIMIZING_PSI_MONITOR_TICK ) ) {
+		return;
+	}
+	$queue = (array) ( wpoptimizing_psi_monitor_state()['queue'] ?? array() );
+	if ( ! $queue ) {
+		return;
+	}
+	$when = 0;
+	foreach ( $queue as $item ) {
+		$at   = (int) ( $item['not_before'] ?? 0 );
+		$when = 0 === $when ? $at : min( $when, $at );
+	}
+	wpoptimizing_psi_monitor_schedule_tick( max( time() + 5, $when ) );
+}
+add_action( 'init', 'wpoptimizing_psi_monitor_heal_tick', 20 );
 
 /**
  * The pages whose latest result is in another language than the scheduled measurements: taken

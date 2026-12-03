@@ -17599,3 +17599,175 @@ msgstr "每周一次"
 msgid "Once Monthly"
 msgstr "每月一次"
 
+#: includes/admin/screen.php:227
+msgid "Copy"
+msgstr "复制"
+
+#: includes/admin/screen.php:228
+msgid "Copied"
+msgstr "已复制"
+
+#: includes/admin/trait-media.php:457
+msgid "Quality"
+msgstr "质量"
+
+#: includes/admin/trait-media.php:461
+msgid "JPEG quality"
+msgstr "JPEG 质量"
+
+#: includes/admin/trait-media.php:473
+msgid "From 40 to 100: higher means better quality and heavier files. JPEG applies when recompressing, WebP and AVIF to their copies. 82, 80 and 60 look alike, because AVIF needs a lower number than WebP for the same result. PNG is always lossless."
+msgstr "40 到 100：数值越高，质量越好，文件也越大。JPEG 用于重新压缩，WebP 和 AVIF 用于各自的副本。82、80 和 60 看起来相近，因为 AVIF 达到同样效果所需的数值比 WebP 低。PNG 始终无损。"
+
+#. translators: %d: row limit
+#: includes/admin/class-admin-ui.php:1560
+#, php-format
+msgid "<strong>Large installation:</strong> Results are limited to %d rows to prevent memory exhaustion. To raise the limit, add this line to wp-config.php:"
+msgstr "<strong>大型安装：</strong>为避免耗尽内存，结果限制为 %d 行。要提高限制，请将这一行添加到 wp-config.php："
+
+#: includes/admin/class-admin-ui.php:2444
+#: includes/admin/class-help.php:1131
+#: includes/admin/trait-tasks.php:24
+msgid "Background tasks"
+msgstr "后台任务"
+
+#: includes/admin/class-help.php:1134
+msgid "Every long process of WPOptimizing that is working right now: the analysis (also the scheduled one), image optimization, the page cache preload, PageSpeed measurements, the rebuild of large tables, cleanups, critical and used CSS, backups and restores. The list updates itself every few seconds."
+msgstr "WPOptimizing 当前正在运行的每个长时间进程：分析（包括计划的分析）、图片优化、页面缓存预加载、PageSpeed 测量、大表重建、清理、关键 CSS 和已用 CSS、备份和恢复。列表每隔几秒自动更新。"
+
+#: includes/admin/class-help.php:1135
+msgid "Notice at the top"
+msgstr "顶部通知"
+
+#: includes/admin/class-help.php:1135
+msgid "every screen of the plugin shows the first three with their progress; when there are more, it links this screen."
+msgstr "插件的每个页面都会显示前三个任务及其进度；如果更多，会链接到此页面。"
+
+#: includes/admin/class-help.php:1136
+msgid "goes to the screen of that process, with its own details."
+msgstr "转到该进程的页面，查看其详细信息。"
+
+#: includes/admin/class-help.php:1137
+msgid "stops it where it is: what it already did stays done. A table being rebuilt finishes first, and only the ones waiting are dropped."
+msgstr "在当前位置停止它：已完成的部分保持完成。正在重建的表会先完成，只丢弃等待中的表。"
+
+#: includes/admin/trait-tasks.php:25
+msgid "What WPOptimizing is doing on its own right now: analyses, image optimization, cache preload, measurements, table rebuilds, cleanups and the rest of its long processes. They run in the background, so you can close the page; each one can be followed in its own screen and stopped from here."
+msgstr "WPOptimizing 当前正在自行执行的工作：分析、图片优化、缓存预加载、测量、表重建、清理以及其他长时间进程。它们在后台运行，因此您可以关闭页面；每个任务都可以在其页面中跟踪，并可在此处停止。"
+
+#: includes/admin/trait-tasks.php:33
+#: includes/background-tasks.php:545
+msgid "Nothing is running in the background right now."
+msgstr "目前后台没有任何任务在运行。"
+
+#: includes/background-tasks.php:253
+msgid "Analyzing the site"
+msgstr "正在分析网站"
+
+#: includes/background-tasks.php:285
+msgid "Compressing the images"
+msgstr "正在压缩图片"
+
+#: includes/background-tasks.php:286
+msgid "Creating the WebP copies"
+msgstr "正在创建 WebP 副本"
+
+#: includes/background-tasks.php:287
+msgid "Creating the AVIF copies"
+msgstr "正在创建 AVIF 副本"
+
+#: includes/background-tasks.php:288
+msgid "Restoring the original images"
+msgstr "正在恢复原始图片"
+
+#: includes/background-tasks.php:289
+msgid "Removing the WebP copies"
+msgstr "正在删除 WebP 副本"
+
+#: includes/background-tasks.php:290
+msgid "Removing the AVIF copies"
+msgstr "正在删除 AVIF 副本"
+
+#: includes/background-tasks.php:300
+msgid "Optimizing the images"
+msgstr "正在优化图片"
+
+#: includes/background-tasks.php:340
+msgid "Preloading the page cache"
+msgstr "正在预加载页面缓存"
+
+#: includes/background-tasks.php:343
+msgid "Reading the sitemaps…"
+msgstr "正在读取站点地图…"
+
+#: includes/background-tasks.php:369
+msgid "Removing expired pages from the cache"
+msgstr "正在从缓存中删除过期页面"
+
+#: includes/background-tasks.php:393
+msgid "Critical CSS waiting to be regenerated"
+msgstr "关键 CSS 等待重新生成"
+
+#: includes/background-tasks.php:409
+msgid "Used CSS waiting to be regenerated"
+msgstr "已用 CSS 等待重新生成"
+
+#: includes/background-tasks.php:440
+msgid "PageSpeed measurements"
+msgstr "PageSpeed 测量"
+
+#. translators: %s: number of measurements waiting.
+#: includes/background-tasks.php:442
+#, php-format
+msgid "%s measurement waiting"
+msgid_plural "%s measurements waiting"
+msgstr[0] "%s 个测量等待中"
+
+#. translators: %s: table name.
+#: includes/background-tasks.php:473
+#, php-format
+msgid "Now: %s"
+msgstr "当前：%s"
+
+#. translators: %s: number of tables waiting.
+#: includes/background-tasks.php:477
+#, php-format
+msgid "%s table waiting"
+msgid_plural "%s tables waiting"
+msgstr[0] "%s 个表等待中"
+
+#: includes/background-tasks.php:482
+msgid "Rebuilding large tables"
+msgstr "正在重建大表"
+
+#. translators: %s: number of passes done.
+#: includes/background-tasks.php:513
+#, php-format
+msgid "%s pass done"
+msgid_plural "%s passes done"
+msgstr[0] "已完成 %s 轮"
+
+#: includes/background-tasks.php:537
+msgid "Waiting its turn"
+msgstr "等待轮到它"
+
+#. translators: %s: number of other tasks.
+#: includes/background-tasks.php:541
+#, php-format
+msgid "and %s more task in the background."
+msgstr "后台还有 %s 个任务。"
+
+#. translators: %s: number of other tasks.
+#: includes/background-tasks.php:543
+#, php-format
+msgid "and %s more tasks in the background."
+msgstr "后台还有 %s 个任务。"
+
+#: includes/background-tasks.php:544
+msgid "See all"
+msgstr "查看全部"
+
+#: includes/background-tasks.php:579
+msgid "They run in the background: you can close this page and they will go on."
+msgstr "它们在后台运行：您可以关闭此页面，它们会继续进行。"
+

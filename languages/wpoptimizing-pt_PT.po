@@ -17685,3 +17685,178 @@ msgstr "Uma vez por semana"
 msgid "Once Monthly"
 msgstr "Uma vez por mês"
 
+#: includes/admin/screen.php:227
+msgid "Copy"
+msgstr "Copiar"
+
+#: includes/admin/screen.php:228
+msgid "Copied"
+msgstr "Copiado"
+
+#: includes/admin/trait-media.php:457
+msgid "Quality"
+msgstr "Qualidade"
+
+#: includes/admin/trait-media.php:461
+msgid "JPEG quality"
+msgstr "Qualidade JPEG"
+
+#: includes/admin/trait-media.php:473
+msgid "From 40 to 100: higher means better quality and heavier files. JPEG applies when recompressing, WebP and AVIF to their copies. 82, 80 and 60 look alike, because AVIF needs a lower number than WebP for the same result. PNG is always lossless."
+msgstr "De 40 a 100: mais alto significa melhor qualidade e ficheiros mais pesados. JPEG aplica-se ao recomprimir; WebP e AVIF, às suas cópias. 82, 80 e 60 têm um aspeto semelhante, porque o AVIF precisa de um número mais baixo do que o WebP para o mesmo resultado. PNG é sempre sem perdas."
+
+#. translators: %d: row limit
+#: includes/admin/class-admin-ui.php:1560
+#, php-format
+msgid "<strong>Large installation:</strong> Results are limited to %d rows to prevent memory exhaustion. To raise the limit, add this line to wp-config.php:"
+msgstr "<strong>Instalação grande:</strong> os resultados estão limitados a %d linhas para não esgotar a memória. Para aumentar o limite, adicione esta linha ao wp-config.php:"
+
+#: includes/admin/class-admin-ui.php:2444
+#: includes/admin/class-help.php:1131
+#: includes/admin/trait-tasks.php:24
+msgid "Background tasks"
+msgstr "Tarefas em segundo plano"
+
+#: includes/admin/class-help.php:1134
+msgid "Every long process of WPOptimizing that is working right now: the analysis (also the scheduled one), image optimization, the page cache preload, PageSpeed measurements, the rebuild of large tables, cleanups, critical and used CSS, backups and restores. The list updates itself every few seconds."
+msgstr "Cada processo longo do WPOptimizing que está a trabalhar neste momento: a análise (também a agendada), a otimização de imagens, o pré-carregamento da cache de página, as medições do PageSpeed, a reconstrução de tabelas grandes, as limpezas, o CSS crítico e o usado, as cópias de segurança e os restauros. A lista atualiza-se sozinha a cada poucos segundos."
+
+#: includes/admin/class-help.php:1135
+msgid "Notice at the top"
+msgstr "Aviso no topo"
+
+#: includes/admin/class-help.php:1135
+msgid "every screen of the plugin shows the first three with their progress; when there are more, it links this screen."
+msgstr "cada ecrã do plugin mostra as três primeiras com o seu progresso; se houver mais, liga a este ecrã."
+
+#: includes/admin/class-help.php:1136
+msgid "goes to the screen of that process, with its own details."
+msgstr "leva ao ecrã desse processo, com os seus próprios detalhes."
+
+#: includes/admin/class-help.php:1137
+msgid "stops it where it is: what it already did stays done. A table being rebuilt finishes first, and only the ones waiting are dropped."
+msgstr "para-o onde estiver: o que já fez fica feito. Uma tabela em reconstrução termina primeiro, e só se descartam as que estão à espera."
+
+#: includes/admin/trait-tasks.php:25
+msgid "What WPOptimizing is doing on its own right now: analyses, image optimization, cache preload, measurements, table rebuilds, cleanups and the rest of its long processes. They run in the background, so you can close the page; each one can be followed in its own screen and stopped from here."
+msgstr "O que o WPOptimizing está a fazer por conta própria neste momento: análises, otimização de imagens, pré-carregamento da cache, medições, reconstrução de tabelas, limpezas e os restantes processos longos. Correm em segundo plano, por isso pode fechar a página; cada um acompanha-se no seu próprio ecrã e pode ser parado daqui."
+
+#: includes/admin/trait-tasks.php:33
+#: includes/background-tasks.php:545
+msgid "Nothing is running in the background right now."
+msgstr "Neste momento não há nada a correr em segundo plano."
+
+#: includes/background-tasks.php:253
+msgid "Analyzing the site"
+msgstr "A analisar o site"
+
+#: includes/background-tasks.php:285
+msgid "Compressing the images"
+msgstr "A comprimir as imagens"
+
+#: includes/background-tasks.php:286
+msgid "Creating the WebP copies"
+msgstr "A criar as cópias WebP"
+
+#: includes/background-tasks.php:287
+msgid "Creating the AVIF copies"
+msgstr "A criar as cópias AVIF"
+
+#: includes/background-tasks.php:288
+msgid "Restoring the original images"
+msgstr "A restaurar as imagens originais"
+
+#: includes/background-tasks.php:289
+msgid "Removing the WebP copies"
+msgstr "A remover as cópias WebP"
+
+#: includes/background-tasks.php:290
+msgid "Removing the AVIF copies"
+msgstr "A remover as cópias AVIF"
+
+#: includes/background-tasks.php:300
+msgid "Optimizing the images"
+msgstr "A otimizar as imagens"
+
+#: includes/background-tasks.php:340
+msgid "Preloading the page cache"
+msgstr "A pré-carregar a cache de página"
+
+#: includes/background-tasks.php:343
+msgid "Reading the sitemaps…"
+msgstr "A ler os mapas do site…"
+
+#: includes/background-tasks.php:369
+msgid "Removing expired pages from the cache"
+msgstr "A remover da cache as páginas expiradas"
+
+#: includes/background-tasks.php:393
+msgid "Critical CSS waiting to be regenerated"
+msgstr "CSS crítico à espera de ser regenerado"
+
+#: includes/background-tasks.php:409
+msgid "Used CSS waiting to be regenerated"
+msgstr "CSS usado à espera de ser regenerado"
+
+#: includes/background-tasks.php:440
+msgid "PageSpeed measurements"
+msgstr "Medições do PageSpeed"
+
+#. translators: %s: number of measurements waiting.
+#: includes/background-tasks.php:442
+#, php-format
+msgid "%s measurement waiting"
+msgid_plural "%s measurements waiting"
+msgstr[0] "%s medição à espera"
+msgstr[1] "%s medições à espera"
+
+#. translators: %s: table name.
+#: includes/background-tasks.php:473
+#, php-format
+msgid "Now: %s"
+msgstr "Agora: %s"
+
+#. translators: %s: number of tables waiting.
+#: includes/background-tasks.php:477
+#, php-format
+msgid "%s table waiting"
+msgid_plural "%s tables waiting"
+msgstr[0] "%s tabela à espera"
+msgstr[1] "%s tabelas à espera"
+
+#: includes/background-tasks.php:482
+msgid "Rebuilding large tables"
+msgstr "A reconstruir tabelas grandes"
+
+#. translators: %s: number of passes done.
+#: includes/background-tasks.php:513
+#, php-format
+msgid "%s pass done"
+msgid_plural "%s passes done"
+msgstr[0] "%s passagem feita"
+msgstr[1] "%s passagens feitas"
+
+#: includes/background-tasks.php:537
+msgid "Waiting its turn"
+msgstr "À espera da sua vez"
+
+#. translators: %s: number of other tasks.
+#: includes/background-tasks.php:541
+#, php-format
+msgid "and %s more task in the background."
+msgstr "e mais %s tarefa em segundo plano."
+
+#. translators: %s: number of other tasks.
+#: includes/background-tasks.php:543
+#, php-format
+msgid "and %s more tasks in the background."
+msgstr "e mais %s tarefas em segundo plano."
+
+#: includes/background-tasks.php:544
+msgid "See all"
+msgstr "Ver todas"
+
+#: includes/background-tasks.php:579
+msgid "They run in the background: you can close this page and they will go on."
+msgstr "Correm em segundo plano: pode fechar esta página que continuarão."
+

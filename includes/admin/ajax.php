@@ -148,7 +148,17 @@ function wpoptimizing_ajax_cancel_scan() {
 		wp_send_json_error( array( 'message' => 'forbidden' ), 403 );
 	}
 	check_ajax_referer( 'wpoptimizing_cancel_scan', 'nonce' );
+	wpoptimizing_scan_cancel();
+	wp_send_json_success( array( 'cancelled' => true ) );
+}
+add_action( 'wp_ajax_wpoptimizing_cancel_scan', 'wpoptimizing_ajax_cancel_scan' );
 
+/**
+ * Stop the analysis under way and forget it: its window, its lock, its progress and its events.
+ *
+ * @return void
+ */
+function wpoptimizing_scan_cancel() {
 	delete_transient( 'wpoptimizing_scan_pending_ui' );
 	delete_transient( 'wpoptimizing_scan_pending_since' );
 	delete_transient( 'wpoptimizing_scan_lock' );
@@ -159,10 +169,7 @@ function wpoptimizing_ajax_cancel_scan() {
 	// came back at the next cron tick.
 	wp_unschedule_hook( 'wpoptimizing_cron_scan' );
 	wp_unschedule_hook( 'wpoptimizing_cron_scan_step' );
-
-	wp_send_json_success( array( 'cancelled' => true ) );
 }
-add_action( 'wp_ajax_wpoptimizing_cancel_scan', 'wpoptimizing_ajax_cancel_scan' );
 
 /**
  * AJAX: start an analysis from the in-page "Analyze now" button, without loading a page.

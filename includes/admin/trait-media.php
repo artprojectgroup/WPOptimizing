@@ -384,8 +384,8 @@ trait WPOptimizing_Media_Trait {
 						'resize_uploads'     => isset( $_POST['wpopt_img_resize_uploads'] ) ? 1 : 0,
 						'serve_nextgen'      => isset( $_POST['wpopt_img_serve_nextgen'] ) ? 1 : 0,
 						'serve_nextgen_page' => isset( $_POST['wpopt_img_serve_nextgen_page'] ) ? 1 : 0,
-						'webp_quality'       => isset( $_POST['wpopt_img_webp_quality'] ) ? absint( wp_unslash( $_POST['wpopt_img_webp_quality'] ) ) : 0,
-						'avif_quality'       => isset( $_POST['wpopt_img_avif_quality'] ) ? absint( wp_unslash( $_POST['wpopt_img_avif_quality'] ) ) : 0,
+						'webp_quality'       => isset( $_POST['wpopt_img_webp_quality'] ) ? absint( wp_unslash( $_POST['wpopt_img_webp_quality'] ) ) : 80,
+						'avif_quality'       => isset( $_POST['wpopt_img_avif_quality'] ) ? absint( wp_unslash( $_POST['wpopt_img_avif_quality'] ) ) : 60,
 						'exclude'            => wpoptimizing_image_exclude_normalize( isset( $_POST['wpopt_img_exclude'] ) ? sanitize_textarea_field( wp_unslash( $_POST['wpopt_img_exclude'] ) ) : '' ), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- Our image exclusion list, not a query argument.
 						'disabled_sizes'     => wpoptimizing_image_disabled_sizes_normalize( isset( $_POST['wpopt_img_disabled_sizes'] ) ? array_map( 'sanitize_key', (array) wp_unslash( $_POST['wpopt_img_disabled_sizes'] ) ) : array() ),
 					),
@@ -466,7 +466,7 @@ trait WPOptimizing_Media_Trait {
 			$up   = wp_get_upload_dir();
 			$path = (string) wp_parse_url( (string) ( $up['baseurl'] ?? '' ), PHP_URL_PATH );
 			echo '<p>' . esc_html__( 'This server runs Nginx, which does not read .htaccess. Add this to its configuration, or ask your host to:', 'wpoptimizing' ) . '</p>';
-			echo '<pre class="wpopt-audit-snippet"><code>' . esc_html( wpoptimizing_nextgen_rewrite_nginx_snippet( '' !== $path ? $path : '/wp-content/uploads' ) ) . '</code></pre></div>';
+			echo '<pre class="wpopt-snippet wpopt-snippet-wide"><code>' . esc_html( wpoptimizing_nextgen_rewrite_nginx_snippet( '' !== $path ? $path : '/wp-content/uploads' ) ) . '</code></pre></div>';
 			return;
 		}
 		$on    = wpoptimizing_nextgen_rewrite_active();

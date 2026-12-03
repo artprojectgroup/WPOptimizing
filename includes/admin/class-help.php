@@ -55,6 +55,7 @@ class WPOptimizing_Help {
 		'review.delete'           => 'deleting-uninstalling',
 		'review.attribute'        => 'manual-attribution',
 		'activity.activity'       => 'activity',
+		'tasks.tasks'             => 'cron',
 		'backups.backups'         => 'backups',
 		'docs.docs'               => 'documentation',
 		'settings.general'        => 'settings-backups',
@@ -187,7 +188,7 @@ class WPOptimizing_Help {
 		if ( in_array( $tab, array( 'review', 'orphans', 'pending', 'inactive', 'empty', 'active', 'db', 'fs' ), true ) ) {
 			return 'review';
 		}
-		$known = array( 'home', 'performance', 'history', 'cache', 'frontend', 'assets', 'autoload', 'general', 'tables', 'cron', 'media', 'activity', 'backups', 'docs' );
+		$known = array( 'home', 'performance', 'history', 'cache', 'frontend', 'assets', 'autoload', 'general', 'tables', 'cron', 'media', 'activity', 'tasks', 'backups', 'docs' );
 		return in_array( $tab, $known, true ) ? $tab : 'home';
 	}
 
@@ -600,6 +601,26 @@ class WPOptimizing_Help {
 				'items' => array(
 					__( 'What changed in WordPress since WPOptimizing was installed: tables, options, meta keys, scheduled events and plugin, theme and upload folders added or removed, with the date and the extension responsible when it is known. It is recorded when plugins or themes change and after every analysis, and keeps the latest 2,000 changes.', 'wpoptimizing' ),
 					__( 'Clear activity log', 'wpoptimizing' ) => __( 'empties the list; the starting point is kept, so tracking continues from now.', 'wpoptimizing' ),
+				),
+			),
+		);
+	}
+
+	/**
+	 * History & recovery › Background tasks.
+	 *
+	 * @return array
+	 */
+	private static function panels_tasks() {
+		return array(
+			'tasks' => array(
+				'title' => __( 'Background tasks', 'wpoptimizing' ),
+				'doc'   => 'scheduled-tasks-and-wp-cron',
+				'items' => array(
+					__( 'Every long process of WPOptimizing that is working right now: the analysis (also the scheduled one), image optimization, the page cache preload, PageSpeed measurements, the rebuild of large tables, cleanups, critical and used CSS, backups and restores. The list updates itself every few seconds.', 'wpoptimizing' ),
+					__( 'Notice at the top', 'wpoptimizing' ) => __( 'every screen of the plugin shows the first three with their progress; when there are more, it links this screen.', 'wpoptimizing' ),
+					__( 'Open', 'wpoptimizing' ) => __( 'goes to the screen of that process, with its own details.', 'wpoptimizing' ),
+					__( 'Stop', 'wpoptimizing' ) => __( 'stops it where it is: what it already did stays done. A table being rebuilt finishes first, and only the ones waiting are dropped.', 'wpoptimizing' ),
 				),
 			),
 		);

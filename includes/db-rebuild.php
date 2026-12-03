@@ -139,6 +139,19 @@ function wpoptimizing_rebuild_save( array $s ) {
 }
 
 /**
+ * Drop the tables waiting («Stop» in the background tasks). The one being rebuilt finishes: an
+ * ALTER TABLE cut halfway is worse than one left to end.
+ *
+ * @since 0.1.0
+ * @return void
+ */
+function wpoptimizing_rebuild_clear_queue() {
+	$s          = wpoptimizing_rebuild_state();
+	$s['queue'] = array();
+	wpoptimizing_rebuild_save( $s );
+}
+
+/**
  * What the live rows of a table would take once packed. Pure.
  *
  * InnoDB fills pages to 15/16 when it rebuilds, and every row carries about 20 bytes of header.

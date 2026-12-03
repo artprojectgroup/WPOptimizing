@@ -506,8 +506,11 @@ function wpoptimizing_image_settings_normalize( $stored ) {
 		'nextgen_on_upload'  => false,
 		'strip_meta'         => true,
 		'lossless'           => false,
-		'webp_quality'       => 0, // 0 = the general quality.
-		'avif_quality'       => 0,
+		// Each format at its own sweet spot: WebP looks like an 82 JPEG at about 80, AVIF at
+		// about 60. They used to be 0, «the general one», so AVIF came out at 82 and heavier
+		// than it needed to be, and the screen read as if 0 were a real value (03/12/2026).
+		'webp_quality'       => 80,
+		'avif_quality'       => 60,
 		'exclude'            => array(), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- Our image exclusion list, not a query argument.
 		'disabled_sizes'     => array(),
 	);
@@ -533,8 +536,9 @@ function wpoptimizing_image_settings_normalize( $stored ) {
 	$out['strip_meta']         = ! empty( $out['strip_meta'] );
 	$out['lossless']           = ! empty( $out['lossless'] );
 	foreach ( array( 'webp_quality', 'avif_quality' ) as $k ) {
-		$q         = (int) $out[ $k ];
-		$out[ $k ] = $q <= 0 ? 0 : max( 40, min( 100, $q ) );
+		$q = (int) $out[ $k ];
+		// A 0 stored by an earlier build meant «the general one»: it now takes the format's own.
+		$out[ $k ] = $q <= 0 ? $defaults[ $k ] : max( 40, min( 100, $q ) );
 	}
 	$out['exclude']        = wpoptimizing_image_exclude_normalize( $out['exclude'] ); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- Our image exclusion list, not a query argument.
 	$out['disabled_sizes'] = wpoptimizing_image_disabled_sizes_normalize( $out['disabled_sizes'] );
@@ -589,8 +593,8 @@ function wpoptimizing_image_exclude_normalize( $raw ) {
 }
 
 /**
- * The quality to encode a format with: its own setting when there is one (AVIF usually looks
- * the same at a much lower number than WebP or JPEG), otherwise the general one.
+ * The quality to encode a format with: WebP and AVIF have their own (AVIF usually looks the same
+ * at a much lower number than WebP or JPEG); anything else takes the one given.
  *
  * @param string $format  'webp' | 'avif' | anything else.
  * @param int    $quality General quality.

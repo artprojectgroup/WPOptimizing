@@ -1046,10 +1046,12 @@ function wpoptimizing_load_engine() {
 	require_once __DIR__ . '/includes/cleanup/class-general-cleanup.php';
 	require_once __DIR__ . '/includes/background-job.php'; // The common piece long processes run on: slices, lock, watchdog, CPU limit.
 	require_once __DIR__ . '/includes/jobs.php'; // Its jobs: restoring a backup, the manual backup, large deletes, the media jobs.
+	require_once __DIR__ . '/includes/background-tasks.php'; // Every process working in the background, in one list: the notice and its screen.
 	require_once __DIR__ . '/includes/admin/restore-cache.php';
 	require_once __DIR__ . '/includes/admin/trait-backups.php';
 	require_once __DIR__ . '/includes/admin/trait-history.php';
 	require_once __DIR__ . '/includes/admin/trait-activity.php';
+	require_once __DIR__ . '/includes/admin/trait-tasks.php';
 	require_once __DIR__ . '/includes/admin/trait-media.php';
 	require_once __DIR__ . '/includes/admin/trait-autoload.php';
 	require_once __DIR__ . '/includes/admin/trait-cron.php';

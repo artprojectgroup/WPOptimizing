@@ -420,8 +420,24 @@ body.desktop-mode-chromeless .wpoptimizing-admin > h1 {
 .wpopt-dots i:nth-child(2) { animation-delay: .2s; }
 .wpopt-dots i:nth-child(3) { animation-delay: .4s; }
 @keyframes wpopt-dot-blink { 0%, 80%, 100% { opacity: .2; } 40% { opacity: 1; } }
+/* A process with no count yet (walking folders, reading sitemaps): a short bar that sweeps. */
+.wpopt-pb-indeterminate .wpopt-pb-fill { width: 30%; animation: wpopt-pb-sweep 1.6s ease-in-out infinite; }
+@keyframes wpopt-pb-sweep { 0% { margin-left: -30%; } 100% { margin-left: 100%; } }
+/* Background tasks: the notice at the top and their screen, one row per task (background-tasks.php). */
+.wpopt-tasks .wpopt-task { padding: 8px 0; }
+.wpopt-tasks .wpopt-task + .wpopt-task { border-top: 1px solid var(--wpopt-border, #dcdcde); }
+.wpopt-tasks .wpopt-task-head { margin: 0 0 6px; }
+.wpopt-tasks .wpopt-task-state { color: var(--wpopt-muted-2, #50575e); }
+.wpopt-tasks .wpopt-task-open { margin-left: 6px; }
+.wpopt-tasks .wpopt-task-stop { margin-left: 6px; }
+.wpopt-tasks .wpopt-pb-track { margin-bottom: 4px; }
+.wpopt-tasks .wpopt-pb-pct { font-size: 12px; margin: 0; }
+.wpopt-tasks-all { max-width: 900px; background: var(--wpopt-surface, #fff); border: 1px solid var(--wpopt-border, #dcdcde); border-radius: 4px; padding: 4px 16px; }
+.wpopt-tasks-all .wpopt-tasks-empty { margin: 12px 0; }
+.wpopt-tasks-all .wpopt-tasks-rows:empty { display: none; }
 @media (prefers-reduced-motion: reduce) {
 	.wpopt-pb-fill::after { animation: none; }
+	.wpopt-pb-indeterminate .wpopt-pb-fill { animation: none; margin-left: 0; }
 	.wpopt-dots i { animation: none; opacity: 1; }
 }
 
@@ -1198,6 +1214,12 @@ body.desktop-mode-chromeless .wpoptimizing-admin > h1 {
 /* Copy-ready command / config snippet block (crontab line, wp-config define). */
 .wpoptimizing-admin .wpopt-snippet { margin: 4px 0 12px; padding: 10px 12px; max-width: 720px; background: var(--wpopt-code-bg, #f6f7f7); border: 1px solid var(--wpopt-border, #dcdcde); border-radius: 4px; overflow-x: auto; }
 .wpoptimizing-admin .wpopt-snippet code { font-family: Consolas, Monaco, monospace; font-size: 12px; color: var(--wpopt-ink, #1d2327); white-space: pre; background: none; padding: 0; }
+.wpoptimizing-admin .wpopt-snippet-wide { max-height: 420px; }
+/* The «Copy» button the admin script adds to every snippet, in its top right corner. */
+.wpoptimizing-admin .wpopt-snippet-wrap { position: relative; max-width: 720px; }
+.wpoptimizing-admin .wpopt-snippet-wrap:has(.wpopt-snippet-wide) { max-width: 100%; }
+.wpoptimizing-admin .wpopt-snippet-wrap .wpopt-snippet { max-width: none; padding-right: 84px; }
+.wpoptimizing-admin .wpopt-snippet-wrap .wpopt-copy { position: absolute; top: 6px; right: 6px; }
 
 /* Cache "Available backends" as readable chips: available ones pop (green + bold +
    check), unavailable ones recede (muted, struck through). */
@@ -1925,7 +1947,6 @@ body.wpopt-progress-docked .wpoptimizing-scan-blur { filter: none; pointer-event
 .wpoptimizing-admin .wpopt-audit-files td { padding-top: 0; border-top: 0; color: var(--wpopt-muted, #646970); font-family: Menlo, Consolas, monospace; font-size: 11px; line-height: 1.6; }
 .wpoptimizing-admin .wpopt-audit-protect { margin: 10px 0 4px; padding: 10px 14px; border-left: 4px solid var(--wpopt-info-fg, #004085); background: var(--wpopt-surface-alt, #f6f7f7); }
 .wpoptimizing-admin .wpopt-audit-protect h4 { margin: 0 0 4px; }
-.wpoptimizing-admin .wpopt-audit-snippet { margin: 6px 0 0; padding: 8px 10px; overflow-x: auto; background: var(--wpopt-surface, #fff); font-size: 12px; }
 
 /* Analysis results: the state filter (Orphans · To identify · Inactive · Empty · In use).
    Colour = how safe acting on that state is: green safe, amber think first, red review one by

@@ -216,6 +216,20 @@ function wpoptimizing_admin_assets( $hook ) {
 
 	wpoptimizing_enqueue_select2();
 
+	// «Copy» on every snippet the screens print for the user to paste somewhere else (Nginx rules,
+	// crontab line, wp-config define): a button in its corner, one click to the clipboard.
+	wp_register_script( 'wpoptimizing-copy', false, array(), WPOPTIMIZING_VERSION, true );
+	wp_enqueue_script( 'wpoptimizing-copy' );
+	wp_add_inline_script(
+		'wpoptimizing-copy',
+		'(function(){var L=' . wp_json_encode(
+			array(
+				'copy'   => __( 'Copy', 'wpoptimizing' ),
+				'copied' => __( 'Copied', 'wpoptimizing' ),
+			)
+		) . ';function put(t,ok){if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(ok,function(){old(t,ok)})}else{old(t,ok)}}function old(t,ok){var a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(e){}document.body.removeChild(a)}document.addEventListener("DOMContentLoaded",function(){document.querySelectorAll("pre.wpopt-snippet").forEach(function(p){var b=document.createElement("button");b.type="button";b.className="button button-small wpopt-copy";b.textContent=L.copy;b.addEventListener("click",function(){put(p.textContent,function(){b.textContent=L.copied;setTimeout(function(){b.textContent=L.copy},2000)})});var w=document.createElement("div");w.className="wpopt-snippet-wrap";p.parentNode.insertBefore(w,p);w.appendChild(p);w.appendChild(b)})})})();'
+	);
+
 }
 add_action( 'admin_enqueue_scripts', 'wpoptimizing_admin_assets' );
 

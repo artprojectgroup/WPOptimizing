@@ -173,12 +173,12 @@ function wpoptimizing_progress_overlay_markup( $title, $opts = array() ) {
  * @return void
  */
 function wpoptimizing_progress_overlay_dock_script() {
-	// The notice is drawn here, with the same helpers as WPOPT_Background_Job::render_panel(),
-	// so both look the same by construction.
-	echo '<template id="wpopt-dock-tpl"><div class="notice notice-info wpopt-bgjob wpopt-progress-dock">'
+	// The notice is drawn here, with the same helpers as the background-tasks notice,
+	// so both look the same by construction (wpoptimizing_tasks_print_script()).
+	echo '<template id="wpopt-dock-tpl"><div class="notice notice-info inline wpopt-bgjob wpopt-progress-dock">'
 		. '<p><strong class="wpopt-bgjob-label"></strong> <span class="wpopt-bgjob-state"></span> '
 		. '<button type="button" class="button-link wpopt-dock-show">' . esc_html__( 'Show progress', 'wpoptimizing' ) . '</button></p>'
-		. wpoptimizing_progress_bar_markup() // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Self-escaped markup helper.
+		. wp_kses_post( wpoptimizing_progress_bar_markup() )
 		. '<p class="description">' . esc_html__( 'It keeps running in the background.', 'wpoptimizing' ) . '</p>'
 		. '</div></template>';
 	wp_print_inline_script_tag(

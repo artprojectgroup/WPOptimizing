@@ -96,6 +96,15 @@ final class WPOPT_Background_Job {
 	}
 
 	/**
+	 * The registered types.
+	 *
+	 * @return string[]
+	 */
+	public static function types() {
+		return array_keys( self::$types );
+	}
+
+	/**
 	 * Whether a type is registered.
 	 *
 	 * @param string $type Type.
@@ -640,62 +649,15 @@ final class WPOPT_Background_Job {
 	}
 
 	/**
-	 * The common progress notice: one line per job under way (of the types that ask for it), with
-	 * its bar and a Stop button, at the top of every screen of the plugin. It watches the job and
-	 * reloads the page when it ends, so the job's own summary shows.
+	 * The common progress notice at the top of the plugin's screens. It is now the notice of every
+	 * background task, these jobs among them (wpoptimizing_tasks_render_notice()).
 	 *
 	 * @return void
 	 */
 	public static function render_panel() {
-		$rows = array();
-		foreach ( self::$types as $type => $cfg ) {
-			if ( empty( $cfg['panel'] ) ) {
-				continue;
-			}
-			$job = self::get( $type );
-			if ( self::is_active( $job ) ) {
-				$rows[ $type ] = self::public_view( $job );
-			}
+		if ( function_exists( 'wpoptimizing_tasks_render_notice' ) ) {
+			wpoptimizing_tasks_render_notice();
 		}
-		if ( empty( $rows ) ) {
-			return;
-		}
-		foreach ( $rows as $type => $view ) {
-			echo '<div class="notice notice-info wpopt-bgjob" data-type="' . esc_attr( $type ) . '">';
-			echo '<p><strong class="wpopt-bgjob-label">' . esc_html( '' !== $view['label'] ? $view['label'] : __( 'Working in the background…', 'wpoptimizing' ) ) . '</strong> ';
-			echo '<span class="wpopt-bgjob-state"></span> ';
-			echo '<button type="button" class="button-link wpopt-bgjob-stop">' . esc_html__( 'Stop', 'wpoptimizing' ) . '</button></p>';
-			echo wpoptimizing_progress_bar_markup( 'wpopt-bgjob-' . $type, '' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Self-escaped markup helper.
-			echo '<p class="description">' . esc_html__( 'It runs in the background: you can close this page and it will go on.', 'wpoptimizing' ) . '</p>';
-			echo '</div>';
-		}
-		$strings = array(
-			'nonce'    => wp_create_nonce( 'wpoptimizing_bgjob' ),
-			/* translators: %s: server load in percent, e.g. "73%". */
-			'wait'     => __( 'The server is busy (CPU at %s): waiting for it to calm down…', 'wpoptimizing' ),
-			'stopping' => __( 'Stopping after the current batch…', 'wpoptimizing' ),
-			/* translators: 1: items done, 2: items in all. */
-			'count'    => __( '%1$s of %2$s', 'wpoptimizing' ),
-			'jobs'     => $rows,
-		);
-		wp_print_inline_script_tag(
-			'(function(){
-	var AJAX=' . wp_json_encode( admin_url( 'admin-ajax.php' ) ) . ', S=' . wp_json_encode( $strings ) . ';
-	function post(d){var b=new URLSearchParams();Object.keys(d).forEach(function(k){b.set(k,d[k]);});return fetch(AJAX,{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:b.toString()}).then(function(r){return r.json();});}
-	document.querySelectorAll(".wpopt-bgjob").forEach(function(box){
-		var type=box.getAttribute("data-type"),state=box.querySelector(".wpopt-bgjob-state"),fill=box.querySelector(".wpopt-pb-fill"),pctEl=box.querySelector(".wpopt-pb-pct"),stop=box.querySelector(".wpopt-bgjob-stop"),delay=3000;
-		function paint(d){var t=d.total||0,n=Math.min(d.done||0,t),p=t?Math.round(n/t*100):0;if(fill){fill.style.width=Math.max(1,p)+"%";}if(pctEl){pctEl.textContent=p+"%";}
-			if(!state){return;}
-			if(d.status==="waiting"){state.textContent=String(S.wait).replace("%s",(d.load||0)+"%");}
-			else if(d.status==="stopping"){state.textContent=S.stopping;}
-			else{state.textContent=d.pct?"":"("+String(S.count).replace("%1$s",n.toLocaleString()).replace("%2$s",t.toLocaleString())+")";}}
-		if(stop){stop.addEventListener("click",function(){stop.disabled=true;if(state){state.textContent=S.stopping;}post({action:"wpoptimizing_bgjob_stop",nonce:S.nonce,type:type}).catch(function(){});});}
-		function tick(){post({action:"wpoptimizing_bgjob_status",nonce:S.nonce,type:type}).then(function(r){if(!r||!r.success){throw new Error("status");}delay=3000;var d=r.data||{};if(d.status==="running"||d.status==="waiting"||d.status==="stopping"){paint(d);setTimeout(tick,delay);}else{window.location.reload();}}).catch(function(){delay=Math.min(delay*2,30000);setTimeout(tick,delay);});}
-		if(S.jobs[type]){paint(S.jobs[type]);}
-		setTimeout(tick,1500);
-	});
-}());'
-		);
 	}
 
 	/**
