@@ -826,8 +826,8 @@ class WPOPT_Admin_UI {
 					// The PageSpeed buttons, every one of them: the test, the automatic measuring and
 					// «Measure all pages now» were missing from the lists above, so pressing them only
 					// reloaded the screen; the real-visitor history landed on Server (both
-					// artprojectgroup.es, 02/12/2026).
-					$args['psec'] = 'summary';
+					// artprojectgroup.es, 02/12/2026). They live in their own PageSpeed sub-section.
+					$args['psec'] = 'pagespeed';
 				} else {
 					$args['psec'] = 'server';
 				}

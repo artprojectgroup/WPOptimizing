@@ -134,6 +134,9 @@ WPOPT_Background_Job::register(
 	'media_analysis',
 	array(
 		'step'   => 'wpoptimizing_media_bgjob_step',
+		'label'  => static function () {
+			return __( 'Analyzing the media library', 'wpoptimizing' );
+		},
 		'finish' => static function ( array $job, $how ) {
 			if ( 'stopped' === $how && class_exists( 'WPOPT_Media_Analysis_Job' ) ) {
 				( new WPOPT_Media_Analysis_Job( array(), wpoptimizing_media_bgjob_dir() ) )->reset();

@@ -118,14 +118,26 @@ trait WPOptimizing_Performance_Trait {
 		 * links land there (see the tab resolution in class-admin-ui.php).
 		 */
 		$psec = isset( $_GET['psec'] ) ? sanitize_key( wp_unslash( $_GET['psec'] ) ) : 'summary'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only view switch.
-		if ( ! in_array( $psec, array( 'summary', 'server' ), true ) ) {
+		if ( ! in_array( $psec, array( 'summary', 'pagespeed', 'server' ), true ) ) {
 			$psec = 'summary';
 		}
 		echo '<ul class="subsubsub wpopt-subsubsub">';
 		$this->subsection_menu_link( 'performance', 'psec', 'summary', __( 'Summary', 'wpoptimizing' ), $psec );
+		if ( function_exists( 'wpoptimizing_psi_run' ) ) {
+			echo ' | ';
+			$this->subsection_menu_link( 'performance', 'psec', 'pagespeed', __( 'PageSpeed', 'wpoptimizing' ), $psec );
+		}
 		echo ' | ';
 		$this->subsection_menu_link( 'performance', 'psec', 'server', __( 'Server', 'wpoptimizing' ), $psec );
 		echo '</ul><br class="clear" />';
+
+		// PageSpeed has a sub-section of its own: the results, what to improve, the history, a
+		// single test and its settings were all stacked under the TTFB on the summary, one after
+		// the other (artprojectgroup.es, 03/12/2026).
+		if ( 'pagespeed' === $psec ) {
+			$this->render_pagespeed_panel();
+			return;
+		}
 
 		if ( 'server' === $psec ) {
 			$this->render_section_header(
@@ -205,16 +217,69 @@ trait WPOptimizing_Performance_Trait {
 			echo '</div>';
 		}
 
-		// --- PageSpeed Insights (real-world scores from Google) -----------------
-		$this->render_pagespeed_panel();
+		// --- PageSpeed at a glance, the detail on its own sub-section --------------
+		$this->render_psi_overview();
 	}
 
 	/**
-	 * The server levers: the ones WPOptimizing applies in one click first, then the guidance
-	 * ones (system cron, hosting). Performance > Server.
+	 * The summary's PageSpeed block: the latest scores of the home page and how many things
+	 * WPOptimizing could still improve, with the way to the PageSpeed sub-section.
 	 *
 	 * @return void
 	 */
+	protected function render_psi_overview() {
+		if ( ! function_exists( 'wpoptimizing_psi_monitor_state' ) ) {
+			return;
+		}
+		$url = add_query_arg(
+			array(
+				'page' => 'wpoptimizing',
+				'tab'  => 'performance',
+				'psec' => 'pagespeed',
+			),
+			admin_url( 'admin.php' )
+		);
+		$this->render_subsection_header( __( 'PageSpeed Insights', 'wpoptimizing' ) );
+		$st = wpoptimizing_psi_monitor_state();
+		if ( empty( $st['latest'] ) ) {
+			echo '<p class="description">' . esc_html__( 'No page has been measured yet.', 'wpoptimizing' ) . ' <a href="' . esc_url( $url ) . '">' . esc_html__( 'Measure with PageSpeed', 'wpoptimizing' ) . ' →</a></p>';
+			return;
+		}
+		$cats  = $this->psi_category_labels();
+		$names = $this->psi_page_labels();
+		$shown = array();
+		foreach ( array( 'home|mobile', 'home|desktop' ) as $key ) {
+			if ( isset( $st['latest'][ $key ] ) ) {
+				$shown[ $key ] = $st['latest'][ $key ];
+			}
+		}
+		if ( ! $shown ) {
+			$shown = array_slice( $st['latest'], 0, 2, true );
+		}
+		echo '<div class="wpopt-cards-grid">';
+		foreach ( $shown as $res ) {
+			$score = $res['scores']['performance'] ?? null;
+			$dev   = 'desktop' === $res['device'] ? __( 'desktop', 'wpoptimizing' ) : __( 'mobile', 'wpoptimizing' );
+			echo '<div class="wpopt-card wpopt-psi-score wpopt-psi-score--' . esc_attr( wpoptimizing_psi_grade( $score ) ) . '">';
+			echo '<div class="wpopt-card-num">' . esc_html( null === $score ? '—' : (string) (int) $score ) . '<span class="wpopt-card-sub">/100</span></div>';
+			echo '<div class="wpopt-card-label">' . esc_html( sprintf( '%1$s · %2$s (%3$s)', $cats['performance'], $names[ $res['page'] ] ?? (string) $res['page'], $dev ) ) . '</div>';
+			echo '</div>';
+		}
+		echo '</div>';
+		$todo = 0;
+		foreach ( wpoptimizing_psi_monitor_findings( $st['latest'] ) as $f ) {
+			if ( 'todo' === $this->psi_finding_group( $f ) ) {
+				++$todo;
+			}
+		}
+		echo '<p>';
+		if ( $todo > 0 ) {
+			/* translators: %d: number of improvements. */
+			echo esc_html( sprintf( _n( 'WPOptimizing can still improve %d thing.', 'WPOptimizing can still improve %d things.', $todo, 'wpoptimizing' ), $todo ) ) . ' ';
+		}
+		echo '<a href="' . esc_url( $url ) . '">' . esc_html__( 'See every page and what to improve', 'wpoptimizing' ) . ' →</a></p>';
+	}
+
 	/**
 	 * Whether the pending check will regenerate. A check is queued on every save of a design
 	 * option or a theme builder element, changed or not, and the notice «the design has changed»
@@ -455,19 +520,38 @@ trait WPOptimizing_Performance_Trait {
 		if ( ! function_exists( 'wpoptimizing_psi_run' ) ) {
 			return;
 		}
-		$this->render_subsection_header(
-			__( 'PageSpeed Insights', 'wpoptimizing' ),
-			__( 'Fetch your Google PageSpeed score and Core Web Vitals. This sends your site URL to Google’s public API and changes nothing on your site.', 'wpoptimizing' )
-		);
 		$base  = add_query_arg(
 			array(
 				'page' => 'wpoptimizing',
 				'tab'  => 'performance',
-				'psec' => 'summary',
+				'psec' => 'pagespeed',
 			),
 			admin_url( 'admin.php' )
 		);
 		$nonce = wp_create_nonce( $this->nonce_action );
+
+		/*
+		 * In the order it is used: the scores of every page and what to do about them first, then
+		 * how they have moved, a test of one page, and last the settings, which are set once.
+		 */
+		$this->render_section_header(
+			__( 'PageSpeed Insights', 'wpoptimizing' ),
+			__( 'What Google measures on your pages: the scores of every kind of page, what fails and who fixes it.', 'wpoptimizing' ),
+			array(
+				'icon' => 'performance',
+				'doc'  => 'wpopt-doc-pagespeed',
+			)
+		);
+		$this->render_psi_monitor( $base, $nonce );
+
+		$this->render_subsection_header( __( 'Over time', 'wpoptimizing' ), __( 'Earlier tests and what real visitors experience.', 'wpoptimizing' ) );
+		$this->render_psi_history();
+		$this->render_crux_history( $base, $nonce );
+
+		$this->render_subsection_header(
+			__( 'Test one page now', 'wpoptimizing' ),
+			__( 'Fetch your Google PageSpeed score and Core Web Vitals. This sends your site URL to Google’s public API and changes nothing on your site.', 'wpoptimizing' )
+		);
 		echo '<form method="post" action="' . esc_url( $base ) . '" class="wpopt-prose wpopt-btn-row">';
 		echo '<input type="hidden" name="' . esc_attr( $this->nonce_field ) . '" value="' . esc_attr( $nonce ) . '" />';
 		echo '<input type="hidden" name="tab" value="performance" />';
@@ -526,9 +610,8 @@ trait WPOptimizing_Performance_Trait {
 			}
 		}
 
-		$this->render_psi_history();
-		$this->render_crux_history( $base, $nonce );
-		$this->render_psi_monitor( $base, $nonce );
+		$this->render_subsection_header( __( 'Measurement settings', 'wpoptimizing' ) );
+		$this->render_psi_monitor_settings( $base, $nonce );
 
 		// Optional API key (raises the keyless quota). Never printed back: the field stays empty
 		// and only the last four characters are shown; an empty field keeps the saved key.
@@ -604,33 +687,15 @@ trait WPOptimizing_Performance_Trait {
 		if ( ! function_exists( 'wpoptimizing_psi_monitor_state' ) ) {
 			return;
 		}
-		$settings = wpoptimizing_psi_monitor_settings();
-		$st       = wpoptimizing_psi_monitor_state();
-		$has_key  = '' !== wpoptimizing_psi_key();
-		$names    = $this->psi_page_labels();
-		$cats     = $this->psi_category_labels();
-
-		echo '<h4>' . esc_html__( 'Automatic measurement', 'wpoptimizing' ) . '</h4>';
-		echo '<p class="description">' . esc_html__( 'Measures every kind of page of the site, on mobile and desktop, in the four PageSpeed categories, and tells you what fails, why, and the setting that fixes it. Only the public address of each page is sent, and only to Google.', 'wpoptimizing' ) . '</p>';
+		$st      = wpoptimizing_psi_monitor_state();
+		$has_key = '' !== wpoptimizing_psi_key();
+		$names   = $this->psi_page_labels();
+		$cats    = $this->psi_category_labels();
 		if ( ! $has_key ) {
 			echo '<div class="notice notice-warning inline wpopt-prose"><p>' . esc_html__( 'Without an API key only the home page is measured, and the quota is shared with every other site without a key, so tests often fail until the next day. With a free key every kind of page is measured.', 'wpoptimizing' ) . '</p></div>';
 		}
 
-		echo '<form method="post" action="' . esc_url( $base ) . '" class="wpopt-prose">';
-		echo '<input type="hidden" name="' . esc_attr( $this->nonce_field ) . '" value="' . esc_attr( $nonce ) . '" />';
-		echo '<input type="hidden" name="tab" value="performance" />';
-		echo '<p><label><input type="checkbox" name="wpopt_psi_auto" value="1"' . checked( $settings['auto'], true, false ) . ' /> ' . esc_html__( 'Measure automatically', 'wpoptimizing' ) . '</label> ';
-		echo '<label for="wpopt_psi_freq" class="screen-reader-text">' . esc_html__( 'How often', 'wpoptimizing' ) . '</label>';
-		echo '<select name="wpopt_psi_freq" id="wpopt_psi_freq"><option value="weekly"' . selected( $settings['freq'], 'weekly', false ) . '>' . esc_html__( 'every week', 'wpoptimizing' ) . '</option><option value="daily"' . selected( $settings['freq'], 'daily', false ) . '>' . esc_html__( 'every day', 'wpoptimizing' ) . '</option></select></p>';
-		$psi_pro = false;
-		if ( ! $psi_pro ) {
-			$this->render_pro_note( __( 'Measuring again after each optimization, comparing before and after and warning when a score drops is part of Pro.', 'wpoptimizing' ) );
-		}
-		submit_button( __( 'Save', 'wpoptimizing' ), 'secondary wpopt-save-btn', 'wpopt_psi_monitor_save', false );
-		echo ' ';
-		submit_button( __( 'Measure all pages now', 'wpoptimizing' ), 'secondary', 'wpopt_psi_sweep', false );
-		echo '</form>';
-
+		$this->render_subsection_header( __( 'Scores of every page', 'wpoptimizing' ) );
 		$queued = count( $st['queue'] );
 		if ( $queued ) {
 			echo '<p class="description">' . esc_html( sprintf( /* translators: %d: number of measurements waiting. */ _n( '%d measurement waiting; they run one a minute in the background.', '%d measurements waiting; they run one a minute in the background.', $queued, 'wpoptimizing' ), $queued ) ) . '</p>';
@@ -642,6 +707,7 @@ trait WPOptimizing_Performance_Trait {
 
 
 		if ( empty( $st['latest'] ) ) {
+			echo '<p class="description">' . esc_html__( 'No page has been measured yet: switch on the automatic measurement below, or press «Measure all pages now».', 'wpoptimizing' ) . '</p>';
 			return;
 		}
 		echo '<table class="widefat striped wpopt-table-full"><thead><tr><th>' . esc_html__( 'Page', 'wpoptimizing' ) . '</th><th>' . esc_html__( 'Device', 'wpoptimizing' ) . '</th>';
@@ -666,64 +732,163 @@ trait WPOptimizing_Performance_Trait {
 		}
 		echo '</tbody></table>';
 
+		$this->render_psi_findings( $latest );
+	}
+
+	/**
+	 * Where a finding goes: «todo» (a setting of WPOptimizing that is off), «done» (that setting
+	 * is already on), «other» (the theme, the server, a third party, the content) or «a11y».
+	 *
+	 * @param array $f Finding (wpoptimizing_psi_monitor_findings()).
+	 * @return string
+	 */
+	protected function psi_finding_group( array $f ) {
+		if ( in_array( 'accessibility', (array) $f['categories'], true ) ) {
+			return 'a11y';
+		}
+		$advice = wpoptimizing_psi_audit_advice( (string) $f['id'], (string) ( $f['categories'][0] ?? '' ) );
+		if ( 'plugin' !== $advice['who'] || wpoptimizing_psi_finding_external( $f, home_url( '/' ) ) ) {
+			return 'other';
+		}
+		return true === wpoptimizing_psi_setting_active( $advice['setting'] ) ? 'done' : 'todo';
+	}
+
+	/**
+	 * What fails, in four groups with a table each: what WPOptimizing can still switch on, what
+	 * belongs to someone else, what is already switched on and accessibility.
+	 *
+	 * @param array $latest Latest results, keyed by "page|device".
+	 * @return void
+	 */
+	protected function render_psi_findings( array $latest ) {
 		$findings = wpoptimizing_psi_monitor_findings( $latest );
 		if ( empty( $findings ) ) {
 			echo '<p><span class="wpopt-status-badge wpopt-status-active">' . esc_html__( 'Nothing fails', 'wpoptimizing' ) . '</span></p>';
 			return;
 		}
 		$groups = array(
-			'fix'  => array(),
-			'a11y' => array(),
+			'todo'  => array(),
+			'other' => array(),
+			'done'  => array(),
+			'a11y'  => array(),
 		);
 		foreach ( $findings as $f ) {
-			$groups[ in_array( 'accessibility', (array) $f['categories'], true ) ? 'a11y' : 'fix' ][] = $f;
+			$groups[ $this->psi_finding_group( $f ) ][] = $f;
 		}
-		$titles = array(
-			'fix'  => __( 'What to improve', 'wpoptimizing' ),
-			'a11y' => __( 'Accessibility: what to fix in the site', 'wpoptimizing' ),
+		$heads = array(
+			'todo'  => array( __( 'What WPOptimizing can improve', 'wpoptimizing' ), __( 'Settings of the plugin that are still off and would fix these.', 'wpoptimizing' ) ),
+			'other' => array( __( 'Outside WPOptimizing', 'wpoptimizing' ), __( 'The fix belongs to the theme, the server, a third-party service or the content: what to do and who does it.', 'wpoptimizing' ) ),
+			'done'  => array( __( 'Already switched on', 'wpoptimizing' ), __( 'The setting that fixes these is already on. Google may have measured before you switched it on, or what is left comes from files the setting leaves out on purpose. Measure again to check.', 'wpoptimizing' ) ),
+			'a11y'  => array( __( 'Accessibility: what to fix in the site', 'wpoptimizing' ), '' ),
 		);
 		foreach ( $groups as $group => $rows ) {
-			if ( empty( $rows ) ) {
+			if ( empty( $rows ) && 'todo' !== $group ) {
 				continue;
 			}
-			echo '<h4>' . esc_html( $titles[ $group ] ) . '</h4><ul class="wpopt-perf-findings">';
+			$this->render_subsection_header( $heads[ $group ][0], $heads[ $group ][1] );
+			if ( empty( $rows ) ) {
+				echo '<p><span class="wpopt-status-badge wpopt-status-active">' . esc_html__( 'Nothing left to switch on', 'wpoptimizing' ) . '</span></p>';
+				continue;
+			}
+			echo '<table class="widefat striped wpopt-table-full wpopt-psi-findings"><thead><tr>';
+			echo '<th scope="col">' . esc_html__( 'What fails', 'wpoptimizing' ) . '</th>';
+			echo '<th scope="col">' . esc_html__( 'What to do', 'wpoptimizing' ) . '</th>';
+			echo '<th scope="col">' . esc_html__( 'Pages', 'wpoptimizing' ) . '</th>';
+			echo '</tr></thead><tbody>';
 			foreach ( $rows as $f ) {
-				$cat    = in_array( 'accessibility', (array) $f['categories'], true ) ? 'accessibility' : (string) ( $f['categories'][0] ?? '' );
-				$advice = wpoptimizing_psi_audit_advice( (string) $f['id'], $cat );
-				$pages  = array();
-				foreach ( (array) $f['pages'] as $pk ) {
-					list( $page, $device ) = array_pad( explode( '|', (string) $pk ), 2, '' );
-					$pages[]               = ( $names[ $page ] ?? $page ) . ' (' . ( 'desktop' === $device ? __( 'desktop', 'wpoptimizing' ) : __( 'mobile', 'wpoptimizing' ) ) . ')';
-				}
-				$badge = 'plugin' === $advice['who'] ? 'wpopt-status-active' : 'wpopt-status-inactive';
-				echo '<li><span class="wpopt-status-badge ' . esc_attr( $badge ) . '">' . esc_html( $this->psi_who_label( $advice['who'] ) ) . '</span> <strong>' . esc_html( (string) $f['title'] ) . '</strong>';
-				if ( '' !== (string) $f['display'] ) {
-					echo ' <span class="description">— ' . esc_html( (string) $f['display'] ) . '</span>';
-				}
-				echo '<br /><span class="description">' . esc_html( '' !== $advice['fix'] ? $advice['fix'] : (string) $f['description'] ) . '</span>';
-				$url = '' !== $advice['setting'] ? wpoptimizing_psi_setting_url( $advice['setting'] ) : '';
-				if ( '' !== $url ) {
-					echo ' <a href="' . esc_url( $url ) . '">' . esc_html__( 'Open the setting', 'wpoptimizing' ) . ' →</a>';
-				} elseif ( '' !== $advice['setting'] && function_exists( 'wpoptimizing_psi_setting_is_pro' ) && wpoptimizing_psi_setting_is_pro( $advice['setting'] ) ) {
-					echo ' <span class="wpopt-status-badge wpopt-status-inactive">' . esc_html__( 'Fixed by WPOptimizing Pro', 'wpoptimizing' ) . '</span>';
-				}
-				echo '<br /><span class="description">' . esc_html( sprintf( /* translators: %s: list of pages. */ __( 'On: %s', 'wpoptimizing' ), implode( ', ', $pages ) ) ) . '</span>';
-				$items = array_slice( (array) $f['items'], 0, 3 );
-				if ( $items ) {
-					echo '<br />';
-					foreach ( $items as $it ) {
-						$what = '' !== (string) $it['label'] ? (string) $it['label'] : ( '' !== (string) $it['url'] ? (string) $it['url'] : (string) $it['selector'] );
-						echo '<code>' . esc_html( $what ) . '</code>';
-						if ( '' !== (string) $it['selector'] && $what !== (string) $it['selector'] ) {
-							echo ' <span class="description">' . esc_html( (string) $it['selector'] ) . '</span>';
-						}
-						echo '<br />';
-					}
+				$this->render_psi_finding_row( $f, $group );
+			}
+			echo '</tbody></table>';
+		}
+	}
+
+	/**
+	 * One row of the findings table.
+	 *
+	 * @param array  $f     Finding.
+	 * @param string $group Its group (psi_finding_group()).
+	 * @return void
+	 */
+	protected function render_psi_finding_row( array $f, $group ) {
+		$names  = $this->psi_page_labels();
+		$cat    = in_array( 'accessibility', (array) $f['categories'], true ) ? 'accessibility' : (string) ( $f['categories'][0] ?? '' );
+		$advice = wpoptimizing_psi_audit_advice( (string) $f['id'], $cat );
+		$fix    = '' !== $advice['fix'] ? $advice['fix'] : wpoptimizing_psi_plain( (string) $f['description'] );
+		$who    = $this->psi_who_label( $advice['who'] );
+		if ( 'other' === $group && 'plugin' === $advice['who'] ) {
+			// A setting of ours would fix it, but every file it points at is someone else's.
+			$who = $this->psi_who_label( 'third' );
+			$fix = __( 'What Google points at comes from another service (Cloudflare, Google, a chat…), not from your site: no setting of WordPress changes it.', 'wpoptimizing' );
+		}
+
+		echo '<tr><td><strong>' . esc_html( (string) $f['title'] ) . '</strong>';
+		$display = wpoptimizing_psi_display_value( (string) $f['display'] );
+		if ( '' !== $display ) {
+			echo '<br /><span class="description">' . esc_html( $display ) . '</span>';
+		}
+		$items = array_slice( (array) $f['items'], 0, 5 );
+		if ( $items ) {
+			echo '<details class="wpopt-psi-items"><summary>' . esc_html( sprintf( /* translators: %d: number of files or elements. */ _n( '%d element', '%d elements', count( (array) $f['items'] ), 'wpoptimizing' ), count( (array) $f['items'] ) ) ) . '</summary><ul>';
+			foreach ( $items as $it ) {
+				$what = '' !== (string) $it['label'] ? (string) $it['label'] : ( '' !== (string) $it['url'] ? (string) $it['url'] : (string) $it['selector'] );
+				echo '<li><code>' . esc_html( $what ) . '</code>';
+				if ( '' !== (string) $it['selector'] && $what !== (string) $it['selector'] ) {
+					echo '<br /><span class="description">' . esc_html( (string) $it['selector'] ) . '</span>';
 				}
 				echo '</li>';
 			}
-			echo '</ul>';
+			echo '</ul></details>';
 		}
+		echo '</td><td>';
+		if ( 'done' === $group ) {
+			echo '<span class="wpopt-status-badge wpopt-status-active">' . esc_html__( 'Already on', 'wpoptimizing' ) . '</span>';
+		} elseif ( 'a11y' !== $group ) {
+			echo '<span class="wpopt-status-badge ' . esc_attr( 'todo' === $group ? 'wpopt-status-active' : 'wpopt-status-inactive' ) . '">' . esc_html( $who ) . '</span>';
+		}
+		echo ' ' . esc_html( $fix );
+		$url = 'other' !== $group && '' !== $advice['setting'] ? wpoptimizing_psi_setting_url( $advice['setting'] ) : '';
+		if ( '' !== $url ) {
+			echo ' <a href="' . esc_url( $url ) . '">' . esc_html( 'done' === $group ? __( 'Review the setting', 'wpoptimizing' ) : __( 'Open the setting', 'wpoptimizing' ) ) . ' →</a>';
+		} elseif ( 'todo' === $group && '' !== $advice['setting'] && function_exists( 'wpoptimizing_psi_setting_is_pro' ) && wpoptimizing_psi_setting_is_pro( $advice['setting'] ) ) {
+			echo ' <span class="wpopt-status-badge wpopt-status-inactive">' . esc_html__( 'Fixed by WPOptimizing Pro', 'wpoptimizing' ) . '</span>';
+		}
+		echo '</td><td>';
+		$pages = array();
+		foreach ( (array) $f['pages'] as $pk ) {
+			list( $page, $device ) = array_pad( explode( '|', (string) $pk ), 2, '' );
+			$pages[]               = ( $names[ $page ] ?? $page ) . ' (' . ( 'desktop' === $device ? __( 'desktop', 'wpoptimizing' ) : __( 'mobile', 'wpoptimizing' ) ) . ')';
+		}
+		echo implode( '<br />', array_map( 'esc_html', $pages ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Each part escaped.
+		echo '</td></tr>';
+	}
+
+	/**
+	 * The automatic measurement's settings, and «Measure all pages now».
+	 *
+	 * @param string $base  Form action.
+	 * @param string $nonce Nonce.
+	 * @return void
+	 */
+	protected function render_psi_monitor_settings( $base, $nonce ) {
+		if ( ! function_exists( 'wpoptimizing_psi_monitor_settings' ) ) {
+			return;
+		}
+		$settings = wpoptimizing_psi_monitor_settings();
+		echo '<p class="description">' . esc_html__( 'Measures every kind of page of the site, on mobile and desktop, in the four PageSpeed categories, and tells you what fails, why, and the setting that fixes it. Only the public address of each page is sent, and only to Google.', 'wpoptimizing' ) . '</p>';
+		echo '<form method="post" action="' . esc_url( $base ) . '" class="wpopt-prose">';
+		echo '<input type="hidden" name="' . esc_attr( $this->nonce_field ) . '" value="' . esc_attr( $nonce ) . '" />';
+		echo '<input type="hidden" name="tab" value="performance" />';
+		echo '<p><label><input type="checkbox" name="wpopt_psi_auto" value="1"' . checked( $settings['auto'], true, false ) . ' /> ' . esc_html__( 'Measure automatically', 'wpoptimizing' ) . '</label> ';
+		echo '<label for="wpopt_psi_freq" class="screen-reader-text">' . esc_html__( 'How often', 'wpoptimizing' ) . '</label>';
+		echo '<select name="wpopt_psi_freq" id="wpopt_psi_freq"><option value="weekly"' . selected( $settings['freq'], 'weekly', false ) . '>' . esc_html__( 'every week', 'wpoptimizing' ) . '</option><option value="daily"' . selected( $settings['freq'], 'daily', false ) . '>' . esc_html__( 'every day', 'wpoptimizing' ) . '</option></select></p>';
+		$psi_pro = false;
+		if ( ! $psi_pro ) {
+			$this->render_pro_note( __( 'Measuring again after each optimization, comparing before and after and warning when a score drops is part of Pro.', 'wpoptimizing' ) );
+		}
+		submit_button( __( 'Save', 'wpoptimizing' ), 'secondary wpopt-save-btn', 'wpopt_psi_monitor_save', false );
+		echo ' ';
+		submit_button( __( 'Measure all pages now', 'wpoptimizing' ), 'secondary', 'wpopt_psi_sweep', false );
+		echo '</form>';
 	}
 
 	/**

@@ -1228,6 +1228,13 @@ body.desktop-mode-chromeless .wpoptimizing-admin > h1 {
 .wpoptimizing-admin .wpopt-psi-score--good .wpopt-card-num { color: var(--wpopt-num-good, #1a7a34); }
 .wpoptimizing-admin .wpopt-psi-score--ok .wpopt-card-num { color: var(--wpopt-num-warn, #946800); }
 .wpoptimizing-admin .wpopt-psi-score--poor .wpopt-card-num { color: var(--wpopt-bad, #d63638); }
+/* PageSpeed › What fails: three fixed columns, the files folded under the title. */
+.wpoptimizing-admin .wpopt-psi-findings th:first-child { width: 34%; }
+.wpoptimizing-admin .wpopt-psi-findings th:last-child { width: 18%; }
+.wpoptimizing-admin .wpopt-psi-items { margin-top: 6px; }
+.wpoptimizing-admin .wpopt-psi-items summary { cursor: pointer; color: var(--wp-admin-theme-color, #2271b1); }
+.wpoptimizing-admin .wpopt-psi-items ul { margin: 6px 0 0; }
+.wpoptimizing-admin .wpopt-psi-items code { word-break: break-all; }
 /* num + "/100" share a baseline and are centred in the ring as one unit. */
 .wpoptimizing-admin .wpopt-health-frac { display: inline-flex; align-items: baseline; gap: 1px; line-height: 1; }
 .wpoptimizing-admin .wpopt-health-num { font-size: 26px; font-weight: 700; line-height: 1; color: var(--wpopt-ink, #1d2327); }
@@ -1884,6 +1891,13 @@ body.wpopt-modal-open { overflow: hidden; }
    invitation to abandon the scan — and it must stay reachable by keyboard, so it is a real
    button and keeps the shared focus ring. */
 .wpoptimizing-scan-overlay .wpopt-progress-cancel { margin: 14px 0 0; text-align: center; }
+.wpoptimizing-scan-overlay .wpopt-progress-bg { margin: 16px 0 0; text-align: center; }
+.wpoptimizing-scan-overlay.wpopt-min { display: none !important; }
+.wpoptimizing-scan-overlay .wpoptimizing-scan-card { position: relative; }
+.wpoptimizing-scan-overlay .wpopt-progress-x { position: absolute; top: 10px; right: 10px; padding: 4px; border: 0; background: none; color: var(--wpopt-muted, #646970); cursor: pointer; line-height: 1; }
+.wpoptimizing-scan-overlay .wpopt-progress-x:hover, .wpoptimizing-scan-overlay .wpopt-progress-x:focus { color: var(--wpopt-text, #1d2327); }
+/* A progress window sent to the background: the page behind it is usable again. */
+body.wpopt-progress-docked .wpoptimizing-scan-blur { filter: none; pointer-events: auto; user-select: auto; }
 .wpoptimizing-scan-overlay .wpopt-progress-cancel .button-link { color: var(--wpopt-muted, #646970); font-size: 13px; text-decoration: underline; cursor: pointer; }
 .wpoptimizing-scan-overlay .wpopt-progress-cancel .button-link:hover { color: var(--wpopt-bad-hover, #b32d2e); }
 .wpoptimizing-scan-overlay .wpopt-progress-cancel .button-link[disabled] { color: var(--wpopt-muted-soft, #787c82); text-decoration: none; cursor: default; }

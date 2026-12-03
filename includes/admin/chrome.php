@@ -147,11 +147,68 @@ function wpoptimizing_progress_overlay_markup( $title, $opts = array() ) {
 			. esc_html( (string) $opts['cancel_label'] ) . '</button></p>';
 	}
 
-	return '<div class="' . esc_attr( $cls ) . '"' . $oid . ' role="status" aria-live="polite" aria-label="' . esc_attr( $title ) . '">'
-		. '<div class="wpoptimizing-scan-card"><h3>' . esc_html( $title ) . '</h3>'
+	// Every process behind this overlay runs in the background, so the overlay can step aside:
+	// a click outside the card, Esc or this button turn it into a small notice in a corner.
+	if ( ! has_action( 'admin_print_footer_scripts', 'wpoptimizing_progress_overlay_dock_script' ) ) {
+		add_action( 'admin_print_footer_scripts', 'wpoptimizing_progress_overlay_dock_script' );
+	}
+	$to_bg = '<p class="wpopt-progress-bg"><button type="button" class="button">'
+		. esc_html__( 'Continue in the background', 'wpoptimizing' ) . '</button></p>';
+
+	return '<div class="' . esc_attr( $cls ) . '"' . $oid . ' role="status" aria-live="polite" aria-label="' . esc_attr( $title ) . '" data-title="' . esc_attr( $title ) . '">'
+		. '<div class="wpoptimizing-scan-card"><button type="button" class="wpopt-progress-x" aria-label="' . esc_attr__( 'Continue in the background', 'wpoptimizing' ) . '"><span class="dashicons dashicons-no-alt" aria-hidden="true"></span></button><h3>' . esc_html( $title ) . '</h3>'
 		. wpoptimizing_progress_bar_markup( $id_prefix, $label )
+		. $to_bg
 		. $cancel
 		. '</div></div>';
+}
+
+/**
+ * The script that sends a progress overlay to the background. The overlay's own script keeps
+ * polling and painting it while it is out of sight; this one turns it into the same notice the
+ * background jobs show at the top of the screen (title, state, bar, a button where theirs has
+ * «Stop»), brings it back on demand, lifts the blur off the page while it is away, and keeps it
+ * out of the way after a reload (per tab) until the process ends and its script hides it.
+ *
+ * @return void
+ */
+function wpoptimizing_progress_overlay_dock_script() {
+	// The notice is drawn here, with the same helpers as WPOPT_Background_Job::render_panel(),
+	// so both look the same by construction.
+	echo '<template id="wpopt-dock-tpl"><div class="notice notice-info wpopt-bgjob wpopt-progress-dock">'
+		. '<p><strong class="wpopt-bgjob-label"></strong> <span class="wpopt-bgjob-state"></span> '
+		. '<button type="button" class="button-link wpopt-dock-show">' . esc_html__( 'Show progress', 'wpoptimizing' ) . '</button></p>'
+		. wpoptimizing_progress_bar_markup() // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Self-escaped markup helper.
+		. '<p class="description">' . esc_html__( 'It keeps running in the background.', 'wpoptimizing' ) . '</p>'
+		. '</div></template>';
+	wp_print_inline_script_tag(
+		'(function(){var tpl=document.getElementById("wpopt-dock-tpl");if(!tpl){return;}'
+		. 'function key(ov){return "wpopt-bg:"+(ov.id||ov.getAttribute("data-title")||"");}'
+		. 'function store(ov,on){try{if(on){sessionStorage.setItem(key(ov),"1");}else{sessionStorage.removeItem(key(ov));}}catch(e){}}'
+		. 'function stored(ov){try{return "1"===sessionStorage.getItem(key(ov));}catch(e){return false;}}'
+		. 'function open(ov){var d=ov.style.display;if(d){return "none"!==d;}return !ov.classList.contains("wpopt-hidden");}'
+		. 'function txt(ov,c){var n=ov.querySelector(c);return n?n.textContent:"";}'
+		. 'function title(ov){var t=ov.getAttribute("data-title")||"",i=t.lastIndexOf(" \u2014 ");return i>-1?t.slice(i+3):t;}'
+		. 'function blur(){document.body.classList.toggle("wpopt-progress-docked",!!document.querySelector(".wpoptimizing-scan-overlay.wpopt-min"));}'
+		. 'function place(n){var jobs=document.querySelectorAll(".wpopt-bgjob:not(.wpopt-progress-dock)"),a=jobs.length?jobs[jobs.length-1]:document.querySelector(".wrap .wp-header-end")||document.querySelector(".wrap > h1");'
+		. 'if(a&&a.parentNode){a.parentNode.insertBefore(n,a.nextSibling);}else{(document.getElementById("wpbody-content")||document.body).prepend(n);}}'
+		. 'document.querySelectorAll(".wpoptimizing-scan-overlay").forEach(function(ov){'
+		. 'var dock=null,was=false;'
+		. 'function paint(){if(!dock){return;}var p=txt(ov,".wpopt-pb-pct"),f=ov.querySelector(".wpopt-pb-fill"),df=dock.querySelector(".wpopt-pb-fill");'
+		. 'dock.querySelector(".wpopt-bgjob-state").textContent=txt(ov,".wpopt-pb-label");dock.querySelector(".wpopt-pb-pct").textContent=p;dock.querySelector(".wpopt-pb-eta").textContent=txt(ov,".wpopt-pb-eta");'
+		. 'if(df){df.style.width=(f&&f.style.width)?f.style.width:(parseInt(p,10)||0)+"%";}}'
+		. 'function undock(){if(dock){dock.parentNode.removeChild(dock);dock=null;}blur();}'
+		. 'function toBg(){ov.classList.add("wpopt-min");store(ov,true);if(!dock){dock=tpl.content.firstElementChild.cloneNode(true);'
+		. 'dock.querySelector(".wpopt-bgjob-label").textContent=title(ov);'
+		. 'dock.querySelector(".wpopt-dock-show").addEventListener("click",function(){ov.classList.remove("wpopt-min");store(ov,false);undock();});'
+		. 'place(dock);}blur();paint();}'
+		. 'ov.querySelectorAll(".wpopt-progress-bg button,.wpopt-progress-x").forEach(function(x){x.addEventListener("click",toBg);});'
+		. 'ov.addEventListener("click",function(e){if(e.target===ov){toBg();}});'
+		. 'document.addEventListener("keydown",function(e){if("Escape"===e.key&&open(ov)&&!ov.classList.contains("wpopt-min")){toBg();}});'
+		. 'function sync(){if(!open(ov)){undock();if(was){ov.classList.remove("wpopt-min");store(ov,false);blur();}was=false;return;}was=true;if(stored(ov)&&!ov.classList.contains("wpopt-min")){toBg();}paint();}'
+		. 'new MutationObserver(sync).observe(ov,{attributes:true,attributeFilter:["class","style"],childList:true,subtree:true,characterData:true});sync();'
+		. '});}());'
+	);
 }
 
 /**

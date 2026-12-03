@@ -406,9 +406,35 @@ function wpoptimizing_psi_run( $url = '', $strategy = 'mobile' ) {
  * @return string
  */
 function wpoptimizing_psi_locale() {
-	$locale = function_exists( 'get_user_locale' ) && is_admin() ? get_user_locale() : get_locale();
+	// The cron measurements in the language of whoever manages the plugin, who reads them.
+	$admin  = (string) get_option( 'wpoptimizing_admin_locale', '' );
+	$locale = function_exists( 'get_user_locale' ) && is_user_logged_in() ? get_user_locale() : ( '' !== $admin ? $admin : get_locale() );
+	return wpoptimizing_psi_locale_code( (string) $locale );
+}
+
+/**
+ * A WordPress locale as Lighthouse knows it. Lighthouse has a few regional variants (pt-PT,
+ * zh-TW, es-419…) and otherwise only the language: «es-ES» is not one of its languages and the
+ * whole report came back in English on a Spanish site (artprojectgroup.es, 03/12/2026). Pure.
+ *
+ * @param string $locale WordPress locale (es_ES, pt_PT, zh_CN…).
+ * @return string
+ */
+function wpoptimizing_psi_locale_code( $locale ) {
 	$locale = str_replace( '_', '-', (string) $locale );
-	return 1 === preg_match( '/^[a-z]{2,3}(-[A-Za-z]{2,4})?$/', $locale ) ? $locale : 'en';
+	if ( 1 !== preg_match( '/^([a-z]{2,3})(?:-([A-Za-z]{2,4}))?/', $locale, $m ) ) {
+		return 'en';
+	}
+	$regional = array( 'en-GB', 'es-419', 'pt-PT', 'zh-HK', 'zh-TW', 'sr-Latn' );
+	$full     = $m[1] . ( isset( $m[2] ) ? '-' . $m[2] : '' );
+	if ( in_array( $full, $regional, true ) ) {
+		return $full;
+	}
+	// The Latin American Spanish locales share Lighthouse's es-419.
+	if ( 'es' === $m[1] && isset( $m[2] ) && in_array( strtoupper( $m[2] ), array( 'MX', 'AR', 'CO', 'CL', 'PE', 'VE', 'EC', 'GT', 'CR', 'DO', 'UY', 'PR' ), true ) ) {
+		return 'es-419';
+	}
+	return $m[1];
 }
 
 /**

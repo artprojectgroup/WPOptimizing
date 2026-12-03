@@ -413,6 +413,86 @@ function wpoptimizing_psi_setting_url( $setting ) {
 }
 
 /**
+ * Whether the setting that fixes a finding is already on, so «What to improve» does not ask for
+ * what is done: on artprojectgroup.es it asked to switch on the browser cache, image loading,
+ * critical CSS and unused CSS, all of them on (03/12/2026).
+ *
+ * @param string $setting Key from wpoptimizing_psi_audit_advice().
+ * @return bool|null Null when it cannot be told (that piece is not loaded).
+ */
+function wpoptimizing_psi_setting_active( $setting ) {
+	switch ( (string) $setting ) {
+		case 'critical':
+			return function_exists( 'wpoptimizing_ccss_state' ) ? ! empty( wpoptimizing_ccss_state()['applied'] ) : null;
+		case 'unused':
+			if ( ! function_exists( 'wpoptimizing_ucss_state' ) ) {
+				return null;
+			}
+			$u = wpoptimizing_ucss_state();
+			return ! empty( $u['enabled'] ) && empty( $u['test_mode'] );
+		case 'assets':
+			return function_exists( 'wpoptimizing_assets_get_rules' ) ? array() !== wpoptimizing_assets_get_rules() : null;
+		case 'delay':
+			if ( ! function_exists( 'wpoptimizing_delayjs_options' ) ) {
+				return null;
+			}
+			$d = wpoptimizing_delayjs_options();
+			return ! empty( $d['enabled'] ) && empty( $d['test_mode'] );
+		case 'minify':
+			if ( ! function_exists( 'wpoptimizing_assetmin_options' ) ) {
+				return null;
+			}
+			$m = wpoptimizing_assetmin_options();
+			return ( ! empty( $m['minify_css'] ) || ! empty( $m['minify_js'] ) ) && empty( $m['test_mode'] );
+		case 'images':
+			return function_exists( 'wpoptimizing_image_settings' ) ? ! empty( wpoptimizing_image_settings()['serve_nextgen'] ) : null;
+		case 'loading':
+			return function_exists( 'wpoptimizing_frontend_perf_settings' ) ? ! empty( wpoptimizing_frontend_perf_settings()['image_opt'] ) : null;
+		case 'browser':
+			return function_exists( 'wpoptimizing_browser_cache_active' ) ? wpoptimizing_browser_cache_active() : null;
+		case 'pagecache':
+			return function_exists( 'wpoptimizing_page_cache_is_active' ) ? (bool) wpoptimizing_page_cache_is_active() : null;
+	}
+	return null;
+}
+
+/**
+ * Whether every file a finding points at comes from somewhere WordPress does not serve: another
+ * domain, or Cloudflare's own /cdn-cgi/ scripts. Then no setting of the site fixes it. Pure.
+ *
+ * @param array  $finding A finding (wpoptimizing_psi_monitor_findings()).
+ * @param string $home    The site's address.
+ * @return bool False when it points at no file.
+ */
+function wpoptimizing_psi_finding_external( array $finding, $home ) {
+	$host = strtolower( (string) wp_parse_url( (string) $home, PHP_URL_HOST ) );
+	$urls = 0;
+	foreach ( (array) ( $finding['items'] ?? array() ) as $it ) {
+		$url = (string) ( $it['url'] ?? '' );
+		if ( '' === $url ) {
+			continue;
+		}
+		++$urls;
+		$h = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
+		if ( $h === $host && false === strpos( $url, '/cdn-cgi/' ) ) {
+			return false;
+		}
+	}
+	return $urls > 0;
+}
+
+/**
+ * Google's «estimated savings» line, or '' when it promises nothing (0 KiB, 0 ms). Pure.
+ *
+ * @param string $display The audit's display value.
+ * @return string
+ */
+function wpoptimizing_psi_display_value( $display ) {
+	$display = (string) $display;
+	return preg_match( '/(?<![\d.,])0[\s\x{00A0}\x{202F}]*(?:B|KiB|MiB|KB|ms|s)\b/u', $display ) ? '' : $display;
+}
+
+/**
  * The failing audits of every page measured, merged: one row per audit with the pages it fails
  * on, worst first (scored weight, then how many pages). Pure.
  *

@@ -2389,15 +2389,28 @@ class WPOPT_General_Cleanup {
 	}
 
 	/**
-	 * One-minute load in percent of the processors, or null when it cannot be known (no
-	 * sys_getloadavg, or the processors unreadable: a load figure means nothing without them, and
-	 * guessing one processor would keep a large server waiting for nothing).
+	 * How busy the processors are, in percent, or null when it cannot be known.
 	 *
-	 * @param float|null $load  One-minute load average (null = read it).
+	 * - Read with nothing given, it is the real CPU use (/proc/stat), the figure the hosting panel
+	 *   draws. The load average it used before is not CPU: it also counts processes waiting for
+	 *   the disk, and on a shared server it sat around 50 % with the CPU at 30 % — the reduced CSS
+	 *   copies of artprojectgroup.com waited three hours for 12 templates, behind a notice that
+	 *   said «CPU at 60 %» while cPanel drew 30 % (03/12/2026).
+	 * - Without /proc/stat (macOS, Windows, open_basedir) it falls back to the one-minute load per
+	 *   processor, and to null when the processors are unknown too: a load figure means nothing
+	 *   without them, and guessing one processor would keep a large server waiting for nothing.
+	 *
+	 * @param float|null $load  One-minute load average (null = measure).
 	 * @param int|null   $cores Processors (null = read them).
 	 * @return int|null
 	 */
 	public static function server_load_pct( $load = null, $cores = null ) {
+		if ( null === $load && null === $cores ) {
+			$cpu = self::cpu_usage_pct();
+			if ( null !== $cpu ) {
+				return $cpu;
+			}
+		}
 		if ( null === $load ) {
 			$avg  = function_exists( 'sys_getloadavg' ) ? sys_getloadavg() : false;
 			$load = is_array( $avg ) && isset( $avg[0] ) ? (float) $avg[0] : -1.0;
@@ -2407,6 +2420,90 @@ class WPOPT_General_Cleanup {
 			return null;
 		}
 		return (int) round( (float) $load / $cores * 100 );
+	}
+
+	/**
+	 * The CPU use since the last reading (any process of the site that took one), or over a
+	 * quarter of a second when there is no recent one. Null without /proc/stat.
+	 *
+	 * @return int|null
+	 */
+	public static function cpu_usage_pct() {
+		static $memo = null;
+		if ( is_array( $memo ) && microtime( true ) - $memo[0] < 2 ) {
+			return $memo[1];
+		}
+		$now = self::cpu_sample();
+		if ( null === $now ) {
+			return null;
+		}
+		$prev = get_site_transient( 'wpoptimizing_cpu_sample' );
+		$age  = is_array( $prev ) && isset( $prev['t'], $prev['total'], $prev['idle'] ) ? $now['t'] - (float) $prev['t'] : -1.0;
+		if ( $age < 1 || $age > 120 ) {
+			usleep( 250000 );
+			$prev = $now;
+			$now  = self::cpu_sample();
+			if ( null === $now ) {
+				return null;
+			}
+		}
+		set_site_transient( 'wpoptimizing_cpu_sample', $now, 5 * MINUTE_IN_SECONDS );
+		$pct  = self::cpu_busy_between( $prev, $now );
+		$memo = array( microtime( true ), $pct );
+		return $pct;
+	}
+
+	/**
+	 * One reading of the processors' counters: time, total and idle ticks.
+	 *
+	 * @return array{t:float,total:float,idle:float}|null
+	 */
+	private static function cpu_sample() {
+		if ( ! @is_readable( '/proc/stat' ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- open_basedir may forbid the path: then it is simply unknown.
+			return null;
+		}
+		$fh = @fopen( '/proc/stat', 'r' ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Kernel file, one line.
+		if ( ! $fh ) {
+			return null;
+		}
+		$line = (string) fgets( $fh );
+		fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Pairs the fopen above.
+		$row = self::cpu_parse_line( $line );
+		return null === $row ? null : array( 't' => microtime( true ) ) + $row;
+	}
+
+	/**
+	 * The total and idle ticks of the «cpu» line of /proc/stat. Pure.
+	 *
+	 * @param string $line First line of /proc/stat.
+	 * @return array{total:float,idle:float}|null
+	 */
+	public static function cpu_parse_line( $line ) {
+		if ( ! preg_match( '/^cpu\s+(\d+(?:\s+\d+){3,})/', (string) $line, $m ) ) {
+			return null;
+		}
+		// user nice system idle iowait irq softirq steal: guest time is already inside user.
+		$f = array_slice( array_map( 'floatval', preg_split( '/\s+/', trim( $m[1] ) ) ), 0, 8 );
+		return array(
+			'total' => array_sum( $f ),
+			'idle'  => $f[3] + ( $f[4] ?? 0.0 ),
+		);
+	}
+
+	/**
+	 * Busy percent between two readings. Pure.
+	 *
+	 * @param array $a Earlier reading (total, idle).
+	 * @param array $b Later reading (total, idle).
+	 * @return int|null Null when no time went by on the counters.
+	 */
+	public static function cpu_busy_between( array $a, array $b ) {
+		$total = (float) $b['total'] - (float) $a['total'];
+		$idle  = (float) $b['idle'] - (float) $a['idle'];
+		if ( $total <= 0 ) {
+			return null;
+		}
+		return (int) max( 0, min( 100, round( ( $total - $idle ) / $total * 100 ) ) );
 	}
 
 	/**

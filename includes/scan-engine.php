@@ -1079,7 +1079,15 @@ function wpoptimizing_scan_cron_run() {
  * (wpoptimizing_request_needs_engine(), que además es FILTRABLE), así que disparar el gancho
  * sin ese contexto era un TypeError de «callback no válido». Juntos no pueden separarse.
  */
-add_action( 'wpoptimizing_cron_scan', 'wpoptimizing_run_full_scan', 10, 1 );
+add_action(
+	'wpoptimizing_cron_scan',
+	static function ( $reason = 'manual' ) {
+		// In the administrator's language: what the analysis writes is read on their screen.
+		wpoptimizing_in_admin_locale( 'wpoptimizing_run_full_scan', array( $reason ) );
+	},
+	10,
+	1
+);
 
 /*
  * Registrado aquí, junto a la función, y no a nivel de fichero en wpoptimizing.php. Allí el
@@ -1087,7 +1095,12 @@ add_action( 'wpoptimizing_cron_scan', 'wpoptimizing_run_full_scan', 10, 1 );
  * (wpoptimizing_request_needs_engine(), que además es FILTRABLE), así que disparar el gancho
  * sin ese contexto era un TypeError de «callback no válido». Juntos no pueden separarse.
  */
-add_action( 'wpoptimizing_cron_scan_step', 'wpoptimizing_scan_run_step' );
+add_action(
+	'wpoptimizing_cron_scan_step',
+	static function () {
+		wpoptimizing_in_admin_locale( 'wpoptimizing_scan_run_step' );
+	}
+);
 
 /*
  * Registrado aquí, junto a la función, y no a nivel de fichero en wpoptimizing.php. Allí el

@@ -653,6 +653,63 @@ function wpoptimizing_cap() {
 	return 'manage_wpoptimizing';
 }
 
+/**
+ * Remember the language of whoever manages the plugin, from its screens.
+ *
+ * @since 0.1.0
+ * @return void
+ */
+function wpoptimizing_remember_admin_locale() {
+	if ( ! is_user_logged_in() ) {
+		return;
+	}
+	$locale = (string) get_user_locale();
+	if ( (string) get_option( 'wpoptimizing_admin_locale', '' ) !== $locale ) {
+		update_option( 'wpoptimizing_admin_locale', $locale, false );
+	}
+}
+
+/**
+ * Speak the language of whoever manages the plugin while a background process works. Cron and the
+ * background queue run in the site's language, and what they write (a progress line, a template
+ * name, a finding of the analysis) is later shown on a screen in another one: English lines on a
+ * Spanish screen on artprojectgroup.com, an English site with a Spanish administrator (03/12/2026).
+ * Only around our own work: a whole cron request in the administrator's language would send
+ * other plugins' emails in it too.
+ *
+ * @since 0.1.0
+ * @return bool Whether it switched (then restore_previous_locale() when done).
+ */
+function wpoptimizing_switch_to_admin_locale() {
+	if ( ! function_exists( 'switch_to_locale' ) ) {
+		return false;
+	}
+	$locale = is_user_logged_in() ? (string) get_user_locale() : (string) get_option( 'wpoptimizing_admin_locale', '' );
+	if ( '' === $locale || determine_locale() === $locale ) {
+		return false;
+	}
+	return (bool) switch_to_locale( $locale );
+}
+
+/**
+ * Run a background callback in the administrator's language (wpoptimizing_switch_to_admin_locale()).
+ *
+ * @since 0.1.0
+ * @param callable $callback Work.
+ * @param array    $args     Its arguments.
+ * @return mixed What it returns.
+ */
+function wpoptimizing_in_admin_locale( $callback, array $args = array() ) {
+	$switched = wpoptimizing_switch_to_admin_locale();
+	try {
+		return call_user_func_array( $callback, $args );
+	} finally {
+		if ( $switched ) {
+			restore_previous_locale();
+		}
+	}
+}
+
 
 /**
  * Settings portability (export/import all settings to/from a JSON file).

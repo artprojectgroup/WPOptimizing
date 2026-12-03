@@ -68,6 +68,11 @@ final class WPOPT_Background_Job {
 	 *     @type bool     $as_user Run each slice as the user who launched the job (capability checks inside).
 	 *     @type int      $stale   Seconds after which a held lock is a dead worker's. Default 150.
 	 *     @type bool     $panel   Shown, while it runs, in the plugin's common progress notice.
+	 *     @type callable $label   Optional. Returns what the notice calls it, called when it is shown. A
+	 *                             label stored with the job is in the language of whoever launched
+	 *                             it, and a job launched by cron is in the site's language, not the
+	 *                             user's: an English line on a Spanish screen (artprojectgroup.com,
+	 *                             03/12/2026). Called at display time, it speaks the viewer's language.
 	 * }
 	 * @return void
 	 */
@@ -84,6 +89,7 @@ final class WPOPT_Background_Job {
 				'as_user' => false,
 				'stale'   => 150,
 				'panel'   => false,
+				'label'   => null,
 			),
 			$args
 		);
@@ -435,6 +441,8 @@ final class WPOPT_Background_Job {
 		if ( $cfg['as_user'] && (int) $job['user'] > 0 && (int) $job['user'] !== $prev_user ) {
 			wp_set_current_user( (int) $job['user'] );
 		}
+		// And in the language of whoever manages the plugin: what it writes is read on their screen.
+		$switched = function_exists( 'wpoptimizing_switch_to_admin_locale' ) && wpoptimizing_switch_to_admin_locale();
 
 		// The last slice died on this item: it does not get a second chance to take PHP down.
 		if ( '' !== (string) $job['current'] ) {
@@ -469,6 +477,9 @@ final class WPOPT_Background_Job {
 		} else {
 			self::put( $type, $job );
 			self::enqueue( $type, 'waiting' === $job['status'] ? MINUTE_IN_SECONDS : 0 );
+		}
+		if ( $switched ) {
+			restore_previous_locale();
 		}
 		if ( $cfg['as_user'] && get_current_user_id() !== $prev_user ) {
 			wp_set_current_user( $prev_user );
@@ -555,9 +566,26 @@ final class WPOPT_Background_Job {
 			'pct'     => $own,
 			'failed'  => (int) ( $job['failed'] ?? 0 ),
 			'load'    => (int) ( $job['load'] ?? 0 ),
-			'label'   => (string) ( $job['label'] ?? '' ),
+			'label'   => self::label_of( (string) ( $job['type'] ?? '' ), $job ),
 			'started' => (int) ( $job['started'] ?? 0 ),
 		);
+	}
+
+	/**
+	 * What a job is called on the screen, in the language of the person looking at it.
+	 *
+	 * @param string $type Type.
+	 * @param array  $job  Job.
+	 * @return string
+	 */
+	private static function label_of( $type, array $job ) {
+		if ( isset( self::$types[ $type ] ) && is_callable( self::$types[ $type ]['label'] ) ) {
+			$own = (string) call_user_func( self::$types[ $type ]['label'] );
+			if ( '' !== $own ) {
+				return $own;
+			}
+		}
+		return (string) ( $job['label'] ?? '' );
 	}
 
 	/**
@@ -568,7 +596,11 @@ final class WPOPT_Background_Job {
 	 */
 	public static function poll( $type ) {
 		$job = self::get( $type );
-		if ( self::has_type( $type ) && self::is_active( $job ) && time() - (int) $job['heartbeat'] > 30 ) {
+		// A job waiting for the CPU is looked at again by its own minute-long schedule: the screen
+		// polls every three seconds, and stepping it from here every 30 seconds put the work back
+		// on a busy server from the very page that was watching it wait.
+		$quiet = 'waiting' === ( $job['status'] ?? '' ) ? 2 * MINUTE_IN_SECONDS : 30;
+		if ( self::has_type( $type ) && self::is_active( $job ) && time() - (int) $job['heartbeat'] > $quiet ) {
 			$held = get_transient( self::LOCK . $type );
 			if ( ! $held || self::lock_is_stale( $held, time(), (int) self::$types[ $type ]['stale'] ) ) {
 				self::step( $type );

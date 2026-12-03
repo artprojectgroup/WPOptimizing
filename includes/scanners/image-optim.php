@@ -79,6 +79,18 @@ function wpoptimizing_image_opt_summary( array $images, array $opts = array() ) 
 			'bytes' => 0,
 		),
 		'est_savings_bytes' => 0,
+		'compress_queue'    => array(
+			'count' => 0,
+			'bytes' => 0,
+		),
+		'webp_queue'        => array(
+			'count' => 0,
+			'bytes' => 0,
+		),
+		'avif_queue'        => array(
+			'count' => 0,
+			'bytes' => 0,
+		),
 	);
 
 	foreach ( $images as $im ) {
@@ -116,6 +128,20 @@ function wpoptimizing_image_opt_summary( array $images, array $opts = array() ) 
 		if ( $convertible && ( ( $max_w > 0 && $w > $max_w ) || ( $max_h > 0 && $h > $max_h ) ) ) {
 			++$out['oversized']['count'];
 			$out['oversized']['bytes'] += $bytes;
+		}
+
+		// What each bulk job will actually take on: the scan marks it with the same rules the
+		// job walks by (excluded folders, already processed, failed, came out heavier).
+		$queues = array(
+			'cq' => 'compress_queue',
+			'wq' => 'webp_queue',
+			'aq' => 'avif_queue',
+		);
+		foreach ( $queues as $flag => $key ) {
+			if ( $convertible && ! empty( $im[ $flag ] ) ) {
+				++$out[ $key ]['count'];
+				$out[ $key ]['bytes'] += $bytes;
+			}
 		}
 
 		// Convertible raster (JPEG/PNG) that is missing a given next-gen copy.
@@ -241,9 +267,10 @@ function wpoptimizing_image_opt_worst( array $images, array $opts = array(), $li
  * @return array Summary from wpoptimizing_image_opt_summary() + 'scanned_at' + 'capped'.
  */
 function wpoptimizing_image_opt_scan( $force = false ) {
+	// v6: each image also carries whether the bulk jobs will take it on (the buttons count those).
 	// v5: the cached 'worst' list no longer carries the original that WordPress keeps beside a
 	// -scaled upload; a new key keeps a day-old v4 list from showing it twice after an update.
-	$cache_key = 'wpoptimizing_image_opt_v5';
+	$cache_key = 'wpoptimizing_image_opt_v6';
 	if ( ! $force ) {
 		$cached = get_transient( $cache_key );
 		if ( is_array( $cached ) ) {
@@ -263,6 +290,14 @@ function wpoptimizing_image_opt_scan( $force = false ) {
 	// capped. Generous on cron/CLI (background refresh), tight on a web request.
 	$budget  = (float) apply_filters( 'wpoptimizing_image_opt_time_budget', ( ( defined( 'DOING_CRON' ) && DOING_CRON ) || ( defined( 'WP_CLI' ) && WP_CLI ) ) ? 60.0 : 12.0 );
 	$started = microtime( true );
+
+	// The lists the bulk jobs skip by, read once: the button must count what the job will do.
+	$comp_done = function_exists( 'wpoptimizing_image_compress_processed_set' ) ? wpoptimizing_image_compress_processed_set() : array();
+	$ng_skip   = array();
+	foreach ( array( 'webp', 'avif' ) as $fmt ) {
+		$ng_skip[ $fmt ] = wpoptimizing_image_log_set( wpoptimizing_image_nextgen_larger_log_path( $fmt ) )
+			+ ( function_exists( 'wpoptimizing_image_nextgen_failed_log_path' ) ? wpoptimizing_image_log_set( wpoptimizing_image_nextgen_failed_log_path( $fmt ) ) : array() );
+	}
 
 	if ( '' !== $base && is_dir( $base ) && class_exists( 'WPOPT_Media_Analyzer' ) ) {
 		try {
@@ -309,14 +344,21 @@ function wpoptimizing_image_opt_scan( $force = false ) {
 						$h = (int) $dim[1];
 					}
 				}
+				$rel      = str_replace( '\\', '/', ltrim( substr( $abs, strlen( $base ) ), '/\\' ) );
+				$has_webp = $is_src && wpoptimizing_image_has_nextgen_format( $abs, 'webp' );
+				$has_avif = $is_src && wpoptimizing_image_has_nextgen_format( $abs, 'avif' );
+				$queued   = wpoptimizing_image_is_convertible_ext( $ext ) && ! wpoptimizing_image_is_excluded_rel( $rel );
 				$images[] = array(
 					'ext'      => $ext,
 					'bytes'    => (int) $file->getSize(),
 					'w'        => $w,
 					'h'        => $h,
-					'rel'      => ltrim( substr( $abs, strlen( $base ) ), '/\\' ), // Path relative to uploads (for the per-image list).
-					'has_webp' => $is_src && wpoptimizing_image_has_nextgen_format( $abs, 'webp' ),
-					'has_avif' => $is_src && wpoptimizing_image_has_nextgen_format( $abs, 'avif' ),
+					'rel'      => $rel, // Path relative to uploads (for the per-image list).
+					'has_webp' => $has_webp,
+					'has_avif' => $has_avif,
+					'cq'       => $queued && ! isset( $comp_done[ $rel ] ),
+					'wq'       => $queued && ! $has_webp && ! isset( $ng_skip['webp'][ $rel ] ),
+					'aq'       => $queued && ! $has_avif && ! isset( $ng_skip['avif'][ $rel ] ),
 				);
 				if ( count( $images ) >= $cap ) {
 					$capped = true;
@@ -369,7 +411,7 @@ function wpoptimizing_image_opt_scan( $force = false ) {
  * @return array|null
  */
 function wpoptimizing_image_opt_cached() {
-	$cached = get_transient( 'wpoptimizing_image_opt_v5' );
+	$cached = get_transient( 'wpoptimizing_image_opt_v6' );
 	return is_array( $cached ) ? $cached : null;
 }
 
@@ -704,6 +746,26 @@ function wpoptimizing_image_gd_orient( $img, $abs ) {
 		imageflip( $img, IMG_FLIP_HORIZONTAL );
 	}
 	return $img;
+}
+
+/**
+ * Lines of one of our logs as a set of paths relative to uploads/.
+ *
+ * @param string $path Log file.
+ * @return array<string,true>
+ */
+function wpoptimizing_image_log_set( $path ) {
+	$set = array();
+	if ( '' === (string) $path || ! is_file( $path ) ) {
+		return $set;
+	}
+	foreach ( (array) file( $path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES ) as $line ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file -- Our own log.
+		$line = trim( (string) $line );
+		if ( '' !== $line ) {
+			$set[ $line ] = true;
+		}
+	}
+	return $set;
 }
 
 /**

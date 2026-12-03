@@ -779,6 +779,9 @@ function wpoptimizing_render_page() {
 		wp_die( esc_html__( 'You do not have sufficient permissions to access this page.', 'wpoptimizing' ) );
 	}
 
+	// The language the background processes write in (wpoptimizing_switch_to_admin_locale()).
+	wpoptimizing_remember_admin_locale();
+
 	global $wpoptimizing_info;
 
 	$page            = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : 'wpoptimizing'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
