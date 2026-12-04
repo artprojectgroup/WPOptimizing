@@ -431,7 +431,7 @@ trait WPOptimizing_Media_Trait {
 			(int) $img_cfg['max_height'],
 			esc_attr__( 'Max height in pixels', 'wpoptimizing' )
 		);
-		$img_dims_desc = __( 'Uploads larger than this (width × height) are scaled down when they are uploaded; the full-size original is kept. 0 on an axis disables it.', 'wpoptimizing' );
+		$img_dims_desc = __( 'Uploads larger than this (width × height) are scaled down in the same file when they are uploaded, and a copy of the original is kept. 0 on an axis disables it.', 'wpoptimizing' );
 		echo '<span class="description">' . esc_html( $img_dims_desc ) . '</span>';
 		$img_override = function_exists( 'wpoptimizing_image_threshold_override' ) ? wpoptimizing_image_threshold_override() : null;
 		if ( $img_override ) {
@@ -458,7 +458,7 @@ trait WPOptimizing_Media_Trait {
 		$this->render_image_sizes_row( (array) ( $img_cfg['disabled_sizes'] ?? array() ) );
 		echo '<tr><th scope="row">' . esc_html__( 'Options', 'wpoptimizing' ) . '</th><td>';
 		echo '<div class="wpopt-toggle-grid" role="group" aria-label="' . esc_attr__( 'Image options', 'wpoptimizing' ) . '">';
-		$img_resize_label = __( 'Scale down oversized uploads to the max dimensions — the full-size original is preserved', 'wpoptimizing' );
+		$img_resize_label = __( 'Scale down oversized uploads to the max dimensions, in the same file — a copy of the original is kept', 'wpoptimizing' );
 		$this->image_toggle( 'wpopt_img_resize_uploads', ! empty( $img_cfg['resize_uploads'] ), $img_resize_label );
 		$this->image_toggle( 'wpopt_img_serve_nextgen', ! empty( $img_cfg['serve_nextgen'] ), __( 'Serve WebP/AVIF on the front-end (as <picture> sources, falling back to the original)', 'wpoptimizing' ) );
 		echo '</div>';

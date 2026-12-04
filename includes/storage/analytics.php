@@ -130,14 +130,13 @@ function wpoptimizing_analytics_schema() {
  *   ratio         int    Hit rate 0-100.
  *   dups          int    Duplicate queries avoided (total over retention window).
  *
- * @param string $stats_file Absolute path to wpopt-cache-stats.json (optional;
- *                           defaults to WPOPT_CACHE_DIR or WP_CONTENT_DIR/cache).
+ * @param string $stats_file Absolute path to the aggregate (optional;
+ *                           defaults to wpoptimizing_cache_stats_path()).
  * @return array{has:bool,ratio:int,dups:int}
  */
 function wpoptimizing_cache_stats_read( $stats_file = '' ) {
 	if ( '' === $stats_file ) {
-		$dir        = defined( 'WPOPT_CACHE_DIR' ) ? WPOPT_CACHE_DIR : ( defined( 'WP_CONTENT_DIR' ) ? WP_CONTENT_DIR . '/cache' : '' );
-		$stats_file = '' !== $dir ? $dir . '/wpopt-cache-stats.json' : '';
+		$stats_file = function_exists( 'wpoptimizing_cache_stats_path' ) ? wpoptimizing_cache_stats_path() : '';
 	}
 	$out = array(
 		'has'   => false,

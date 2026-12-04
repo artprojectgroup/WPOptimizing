@@ -21892,3 +21892,55 @@ msgstr ""
 #, php-format
 msgid "WordPress is not scaling uploads down to these dimensions: %1$s, and %2$s applies instead of %3$d px. Change it there, or recompress the originals to bring them down."
 msgstr ""
+
+#: includes/admin/screen.php:2153
+msgid "Uploads above the max size are scaled down in the same file; a copy of the original is kept."
+msgstr ""
+
+#: includes/admin/screen.php:2156
+msgid "Resizes uploads above the max size in the same file, recompresses them and strips their metadata; a copy of the original is kept."
+msgstr ""
+
+#: includes/admin/trait-docs.php:170
+msgid "Settings: Max dimensions set separate width and height limits (0 on an axis disables it). Scale down oversized uploads applies them to new uploads in the same file, without WordPress' «-scaled» copy, and keeps a copy of the original."
+msgstr ""
+
+#: includes/admin/trait-docs.php:201
+msgid "Settings: Conversion quality (40–100) is the lossy knob for WebP, AVIF and JPEG; PNG recompression is always lossless. Max dimensions set separate width and height limits (0 on an axis disables it). Lossless mode keeps PNG lossless and leaves JPEGs untouched unless they must be resized, since there is no lossless JPEG recompression. Strip metadata removes EXIF/ICC/comments for smaller files (turn it off to keep camera data; note that the GD fallback always drops metadata). Optimize on upload applies the same settings to new uploads: it resizes those above the max size (in the same file, without WordPress' «-scaled» copy, keeping a copy of the original), recompresses them and strips their metadata."
+msgstr ""
+
+#: includes/admin/trait-media.php:498
+msgid "Uploads larger than this (width × height) are scaled down in the same file when they are uploaded, and a copy of the original is kept. 0 on an axis disables it."
+msgstr ""
+
+#: includes/admin/trait-media.php:500
+msgid "Down-size images that exceed these (width × height), in the same file: on upload and when recompressing. 0 on an axis disables it."
+msgstr ""
+
+#: includes/admin/trait-media.php:532
+msgid "Scale down oversized uploads to the max dimensions, in the same file — a copy of the original is kept"
+msgstr ""
+
+#: includes/admin/trait-media.php:536
+msgid "Optimize new uploads: resize oversized images in the same file, recompress them and strip their metadata — a copy of the original is kept"
+msgstr ""
+
+#: includes/admin/trait-performance.php:1533
+msgid "Only a network administrator can change this field, because it is printed as-is in every page."
+msgstr ""
+
+#: includes/admin/trait-cache.php:2715
+msgid "Remove the saved password"
+msgstr ""
+
+#: includes/admin/class-help.php:794
+msgid "A saved Redis password is never shown again: leave the field empty to keep it, or tick «Remove the saved password»."
+msgstr ""
+
+#: includes/admin/class-help.php:834
+msgid "The critical CSS written by hand is printed as-is in every page, so only users allowed to publish unfiltered HTML can change it; on a network, only the network administrator."
+msgstr ""
+
+#: includes/admin/trait-performance.php:1535
+msgid "Only users allowed to publish unfiltered HTML can change this field, because it is printed as-is in every page."
+msgstr ""

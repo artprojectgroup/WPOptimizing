@@ -605,7 +605,8 @@ function wpoptimizing_portable_option_sanitizers() {
 				$out[ $list ] = wpoptimizing_portable_text_list( $value[ $list ] );
 			}
 		}
-		if ( isset( $value['critical_css'] ) ) {
+		// Printed raw in every page head: only imported for a user who could have typed it.
+		if ( isset( $value['critical_css'] ) && function_exists( 'wpoptimizing_assetmin_can_set_critical' ) && wpoptimizing_assetmin_can_set_critical() ) {
 			$out['critical_css'] = ( is_string( $value['critical_css'] ) && function_exists( 'wpoptimizing_assetmin_sanitize_critical' ) )
 				? trim( wpoptimizing_assetmin_sanitize_critical( $value['critical_css'] ) )
 				: '';

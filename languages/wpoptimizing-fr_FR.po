@@ -17711,8 +17711,7 @@ msgstr "De 40 à 100 : plus c’est élevé, meilleure est la qualité et plus l
 msgid "<strong>Large installation:</strong> Results are limited to %d rows to prevent memory exhaustion. To raise the limit, add this line to wp-config.php:"
 msgstr "<strong>Installation volumineuse :</strong> les résultats sont limités à %d lignes pour ne pas épuiser la mémoire. Pour relever la limite, ajoutez cette ligne à wp-config.php :"
 
-#: includes/admin/class-admin-ui.php:2444
-#: includes/admin/class-help.php:1131
+#: includes/admin/class-admin-ui.php:2444 includes/admin/class-help.php:1131
 #: includes/admin/trait-tasks.php:24
 msgid "Background tasks"
 msgstr "Tâches en arrière-plan"
@@ -17741,8 +17740,7 @@ msgstr "l’arrête là où il en est : ce qui est fait reste fait. Une table en
 msgid "What WPOptimizing is doing on its own right now: analyses, image optimization, cache preload, measurements, table rebuilds, cleanups and the rest of its long processes. They run in the background, so you can close the page; each one can be followed in its own screen and stopped from here."
 msgstr "Ce que WPOptimizing fait de lui-même en ce moment : analyses, optimisation des images, préchargement du cache, mesures, reconstruction de tables, nettoyages et ses autres processus longs. Ils tournent en arrière-plan, vous pouvez donc fermer la page ; chacun se suit sur son propre écran et peut être arrêté d’ici."
 
-#: includes/admin/trait-tasks.php:33
-#: includes/background-tasks.php:545
+#: includes/admin/trait-tasks.php:33 includes/background-tasks.php:545
 msgid "Nothing is running in the background right now."
 msgstr "Rien ne tourne en arrière-plan pour le moment."
 
@@ -17899,8 +17897,7 @@ msgid "Thumbnails regenerated for %1$d attachment(s) and %2$d old file(s) delete
 msgstr "Miniatures régénérées pour %1$d pièce(s) jointe(s) et %2$d ancien(s) fichier(s) supprimé(s), après une sauvegarde ; %3$d n’ont pas pu être régénérées (fichier manquant ou pas une image). Les anciens fichiers encore utilisés quelque part sont listés dans « Tailles remplacées »."
 
 #. translators: %s: number of tasks under way.
-#: includes/background-tasks.php:557
-#: includes/background-tasks.php:595
+#: includes/background-tasks.php:557 includes/background-tasks.php:595
 #, php-format
 msgid "Background tasks under way: %s."
 msgstr "Tâches en arrière-plan en cours : %s."
@@ -17934,4 +17931,56 @@ msgstr "WordPress ne réduit pas les téléversements à ces dimensions : %1$s, 
 #, php-format
 msgid "WordPress is not scaling uploads down to these dimensions: %1$s, and %2$s applies instead of %3$d px. Change it there, or recompress the originals to bring them down."
 msgstr "WordPress ne réduit pas les téléversements à ces dimensions : %1$s, et c’est %2$s qui s’applique au lieu de %3$d px. Modifiez-la à cet endroit, ou recompressez les originaux pour les réduire."
+
+#: includes/admin/screen.php:2153
+msgid "Uploads above the max size are scaled down in the same file; a copy of the original is kept."
+msgstr "Les téléversements au-dessus de la taille maximale sont réduits dans le même fichier ; une copie de l’original est conservée."
+
+#: includes/admin/screen.php:2156
+msgid "Resizes uploads above the max size in the same file, recompresses them and strips their metadata; a copy of the original is kept."
+msgstr "Réduit dans le même fichier les téléversements au-dessus de la taille maximale, les recompresse et supprime leurs métadonnées ; une copie de l’original est conservée."
+
+#: includes/admin/trait-docs.php:170
+msgid "Settings: Max dimensions set separate width and height limits (0 on an axis disables it). Scale down oversized uploads applies them to new uploads in the same file, without WordPress' «-scaled» copy, and keeps a copy of the original."
+msgstr "Réglages : les dimensions maximales définissent des limites de largeur et de hauteur séparées (0 sur un axe le désactive). Réduire les téléversements trop grands les applique aux nouveaux téléversements dans le même fichier, sans la copie « -scaled » de WordPress, et conserve une copie de l’original."
+
+#: includes/admin/trait-docs.php:201
+msgid "Settings: Conversion quality (40–100) is the lossy knob for WebP, AVIF and JPEG; PNG recompression is always lossless. Max dimensions set separate width and height limits (0 on an axis disables it). Lossless mode keeps PNG lossless and leaves JPEGs untouched unless they must be resized, since there is no lossless JPEG recompression. Strip metadata removes EXIF/ICC/comments for smaller files (turn it off to keep camera data; note that the GD fallback always drops metadata). Optimize on upload applies the same settings to new uploads: it resizes those above the max size (in the same file, without WordPress' «-scaled» copy, keeping a copy of the original), recompresses them and strips their metadata."
+msgstr "Réglages : la qualité de conversion (40–100) est le curseur avec perte pour WebP, AVIF et JPEG ; la recompression PNG est toujours sans perte. Les dimensions maximales définissent des limites de largeur et de hauteur séparées (0 sur un axe le désactive). Le mode sans perte garde le PNG sans perte et laisse les JPEG intacts sauf s'ils doivent être redimensionnés, puisqu'il n'existe pas de recompression JPEG sans perte. Supprimer les métadonnées retire EXIF/ICC/commentaires pour des fichiers plus petits (désactivez-le pour conserver les données de l'appareil ; le repli GD supprime toujours les métadonnées). Optimiser au téléversement applique les mêmes réglages aux nouveaux téléversements : il redimensionne ceux au-dessus de la taille maximale (dans le même fichier, sans la copie « -scaled » de WordPress, en conservant une copie de l’original), les recompresse et supprime leurs métadonnées."
+
+#: includes/admin/trait-media.php:498
+msgid "Uploads larger than this (width × height) are scaled down in the same file when they are uploaded, and a copy of the original is kept. 0 on an axis disables it."
+msgstr "Les téléversements plus grands que ceci (largeur × hauteur) sont réduits dans le même fichier au téléversement, et une copie de l’original est conservée. 0 sur un axe le désactive."
+
+#: includes/admin/trait-media.php:500
+msgid "Down-size images that exceed these (width × height), in the same file: on upload and when recompressing. 0 on an axis disables it."
+msgstr "Réduit les images qui dépassent ces dimensions (largeur × hauteur), dans le même fichier : au téléversement et lors de la recompression. 0 sur un axe le désactive."
+
+#: includes/admin/trait-media.php:532
+msgid "Scale down oversized uploads to the max dimensions, in the same file — a copy of the original is kept"
+msgstr "Réduire les téléversements trop grands aux dimensions maximales, dans le même fichier — une copie de l’original est conservée"
+
+#: includes/admin/trait-media.php:536
+msgid "Optimize new uploads: resize oversized images in the same file, recompress them and strip their metadata — a copy of the original is kept"
+msgstr "Optimiser les nouveaux téléversements : réduire les images trop grandes dans le même fichier, les recompresser et supprimer leurs métadonnées — une copie de l’original est conservée"
+
+#: includes/admin/trait-performance.php:1533
+msgid "Only a network administrator can change this field, because it is printed as-is in every page."
+msgstr "Seul un administrateur du réseau peut modifier ce champ, car il est affiché tel quel sur chaque page."
+
+#: includes/admin/trait-cache.php:2715
+msgid "Remove the saved password"
+msgstr "Supprimer le mot de passe enregistré"
+
+#: includes/admin/class-help.php:794
+msgid "A saved Redis password is never shown again: leave the field empty to keep it, or tick «Remove the saved password»."
+msgstr "Un mot de passe Redis enregistré n’est plus jamais affiché : laissez le champ vide pour le conserver, ou cochez « Supprimer le mot de passe enregistré »."
+
+#: includes/admin/class-help.php:834
+msgid "The critical CSS written by hand is printed as-is in every page, so only users allowed to publish unfiltered HTML can change it; on a network, only the network administrator."
+msgstr "Le CSS critique écrit à la main est imprimé tel quel dans chaque page ; seuls les utilisateurs autorisés à publier du HTML non filtré peuvent donc le modifier, et sur un réseau, seul l’administrateur du réseau."
+
+#: includes/admin/trait-performance.php:1535
+msgid "Only users allowed to publish unfiltered HTML can change this field, because it is printed as-is in every page."
+msgstr "Seuls les utilisateurs autorisés à publier du HTML non filtré peuvent modifier ce champ, car il est imprimé tel quel dans chaque page."
 

@@ -80,15 +80,26 @@ function wpoptimizing_backup_append( $path, $text ) {
  * collisions. A token (the async job token, or a fixed daily name) makes the batches of one job
  * share it.
  *
+ * The key is part of the backup file names, and those files hold the deleted rows (transient
+ * values, post content) in a folder only a .htaccess protects — which Nginx ignores. So the
+ * suffix is random (64 bits from random_bytes()), and a token key, which has to be the same
+ * for every batch of one job, carries a keyed hash of the token instead of the bare token:
+ * `op-sweeper20261204` was a name anybody could guess.
+ *
  * @param string $token Optional token.
  * @return string
  */
 function wpoptimizing_backup_new_op_key( $token = '' ) {
 	$token = preg_replace( '/[^a-z0-9]/', '', strtolower( (string) $token ) );
 	if ( '' !== $token ) {
-		return 'op-' . substr( $token, 0, 24 );
+		return 'op-' . substr( $token, 0, 24 ) . '-' . substr( hash_hmac( 'sha256', $token, wp_salt( 'auth' ) ), 0, 16 );
 	}
-	return 'op-' . gmdate( 'Ymd-His' ) . '-' . substr( md5( uniqid( '', true ) ), 0, 4 );
+	try {
+		$rand = bin2hex( random_bytes( 8 ) );
+	} catch ( Exception $e ) {
+		$rand = substr( hash_hmac( 'sha256', uniqid( '', true ) . wp_rand(), wp_salt( 'auth' ) ), 0, 16 );
+	}
+	return 'op-' . gmdate( 'Ymd-His' ) . '-' . $rand;
 }
 
 /**

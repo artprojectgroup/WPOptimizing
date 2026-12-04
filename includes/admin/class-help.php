@@ -335,7 +335,7 @@ class WPOptimizing_Help {
 					__( 'Custom exclusions', 'wpoptimizing' ) => __( 'paths, cookies and query parameters on top of the automatic rules, and a separate cache for mobile devices.', 'wpoptimizing' ),
 					__( 'Query deduplication', 'wpoptimizing' ) => __( 'writes wp-content/db.php, which answers identical read queries of the same request from memory. Any write clears it.', 'wpoptimizing' ),
 					__( 'Analytics', 'wpoptimizing' )    => __( 'hit rate, queries and the most duplicated queries of the last 30 days.', 'wpoptimizing' ),
-					__( 'Settings', 'wpoptimizing' )     => __( 'the backend and its connection, Heartbeat and the cached comment counts of the dashboard. Saving flushes the object cache.', 'wpoptimizing' ),
+					__( 'Settings', 'wpoptimizing' )     => __( 'the backend and its connection, Heartbeat and the cached comment counts of the dashboard. Saving flushes the object cache.', 'wpoptimizing' ) . ' ' . __( 'A saved Redis password is never shown again: leave the field empty to keep it, or tick «Remove the saved password».', 'wpoptimizing' ),
 				),
 			),
 			'cloudflare' => array(

@@ -253,6 +253,58 @@ function wpoptimizing_rate_allow( $action, $max, $window ) {
 	return true;
 }
 
+/** First line of the audit log: PHP that stops before the data if the file is ever requested. */
+const WPOPTIMIZING_AUDIT_GUARD = '<?php exit; // WPOptimizing audit log, never executed. ?>';
+
+/**
+ * Where the audit log lives: a .php file whose first line ends the request.
+ *
+ * It holds the login of every administrator who ran a destructive action. It used to be
+ * `audit.log`, which only the folder's .htaccess protected; on Nginx, which ignores it, anybody
+ * who knew the name could download it. A .php file is executed instead of served, and executing
+ * it prints nothing. An existing `audit.log` is moved here the first time.
+ *
+ * @return string
+ */
+function wpoptimizing_audit_log_path() {
+	$file   = WPOPT_DIR . '/audit-log.php';
+	$legacy = WPOPT_DIR . '/audit.log';
+	if ( file_exists( $legacy ) ) {
+		$old = (string) file_get_contents( $legacy ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Our own log in our data folder.
+		$cur = file_exists( $file ) ? (string) file_get_contents( $file ) : ''; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Same.
+		$cur = (string) preg_replace( '/^<\?php[^\n]*\n/', '', $cur );
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Our own log in our data folder.
+		if ( false !== file_put_contents( $file, WPOPTIMIZING_AUDIT_GUARD . "\n" . $old . $cur, LOCK_EX ) ) {
+			wp_delete_file( $legacy );
+		}
+	}
+	return $file;
+}
+
+/**
+ * The audit log's entries, oldest first.
+ *
+ * @return array<int,string> JSON lines.
+ */
+function wpoptimizing_audit_log_lines() {
+	$file = wpoptimizing_audit_log_path();
+	if ( ! file_exists( $file ) ) {
+		return array();
+	}
+	$lines = file( $file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES );
+	if ( ! is_array( $lines ) ) {
+		return array();
+	}
+	return array_values(
+		array_filter(
+			$lines,
+			static function ( $line ) {
+				return 0 !== strpos( (string) $line, '<?php' );
+			}
+		)
+	);
+}
+
 /**
  * Append one entry to the audit log file (JSONL, capped at 500 lines).
  *
@@ -261,7 +313,7 @@ function wpoptimizing_rate_allow( $action, $max, $window ) {
  * @return void
  */
 function wpoptimizing_audit_log( $action, array $context = array() ) {
-	$log_file = WPOPT_DIR . '/audit.log';
+	$log_file = wpoptimizing_audit_log_path();
 	$user     = wp_get_current_user();
 	$entry    = wp_json_encode(
 		array_merge(
@@ -278,16 +330,14 @@ function wpoptimizing_audit_log( $action, array $context = array() ) {
 		return;
 	}
 
-	// Rotate: keep last 500 lines.
-	if ( file_exists( $log_file ) ) {
-		$lines = file( $log_file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES );
-		if ( is_array( $lines ) && count( $lines ) >= 500 ) {
-			$lines = array_slice( $lines, -499 );
-			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
-			file_put_contents( $log_file, implode( "\n", $lines ) . "\n", LOCK_EX );
-		}
+	// Rotate: keep last 500 lines, always under the guard line.
+	$lines = wpoptimizing_audit_log_lines();
+	if ( ! file_exists( $log_file ) || count( $lines ) >= 500 ) {
+		$lines = array_slice( $lines, -499 );
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Our own log in our data folder.
+		file_put_contents( $log_file, WPOPTIMIZING_AUDIT_GUARD . "\n" . ( $lines ? implode( "\n", $lines ) . "\n" : '' ), LOCK_EX );
 	}
 
-	// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+	// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Our own log in our data folder.
 	file_put_contents( $log_file, $entry . "\n", FILE_APPEND | LOCK_EX );
 }

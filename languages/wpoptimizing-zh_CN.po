@@ -17625,8 +17625,7 @@ msgstr "40 到 100：数值越高，质量越好，文件也越大。JPEG 用于
 msgid "<strong>Large installation:</strong> Results are limited to %d rows to prevent memory exhaustion. To raise the limit, add this line to wp-config.php:"
 msgstr "<strong>大型安装：</strong>为避免耗尽内存，结果限制为 %d 行。要提高限制，请将这一行添加到 wp-config.php："
 
-#: includes/admin/class-admin-ui.php:2444
-#: includes/admin/class-help.php:1131
+#: includes/admin/class-admin-ui.php:2444 includes/admin/class-help.php:1131
 #: includes/admin/trait-tasks.php:24
 msgid "Background tasks"
 msgstr "后台任务"
@@ -17655,8 +17654,7 @@ msgstr "在当前位置停止它：已完成的部分保持完成。正在重建
 msgid "What WPOptimizing is doing on its own right now: analyses, image optimization, cache preload, measurements, table rebuilds, cleanups and the rest of its long processes. They run in the background, so you can close the page; each one can be followed in its own screen and stopped from here."
 msgstr "WPOptimizing 当前正在自行执行的工作：分析、图片优化、缓存预加载、测量、表重建、清理以及其他长时间进程。它们在后台运行，因此您可以关闭页面；每个任务都可以在其页面中跟踪，并可在此处停止。"
 
-#: includes/admin/trait-tasks.php:33
-#: includes/background-tasks.php:545
+#: includes/admin/trait-tasks.php:33 includes/background-tasks.php:545
 msgid "Nothing is running in the background right now."
 msgstr "目前后台没有任何任务在运行。"
 
@@ -17810,8 +17808,7 @@ msgid "Thumbnails regenerated for %1$d attachment(s) and %2$d old file(s) delete
 msgstr "已为 %1$d 个附件重新生成缩略图，并删除了 %2$d 个旧文件（已先备份）；%3$d 个无法重新生成（文件缺失或不是图片）。仍在某处使用的旧文件列在“已替换的尺寸”中。"
 
 #. translators: %s: number of tasks under way.
-#: includes/background-tasks.php:557
-#: includes/background-tasks.php:595
+#: includes/background-tasks.php:557 includes/background-tasks.php:595
 #, php-format
 msgid "Background tasks under way: %s."
 msgstr "正在运行的后台任务：%s。"
@@ -17845,4 +17842,56 @@ msgstr "WordPress 不会将上传的图片缩小到这些尺寸：%1$s，实际�
 #, php-format
 msgid "WordPress is not scaling uploads down to these dimensions: %1$s, and %2$s applies instead of %3$d px. Change it there, or recompress the originals to bring them down."
 msgstr "WordPress 不会将上传的图片缩小到这些尺寸：%1$s，实际生效的是 %2$s，而不是 %3$d px。请在那里修改，或重新压缩原图以缩小它们。"
+
+#: includes/admin/screen.php:2153
+msgid "Uploads above the max size are scaled down in the same file; a copy of the original is kept."
+msgstr "超过最大尺寸的上传会在原文件中缩小；并保留一份原图副本。"
+
+#: includes/admin/screen.php:2156
+msgid "Resizes uploads above the max size in the same file, recompresses them and strips their metadata; a copy of the original is kept."
+msgstr "在原文件中缩小超过最大尺寸的上传，重新压缩并去除其元数据；并保留一份原图副本。"
+
+#: includes/admin/trait-docs.php:170
+msgid "Settings: Max dimensions set separate width and height limits (0 on an axis disables it). Scale down oversized uploads applies them to new uploads in the same file, without WordPress' «-scaled» copy, and keeps a copy of the original."
+msgstr "设置：最大尺寸分别设置宽度和高度上限（某一轴为 0 表示禁用）。“缩小过大的上传”会在原文件中把它们应用到新上传，不生成 WordPress 的“-scaled”副本，并保留一份原图副本。"
+
+#: includes/admin/trait-docs.php:201
+msgid "Settings: Conversion quality (40–100) is the lossy knob for WebP, AVIF and JPEG; PNG recompression is always lossless. Max dimensions set separate width and height limits (0 on an axis disables it). Lossless mode keeps PNG lossless and leaves JPEGs untouched unless they must be resized, since there is no lossless JPEG recompression. Strip metadata removes EXIF/ICC/comments for smaller files (turn it off to keep camera data; note that the GD fallback always drops metadata). Optimize on upload applies the same settings to new uploads: it resizes those above the max size (in the same file, without WordPress' «-scaled» copy, keeping a copy of the original), recompresses them and strips their metadata."
+msgstr "设置：转换质量（40–100）是 WebP、AVIF 和 JPEG 的有损调节；PNG 重新压缩始终无损。最大尺寸分别设置宽度和高度上限（某一轴为 0 表示禁用）。无损模式保持 PNG 无损，并且除非必须缩放，否则不改动 JPEG，因为不存在无损的 JPEG 重新压缩。去除元数据会删除 EXIF/ICC/注释以减小文件（关闭可保留相机数据；GD 回退总会删除元数据）。上传时优化会对新上传应用相同设置：缩小超过最大尺寸的上传（在原文件中处理，不生成 WordPress 的“-scaled”副本，并保留一份原图副本），重新压缩并去除其元数据。"
+
+#: includes/admin/trait-media.php:498
+msgid "Uploads larger than this (width × height) are scaled down in the same file when they are uploaded, and a copy of the original is kept. 0 on an axis disables it."
+msgstr "大于此尺寸（宽 × 高）的上传会在上传时于原文件中缩小，并保留一份原图副本。某一轴为 0 表示禁用。"
+
+#: includes/admin/trait-media.php:500
+msgid "Down-size images that exceed these (width × height), in the same file: on upload and when recompressing. 0 on an axis disables it."
+msgstr "在原文件中缩小超过这些尺寸（宽 × 高）的图片：上传时和重新压缩时。某一轴为 0 表示禁用。"
+
+#: includes/admin/trait-media.php:532
+msgid "Scale down oversized uploads to the max dimensions, in the same file — a copy of the original is kept"
+msgstr "在原文件中将过大的上传缩小到最大尺寸 — 保留一份原图副本"
+
+#: includes/admin/trait-media.php:536
+msgid "Optimize new uploads: resize oversized images in the same file, recompress them and strip their metadata — a copy of the original is kept"
+msgstr "优化新上传：在原文件中缩小过大的图片、重新压缩并去除其元数据 — 保留一份原图副本"
+
+#: includes/admin/trait-performance.php:1533
+msgid "Only a network administrator can change this field, because it is printed as-is in every page."
+msgstr "只有网络管理员可以修改此字段，因为它会原样输出到每个页面中。"
+
+#: includes/admin/trait-cache.php:2715
+msgid "Remove the saved password"
+msgstr "删除已保存的密码"
+
+#: includes/admin/class-help.php:794
+msgid "A saved Redis password is never shown again: leave the field empty to keep it, or tick «Remove the saved password»."
+msgstr "已保存的 Redis 密码不会再显示：留空即可保留，或勾选“删除已保存的密码”。"
+
+#: includes/admin/class-help.php:834
+msgid "The critical CSS written by hand is printed as-is in every page, so only users allowed to publish unfiltered HTML can change it; on a network, only the network administrator."
+msgstr "手写的关键 CSS 会原样输出到每个页面，因此只有允许发布未过滤 HTML 的用户才能修改；在多站点网络中，只有网络管理员可以修改。"
+
+#: includes/admin/trait-performance.php:1535
+msgid "Only users allowed to publish unfiltered HTML can change this field, because it is printed as-is in every page."
+msgstr "只有允许发布未过滤 HTML 的用户才能修改此字段，因为它会原样输出到每个页面。"
 

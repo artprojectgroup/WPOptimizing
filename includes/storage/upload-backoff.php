@@ -445,3 +445,34 @@ function wpoptimizing_register_note( $code ) {
 function wpoptimizing_kb_download_min_interval() {
 	return defined( 'WPOPTIMIZING_KB_DOWNLOAD_MIN_INTERVAL' ) ? max( 0, (int) WPOPTIMIZING_KB_DOWNLOAD_MIN_INTERVAL ) : 20 * HOUR_IN_SECONDS;
 }
+
+/**
+ * GET wpoptimizing/v1/gateway-proof — the hash of the pending registration secret.
+ *
+ * Public on purpose: the data gateway reads it while this site registers, to check the request
+ * really came from here. It returns a hash of a secret that lives five minutes and is used
+ * once, never the secret itself. It lives here, beside the registration gate, and not in
+ * includes/api/rest-api.php because the free build registers too and does not carry that file.
+ *
+ * @return WP_REST_Response
+ */
+function wpoptimizing_gateway_proof_rest() {
+	$hash = (string) get_transient( 'wpoptimizing_gateway_proof' );
+	$resp = new WP_REST_Response( '' !== $hash ? array( 'proof' => $hash ) : array(), '' !== $hash ? 200 : 404 );
+	$resp->header( 'Cache-Control', 'no-store' );
+	return $resp;
+}
+add_action(
+	'rest_api_init',
+	static function () {
+		register_rest_route(
+			'wpoptimizing/v1',
+			'/gateway-proof',
+			array(
+				'methods'             => 'GET',
+				'callback'            => 'wpoptimizing_gateway_proof_rest',
+				'permission_callback' => '__return_true',
+			)
+		);
+	}
+);

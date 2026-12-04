@@ -143,17 +143,11 @@ trait WPOptimizing_Settings_Trait {
 
 		// Read audit log (last 50 entries, newest first).
 		$audit_entries = array();
-		$audit_file    = WPOPT_DIR . '/audit.log';
-		if ( file_exists( $audit_file ) ) {
-			$lines = file( $audit_file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES );
-			if ( is_array( $lines ) ) {
-				$lines = array_reverse( array_slice( $lines, -50 ) );
-				foreach ( $lines as $line ) {
-					$entry = json_decode( $line, true );
-					if ( is_array( $entry ) ) {
-						$audit_entries[] = $entry;
-					}
-				}
+		$lines         = function_exists( 'wpoptimizing_audit_log_lines' ) ? wpoptimizing_audit_log_lines() : array();
+		foreach ( array_reverse( array_slice( $lines, -50 ) ) as $line ) {
+			$entry = json_decode( $line, true );
+			if ( is_array( $entry ) ) {
+				$audit_entries[] = $entry;
 			}
 		}
 		$total_deleted = array_sum( array_column( $audit_entries, 'count' ) );

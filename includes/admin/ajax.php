@@ -559,9 +559,14 @@ function wpoptimizing_ajax_live_query() {
 			// Fails CLOSED: if the ownership helper is somehow not loaded, a network request is
 			// refused rather than waved through. A security check behind function_exists() that
 			// passes when the function is missing is not a check.
+			//
+			// The network's own tables (users, usermeta, sitemeta, blogs, signups…) have no blog
+			// segment either, so the rule above would hand them to the main site's administrator.
+			// They belong to the network: only a network administrator reads them.
 			if ( is_multisite() && ! current_user_can( 'manage_network_options' ) ) {
 				$owns = function_exists( 'wpoptimizing_table_belongs_to_current_blog' )
-					&& wpoptimizing_table_belongs_to_current_blog( $prefixed );
+					&& wpoptimizing_table_belongs_to_current_blog( $prefixed )
+					&& ! in_array( $prefixed, array_values( $wpdb->tables( 'global' ) ), true );
 				if ( ! $owns ) {
 					wp_send_json_error( array( 'message' => 'forbidden' ), 403 );
 				}

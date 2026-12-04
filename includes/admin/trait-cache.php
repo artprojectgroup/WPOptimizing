@@ -238,7 +238,7 @@ trait WPOptimizing_Cache_Trait {
 			'days'       => array(),
 			'dupes'      => array(),
 		);
-		$file = defined( 'WPOPT_CACHE_DIR' ) ? WPOPT_CACHE_DIR . '/wpopt-cache-stats.json' : WP_CONTENT_DIR . '/cache/wpopt-cache-stats.json';
+		$file = wpoptimizing_cache_stats_path();
 		if ( ! is_readable( $file ) ) {
 			return $out;
 		}
@@ -661,6 +661,11 @@ trait WPOptimizing_Cache_Trait {
 		);
 		if ( ! in_array( $settings['heartbeat'], array( 'default', 'slow', 'off' ), true ) ) {
 			$settings['heartbeat'] = 'default';
+		}
+		// The password field is always shown empty: empty means «keep it», and only the
+		// checkbox next to it removes a saved one.
+		if ( '' === $settings['redis_password'] && empty( $_POST['wpopt_cache_redis_password_forget'] ) && isset( $current['redis_password'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Read-only field repopulation; save action verifies the nonce.
+			$settings['redis_password'] = (string) $current['redis_password'];
 		}
 
 		// Without the network capability, the connection fields keep whatever they already
@@ -2013,10 +2018,14 @@ trait WPOptimizing_Cache_Trait {
 				'wpopt_cache_redis_port',
 				(int) $settings['redis_port']
 			);
+			// Never printed back, like the Cloudflare token: a password in the page source is one
+			// browser extension, cached copy or shoulder away from leaking.
+			$has_redis_pw = '' !== (string) $settings['redis_password'];
 			printf(
-				'<tr><th scope="row">%s</th><td><input type="password" class="wpopt-inline wpopt-input-host" name="wpopt_cache_redis_password" value="%s" autocomplete="new-password" /></td></tr>',
+				'<tr><th scope="row">%s</th><td><input type="password" class="wpopt-inline wpopt-input-host" name="wpopt_cache_redis_password" value="" placeholder="%s" autocomplete="new-password" />%s</td></tr>',
 				esc_html__( 'Redis password', 'wpoptimizing' ),
-				esc_attr( $settings['redis_password'] )
+				esc_attr( $has_redis_pw ? __( 'Saved — leave empty to keep it', 'wpoptimizing' ) : '' ),
+				$has_redis_pw ? ' <label><input type="checkbox" name="wpopt_cache_redis_password_forget" value="1" /> ' . esc_html__( 'Remove the saved password', 'wpoptimizing' ) . '</label>' : '' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static markup; the text is escaped in place.
 			);
 			printf(
 				'<tr><th scope="row">%s</th><td><input type="number" class="wpopt-inline wpopt-input-num" name="wpopt_cache_redis_database" value="%d" min="0" max="255" /> <span class="description">%s</span></td></tr>',

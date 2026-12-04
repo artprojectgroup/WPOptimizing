@@ -29,10 +29,98 @@ defined( 'ABSPATH' ) || exit;
  * @since 0.1.0
  * @return string
  */
+
+if ( ! function_exists( 'wpopt_private_name_suffix' ) ) {
+	/**
+	 * Random-looking part of the names of the files this plugin keeps in wp-content/cache.
+	 *
+	 * That folder is inside the web root, and a .htaccess only protects it on Apache: on Nginx a
+	 * file with a fixed name (wpopt-db-journal.log) could be downloaded by anyone who guessed it.
+	 * The suffix comes from secrets in wp-config.php, so every reader (both drop-ins and the
+	 * plugin, which cannot share code) gets the same one without touching the database, and
+	 * nobody outside the server can work it out. Identical copies live in db.php,
+	 * object-cache.php and includes/storage/db-journal.php: keep them in step.
+	 *
+	 * @return string 24 hex characters.
+	 */
+	function wpopt_private_name_suffix() {
+		static $suffix = null;
+		if ( null === $suffix ) {
+			$seed = '';
+			foreach ( array( 'AUTH_KEY', 'SECURE_AUTH_KEY', 'DB_PASSWORD', 'DB_NAME', 'ABSPATH' ) as $c ) {
+				$seed .= '|' . ( defined( $c ) ? (string) constant( $c ) : '' );
+			}
+			$suffix = substr( hash( 'sha256', 'wpopt-private-name' . $seed ), 0, 24 );
+		}
+		return $suffix;
+	}
+}
+
+if ( ! function_exists( 'wpopt_sql_shape' ) ) {
+	/**
+	 * The shape of a query without its values: strings, numbers and IN lists become «?».
+	 *
+	 * The duplicate-query sample is stored on disk and shown in the admin, and the values in it
+	 * are other people's data (an e-mail, an order number, a session key); the report only needs
+	 * the shape. A string left open by an older version, which cut the query at 120 characters,
+	 * loses its tail too. Identical copies in db.php and includes/storage/db-journal.php: keep
+	 * them in step.
+	 *
+	 * @param string $sql Query.
+	 * @return string
+	 */
+	function wpopt_sql_shape( $sql ) {
+		$sql = (string) $sql;
+		$sql = (string) preg_replace( '/\'(?:[^\'\\\\]|\\\\.|\'\')*\'/s', "\x01", $sql );
+		$sql = (string) preg_replace( '/"(?:[^"\\\\]|\\\\.)*"/s', "\x01", $sql );
+		$sql = (string) preg_replace( '/[\'"].*$/s', "\x01", $sql );
+		$sql = (string) preg_replace( '/\b0x[0-9a-f]+\b/i', "\x01", $sql );
+		$sql = (string) preg_replace( '/(?<![\w`.$])-?\d+(?:\.\d+)?\b/', "\x01", $sql );
+		$sql = (string) preg_replace( '/\(\s*\x01(?:\s*,\s*\x01)+\s*\)/', "(\x01)", $sql );
+		return str_replace( "\x01", '?', $sql );
+	}
+}
+
 function wpoptimizing_db_journal_path() {
 	$dir = defined( 'WPOPT_CACHE_DIR' ) ? WPOPT_CACHE_DIR : WP_CONTENT_DIR . '/cache';
 
-	return $dir . '/wpopt-db-journal.log';
+	return $dir . '/wpopt-db-journal-' . wpopt_private_name_suffix() . '.log';
+}
+
+/**
+ * The cache-analytics aggregate the journal is folded into, with the same private name.
+ *
+ * @since 0.1.0
+ * @return string
+ */
+function wpoptimizing_cache_stats_path() {
+	$dir = defined( 'WPOPT_CACHE_DIR' ) ? WPOPT_CACHE_DIR : WP_CONTENT_DIR . '/cache';
+
+	return $dir . '/wpopt-cache-stats-' . wpopt_private_name_suffix() . '.json';
+}
+
+/**
+ * Move the files of earlier versions, which had fixed names, to the private ones.
+ *
+ * The old journal is folded like the current one (drop-ins of the previous version keep
+ * writing it until they are refreshed) and the old aggregate is taken over or removed, so no
+ * file with a guessable name is left behind.
+ *
+ * @since 0.1.0
+ * @return void
+ */
+function wpoptimizing_db_journal_legacy_files() {
+	$dir    = defined( 'WPOPT_CACHE_DIR' ) ? WPOPT_CACHE_DIR : WP_CONTENT_DIR . '/cache';
+	$stats  = $dir . '/wpopt-cache-stats.json';
+	$target = wpoptimizing_cache_stats_path();
+	if ( is_file( $stats ) ) {
+		if ( ! is_file( $target ) ) {
+			@rename( $stats, $target ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.rename_rename -- Same folder; a lost race leaves it for the next pass.
+		}
+		if ( is_file( $stats ) ) {
+			wp_delete_file( $stats );
+		}
+	}
 }
 
 /**
@@ -80,7 +168,8 @@ function wpoptimizing_db_journal_fold( array $data, array $row ) {
 			if ( ! is_array( $d ) || empty( $d['s'] ) ) {
 				continue;
 			}
-			$k = md5( (string) $d['s'] );
+			$d['s'] = function_exists( 'wpopt_sql_shape' ) ? wpopt_sql_shape( (string) $d['s'] ) : (string) $d['s'];
+			$k      = md5( (string) $d['s'] );
 			if ( ! isset( $dupmap[ $k ] ) || (int) $dupmap[ $k ]['count'] < (int) $d['c'] ) {
 				$dupmap[ $k ] = array(
 					'sql'   => (string) $d['s'],
@@ -173,7 +262,22 @@ function wpoptimizing_db_journal_record_ddl( array $row ) {
  * @return int Rows folded.
  */
 function wpoptimizing_db_journal_consolidate() {
-	$journal = wpoptimizing_db_journal_path();
+	wpoptimizing_db_journal_legacy_files();
+	$dir    = defined( 'WPOPT_CACHE_DIR' ) ? WPOPT_CACHE_DIR : WP_CONTENT_DIR . '/cache';
+	$legacy = $dir . '/wpopt-db-journal.log';
+	$n      = is_file( $legacy ) ? wpoptimizing_db_journal_consolidate_file( $legacy ) : 0;
+	return $n + wpoptimizing_db_journal_consolidate_file( wpoptimizing_db_journal_path() );
+}
+add_action( 'admin_init', 'wpoptimizing_db_journal_consolidate' );
+
+/**
+ * Consume one journal file and fold it into the aggregate (see the function above).
+ *
+ * @since 0.1.0
+ * @param string $journal Journal path.
+ * @return int Rows folded.
+ */
+function wpoptimizing_db_journal_consolidate_file( $journal ) {
 	if ( ! is_file( $journal ) || filesize( $journal ) < 1 ) {
 		return 0;
 	}
@@ -188,7 +292,7 @@ function wpoptimizing_db_journal_consolidate() {
 		return 0;
 	}
 
-	$stats = defined( 'WPOPT_CACHE_DIR' ) ? WPOPT_CACHE_DIR . '/wpopt-cache-stats.json' : WP_CONTENT_DIR . '/cache/wpopt-cache-stats.json';
+	$stats = wpoptimizing_cache_stats_path();
 	$data  = array();
 	if ( is_file( $stats ) ) {
 		$decoded = json_decode( (string) file_get_contents( $stats ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Our own aggregate.
@@ -230,4 +334,3 @@ function wpoptimizing_db_journal_consolidate() {
 
 	return $n;
 }
-add_action( 'admin_init', 'wpoptimizing_db_journal_consolidate' );

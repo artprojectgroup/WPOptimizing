@@ -31,11 +31,16 @@ function wpoptimizing_image_filter_quality( $quality ) {
 add_filter( 'wpoptimizing_image_quality', 'wpoptimizing_image_filter_quality' );
 
 /**
- * Resize on upload (Imsanity-style) using WordPress' native big-image handling: when
- * enabled, lower the threshold above which core creates a down-scaled "-scaled" copy and
- * serves it everywhere, while preserving the true original (so it stays reversible). The
- * native hook constrains the LONGEST side, so we feed it the larger of the configured
- * width/height; the precise per-axis fit is applied by the recompression step.
+ * Resize on upload, Imsanity-style: the uploaded file itself is brought down to the box, under
+ * its own name, and the untouched upload is kept in the plugin's image backups. So WordPress'
+ * own big-image handling is switched off while the setting is on: core can only cap the longest
+ * side (a 0 = unlimited height still capped tall screenshots) and always writes a "-scaled"
+ * copy, a second name for every big image that ends up in the content (artprojectgroup.es,
+ * 04/12/2026: the child theme switched core off for that very reason, and with it this setting).
+ *
+ * At 20, after the default of a theme (Avada returns its own fixed threshold at 10): once the
+ * site turns this setting on, it decides. A hook placed later on purpose still wins, and the
+ * Images screen says so (wpoptimizing_image_threshold_override()).
  *
  * The settings reader lives in an engine-only file, and this filter fires on EVERY image
  * upload — including a REST one (POST /wp/v2/media), which is not is_admin() and therefore
@@ -44,36 +49,101 @@ add_filter( 'wpoptimizing_image_quality', 'wpoptimizing_image_filter_quality' );
  * to reproduce it, and any headless or mobile client hit it every time. Pull the one file in
  * on demand and keep a single sanitizer rather than growing a second copy of the clamping.
  *
- * @param int $threshold Core default (2560).
- * @return int
+ * @param int|false $threshold Core default (2560).
+ * @return int|false
  */
 function wpoptimizing_image_upload_threshold( $threshold ) {
+	$box = wpoptimizing_image_upload_box();
+	return $box ? false : $threshold;
+}
+if ( ! defined( 'WPOPTIMIZING_IMAGE_THRESHOLD_PRIORITY' ) ) {
+	define( 'WPOPTIMIZING_IMAGE_THRESHOLD_PRIORITY', 20 );
+}
+add_filter( 'big_image_size_threshold', 'wpoptimizing_image_upload_threshold', WPOPTIMIZING_IMAGE_THRESHOLD_PRIORITY );
+
+/**
+ * The box uploads are brought down to, or null when resizing on upload is off.
+ *
+ * @return array{0:int,1:int}|null Max width and height, 0 = unlimited on that axis.
+ */
+function wpoptimizing_image_upload_box() {
 	if ( ! function_exists( 'wpoptimizing_image_settings' ) && function_exists( 'wpoptimizing_load_lib' ) ) {
 		wpoptimizing_load_lib( 'includes/scanners/image-optim.php' );
 	}
 	if ( ! function_exists( 'wpoptimizing_image_settings' ) ) {
-		return $threshold; // Cannot read the setting → leave core behaviour untouched.
+		return null; // Cannot read the setting → leave core behaviour untouched.
 	}
-	// Use the sanitized reader (clamps max_width/max_height and migrates max_edge), so a value
-	// planted by an import can never push big_image_size_threshold out of a sane range.
+	// The sanitized reader clamps max_width/max_height, so an imported value stays sane.
 	$s = wpoptimizing_image_settings();
-	if ( empty( $s['resize_uploads'] ) ) {
-		return $threshold; // Feature off → keep core behavior.
+	if ( empty( $s['resize_uploads'] ) || ( (int) $s['max_width'] <= 0 && (int) $s['max_height'] <= 0 ) ) {
+		return null;
 	}
-	$max = max( (int) $s['max_width'], (int) $s['max_height'] );
-	return ( $max > 0 ) ? $max : $threshold;
+	return array( (int) $s['max_width'], (int) $s['max_height'] );
 }
-add_filter( 'big_image_size_threshold', 'wpoptimizing_image_upload_threshold', 9 );
+
+/**
+ * Bring an upload that is bigger than the box down, in place (see the threshold above). Free:
+ * only resizing, and only when the image is outside the box; recompressing what fits is the
+ * Pro step below, which does both in one pass when it runs (it marks the file done here).
+ *
+ * Hooked to wp_handle_upload, so it covers the media library, the editor, REST, and a file
+ * replaced with Enable Media Replace (it applies this same filter, as "sideload").
+ *
+ * @param array $upload { file, url, type } from wp_handle_upload.
+ * @return array
+ */
+function wpoptimizing_image_resize_upload( $upload ) {
+	if ( ! is_array( $upload ) || empty( $upload['file'] ) || empty( $upload['type'] ) ) {
+		return $upload;
+	}
+	if ( ! in_array( $upload['type'], array( 'image/jpeg', 'image/png', 'image/webp' ), true ) ) {
+		return $upload;
+	}
+	$file = (string) $upload['file'];
+	if ( ! empty( $GLOBALS['wpoptimizing_upload_optimized'][ $file ] ) ) {
+		return $upload; // The Pro pass already resized it while recompressing.
+	}
+	$box = wpoptimizing_image_upload_box();
+	if ( ! $box || ! function_exists( 'wpoptimizing_image_compress_one' ) || ! is_file( $file ) ) {
+		return $upload;
+	}
+	$info = @getimagesize( $file ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+	if ( ! is_array( $info ) || empty( $info[0] ) || empty( $info[1] ) ) {
+		return $upload;
+	}
+	list( $tw, $th ) = wpoptimizing_image_fit_within( (int) $info[0], (int) $info[1], $box[0], $box[1] );
+	if ( $tw === (int) $info[0] && $th === (int) $info[1] ) {
+		return $upload; // Inside the box: nothing to do here.
+	}
+	$uploads = wp_get_upload_dir();
+	$rel     = 0 === strpos( $file, (string) $uploads['basedir'] ) ? substr( $file, strlen( (string) $uploads['basedir'] ) ) : '';
+	if ( '' !== $rel && wpoptimizing_image_is_excluded_rel( $rel ) ) {
+		return $upload; // A private folder or one of the site's own exclusions.
+	}
+	$cfg = wpoptimizing_image_settings();
+	wpoptimizing_image_compress_one(
+		$file,
+		array(
+			'quality'      => (int) $cfg['quality'],
+			'webp_quality' => (int) ( $cfg['webp_quality'] ?? 80 ),
+			'max_width'    => $box[0],
+			'max_height'   => $box[1],
+			'strip_meta'   => ! empty( $cfg['strip_meta'] ),
+			'lossless'     => true, // Resizing only: never a second lossy pass on what needs none.
+			'backup'       => true,
+		)
+	);
+	return $upload;
+}
+add_filter( 'wp_handle_upload', 'wpoptimizing_image_resize_upload', 21 );
 
 /**
  * Whether another hook overrides the upload size limit set above, and who.
  *
- * Our filter runs at 9 so that a theme or plugin can still decide, but then the setting on the
- * Images screen silently does nothing: Avada applies its own «WordPress Big Image Size
- * Threshold» at 10, and a theme can switch scaling off with __return_false at PHP_INT_MAX
- * (artprojectgroup.es, 04/12/2026: 1920 configured, every upload kept at 2560). The hook's
- * callbacks are run in order on a sample oversize image, and the last one that moves the value
- * away from ours is the one named.
+ * A hook after ours makes the setting on the Images screen silently do nothing: a theme
+ * switched scaling off with __return_false at PHP_INT_MAX (artprojectgroup.es, 04/12/2026:
+ * 1920 configured, every upload kept at 2560). The hook's callbacks are run in order on a
+ * sample image wider than the box, and the last one after ours that moves the value is named.
  *
  * @return array{value:int|false,expected:int,owner:string}|null Null when the limit holds or is off.
  */
@@ -90,8 +160,11 @@ function wpoptimizing_image_threshold_override() {
 	if ( empty( $s['resize_uploads'] ) || $expected <= 0 ) {
 		return null;
 	}
-	$value = apply_filters( 'big_image_size_threshold', 2560, array( 20000, 20000 ), '', 0 ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core hook, read to see what it ends up as.
-	if ( (int) $value === $expected && false !== $value ) {
+	// A sample far bigger than any box, so ours always scales it; compared with what ours gives.
+	$sample = array( 20000, 20000 );
+	$ours   = wpoptimizing_image_upload_threshold( 2560, $sample );
+	$value  = apply_filters( 'big_image_size_threshold', 2560, $sample, '', 0 ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core hook, read to see what it ends up as.
+	if ( ( false === $value ) === ( false === $ours ) && (int) $value === (int) $ours ) {
 		return null;
 	}
 	// Who: replay the callbacks after ours and keep the last one that changed the value.
@@ -99,13 +172,13 @@ function wpoptimizing_image_threshold_override() {
 	if ( isset( $wp_filter['big_image_size_threshold'] ) && is_object( $wp_filter['big_image_size_threshold'] ) ) {
 		$callbacks = (array) $wp_filter['big_image_size_threshold']->callbacks;
 		ksort( $callbacks );
-		$args    = array( 2560, array( 20000, 20000 ), '', 0 );
+		$args    = array( 2560, $sample, '', 0 );
 		$current = 2560;
 		foreach ( $callbacks as $priority => $list ) {
 			foreach ( (array) $list as $cb ) {
 				$args[0] = $current;
 				$next    = call_user_func_array( $cb['function'], array_slice( $args, 0, max( 1, (int) $cb['accepted_args'] ) ) );
-				if ( (int) $priority > 9 && $next !== $current ) {
+				if ( (int) $priority > WPOPTIMIZING_IMAGE_THRESHOLD_PRIORITY && $next !== $current ) {
 					$owner = wpoptimizing_image_callable_owner( $cb['function'] );
 				}
 				$current = $next;

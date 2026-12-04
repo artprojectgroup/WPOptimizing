@@ -1769,7 +1769,7 @@ function wpoptimizing_render_welcome_wizard( $scan_btn_url, $network = false ) {
 	echo '<input type="checkbox" id="wpopt-wizard-img-resize" class="wpopt-toggle-input"' . checked( ! empty( $wiz_img['resize_uploads'] ), true, false ) . ' />'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- checked() returns a safe literal.
 	echo '<span class="wpopt-toggle-track" aria-hidden="true"><span class="wpopt-toggle-knob"></span></span>';
 	$wiz_resize_title = __( 'Scale down oversized uploads.', 'wpoptimizing' );
-	$wiz_resize_hint  = __( 'Uploads above the max size are scaled down; the full-size original is preserved.', 'wpoptimizing' );
+	$wiz_resize_hint  = __( 'Uploads above the max size are scaled down in the same file; a copy of the original is kept.', 'wpoptimizing' );
 	echo '<span class="wpopt-toggle-label"><strong>' . esc_html( $wiz_resize_title ) . '</strong> '
 		. esc_html( $wiz_resize_hint )
 		. '</span></label>';

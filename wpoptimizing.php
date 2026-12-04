@@ -285,7 +285,8 @@ if ( ! defined( 'WPOPT_DROPIN_VERSION' ) ) {
 	// v15: APCu never chosen automatically (and no persistent cache on the CLI when it is), a
 	// memcached flush really invalidates (generation in every key) and long TTLs survive, and
 	// the key salt is bound to the install so a staging clone stops sharing production's keys.
-	define( 'WPOPT_DROPIN_VERSION', '16' );
+	// v17: the analytics journal has a private name (Nginx ignores the folder's .htaccess).
+	define( 'WPOPT_DROPIN_VERSION', '17' );
 }
 // Same idea for the db.php (query-dedup) drop-in: "WPOPT_DB_DROPIN vN".
 // Bump in lockstep with the "APG_WPOPT_RUNTIME vN" signature in the mu-plugin.
@@ -322,7 +323,8 @@ if ( ! defined( 'WPOPT_DB_DROPIN_VERSION' ) ) {
 	// CLI/cron runs and paged exports grew without limit.
 	// v13: a memoised result lives one second at most; a long process kept reading what other
 	// processes had already changed (APG Backup Suite's state, lock and cancel flag).
-	define( 'WPOPT_DB_DROPIN_VERSION', '13' );
+	// v14: journal with a private name, and the duplicate-query sample without its values.
+	define( 'WPOPT_DB_DROPIN_VERSION', '14' );
 }
 
 /**
@@ -1359,9 +1361,17 @@ function wpoptimizing_register_install( $force = false ) {
 		return $stored;
 	}
 
+	// Proof that this request comes from the site it names: a one-off secret is kept here for
+	// a few minutes and the gateway reads its hash back from this site's own URL (see
+	// wpoptimizing_gateway_proof_rest()). Without it the gateway only issues a token that can
+	// download, never one that can contribute or displace this site's token.
+	$proof = wp_generate_password( 40, false, false );
+	set_transient( 'wpoptimizing_gateway_proof', hash( 'sha256', $proof ), 5 * MINUTE_IN_SECONDS );
 	$headers = array(
-		'Accept'     => 'application/json',
-		'X-WPO-Site' => $site,
+		'Accept'          => 'application/json',
+		'X-WPO-Site'      => $site,
+		'X-WPO-Proof'     => $proof,
+		'X-WPO-Proof-Url' => rest_url( 'wpoptimizing/v1/gateway-proof' ),
 	);
 	$resp = wp_remote_post(
 		wpoptimizing_gateway_url() . '?action=register',
@@ -1371,6 +1381,7 @@ function wpoptimizing_register_install( $force = false ) {
 			'headers'   => $headers,
 		)
 	);
+	delete_transient( 'wpoptimizing_gateway_proof' ); // Single use: the gateway has read it or never will.
 	wpoptimizing_register_note( is_wp_error( $resp ) ? 0 : (int) wp_remote_retrieve_response_code( $resp ) );
 	if ( is_wp_error( $resp ) || 200 !== (int) wp_remote_retrieve_response_code( $resp ) ) {
 		return $stored;

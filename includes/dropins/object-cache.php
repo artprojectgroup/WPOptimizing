@@ -7,7 +7,7 @@
  *              non-persistent in-memory array. It NEVER fatals: any backend error
  *              degrades safely.
  *
- * WPOPT_OBJECT_CACHE v16  (signature — do not remove: WPOptimizing uses it to
+ * WPOPT_OBJECT_CACHE v17  (signature — do not remove: WPOptimizing uses it to
  * recognise and safely manage/uninstall its own drop-in.)
  *
  * This file is a self-contained WordPress drop-in. It loads before plugins, so it
@@ -1511,6 +1511,33 @@ function wpopt_oc_not_persistent() {
 	wp_using_ext_object_cache( false );
 }
 
+
+if ( ! function_exists( 'wpopt_private_name_suffix' ) ) {
+	/**
+	 * Random-looking part of the names of the files this plugin keeps in wp-content/cache.
+	 *
+	 * That folder is inside the web root, and a .htaccess only protects it on Apache: on Nginx a
+	 * file with a fixed name (wpopt-db-journal.log) could be downloaded by anyone who guessed it.
+	 * The suffix comes from secrets in wp-config.php, so every reader (both drop-ins and the
+	 * plugin, which cannot share code) gets the same one without touching the database, and
+	 * nobody outside the server can work it out. Identical copies live in db.php,
+	 * object-cache.php and includes/storage/db-journal.php: keep them in step.
+	 *
+	 * @return string 24 hex characters.
+	 */
+	function wpopt_private_name_suffix() {
+		static $suffix = null;
+		if ( null === $suffix ) {
+			$seed = '';
+			foreach ( array( 'AUTH_KEY', 'SECURE_AUTH_KEY', 'DB_PASSWORD', 'DB_NAME', 'ABSPATH' ) as $c ) {
+				$seed .= '|' . ( defined( $c ) ? (string) constant( $c ) : '' );
+			}
+			$suffix = substr( hash( 'sha256', 'wpopt-private-name' . $seed ), 0, 24 );
+		}
+		return $suffix;
+	}
+}
+
 /**
  * Where this drop-in appends its per-request counters.
  *
@@ -1522,7 +1549,7 @@ function wpopt_oc_not_persistent() {
  */
 function wpopt_oc_journal_file() {
 	$base = WP_CONTENT_DIR;
-	return $base . '/cache/wpopt-db-journal.log';
+	return $base . '/cache/wpopt-db-journal-' . wpopt_private_name_suffix() . '.log';
 }
 
 /**

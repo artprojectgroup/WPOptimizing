@@ -9,7 +9,7 @@
  *              other processes write. It is per-request only (nothing persists
  *              between requests) and degrades to the stock wpdb on any error.
  *
- * WPOPT_DB_DROPIN v13  (signature — do not remove: WPOptimizing uses it to
+ * WPOPT_DB_DROPIN v14  (signature — do not remove: WPOptimizing uses it to
  * recognise and safely manage/uninstall its own drop-in.)
  *
  * Self-contained drop-in: loads before plugins, cannot use WPOptimizing classes.
@@ -616,6 +616,58 @@ class WPOpt_DB extends wpdb {
 	}
 }
 
+
+if ( ! function_exists( 'wpopt_private_name_suffix' ) ) {
+	/**
+	 * Random-looking part of the names of the files this plugin keeps in wp-content/cache.
+	 *
+	 * That folder is inside the web root, and a .htaccess only protects it on Apache: on Nginx a
+	 * file with a fixed name (wpopt-db-journal.log) could be downloaded by anyone who guessed it.
+	 * The suffix comes from secrets in wp-config.php, so every reader (both drop-ins and the
+	 * plugin, which cannot share code) gets the same one without touching the database, and
+	 * nobody outside the server can work it out. Identical copies live in db.php,
+	 * object-cache.php and includes/storage/db-journal.php: keep them in step.
+	 *
+	 * @return string 24 hex characters.
+	 */
+	function wpopt_private_name_suffix() {
+		static $suffix = null;
+		if ( null === $suffix ) {
+			$seed = '';
+			foreach ( array( 'AUTH_KEY', 'SECURE_AUTH_KEY', 'DB_PASSWORD', 'DB_NAME', 'ABSPATH' ) as $c ) {
+				$seed .= '|' . ( defined( $c ) ? (string) constant( $c ) : '' );
+			}
+			$suffix = substr( hash( 'sha256', 'wpopt-private-name' . $seed ), 0, 24 );
+		}
+		return $suffix;
+	}
+}
+
+if ( ! function_exists( 'wpopt_sql_shape' ) ) {
+	/**
+	 * The shape of a query without its values: strings, numbers and IN lists become «?».
+	 *
+	 * The duplicate-query sample is stored on disk and shown in the admin, and the values in it
+	 * are other people's data (an e-mail, an order number, a session key); the report only needs
+	 * the shape. A string left open by an older version, which cut the query at 120 characters,
+	 * loses its tail too. Identical copies in db.php and includes/storage/db-journal.php: keep
+	 * them in step.
+	 *
+	 * @param string $sql Query.
+	 * @return string
+	 */
+	function wpopt_sql_shape( $sql ) {
+		$sql = (string) $sql;
+		$sql = (string) preg_replace( '/\'(?:[^\'\\\\]|\\\\.|\'\')*\'/s', "\x01", $sql );
+		$sql = (string) preg_replace( '/"(?:[^"\\\\]|\\\\.)*"/s', "\x01", $sql );
+		$sql = (string) preg_replace( '/[\'"].*$/s', "\x01", $sql );
+		$sql = (string) preg_replace( '/\b0x[0-9a-f]+\b/i', "\x01", $sql );
+		$sql = (string) preg_replace( '/(?<![\w`.$])-?\d+(?:\.\d+)?\b/', "\x01", $sql );
+		$sql = (string) preg_replace( '/\(\s*\x01(?:\s*,\s*\x01)+\s*\)/', "(\x01)", $sql );
+		return str_replace( "\x01", '?', $sql );
+	}
+}
+
 /**
  * Path to the analytics file shared with the object-cache drop-in.
  *
@@ -623,7 +675,7 @@ class WPOpt_DB extends wpdb {
  */
 function wpopt_db_stats_file() {
 	$base = WP_CONTENT_DIR;
-	return $base . '/cache/wpopt-cache-stats.json';
+	return $base . '/cache/wpopt-cache-stats-' . wpopt_private_name_suffix() . '.json';
 }
 
 /**
@@ -636,7 +688,7 @@ function wpopt_db_stats_file() {
  */
 function wpopt_db_journal_file() {
 	$base = WP_CONTENT_DIR;
-	return $base . '/cache/wpopt-db-journal.log';
+	return $base . '/cache/wpopt-db-journal-' . wpopt_private_name_suffix() . '.log';
 }
 
 /**
@@ -732,7 +784,7 @@ function wpopt_db_persist_stats() {
 	$sample = array();
 	foreach ( array_slice( $wpdb->wpopt_duplicates( 5 ), 0, 5 ) as $d ) {
 		$sample[] = array(
-			's' => (string) substr( (string) $d['sql'], 0, 120 ),
+			's' => (string) substr( wpopt_sql_shape( (string) $d['sql'] ), 0, 120 ), // Shape first: a cut string would keep its value.
 			'c' => (int) $d['count'],
 			'p' => (string) ( isset( $d['comp'] ) ? $d['comp'] : '' ),
 		);
