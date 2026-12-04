@@ -17909,3 +17909,29 @@ msgstr "Tareas en segundo plano en marcha: %s."
 msgid "See them"
 msgstr "Verlas"
 
+#: includes/admin/trait-media.php:507
+msgid "no limit at all"
+msgstr "ningún límite"
+
+#. translators: %s: plugin or theme name.
+#: includes/admin/trait-media.php:510
+#, php-format
+msgid "%s changes it"
+msgstr "%s lo cambia"
+
+#: includes/admin/trait-media.php:511
+msgid "another plugin or the theme changes it"
+msgstr "otro plugin o el tema lo cambia"
+
+#. translators: 1: who changes it, 2: the limit that really applies, 3: the configured limit in pixels.
+#: includes/admin/trait-media.php:513
+#, php-format
+msgid "WordPress is not scaling uploads down to these dimensions: %1$s, and %2$s applies instead of %3$d px. Change it there."
+msgstr "WordPress no reduce las subidas a estas dimensiones: %1$s, y se aplica %2$s en lugar de %3$d px. Cámbialo allí."
+
+#. translators: 1: who changes it, 2: the limit that really applies, 3: the configured limit in pixels.
+#: includes/admin/trait-media.php:516
+#, php-format
+msgid "WordPress is not scaling uploads down to these dimensions: %1$s, and %2$s applies instead of %3$d px. Change it there, or recompress the originals to bring them down."
+msgstr "WordPress no reduce las subidas a estas dimensiones: %1$s, y se aplica %2$s en lugar de %3$d px. Cámbialo allí o recomprime los originales para reducirlos."
+

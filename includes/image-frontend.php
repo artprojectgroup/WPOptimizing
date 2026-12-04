@@ -66,6 +66,108 @@ function wpoptimizing_image_upload_threshold( $threshold ) {
 add_filter( 'big_image_size_threshold', 'wpoptimizing_image_upload_threshold', 9 );
 
 /**
+ * Whether another hook overrides the upload size limit set above, and who.
+ *
+ * Our filter runs at 9 so that a theme or plugin can still decide, but then the setting on the
+ * Images screen silently does nothing: Avada applies its own «WordPress Big Image Size
+ * Threshold» at 10, and a theme can switch scaling off with __return_false at PHP_INT_MAX
+ * (artprojectgroup.es, 04/12/2026: 1920 configured, every upload kept at 2560). The hook's
+ * callbacks are run in order on a sample oversize image, and the last one that moves the value
+ * away from ours is the one named.
+ *
+ * @return array{value:int|false,expected:int,owner:string}|null Null when the limit holds or is off.
+ */
+function wpoptimizing_image_threshold_override() {
+	global $wp_filter;
+	if ( ! function_exists( 'wpoptimizing_image_settings' ) && function_exists( 'wpoptimizing_load_lib' ) ) {
+		wpoptimizing_load_lib( 'includes/scanners/image-optim.php' );
+	}
+	if ( ! function_exists( 'wpoptimizing_image_settings' ) ) {
+		return null;
+	}
+	$s        = wpoptimizing_image_settings();
+	$expected = max( (int) $s['max_width'], (int) $s['max_height'] );
+	if ( empty( $s['resize_uploads'] ) || $expected <= 0 ) {
+		return null;
+	}
+	$value = apply_filters( 'big_image_size_threshold', 2560, array( 20000, 20000 ), '', 0 ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core hook, read to see what it ends up as.
+	if ( (int) $value === $expected && false !== $value ) {
+		return null;
+	}
+	// Who: replay the callbacks after ours and keep the last one that changed the value.
+	$owner = '';
+	if ( isset( $wp_filter['big_image_size_threshold'] ) && is_object( $wp_filter['big_image_size_threshold'] ) ) {
+		$callbacks = (array) $wp_filter['big_image_size_threshold']->callbacks;
+		ksort( $callbacks );
+		$args    = array( 2560, array( 20000, 20000 ), '', 0 );
+		$current = 2560;
+		foreach ( $callbacks as $priority => $list ) {
+			foreach ( (array) $list as $cb ) {
+				$args[0] = $current;
+				$next    = call_user_func_array( $cb['function'], array_slice( $args, 0, max( 1, (int) $cb['accepted_args'] ) ) );
+				if ( (int) $priority > 9 && $next !== $current ) {
+					$owner = wpoptimizing_image_callable_owner( $cb['function'] );
+				}
+				$current = $next;
+			}
+		}
+	}
+	return array(
+		'value'    => false === $value ? false : (int) $value,
+		'expected' => $expected,
+		'owner'    => $owner,
+	);
+}
+
+/**
+ * The plugin, theme or must-use plugin a callable is declared in, by name; '' when it is a
+ * core function (as __return_false is: whoever hooked it cannot be read back) or unknown.
+ *
+ * @param mixed $callback Callable.
+ * @return string
+ */
+function wpoptimizing_image_callable_owner( $callback ) {
+	try {
+		if ( is_string( $callback ) && false !== strpos( $callback, '::' ) ) {
+			$callback = explode( '::', $callback, 2 );
+		}
+		if ( is_array( $callback ) && 2 === count( $callback ) ) {
+			$ref = new ReflectionMethod( is_object( $callback[0] ) ? get_class( $callback[0] ) : (string) $callback[0], (string) $callback[1] );
+		} elseif ( is_object( $callback ) && ! ( $callback instanceof Closure ) ) {
+			$ref = new ReflectionMethod( $callback, '__invoke' );
+		} else {
+			$ref = new ReflectionFunction( $callback );
+		}
+		$file = wp_normalize_path( (string) $ref->getFileName() );
+	} catch ( Throwable $e ) {
+		return '';
+	}
+	foreach ( array_unique( array( get_stylesheet_directory(), get_template_directory() ) ) as $dir ) {
+		if ( '' !== $file && 0 === strpos( $file, trailingslashit( wp_normalize_path( $dir ) ) ) ) {
+			return (string) wp_get_theme( basename( $dir ) )->get( 'Name' );
+		}
+	}
+	$plugins = trailingslashit( wp_normalize_path( WP_PLUGIN_DIR ) );
+	if ( 0 === strpos( $file, $plugins ) ) {
+		$folder = strtok( substr( $file, strlen( $plugins ) ), '/' );
+		if ( ! function_exists( 'get_plugins' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+		foreach ( get_plugins() as $basename => $data ) {
+			if ( 0 === strpos( $basename, $folder . '/' ) || $basename === $folder ) {
+				return (string) $data['Name'];
+			}
+		}
+		return (string) $folder;
+	}
+	$mu = trailingslashit( wp_normalize_path( WPMU_PLUGIN_DIR ) );
+	if ( 0 === strpos( $file, $mu ) ) {
+		return basename( $file );
+	}
+	return '';
+}
+
+/**
  * Stop generating the sizes the site switched off. Every size is one more file per upload,
  * written and kept forever, and themes and plugins register sizes nobody displays. Files that
  * already exist are left where they are.

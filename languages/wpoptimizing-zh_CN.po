@@ -17820,3 +17820,29 @@ msgstr "正在运行的后台任务：%s。"
 msgid "See them"
 msgstr "查看"
 
+#: includes/admin/trait-media.php:507
+msgid "no limit at all"
+msgstr "完全不限制"
+
+#. translators: %s: plugin or theme name.
+#: includes/admin/trait-media.php:510
+#, php-format
+msgid "%s changes it"
+msgstr "%s 更改了它"
+
+#: includes/admin/trait-media.php:511
+msgid "another plugin or the theme changes it"
+msgstr "其他插件或主题更改了它"
+
+#. translators: 1: who changes it, 2: the limit that really applies, 3: the configured limit in pixels.
+#: includes/admin/trait-media.php:513
+#, php-format
+msgid "WordPress is not scaling uploads down to these dimensions: %1$s, and %2$s applies instead of %3$d px. Change it there."
+msgstr "WordPress 不会将上传的图片缩小到这些尺寸：%1$s，实际生效的是 %2$s，而不是 %3$d px。请在那里修改。"
+
+#. translators: 1: who changes it, 2: the limit that really applies, 3: the configured limit in pixels.
+#: includes/admin/trait-media.php:516
+#, php-format
+msgid "WordPress is not scaling uploads down to these dimensions: %1$s, and %2$s applies instead of %3$d px. Change it there, or recompress the originals to bring them down."
+msgstr "WordPress 不会将上传的图片缩小到这些尺寸：%1$s，实际生效的是 %2$s，而不是 %3$d px。请在那里修改，或重新压缩原图以缩小它们。"
+

@@ -1446,16 +1446,19 @@ function wpoptimizing_image_fit_within( $w, $h, $max_w, $max_h ) {
 function wpoptimizing_image_compress_one( $abs, $opts = array() ) {
 	$abs = (string) $abs;
 	$ext = strtolower( (string) pathinfo( $abs, PATHINFO_EXTENSION ) );
-	if ( ! wpoptimizing_image_is_convertible_ext( $ext ) || ! is_file( $abs ) ) {
+	// WebP is recompressed too, but only when a caller passes one (the upload path): it is not
+	// a convertible source, so the bulk passes and the next-gen conversion never list it.
+	if ( ( 'webp' !== $ext && ! wpoptimizing_image_is_convertible_ext( $ext ) ) || ! is_file( $abs ) ) {
 		return false;
 	}
 	$defaults  = array(
-		'quality'    => 82,
-		'max_width'  => 2560,
-		'max_height' => 2560,
-		'strip_meta' => true,
-		'lossless'   => false,
-		'backup'     => true,
+		'quality'      => 82,
+		'webp_quality' => 80,
+		'max_width'    => 2560,
+		'max_height'   => 2560,
+		'strip_meta'   => true,
+		'lossless'     => false,
+		'backup'       => true,
 	);
 	$o         = array_merge( $defaults, is_array( $opts ) ? $opts : array() );
 	$quality   = max( 40, min( 100, (int) $o['quality'] ) );
@@ -1465,6 +1468,7 @@ function wpoptimizing_image_compress_one( $abs, $opts = array() ) {
 	$lossless  = ! empty( $o['lossless'] );
 	$do_backup = ! empty( $o['backup'] );
 	$is_jpeg   = ( 'jpg' === $ext || 'jpeg' === $ext );
+	$is_webp   = ( 'webp' === $ext );
 
 	$orig = (int) filesize( $abs );
 	$info = @getimagesize( $abs ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
@@ -1481,9 +1485,9 @@ function wpoptimizing_image_compress_one( $abs, $opts = array() ) {
 	list( $tw, $th ) = wpoptimizing_image_fit_within( $w0, $h0, $max_w, $max_h );
 	$needs_resize    = ( $w0 > 0 && $h0 > 0 && ( $tw !== $w0 || $th !== $h0 ) );
 
-	// Lossless + JPEG that needs no resize → leave it untouched (any JPEG re-encode is
+	// Lossless + JPEG or WebP that needs no resize → leave it untouched (re-encoding either is
 	// lossy), so just mark it processed.
-	if ( $lossless && $is_jpeg && ! $needs_resize ) {
+	if ( $lossless && ( $is_jpeg || $is_webp ) && ! $needs_resize ) {
 		wpoptimizing_image_compress_mark( $abs );
 		return array(
 			'ok'      => true,
@@ -1492,6 +1496,10 @@ function wpoptimizing_image_compress_one( $abs, $opts = array() ) {
 		);
 	}
 	$jpeg_q = $lossless ? max( 90, $quality ) : $quality;
+	if ( $is_webp ) {
+		$webp_q = max( 40, min( 100, (int) $o['webp_quality'] ) );
+		$jpeg_q = $lossless ? max( 90, $webp_q ) : $webp_q;
+	}
 	/*
 	 * Unique per attempt. A fixed "<file>.wpopt-tmp" is shared by every worker touching the
 	 * same image, and this batch runs from AJAX: two tabs, or a tab and a cron tick, can pick
@@ -1541,6 +1549,13 @@ function wpoptimizing_image_compress_one( $abs, $opts = array() ) {
 			if ( $img ) {
 				$img = wpoptimizing_image_gd_orient( $img, $abs );
 			}
+		} elseif ( $is_webp && function_exists( 'imagecreatefromwebp' ) && function_exists( 'imagewebp' ) ) {
+			$img = @imagecreatefromwebp( $abs ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+			if ( $img ) {
+				imagepalettetotruecolor( $img );
+				imagealphablending( $img, false );
+				imagesavealpha( $img, true );
+			}
 		} elseif ( 'png' === $ext && function_exists( 'imagecreatefrompng' ) ) {
 			$img = @imagecreatefrompng( $abs ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 			if ( $img ) {
@@ -1560,6 +1575,8 @@ function wpoptimizing_image_compress_one( $abs, $opts = array() ) {
 			}
 			if ( 'png' === $ext ) {
 				$ok = @imagepng( $img, $tmp, 9 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+			} elseif ( $is_webp ) {
+				$ok = @imagewebp( $img, $tmp, $jpeg_q ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 			} else {
 				$ok = @imagejpeg( $img, $tmp, $jpeg_q ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 			}

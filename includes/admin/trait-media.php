@@ -433,6 +433,26 @@ trait WPOptimizing_Media_Trait {
 		);
 		$img_dims_desc = __( 'Uploads larger than this (width × height) are scaled down when they are uploaded; the full-size original is kept. 0 on an axis disables it.', 'wpoptimizing' );
 		echo '<span class="description">' . esc_html( $img_dims_desc ) . '</span>';
+		$img_override = function_exists( 'wpoptimizing_image_threshold_override' ) ? wpoptimizing_image_threshold_override() : null;
+		if ( $img_override ) {
+			/* translators: %d: pixels. */
+			$img_px    = __( '%d px', 'wpoptimizing' );
+			$img_limit = false === $img_override['value'] ? __( 'no limit at all', 'wpoptimizing' ) : sprintf( $img_px, (int) $img_override['value'] );
+			$img_who   = '' !== $img_override['owner']
+				/* translators: %s: plugin or theme name. */
+				? sprintf( __( '%s changes it', 'wpoptimizing' ), $img_override['owner'] )
+				: __( 'another plugin or the theme changes it', 'wpoptimizing' );
+			/* translators: 1: who changes it, 2: the limit that really applies, 3: the configured limit in pixels. */
+			$img_override_msg = __( 'WordPress is not scaling uploads down to these dimensions: %1$s, and %2$s applies instead of %3$d px. Change it there.', 'wpoptimizing' );
+			echo '<div class="notice notice-warning inline"><p>' . esc_html(
+				sprintf(
+					$img_override_msg,
+					$img_who,
+					$img_limit,
+					(int) $img_override['expected']
+				)
+			) . '</p></div>';
+		}
 		echo '</td></tr>';
 		// On/off options as toggles (shared .wpopt-toggle component, not checkboxes).
 		$this->render_image_sizes_row( (array) ( $img_cfg['disabled_sizes'] ?? array() ) );

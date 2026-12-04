@@ -17909,3 +17909,29 @@ msgstr "Attività in background in corso: %s."
 msgid "See them"
 msgstr "Vedile"
 
+#: includes/admin/trait-media.php:507
+msgid "no limit at all"
+msgstr "nessun limite"
+
+#. translators: %s: plugin or theme name.
+#: includes/admin/trait-media.php:510
+#, php-format
+msgid "%s changes it"
+msgstr "%s lo modifica"
+
+#: includes/admin/trait-media.php:511
+msgid "another plugin or the theme changes it"
+msgstr "un altro plugin o il tema lo modifica"
+
+#. translators: 1: who changes it, 2: the limit that really applies, 3: the configured limit in pixels.
+#: includes/admin/trait-media.php:513
+#, php-format
+msgid "WordPress is not scaling uploads down to these dimensions: %1$s, and %2$s applies instead of %3$d px. Change it there."
+msgstr "WordPress non riduce i caricamenti a queste dimensioni: %1$s, e si applica %2$s invece di %3$d px. Modificalo lì."
+
+#. translators: 1: who changes it, 2: the limit that really applies, 3: the configured limit in pixels.
+#: includes/admin/trait-media.php:516
+#, php-format
+msgid "WordPress is not scaling uploads down to these dimensions: %1$s, and %2$s applies instead of %3$d px. Change it there, or recompress the originals to bring them down."
+msgstr "WordPress non riduce i caricamenti a queste dimensioni: %1$s, e si applica %2$s invece di %3$d px. Modificalo lì oppure ricomprimi gli originali per ridurli."
+
