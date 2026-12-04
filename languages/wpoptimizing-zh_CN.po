@@ -17771,3 +17771,52 @@ msgstr "查看全部"
 msgid "They run in the background: you can close this page and they will go on."
 msgstr "它们在后台运行：您可以关闭此页面，它们会继续进行。"
 
+#: includes/admin/class-help.php:1135
+msgid "every screen of the plugin says in one line how many are under way, with a link to this screen."
+msgstr "插件的每个页面都会用一行显示正在运行的数量，并附有指向此页面的链接。"
+
+#. translators: %d: number of items kept.
+#: includes/admin/trait-data-ops.php:1810
+#, php-format
+msgid "Kept %d item(s) because another plugin protects them, for example because a site of the network still uses them. Nothing of those was deleted."
+msgstr "已保留 %d 个项目，因为另一个插件保护着它们，例如网络中的某个站点仍在使用它们。这些项目均未删除。"
+
+#: includes/admin/trait-media-audit.php:185
+msgid "Nothing was deleted: the selected files are still there. Check the activity log under History & recovery."
+msgstr "没有删除任何内容：所选文件仍然存在。请在“历史与恢复”中查看活动日志。"
+
+#. translators: %d: attachment ID.
+#: includes/admin/trait-media-audit.php:382
+#, php-format
+msgid "Media library (#%d)"
+msgstr "媒体库（#%d）"
+
+#: includes/admin/trait-media-audit.php:528
+msgid "Generated sizes whose name descends from a different original than the attachment they belong to: what a rename leaves behind when the thumbnails are not regenerated. Regenerating fixes it, because it creates the sizes again with the current name, and the old files that nothing uses are deleted in the same step, with a backup first. An old file still used in some content is kept and listed under «Replaced sizes»."
+msgstr "生成的尺寸，其名称来自与所属附件不同的原图：这是重命名后未重新生成缩略图时留下的。重新生成可以解决，因为它会用当前名称重新创建各尺寸，并在同一步骤中先备份、再删除未被任何内容使用的旧文件。仍在某处内容中使用的旧文件会被保留，并列在“已替换的尺寸”中。"
+
+#: includes/admin/trait-media-audit.php:536
+msgid "Regenerate the thumbnails of the selected attachments and delete the old ones nothing uses? A backup is taken first. Up to 10 attachments per run."
+msgstr "重新生成所选附件的缩略图并删除未被使用的旧文件？会先进行备份。每次最多 10 个附件。"
+
+#: includes/admin/trait-media-audit.php:537
+msgid "Regenerate and delete the old ones"
+msgstr "重新生成并删除旧文件"
+
+#. translators: 1: attachments regenerated, 2: old files deleted, 3: attachments that could not be regenerated.
+#: includes/admin/trait-media-audit.php:891
+#, php-format
+msgid "Thumbnails regenerated for %1$d attachment(s) and %2$d old file(s) deleted, with a backup first; %3$d could not be regenerated (file missing or not an image). Old files still used somewhere are listed under «Replaced sizes»."
+msgstr "已为 %1$d 个附件重新生成缩略图，并删除了 %2$d 个旧文件（已先备份）；%3$d 个无法重新生成（文件缺失或不是图片）。仍在某处使用的旧文件列在“已替换的尺寸”中。"
+
+#. translators: %s: number of tasks under way.
+#: includes/background-tasks.php:557
+#: includes/background-tasks.php:595
+#, php-format
+msgid "Background tasks under way: %s."
+msgstr "正在运行的后台任务：%s。"
+
+#: includes/background-tasks.php:596
+msgid "See them"
+msgstr "查看"
+

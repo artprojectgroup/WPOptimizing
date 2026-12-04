@@ -618,7 +618,7 @@ class WPOptimizing_Help {
 				'doc'   => 'scheduled-tasks-and-wp-cron',
 				'items' => array(
 					__( 'Every long process of WPOptimizing that is working right now: the analysis (also the scheduled one), image optimization, the page cache preload, PageSpeed measurements, the rebuild of large tables, cleanups, critical and used CSS, backups and restores. The list updates itself every few seconds.', 'wpoptimizing' ),
-					__( 'Notice at the top', 'wpoptimizing' ) => __( 'every screen of the plugin shows the first three with their progress; when there are more, it links this screen.', 'wpoptimizing' ),
+					__( 'Notice at the top', 'wpoptimizing' ) => __( 'every screen of the plugin says in one line how many are under way, with a link to this screen.', 'wpoptimizing' ),
 					__( 'Open', 'wpoptimizing' ) => __( 'goes to the screen of that process, with its own details.', 'wpoptimizing' ),
 					__( 'Stop', 'wpoptimizing' ) => __( 'stops it where it is: what it already did stays done. A table being rebuilt finishes first, and only the ones waiting are dropped.', 'wpoptimizing' ),
 				),

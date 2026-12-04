@@ -11,9 +11,9 @@
  * (03/12/2026). Each process kept its own markup, too.
  *
  * HOW. One provider per process reads its own state and says, in the same shape, what it is, how
- * far it has gone, where its screen is and whether it can be stopped. The notice shows the first
- * three with the same bar the progress overlays use; with more, it links the screen that lists
- * them all. One poll refreshes both, moves the jobs on when the background has gone quiet (as each
+ * far it has gone, where its screen is and whether it can be stopped. The notice says in one line
+ * how many are under way and links the screen, which lists each one with the same bar the
+ * progress overlays use. One poll refreshes both, moves the jobs on when the background has gone quiet (as each
  * process' own poll did) and stops any of them through its own stop function.
  *
  * @package WPOptimizing
@@ -21,9 +21,6 @@
  */
 
 defined( 'ABSPATH' ) || exit;
-
-/** Tasks the notice shows before linking the screen that lists them all. */
-const WPOPTIMIZING_TASKS_NOTICE_MAX = 3;
 
 /**
  * Address of a screen of the plugin.
@@ -556,21 +553,20 @@ function wpoptimizing_tasks_script_strings() {
 		'queued'   => __( 'Waiting its turn', 'wpoptimizing' ),
 		/* translators: 1: items done, 2: items in all. */
 		'count'    => __( '%1$s of %2$s', 'wpoptimizing' ),
-		/* translators: %s: number of other tasks. */
-		'more1'    => __( 'and %s more task in the background.', 'wpoptimizing' ),
-		/* translators: %s: number of other tasks. */
-		'more'     => __( 'and %s more tasks in the background.', 'wpoptimizing' ),
-		'all'      => __( 'See all', 'wpoptimizing' ),
+		/* translators: %s: number of tasks under way. */
+		'under'    => __( 'Background tasks under way: %s.', 'wpoptimizing' ),
 		'none'     => __( 'Nothing is running in the background right now.', 'wpoptimizing' ),
 		'ajax'     => admin_url( 'admin-ajax.php' ),
-		'max'      => WPOPTIMIZING_TASKS_NOTICE_MAX,
-		'allUrl'   => wpoptimizing_tasks_screen_url( array( 'tab' => 'tasks' ) ),
 	);
 }
 
 /**
- * The notice at the top of the plugin's screens: the first tasks with their bar and Stop, and a
- * link to the screen that lists them all when there are more. Nothing when nothing runs.
+ * The notice at the top of the plugin's screens: one line, how many tasks are under way and a
+ * link to the screen that lists them. Nothing when nothing runs.
+ *
+ * One line and not the tasks themselves: three bars stacked above every screen, each with its
+ * own state, buttons and percentage, pushed the screen down and read as a fairground (Emilio,
+ * 03/12/2026). Their bars, Open and Stop live on the Background tasks screen.
  *
  * @return void
  */
@@ -594,8 +590,10 @@ function wpoptimizing_tasks_render_notice() {
 	if ( ! $tasks ) {
 		return;
 	}
-	echo '<div class="notice notice-info inline wpopt-bgjob wpopt-tasks" data-mode="notice"><div class="wpopt-tasks-rows"></div>'
-		. '<p class="description wpopt-tasks-foot">' . esc_html__( 'They run in the background: you can close this page and they will go on.', 'wpoptimizing' ) . ' <span class="wpopt-tasks-more"></span></p></div>';
+	echo '<div class="notice notice-info inline wpopt-tasks" data-mode="notice"><p>'
+		/* translators: %s: number of tasks under way. */
+		. '<span class="wpopt-tasks-count">' . esc_html( sprintf( __( 'Background tasks under way: %s.', 'wpoptimizing' ), number_format_i18n( count( $tasks ) ) ) ) . '</span> '
+		. '<a href="' . esc_url( wpoptimizing_tasks_screen_url( array( 'tab' => 'tasks' ) ) ) . '">' . esc_html__( 'See them', 'wpoptimizing' ) . '</a></p></div>';
 	wpoptimizing_tasks_print_script( $tasks );
 }
 
@@ -631,14 +629,14 @@ function wpoptimizing_tasks_print_script( array $tasks ) {
 		var tr=r.querySelector(".wpopt-pb-track"),f=r.querySelector(".wpopt-pb-fill"),p=r.querySelector(".wpopt-pb-pct");r.querySelectorAll(".wpopt-pb-label,.wpopt-pb-eta").forEach(function(x){x.parentNode.removeChild(x);});
 		if(t.pct>=0&&t.status!=="queued"){f.style.width=Math.max(1,t.pct)+"%";p.textContent=t.pct+"%";}else{tr.classList.add("wpopt-pb-indeterminate");p.parentNode.removeChild(p);if(t.status==="queued"){tr.parentNode.removeChild(tr);}}
 		return r;}
-	function paint(list){var mine=list.filter(function(t){return !t.overlay;});document.querySelectorAll(".wpopt-tasks").forEach(function(box){var rows=box.querySelector(".wpopt-tasks-rows"),all=box.getAttribute("data-mode")!=="notice",show=all?list:mine.slice(0,S.max);
-		if(!all&&!mine.length){box.parentNode.removeChild(box);return;}rows.textContent="";show.forEach(function(t){rows.appendChild(row(t,box));});
-		var empty=box.querySelector(".wpopt-tasks-empty");if(empty){empty.hidden=list.length>0;}
-		var more=box.querySelector(".wpopt-tasks-more");if(more){more.textContent="";var n=mine.length-show.length;if(!all&&n>0){more.appendChild(document.createTextNode(String(n===1?S.more1:S.more).replace("%s",fmt(n))+" "));var l=document.createElement("a");l.href=S.allUrl;l.textContent=S.all;more.appendChild(l);}}});}
+	function paint(list){var mine=list.filter(function(t){return !t.overlay;});document.querySelectorAll(".wpopt-tasks").forEach(function(box){
+		if(box.getAttribute("data-mode")==="notice"){if(!mine.length){box.parentNode.removeChild(box);return;}var c=box.querySelector(".wpopt-tasks-count");if(c){c.textContent=String(S.under).replace("%s",fmt(mine.length));}return;}
+		var rows=box.querySelector(".wpopt-tasks-rows");rows.textContent="";list.forEach(function(t){rows.appendChild(row(t,box));});
+		var empty=box.querySelector(".wpopt-tasks-empty");if(empty){empty.hidden=list.length>0;}});}
 	var timer=null,delay=3000;
 	function tick(){clearTimeout(timer);post({action:"wpoptimizing_tasks_status",nonce:S.nonce}).then(function(r){if(!r||!r.success){throw new Error("status");}delay=3000;var list=r.data||[],now={};list.forEach(function(t){now[t.id]=t;});
 		var reload=Object.keys(seen).some(function(id){return !now[id]&&seen[id].reload;});seen=now;if(reload){window.location.reload();return;}
-		paint(list);if(list.length||document.querySelector(".wpopt-tasks[data-mode=all]")){timer=setTimeout(tick,list.length?delay:15000);}}).catch(function(){delay=Math.min(delay*2,30000);timer=setTimeout(tick,delay);});}
+		paint(list);var screen=document.querySelector(".wpopt-tasks[data-mode=all]");if(list.length||screen){timer=setTimeout(tick,screen&&list.length?delay:15000);}}).catch(function(){delay=Math.min(delay*2,30000);timer=setTimeout(tick,delay);});}
 	function start(){paint(T);timer=setTimeout(tick,1500);}
 	if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",start);}else{start();}
 }());'

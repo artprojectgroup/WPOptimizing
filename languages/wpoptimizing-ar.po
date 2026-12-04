@@ -18216,3 +18216,52 @@ msgstr "عرض الكل"
 msgid "They run in the background: you can close this page and they will go on."
 msgstr "تعمل في الخلفية: يمكنك إغلاق هذه الصفحة وستستمر."
 
+#: includes/admin/class-help.php:1135
+msgid "every screen of the plugin says in one line how many are under way, with a link to this screen."
+msgstr "تعرض كل شاشة من شاشات الإضافة في سطر واحد عدد المهام قيد التشغيل، مع رابط إلى هذه الشاشة."
+
+#. translators: %d: number of items kept.
+#: includes/admin/trait-data-ops.php:1810
+#, php-format
+msgid "Kept %d item(s) because another plugin protects them, for example because a site of the network still uses them. Nothing of those was deleted."
+msgstr "احتُفظ بـ %d عنصر لأن إضافة أخرى تحميها، مثلًا لأن موقعًا في الشبكة ما زال يستخدمها. لم يُحذف شيء منها."
+
+#: includes/admin/trait-media-audit.php:185
+msgid "Nothing was deleted: the selected files are still there. Check the activity log under History & recovery."
+msgstr "لم يُحذف شيء: الملفات المحددة ما زالت موجودة. راجع سجل النشاط في السجل والاستعادة."
+
+#. translators: %d: attachment ID.
+#: includes/admin/trait-media-audit.php:382
+#, php-format
+msgid "Media library (#%d)"
+msgstr "مكتبة الوسائط (#%d)"
+
+#: includes/admin/trait-media-audit.php:528
+msgid "Generated sizes whose name descends from a different original than the attachment they belong to: what a rename leaves behind when the thumbnails are not regenerated. Regenerating fixes it, because it creates the sizes again with the current name, and the old files that nothing uses are deleted in the same step, with a backup first. An old file still used in some content is kept and listed under «Replaced sizes»."
+msgstr "أحجام مولَّدة يأتي اسمها من أصل مختلف عن المرفق الذي تنتمي إليه: هذا ما تتركه إعادة التسمية عندما لا تُعاد توليد الصور المصغرة. إعادة التوليد تصلح ذلك، لأنها تنشئ الأحجام من جديد بالاسم الحالي، وتُحذف الملفات القديمة التي لا يستخدمها شيء في الخطوة نفسها، بعد أخذ نسخة احتياطية. أما الملف القديم الذي ما زال مستخدمًا في محتوى ما فيُحتفظ به ويُدرج ضمن «أحجام مستبدَلة»."
+
+#: includes/admin/trait-media-audit.php:536
+msgid "Regenerate the thumbnails of the selected attachments and delete the old ones nothing uses? A backup is taken first. Up to 10 attachments per run."
+msgstr "هل تريد إعادة توليد الصور المصغرة للمرفقات المحددة وحذف القديمة التي لا يستخدمها شيء؟ تُؤخذ نسخة احتياطية أولًا. حتى 10 مرفقات في كل دفعة."
+
+#: includes/admin/trait-media-audit.php:537
+msgid "Regenerate and delete the old ones"
+msgstr "إعادة التوليد وحذف القديمة"
+
+#. translators: 1: attachments regenerated, 2: old files deleted, 3: attachments that could not be regenerated.
+#: includes/admin/trait-media-audit.php:891
+#, php-format
+msgid "Thumbnails regenerated for %1$d attachment(s) and %2$d old file(s) deleted, with a backup first; %3$d could not be regenerated (file missing or not an image). Old files still used somewhere are listed under «Replaced sizes»."
+msgstr "أُعيد توليد الصور المصغرة لـ %1$d مرفق وحُذف %2$d ملف قديم، بعد أخذ نسخة احتياطية؛ وتعذّرت إعادة توليد %3$d (الملف مفقود أو ليس صورة). الملفات القديمة التي ما زالت مستخدمة في مكان ما مدرجة ضمن «أحجام مستبدَلة»."
+
+#. translators: %s: number of tasks under way.
+#: includes/background-tasks.php:557
+#: includes/background-tasks.php:595
+#, php-format
+msgid "Background tasks under way: %s."
+msgstr "المهام في الخلفية قيد التشغيل: %s."
+
+#: includes/background-tasks.php:596
+msgid "See them"
+msgstr "عرضها"
+

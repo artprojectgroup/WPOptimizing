@@ -1656,6 +1656,7 @@ trait WPOptimizing_Data_Ops_Trait {
 		$deleted = array();
 		$skipped = 0;
 		$failed  = 0;
+		$vetoed  = 0;
 
 		/**
 		 * Fires before a batch of filesystem paths is deleted (backup already taken).
@@ -1726,6 +1727,10 @@ trait WPOptimizing_Data_Ops_Trait {
 			 * @param string $abs     Absolute, normalized path.
 			 */
 			if ( ! apply_filters( 'wpoptimizing_can_delete_path', true, $rel, (string) $tipo, $abs ) ) {
+				// Counted and said: a veto from another plugin (APG Multisite Suite keeps what any
+				// site of the network registers) used to leave the file in place without a word,
+				// and the screen still reported it deleted (artprojectgroup.es, 04/12/2026).
+				++$vetoed;
 				continue;
 			}
 			// The screen does not offer an active plugin's or theme's uploads data (nor a PHP
@@ -1789,6 +1794,20 @@ trait WPOptimizing_Data_Ops_Trait {
 					'code' => 'wpoptimizing_backup_partial',
 					/* translators: %d: number of items kept. */
 					'msg'  => sprintf( __( 'Kept %d item(s) because their backup could not be verified — they were not deleted. Check filesystem permissions and retry.', 'wpoptimizing' ), (int) $skipped ),
+					'type' => 'warning',
+				),
+				120
+			);
+		} elseif ( $vetoed > 0 ) {
+			if ( function_exists( 'wpoptimizing_audit_log' ) ) {
+				wpoptimizing_audit_log( 'delete_fs_vetoed', array( 'count' => $vetoed ) );
+			}
+			set_transient(
+				'wpoptimizing_flash',
+				array(
+					'code' => 'wpoptimizing_delete',
+					/* translators: %d: number of items kept. */
+					'msg'  => sprintf( __( 'Kept %d item(s) because another plugin protects them, for example because a site of the network still uses them. Nothing of those was deleted.', 'wpoptimizing' ), (int) $vetoed ),
 					'type' => 'warning',
 				),
 				120

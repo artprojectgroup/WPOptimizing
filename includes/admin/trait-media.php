@@ -1505,6 +1505,10 @@ trait WPOptimizing_Media_Trait {
 		}
 		// Narrow to attachments whose metadata mentions a known leftover marker, then
 		// confirm precisely in PHP (respecting the filterable marker list).
+		// The folder comes from _wp_attached_file. The join used to take _wp_attachment_metadata
+		// a second time, so «attached» was the serialized array, the folder came out as garbage,
+		// no backup was ever found on disk and the list stayed empty while the count said 15
+		// (artprojectgroup.es, 03/12/2026).
 		$markers = (array) apply_filters( 'wpoptimizing_rename_leftover_markers', array( '-mfrh-original' ) );
 		$likes   = array();
 		$params  = array();
@@ -1522,7 +1526,7 @@ trait WPOptimizing_Media_Trait {
 		// marker); no user data is interpolated — every value is a bound %s placeholder.
 		$where = implode( ' OR ', $likes );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, PluginCheck.Security.DirectDB.UnescapedDBParameter
-		$res  = $wpdb->get_results( $wpdb->prepare( "SELECT m.post_id AS id, f.meta_value AS attached, m.meta_value AS meta FROM {$wpdb->postmeta} m INNER JOIN {$wpdb->postmeta} f ON f.post_id = m.post_id AND f.meta_key = '_wp_attachment_metadata' WHERE m.meta_key = '_wp_attachment_metadata' AND ( {$where} )", $params ), ARRAY_A );
+		$res  = $wpdb->get_results( $wpdb->prepare( "SELECT m.post_id AS id, f.meta_value AS attached, m.meta_value AS meta FROM {$wpdb->postmeta} m INNER JOIN {$wpdb->postmeta} f ON f.post_id = m.post_id AND f.meta_key = '_wp_attached_file' WHERE m.meta_key = '_wp_attachment_metadata' AND ( {$where} )", $params ), ARRAY_A );
 		$rows = array();
 		foreach ( (array) $res as $r ) {
 			$meta = maybe_unserialize( (string) $r['meta'] );

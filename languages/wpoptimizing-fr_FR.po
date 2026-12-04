@@ -17860,3 +17860,52 @@ msgstr "Tout voir"
 msgid "They run in the background: you can close this page and they will go on."
 msgstr "Elles tournent en arrière-plan : vous pouvez fermer cette page, elles continueront."
 
+#: includes/admin/class-help.php:1135
+msgid "every screen of the plugin says in one line how many are under way, with a link to this screen."
+msgstr "chaque écran de l’extension indique sur une ligne combien sont en cours, avec un lien vers cet écran."
+
+#. translators: %d: number of items kept.
+#: includes/admin/trait-data-ops.php:1810
+#, php-format
+msgid "Kept %d item(s) because another plugin protects them, for example because a site of the network still uses them. Nothing of those was deleted."
+msgstr "%d élément(s) conservé(s) parce qu’une autre extension les protège, par exemple parce qu’un site du réseau les utilise encore. Rien de cela n’a été supprimé."
+
+#: includes/admin/trait-media-audit.php:185
+msgid "Nothing was deleted: the selected files are still there. Check the activity log under History & recovery."
+msgstr "Rien n’a été supprimé : les fichiers sélectionnés sont toujours là. Consultez le journal d'activité dans Historique et récupération."
+
+#. translators: %d: attachment ID.
+#: includes/admin/trait-media-audit.php:382
+#, php-format
+msgid "Media library (#%d)"
+msgstr "Médiathèque (#%d)"
+
+#: includes/admin/trait-media-audit.php:528
+msgid "Generated sizes whose name descends from a different original than the attachment they belong to: what a rename leaves behind when the thumbnails are not regenerated. Regenerating fixes it, because it creates the sizes again with the current name, and the old files that nothing uses are deleted in the same step, with a backup first. An old file still used in some content is kept and listed under «Replaced sizes»."
+msgstr "Tailles générées dont le nom vient d’un autre original que la pièce jointe à laquelle elles appartiennent : ce que laisse un renommage quand les miniatures ne sont pas régénérées. La régénération corrige cela, car elle recrée les tailles avec le nom actuel, et les anciens fichiers que rien n’utilise sont supprimés dans la même étape, après une sauvegarde. Un ancien fichier encore utilisé dans un contenu est conservé et listé dans « Tailles remplacées »."
+
+#: includes/admin/trait-media-audit.php:536
+msgid "Regenerate the thumbnails of the selected attachments and delete the old ones nothing uses? A backup is taken first. Up to 10 attachments per run."
+msgstr "Régénérer les miniatures des pièces jointes sélectionnées et supprimer les anciennes que rien n’utilise ? Une sauvegarde est faite avant. Jusqu’à 10 pièces jointes par passage."
+
+#: includes/admin/trait-media-audit.php:537
+msgid "Regenerate and delete the old ones"
+msgstr "Régénérer et supprimer les anciennes"
+
+#. translators: 1: attachments regenerated, 2: old files deleted, 3: attachments that could not be regenerated.
+#: includes/admin/trait-media-audit.php:891
+#, php-format
+msgid "Thumbnails regenerated for %1$d attachment(s) and %2$d old file(s) deleted, with a backup first; %3$d could not be regenerated (file missing or not an image). Old files still used somewhere are listed under «Replaced sizes»."
+msgstr "Miniatures régénérées pour %1$d pièce(s) jointe(s) et %2$d ancien(s) fichier(s) supprimé(s), après une sauvegarde ; %3$d n’ont pas pu être régénérées (fichier manquant ou pas une image). Les anciens fichiers encore utilisés quelque part sont listés dans « Tailles remplacées »."
+
+#. translators: %s: number of tasks under way.
+#: includes/background-tasks.php:557
+#: includes/background-tasks.php:595
+#, php-format
+msgid "Background tasks under way: %s."
+msgstr "Tâches en arrière-plan en cours : %s."
+
+#: includes/background-tasks.php:596
+msgid "See them"
+msgstr "Les voir"
+
