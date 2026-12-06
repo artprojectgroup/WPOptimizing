@@ -84,7 +84,7 @@ La mayoría de los limpiadores borran a ciegas. WPOptimizing atribuye cada opci�
 - **Estimado**: sólo coincide un patrón de prefijo. Revísalo antes de borrar.
 - **Indeterminado**: no hay atribución posible. No lo borres nunca sin revisarlo.
 
-WPOptimizing Pro, que se vende aparte en [wpoptimizing.com](https://wpoptimizing.com), añade a la caché de página el servido sin PHP, la precarga, Brotli, la minificación del HTML, el diagnóstico de aciertos y las páginas en el borde de Cloudflare, y además Smart Assets, el retraso de JavaScript, el CSS crítico, la optimización de imágenes, la auditoría de la biblioteca de medios, la limpieza programada, el borrado en bloque y herramientas para agencias. Este plugin funciona completo por sí solo.
+WPOptimizing Pro, que se vende aparte en [wpoptimizing.com](https://wpoptimizing.com), añade a la caché de página el servido sin PHP, la precarga, Brotli, la minificación del HTML, el diagnóstico de aciertos, las páginas en el borde de Cloudflare y los usuarios identificados, y además Smart Assets, el retraso de JavaScript, el CSS crítico, la optimización de imágenes, la auditoría de la biblioteca de medios, la limpieza programada, el borrado en bloque y herramientas para agencias. Este plugin funciona completo por sí solo.
 
 ### Requisitos
 

@@ -506,6 +506,9 @@ function wpoptimizing_image_settings_normalize( $stored ) {
 		'nextgen_on_upload'  => false,
 		'strip_meta'         => true,
 		'lossless'           => false,
+		// PNGs reduced to a palette of 256 colours when that pays (Pro, opt-in). Ignored in
+		// lossless mode.
+		'png_lossy'          => false,
 		// Each format at its own sweet spot: WebP looks like an 82 JPEG at about 80, AVIF at
 		// about 60. They used to be 0, «the general one», so AVIF came out at 82 and heavier
 		// than it needed to be, and the screen read as if 0 were a real value (03/12/2026).
@@ -535,6 +538,7 @@ function wpoptimizing_image_settings_normalize( $stored ) {
 	$out['nextgen_on_upload']  = ! empty( $out['nextgen_on_upload'] );
 	$out['strip_meta']         = ! empty( $out['strip_meta'] );
 	$out['lossless']           = ! empty( $out['lossless'] );
+	$out['png_lossy']          = ! empty( $out['png_lossy'] );
 	foreach ( array( 'webp_quality', 'avif_quality' ) as $k ) {
 		$q = (int) $out[ $k ];
 		// A 0 stored by an earlier build meant «the general one»: it now takes the format's own.
@@ -1461,7 +1465,8 @@ function wpoptimizing_image_fit_within( $w, $h, $max_w, $max_h ) {
  *
  * @param string $abs  Absolute path.
  * @param array  $opts { quality:int, max_width:int, max_height:int, strip_meta:bool, lossless:bool,
- *                     resize:'main'|'any' (default 'main': only an attachment's own file is resized) }.
+ *                     resize:'main'|'any' (default 'main': only an attachment's own file is resized),
+ *                     png_lossy:bool (a PNG becomes a 256-colour palette when that saves enough) }.
  * @return array{ok:bool,changed:bool,saved:int}|false
  */
 function wpoptimizing_image_compress_one( $abs, $opts = array() ) {
@@ -1472,7 +1477,7 @@ function wpoptimizing_image_compress_one( $abs, $opts = array() ) {
 	if ( ( 'webp' !== $ext && ! wpoptimizing_image_is_convertible_ext( $ext ) ) || ! is_file( $abs ) ) {
 		return false;
 	}
-	$defaults  = array(
+	$defaults      = array(
 		'quality'      => 82,
 		'webp_quality' => 80,
 		'max_width'    => 2560,
@@ -1480,16 +1485,19 @@ function wpoptimizing_image_compress_one( $abs, $opts = array() ) {
 		'strip_meta'   => true,
 		'lossless'     => false,
 		'backup'       => true,
+		'png_lossy'    => false,
 	);
-	$o         = array_merge( $defaults, is_array( $opts ) ? $opts : array() );
-	$quality   = max( 40, min( 100, (int) $o['quality'] ) );
-	$max_w     = max( 0, (int) $o['max_width'] );
-	$max_h     = max( 0, (int) $o['max_height'] );
-	$strip     = ! empty( $o['strip_meta'] );
-	$lossless  = ! empty( $o['lossless'] );
-	$do_backup = ! empty( $o['backup'] );
-	$is_jpeg   = ( 'jpg' === $ext || 'jpeg' === $ext );
-	$is_webp   = ( 'webp' === $ext );
+	$o             = array_merge( $defaults, is_array( $opts ) ? $opts : array() );
+	$quality       = max( 40, min( 100, (int) $o['quality'] ) );
+	$max_w         = max( 0, (int) $o['max_width'] );
+	$max_h         = max( 0, (int) $o['max_height'] );
+	$strip         = ! empty( $o['strip_meta'] );
+	$lossless      = ! empty( $o['lossless'] );
+	$do_backup     = ! empty( $o['backup'] );
+	$is_jpeg       = ( 'jpg' === $ext || 'jpeg' === $ext );
+	$is_webp       = ( 'webp' === $ext );
+	$png_lossy     = false;
+	$png_full_size = 0;
 
 	$orig = (int) filesize( $abs );
 	$info = @getimagesize( $abs ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
@@ -1541,7 +1549,7 @@ function wpoptimizing_image_compress_one( $abs, $opts = array() ) {
 	$tmp = wpoptimizing_atomic_tmp_path( $abs . '.wpopt' );
 	$ok  = false;
 
-	if ( class_exists( 'Imagick' ) ) {
+	if ( ! $png_lossy && class_exists( 'Imagick' ) ) {
 		try {
 			$im = new \Imagick( $abs );
 			// A JPEG already encoded at this quality or lower (another optimizer's work, or ours
@@ -1603,6 +1611,23 @@ function wpoptimizing_image_compress_one( $abs, $opts = array() ) {
 					$img = $scaled;
 				}
 			}
+			if ( $png_lossy ) {
+				// GD's palette drops transparency (tested with the bundled GD 2.0.35, 06/12/2026:
+				// every pixel came back opaque), so a PNG that uses any keeps the lossless pass.
+				if ( wpoptimizing_image_gd_has_alpha( $img ) ) {
+					wpoptimizing_image_gd_free( $img );
+					$o['png_lossy'] = false;
+					return wpoptimizing_image_compress_one( $abs, $o );
+				}
+				// What the lossless pass would weigh, to decide whether the palette pays. A
+				// smooth gradient compresses better in full colour than dithered.
+				$png_full = wpoptimizing_atomic_tmp_path( $abs . '.wpopt-full' );
+				if ( @imagepng( $img, $png_full, 9 ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+					$png_full_size = (int) filesize( $png_full );
+				}
+				wp_delete_file( $png_full );
+				imagetruecolortopalette( $img, true, 256 );
+			}
 			if ( 'png' === $ext ) {
 				$ok = @imagepng( $img, $tmp, 9 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 			} elseif ( $is_webp ) {
@@ -1625,6 +1650,13 @@ function wpoptimizing_image_compress_one( $abs, $opts = array() ) {
 		return false;
 	}
 	$new = (int) filesize( $tmp );
+	// A palette that saves less than 15% is not worth the colours it costs: the PNG gets the
+	// lossless pass instead.
+	if ( $png_lossy && $new > 0 && $new > min( $needs_resize ? PHP_INT_MAX : $orig, $png_full_size > 0 ? $png_full_size : PHP_INT_MAX ) * 0.85 ) {
+		wp_delete_file( $tmp );
+		$o['png_lossy'] = false;
+		return wpoptimizing_image_compress_one( $abs, $o );
+	}
 	// Accept the result when it is smaller, OR when a resize was required (the dimension
 	// cap is the goal there, even if a PNG re-encode does not shrink the byte size).
 	if ( $new > 0 && ( $needs_resize || wpoptimizing_image_saving_worth_it( $orig, $new ) ) ) {
@@ -1662,6 +1694,26 @@ function wpoptimizing_image_compress_one( $abs, $opts = array() ) {
 		'saved'   => 0,
 	);
 }
+/**
+ * Does a GD image use transparency anywhere? Stops at the first pixel that is not opaque.
+ *
+ * @since 0.1.0
+ * @param resource|\GdImage $img True-colour GD image.
+ * @return bool
+ */
+function wpoptimizing_image_gd_has_alpha( $img ) {
+	$w = (int) imagesx( $img );
+	$h = (int) imagesy( $img );
+	for ( $y = 0; $y < $h; $y++ ) {
+		for ( $x = 0; $x < $w; $x++ ) {
+			if ( ( imagecolorat( $img, $x, $y ) >> 24 ) & 0x7F ) {
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
 
 /**
  * After deleting media files, strip any now-dangling original_image reference so an

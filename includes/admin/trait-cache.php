@@ -1176,6 +1176,7 @@ trait WPOptimizing_Cache_Trait {
 
 
 
+
 	/**
 	 * The page-type exclusions of the page cache: front page, posts page, archives, pagination
 	 * and chosen content types. Part of the custom-exclusions form (cache_page_save_exclusions()).

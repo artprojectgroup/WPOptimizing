@@ -265,7 +265,8 @@ if ( ! defined( 'WPOPT_ADVCACHE_VERSION' ) ) {
 	// v10: inert when run from another wp-content.
 	// v18: a render cut short (client gone, time limit, fatal) is not stored; text files, one copy.
 	// v19: folder named after the allowed host, only HTML stored as a page, cap on query variants.
-	define( 'WPOPT_ADVCACHE_VERSION', '19' );
+	// v20: logged-in visitors' own copies, per session (Pro).
+	define( 'WPOPT_ADVCACHE_VERSION', '20' );
 }
 // Bump in lockstep with the "WPOPT_OBJECT_CACHE vN" signature in the drop-in
 // template so installed sites are offered an update when the drop-in changes.

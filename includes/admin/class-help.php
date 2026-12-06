@@ -518,7 +518,7 @@ class WPOptimizing_Help {
 				'doc'   => 'image-optimization',
 				'items' => array(
 					__( 'The weight and formats of your images and what would help each one. The analysis runs with "Analyze now".', 'wpoptimizing' ),
-					__( 'Settings', 'wpoptimizing' ) => __( 'quality (82 by default), maximum dimensions (2560 × 2560), folders never optimized, image sizes no longer generated for new uploads, and optimizing new uploads as they arrive. Serving WebP and AVIF as <picture> sources is on by default.', 'wpoptimizing' ),
+					__( 'Settings', 'wpoptimizing' )      => __( 'quality (82 by default), maximum dimensions (2560 × 2560), folders never optimized, image sizes no longer generated for new uploads, and optimizing new uploads as they arrive. Serving WebP and AVIF as <picture> sources is on by default.', 'wpoptimizing' ),
 					__( 'Serve WebP/AVIF from the server', 'wpoptimizing' ) => __( 'adds a rule to the .htaccess of the uploads folder, after a copy of it, and checks that it works. On Nginx it gives the configuration instead.', 'wpoptimizing' ),
 				),
 			),

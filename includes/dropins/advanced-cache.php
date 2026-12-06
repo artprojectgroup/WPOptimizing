@@ -1,6 +1,6 @@
 <?php
 /**
- * WPOPT_PAGE_CACHE v19
+ * WPOPT_PAGE_CACHE v20
  *
  * WPOptimizing page-cache drop-in. This is a TEMPLATE: the plugin fills the
  * %%PLACEHOLDER%% strings with real paths when it installs it to
@@ -102,6 +102,11 @@ $wpopt_pc_uri    = isset( $_SERVER['REQUEST_URI'] ) ? $_SERVER['REQUEST_URI'] : 
 $wpopt_pc_cookie = isset( $_SERVER['HTTP_COOKIE'] ) ? $_SERVER['HTTP_COOKIE'] : '';
 $wpopt_pc_ua     = isset( $_SERVER['HTTP_USER_AGENT'] ) ? $_SERVER['HTTP_USER_AGENT'] : '';
 
+// Logged-in visitors with a role the site chose (Pro): each session gets its own copy, under the
+// key of its login cookie (wpopt_pc_user_key()), and their login cookie no longer turns the cache
+// off. Without a usable key the request is judged as always: the login cookie bypasses the cache.
+$wpopt_pc_user = '';
+
 // Hit diagnostics (Pro, off unless the site turned them on): one count per request, by outcome.
 // An engine from before them has no counters; every call below is then skipped.
 $wpopt_pc_stats_on = function_exists( 'wpopt_pc_stats_start' );
@@ -149,7 +154,9 @@ $wpopt_pc_rest = function_exists( 'wpopt_pc_rest_allowed' ) && wpopt_pc_rest_all
 // A text file the site caches (llms.txt, robots.txt, a sitemap: wpopt_pc_text_file_allowed()).
 // Like a REST answer it is not a page: kept as it comes, never reworked nor served without PHP.
 $wpopt_pc_text = ! $wpopt_pc_rest && function_exists( 'wpopt_pc_text_file_allowed' ) && wpopt_pc_text_file_allowed( $wpopt_pc_parts['path'], $wpopt_pc_cfg );
-if ( $wpopt_pc_rest && ! empty( $_SERVER['HTTP_X_WP_NONCE'] ) ) {
+// A logged-in visitor's copies are pages only: a REST answer or a text file asked with a session is
+// that session's business, and is never stored for it.
+if ( ( $wpopt_pc_rest && ! empty( $_SERVER['HTTP_X_WP_NONCE'] ) ) || ( '' !== $wpopt_pc_user && ( $wpopt_pc_rest || $wpopt_pc_text ) ) ) {
 	if ( $wpopt_pc_stats_on ) {
 		wpopt_pc_stats_record( 'bypass-cookie' );
 	}
@@ -180,18 +187,33 @@ $wpopt_pc_variant = wpopt_pc_variant( $wpopt_pc_https, $wpopt_pc_mobile, $wpopt_
 $wpopt_pc_codings = array( 'gzip' );
 $wpopt_pc_codings = wpopt_pc_negotiate_encoding( isset( $_SERVER['HTTP_ACCEPT_ENCODING'] ) ? (string) $_SERVER['HTTP_ACCEPT_ENCODING'] : '', $wpopt_pc_codings );
 
-$wpopt_pc_plain = wpopt_pc_cache_file( $wpopt_pc_base, $wpopt_pc_host, $wpopt_pc_parts['path'], $wpopt_pc_variant, 'identity' );
-$wpopt_pc_gz    = wpopt_pc_cache_file( $wpopt_pc_base, $wpopt_pc_host, $wpopt_pc_parts['path'], $wpopt_pc_variant, 'gzip' );
+// A session's copies live under their own root (wpopt_pc_user_dir()); the purge marks they answer
+// to are still the shared page's ($wpopt_pc_marks), so purging a URL stops its sessions' renders too.
+$wpopt_pc_root = '' !== $wpopt_pc_user ? wpopt_pc_user_dir( $wpopt_pc_base, $wpopt_pc_user ) : $wpopt_pc_base;
+if ( '' === $wpopt_pc_root ) {
+	return;
+}
+$wpopt_pc_plain = wpopt_pc_cache_file( $wpopt_pc_root, $wpopt_pc_host, $wpopt_pc_parts['path'], $wpopt_pc_variant, 'identity' );
+$wpopt_pc_gz    = wpopt_pc_cache_file( $wpopt_pc_root, $wpopt_pc_host, $wpopt_pc_parts['path'], $wpopt_pc_variant, 'gzip' );
+$wpopt_pc_marks = '' !== $wpopt_pc_user ? wpopt_pc_cache_file( $wpopt_pc_base, $wpopt_pc_host, $wpopt_pc_parts['path'], $wpopt_pc_variant, 'identity' ) : $wpopt_pc_plain;
 
 // ── Serve from cache if we have it ───────────────────────────────────────────
 // phpcs:enable WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 
 // Older than its lifetime → a miss (see wpopt_pc_is_fresh()): render and overwrite.
 $wpopt_pc_ttl = isset( $wpopt_pc_sidecar['ttl'] ) ? (int) $wpopt_pc_sidecar['ttl'] : 36000;
+// A session's copy never outlives the nonces it carries: the plugin writes a shorter lifetime.
+if ( '' !== $wpopt_pc_user ) {
+	$wpopt_pc_ttl = max( 60, (int) ( $wpopt_pc_sidecar['users']['ttl'] ?? 3600 ) );
+}
 $wpopt_pc_now = time();
 // HTML at Cloudflare's edge (cloudflare.php): a page served from here passed the same gate the
 // edge header is decided by, so it tells the edge how long it may keep it.
 $wpopt_pc_edge = 0;
+// Never at the edge for a session's copy.
+if ( '' !== $wpopt_pc_user ) {
+	$wpopt_pc_edge = 0;
+}
 $wpopt_pc_cf = $wpopt_pc_edge > 0 ? 'Cloudflare-CDN-Cache-Control: max-age=' . $wpopt_pc_edge : '';
 
 $wpopt_pc_stale     = '';
@@ -207,9 +229,10 @@ foreach ( $wpopt_pc_codings as $wpopt_pc_enc ) {
 				wpopt_pc_cron_arm( $wpopt_pc_sidecar, $wpopt_pc_now );
 			}
 			// Returns only when the copy and its .meta disagree: the next coding is tried.
-			wpopt_pc_send_hit( $wpopt_pc_file, $wpopt_pc_enc, $wpopt_pc_mtime, $wpopt_pc_now, $wpopt_pc_ttl, $wpopt_pc_edge, $_SERVER );
+			wpopt_pc_send_hit( $wpopt_pc_file, $wpopt_pc_enc, $wpopt_pc_mtime, $wpopt_pc_now, $wpopt_pc_ttl, $wpopt_pc_edge, $_SERVER, '' !== $wpopt_pc_user ? 'USER' : 'HIT' );
 		}
-		if ( '' === $wpopt_pc_stale && function_exists( 'wpopt_pc_is_stale_ok' ) && wpopt_pc_is_stale_ok( $wpopt_pc_mtime, $wpopt_pc_now, $wpopt_pc_ttl, isset( $wpopt_pc_sidecar['stale_grace'] ) ? (int) $wpopt_pc_sidecar['stale_grace'] : 7200 ) ) {
+		// A session's expired copy is never served: it renders afresh, nonces and all.
+		if ( '' === $wpopt_pc_user && '' === $wpopt_pc_stale && function_exists( 'wpopt_pc_is_stale_ok' ) && wpopt_pc_is_stale_ok( $wpopt_pc_mtime, $wpopt_pc_now, $wpopt_pc_ttl, isset( $wpopt_pc_sidecar['stale_grace'] ) ? (int) $wpopt_pc_sidecar['stale_grace'] : 7200 ) ) {
 			$wpopt_pc_stale     = $wpopt_pc_file;
 			$wpopt_pc_stale_enc = $wpopt_pc_enc;
 		}
@@ -251,7 +274,7 @@ $GLOBALS['wpopt_pc_store'] = array(
 	'cf'      => $wpopt_pc_cf,
 	// The web server serves a twin of this copy without PHP (page-cache-static.php) only when
 	// nothing PHP does is needed to answer it: no edge header to send.
-	'static'  => ! empty( $wpopt_pc_sidecar['static'] ) && '' === $wpopt_pc_cf,
+	'static'  => ! empty( $wpopt_pc_sidecar['static'] ) && '' === $wpopt_pc_cf && '' === $wpopt_pc_user,
 	'ttl'     => $wpopt_pc_ttl,
 	'offset'  => isset( $wpopt_pc_sidecar['static_offset'] ) ? (int) $wpopt_pc_sidecar['static_offset'] : 0,
 	'lock'    => $wpopt_pc_lock,
@@ -274,6 +297,11 @@ $GLOBALS['wpopt_pc_store'] = array(
 	// A REST route the site caches: kept as JSON, never reworked as a page nor served without PHP.
 	'rest'    => $wpopt_pc_rest || $wpopt_pc_text,
 	'text'    => $wpopt_pc_text,
+	// A logged-in visitor's copy: the key it was asked under, the site's rules for it, and the
+	// shared page whose purge marks it answers to.
+	'user'    => $wpopt_pc_user,
+	'users'   => '' !== $wpopt_pc_user ? (array) $wpopt_pc_sidecar['users'] : array(),
+	'marks'   => $wpopt_pc_marks,
 );
 
 ob_start(
@@ -310,7 +338,11 @@ ob_start(
 			'is_search'         => function_exists( 'is_search' ) && is_search(),
 			'is_feed'           => function_exists( 'is_feed' ) && is_feed(),
 			'donotcachepage'    => defined( 'DONOTCACHEPAGE' ) && DONOTCACHEPAGE,
-			'is_user_logged_in' => function_exists( 'is_user_logged_in' ) && is_user_logged_in(),
+			// For a session's copy, the opposite question: is this render the one its key was made
+			// for, by a user with a role the site caches (wpopt_pc_user_may_store())?
+			'is_user_logged_in' => empty( $store['user'] )
+				? function_exists( 'is_user_logged_in' ) && is_user_logged_in()
+				: ! ( function_exists( 'wpopt_pc_user_may_store' ) && function_exists( 'wp_get_current_user' ) && wpopt_pc_user_may_store( $store['user'], is_user_logged_in(), (string) wp_get_current_user()->user_login, (array) wp_get_current_user()->roles, $store['users'] ) ),
 			'is_rejected_page'  => $rejected_page,
 			// Front page, archives, chosen content types… (wpopt_pc_type_rejected()). Only asked
 			// when the site excluded something, so other sites pay nothing for it.
@@ -320,7 +352,13 @@ ob_start(
 			'sets_cookie'       => wpopt_pc_response_sets_cookie( headers_list() ),
 			// The origin said "not for a shared cache" (private / no-store): we are one.
 			// A text file is judged by wpopt_pc_text_response_ok() instead, where no-store is not a refusal.
-			'forbids_store'     => empty( $store['text'] ) && function_exists( 'wpopt_pc_response_forbids_store' ) && wpopt_pc_response_forbids_store( headers_list() ),
+			// A session's copy is judged without WordPress's own no-store for logged-in visitors
+			// (wpopt_pc_user_forbids_store()); anything else that forbids storing still does.
+			'forbids_store'     => empty( $store['text'] ) && (
+				empty( $store['user'] )
+					? function_exists( 'wpopt_pc_response_forbids_store' ) && wpopt_pc_response_forbids_store( headers_list() )
+					: ! function_exists( 'wpopt_pc_user_forbids_store' ) || ! function_exists( 'wp_get_nocache_headers' ) || wpopt_pc_user_forbids_store( headers_list(), (string) ( wp_get_nocache_headers()['Cache-Control'] ?? '' ) )
+			),
 			'is_rest'           => ! empty( $store['rest'] ) && empty( $store['text'] ),
 			'is_text'           => ! empty( $store['text'] ),
 			'text_type_ok'      => ! empty( $store['text'] ) && function_exists( 'wpopt_pc_text_response_ok' ) && wpopt_pc_text_response_ok( headers_list() ),
@@ -352,7 +390,7 @@ ob_start(
 			$why  = 'site';
 		}
 		// Content purged while this page rendered: what it shows may be what the purge removed.
-		if ( $keep && isset( $store['start'] ) && function_exists( 'wpopt_pc_purged_after' ) && wpopt_pc_purged_after( $store['plain'], $store['base'], $store['start'], isset( $store['site'] ) ? $store['site'] : '' ) ) {
+		if ( $keep && isset( $store['start'] ) && function_exists( 'wpopt_pc_purged_after' ) && wpopt_pc_purged_after( isset( $store['marks'] ) ? $store['marks'] : $store['plain'], $store['base'], $store['start'], isset( $store['site'] ) ? $store['site'] : '' ) ) {
 			$keep = false;
 			$why  = 'purged';
 		}
@@ -409,7 +447,7 @@ ob_start(
 			// before deleting, so one of the two is always seen here.
 			$stale = function () use ( $store ) {
 				return ( function_exists( 'wpopt_pc_config_changed' ) && wpopt_pc_config_changed( $store['cfgfile'], $store['cfg'] ) )
-					|| ( isset( $store['start'] ) && function_exists( 'wpopt_pc_purged_after' ) && wpopt_pc_purged_after( $store['plain'], $store['base'], $store['start'], isset( $store['site'] ) ? $store['site'] : '' ) );
+					|| ( isset( $store['start'] ) && function_exists( 'wpopt_pc_purged_after' ) && wpopt_pc_purged_after( isset( $store['marks'] ) ? $store['marks'] : $store['plain'], $store['base'], $store['start'], isset( $store['site'] ) ? $store['site'] : '' ) );
 			};
 			if ( function_exists( 'wpopt_pc_publish_copy' ) ) {
 				// Written under temporary names and published only if that check passes, under the

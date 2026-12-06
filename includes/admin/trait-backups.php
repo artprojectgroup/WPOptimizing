@@ -564,26 +564,49 @@ trait WPOptimizing_Backups_Trait {
 				'wpoptimizing_frontend_perf',
 				wpoptimizing_frontend_perf_sanitize(
 					array(
-						'speculation'    => isset( $_POST['wpopt_fp_speculation'] ) ? sanitize_key( wp_unslash( $_POST['wpopt_fp_speculation'] ) ) : 'off',
-						'server_timing'  => isset( $_POST['wpopt_fp_server_timing'] ) ? 1 : 0,
-						'image_opt'      => isset( $_POST['wpopt_fp_image_opt'] ) ? 1 : 0,
-						'resource_hints' => isset( $_POST['wpopt_fp_resource_hints'] ) ? 1 : 0,
-						'google_fonts'   => $fp_pro_rows ? ( isset( $_POST['wpopt_fp_google_fonts'] ) ? 1 : 0 ) : (int) ( $fp_prev['google_fonts'] ?? 0 ),
-						'preload'        => $fp_pro_rows ? ( isset( $_POST['wpopt_fp_preload'] ) ? 1 : 0 ) : (int) ( $fp_prev['preload'] ?? 0 ),
-						'preload_urls'   => $fp_pro_rows ? ( isset( $_POST['wpopt_fp_preload_urls'] ) ? (string) wp_unslash( $_POST['wpopt_fp_preload_urls'] ) : '' ) : (array) ( $fp_prev['preload_urls'] ?? array() ), // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each URL is sanitized with esc_url_raw() in wpoptimizing_frontend_perf_sanitize().
-						'lazy_embeds'    => isset( $_POST['wpopt_fp_lazy_embeds'] ) ? 1 : 0,
-						'lazy_maps'      => isset( $_POST['wpopt_fp_lazy_maps'] ) ? 1 : 0,
-						'image_opt_page' => isset( $_POST['wpopt_fp_image_opt_page'] ) ? 1 : 0,
-						'lazy_bg'        => isset( $_POST['wpopt_fp_lazy_bg'] ) ? 1 : 0,
-						'image_lcp'      => isset( $_POST['wpopt_fp_image_lcp'] ) ? 1 : 0,
-						'image_eager'    => isset( $_POST['wpopt_fp_image_eager'] ) ? sanitize_key( wp_unslash( $_POST['wpopt_fp_image_eager'] ) ) : 'auto',
-						'lazy_exclude'   => isset( $_POST['wpopt_fp_lazy_exclude'] ) ? sanitize_textarea_field( wp_unslash( $_POST['wpopt_fp_lazy_exclude'] ) ) : '',
-						'lazy_render'    => isset( $_POST['wpopt_fp_lazy_render'] ) ? sanitize_textarea_field( wp_unslash( $_POST['wpopt_fp_lazy_render'] ) ) : '',
-						'lazy_render_h'  => isset( $_POST['wpopt_fp_lazy_render_h'] ) ? absint( $_POST['wpopt_fp_lazy_render_h'] ) : 600,
+						'speculation'     => isset( $_POST['wpopt_fp_speculation'] ) ? sanitize_key( wp_unslash( $_POST['wpopt_fp_speculation'] ) ) : 'off',
+						'server_timing'   => isset( $_POST['wpopt_fp_server_timing'] ) ? 1 : 0,
+						'image_opt'       => isset( $_POST['wpopt_fp_image_opt'] ) ? 1 : 0,
+						'resource_hints'  => isset( $_POST['wpopt_fp_resource_hints'] ) ? 1 : 0,
+						'google_fonts'    => $fp_pro_rows ? ( isset( $_POST['wpopt_fp_google_fonts'] ) ? 1 : 0 ) : (int) ( $fp_prev['google_fonts'] ?? 0 ),
+						'local_gravatars' => $fp_pro_rows ? ( isset( $_POST['wpopt_fp_local_gravatars'] ) ? 1 : 0 ) : (int) ( $fp_prev['local_gravatars'] ?? 0 ),
+						'local_gtag'      => $fp_pro_rows ? ( isset( $_POST['wpopt_fp_local_gtag'] ) ? 1 : 0 ) : (int) ( $fp_prev['local_gtag'] ?? 0 ),
+						'preload'         => $fp_pro_rows ? ( isset( $_POST['wpopt_fp_preload'] ) ? 1 : 0 ) : (int) ( $fp_prev['preload'] ?? 0 ),
+						'preload_urls'    => $fp_pro_rows ? ( isset( $_POST['wpopt_fp_preload_urls'] ) ? (string) wp_unslash( $_POST['wpopt_fp_preload_urls'] ) : '' ) : (array) ( $fp_prev['preload_urls'] ?? array() ), // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each URL is sanitized with esc_url_raw() in wpoptimizing_frontend_perf_sanitize().
+						'lazy_embeds'     => isset( $_POST['wpopt_fp_lazy_embeds'] ) ? 1 : 0,
+						'lazy_maps'       => isset( $_POST['wpopt_fp_lazy_maps'] ) ? 1 : 0,
+						'image_opt_page'  => isset( $_POST['wpopt_fp_image_opt_page'] ) ? 1 : 0,
+						'lazy_bg'         => isset( $_POST['wpopt_fp_lazy_bg'] ) ? 1 : 0,
+						'image_lcp'       => isset( $_POST['wpopt_fp_image_lcp'] ) ? 1 : 0,
+						'image_eager'     => isset( $_POST['wpopt_fp_image_eager'] ) ? sanitize_key( wp_unslash( $_POST['wpopt_fp_image_eager'] ) ) : 'auto',
+						'lazy_exclude'    => isset( $_POST['wpopt_fp_lazy_exclude'] ) ? sanitize_textarea_field( wp_unslash( $_POST['wpopt_fp_lazy_exclude'] ) ) : '',
+						'lazy_render'     => isset( $_POST['wpopt_fp_lazy_render'] ) ? sanitize_textarea_field( wp_unslash( $_POST['wpopt_fp_lazy_render'] ) ) : '',
+						'lazy_render_h'   => isset( $_POST['wpopt_fp_lazy_render_h'] ) ? absint( $_POST['wpopt_fp_lazy_render_h'] ) : 600,
 					)
 				),
 				true
 			);
+		}
+
+		// Gravatars / gtag.js from this site: switching one off removes its copies, and either change
+		// empties the page cache, whose pages carry the old addresses.
+		if ( $fp_pro_rows && function_exists( 'wpoptimizing_local3p_purge' ) ) {
+			$fp_now     = wpoptimizing_frontend_perf_settings();
+			$fp_changed = false;
+			foreach ( array(
+				'local_gravatars' => 'avatars',
+				'local_gtag'      => 'gtag',
+			) as $fp_k => $fp_kind ) {
+				if ( (int) ( $fp_prev[ $fp_k ] ?? 0 ) !== (int) ( $fp_now[ $fp_k ] ?? 0 ) ) {
+					$fp_changed = true;
+					if ( empty( $fp_now[ $fp_k ] ) ) {
+						wpoptimizing_local3p_purge( $fp_kind );
+					}
+				}
+			}
+			if ( $fp_changed && function_exists( 'wpoptimizing_page_cache_purge_all' ) ) {
+				wpoptimizing_page_cache_purge_all();
+			}
 		}
 
 		// CDN URL rewriting (static assets served from a CDN host).

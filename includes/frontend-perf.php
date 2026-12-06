@@ -48,31 +48,34 @@ function wpoptimizing_frontend_perf_sanitize( array $raw ) {
 		$preload_urls = array_values( array_unique( $preload_urls ) );
 	}
 	return array(
-		'speculation'    => $mode,
-		'server_timing'  => empty( $raw['server_timing'] ) ? 0 : 1,
-		'image_opt'      => empty( $raw['image_opt'] ) ? 0 : 1,
-		'resource_hints' => empty( $raw['resource_hints'] ) ? 0 : 1,
-		'google_fonts'   => empty( $raw['google_fonts'] ) ? 0 : 1,
-		'preload'        => empty( $raw['preload'] ) ? 0 : 1,
-		'preload_urls'   => $preload_urls,
-		'lazy_embeds'    => empty( $raw['lazy_embeds'] ) ? 0 : 1,
+		'speculation'     => $mode,
+		'server_timing'   => empty( $raw['server_timing'] ) ? 0 : 1,
+		'image_opt'       => empty( $raw['image_opt'] ) ? 0 : 1,
+		'resource_hints'  => empty( $raw['resource_hints'] ) ? 0 : 1,
+		'google_fonts'    => empty( $raw['google_fonts'] ) ? 0 : 1,
+		// Gravatars and gtag.js served from this site (Pro, local-third-party.php).
+		'local_gravatars' => empty( $raw['local_gravatars'] ) ? 0 : 1,
+		'local_gtag'      => empty( $raw['local_gtag'] ) ? 0 : 1,
+		'preload'         => empty( $raw['preload'] ) ? 0 : 1,
+		'preload_urls'    => $preload_urls,
+		'lazy_embeds'     => empty( $raw['lazy_embeds'] ) ? 0 : 1,
 		// Google Maps behind a «Show map» button. Off by default: unlike a video, the visitor
 		// sees a button where the map was, so it is a choice and not a silent swap.
-		'lazy_maps'      => empty( $raw['lazy_maps'] ) ? 0 : 1,
-		'image_opt_page' => empty( $raw['image_opt_page'] ) ? 0 : 1,
+		'lazy_maps'       => empty( $raw['lazy_maps'] ) ? 0 : 1,
+		'image_opt_page'  => empty( $raw['image_opt_page'] ) ? 0 : 1,
 		// Images never deferred at the top of the document: -1 = automatic (the first image of
 		// the content, the first three of the whole page: what it always did), else 0-5.
-		'image_eager'    => wpoptimizing_image_eager_sanitize( $raw['image_eager'] ?? null ),
+		'image_eager'     => wpoptimizing_image_eager_sanitize( $raw['image_eager'] ?? null ),
 		// High fetch priority for the likely LCP image. On unless switched off: it is what the
 		// image pass always did, and settings saved before the switch existed do not carry it.
-		'image_lcp'      => array_key_exists( 'image_lcp', $raw ) ? ( empty( $raw['image_lcp'] ) ? 0 : 1 ) : 1,
-		'lazy_exclude'   => wpoptimizing_lazy_exclude_sanitize( $raw['lazy_exclude'] ?? array() ),
+		'image_lcp'       => array_key_exists( 'image_lcp', $raw ) ? ( empty( $raw['image_lcp'] ) ? 0 : 1 ) : 1,
+		'lazy_exclude'    => wpoptimizing_lazy_exclude_sanitize( $raw['lazy_exclude'] ?? array() ),
 		// Background images of page-builder sections below the top, loaded as they come near.
 		// On unless switched off, like image_lcp: saved settings from before it do not carry it.
-		'lazy_bg'        => array_key_exists( 'lazy_bg', $raw ) ? ( empty( $raw['lazy_bg'] ) ? 0 : 1 ) : 1,
+		'lazy_bg'         => array_key_exists( 'lazy_bg', $raw ) ? ( empty( $raw['lazy_bg'] ) ? 0 : 1 ) : 1,
 		// Parts of the page the browser skips painting until they come near (content-visibility).
-		'lazy_render'    => wpoptimizing_lazy_render_sanitize( $raw['lazy_render'] ?? array() ),
-		'lazy_render_h'  => isset( $raw['lazy_render_h'] ) ? max( 50, min( 5000, (int) $raw['lazy_render_h'] ) ) : 600,
+		'lazy_render'     => wpoptimizing_lazy_render_sanitize( $raw['lazy_render'] ?? array() ),
+		'lazy_render_h'   => isset( $raw['lazy_render_h'] ) ? max( 50, min( 5000, (int) $raw['lazy_render_h'] ) ) : 600,
 	);
 }
 

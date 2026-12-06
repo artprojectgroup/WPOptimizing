@@ -1628,6 +1628,7 @@ function wpopt_pc_variant( $is_https, $is_mobile = false, $query_key = '', $cook
 	return implode( '-', $parts );
 }
 
+
 /**
  * The response headers a cached copy must repeat. Pure.
  *
@@ -1892,6 +1893,7 @@ function wpopt_pc_stream_md5( $fh ) {
  * @param int    $ttl    Page lifetime.
  * @param int    $edge   Cloudflare edge lifetime (0 = off).
  * @param array  $server $_SERVER.
+ * @param string $label  HIT, STALE, or USER (a logged-in visitor's own copy: private, never at the edge).
  * @return void
  */
 function wpopt_pc_send_hit( $file, $encoding, $mtime, $now, $ttl, $edge, $server, $label = 'HIT' ) {
@@ -1930,7 +1932,9 @@ function wpopt_pc_send_hit( $file, $encoding, $mtime, $now, $ttl, $edge, $server
 	header( 'Content-Type: text/html; charset=UTF-8' );
 	// The body depends on Accept-Encoding, so an intermediary must not reuse one for the other.
 	header( 'Vary: Accept-Encoding' );
-	header( 'X-WPOpt-Cache: ' . ( 'STALE' === $label ? 'STALE' : 'HIT' ) );
+	// A logged-in visitor's own copy (label USER) is told apart, for the diagnostics and for whoever
+	// reads the headers: it is never a page anybody else gets.
+	header( 'X-WPOpt-Cache: ' . ( 'STALE' === $label ? 'STALE' : ( 'USER' === $label ? 'HIT-USER' : 'HIT' ) ) );
 	header( 'Last-Modified: ' . gmdate( 'D, d M Y H:i:s', (int) $mtime ) . ' GMT' );
 	header( 'ETag: ' . $etag );
 	// The browser asks again every time, and gets a 304 while the copy is the same: without a
@@ -1939,7 +1943,7 @@ function wpopt_pc_send_hit( $file, $encoding, $mtime, $now, $ttl, $edge, $server
 	$cc   = 'no-cache';
 	header( 'Cache-Control: ' . $cc );
 	// A stale copy is never offered to the edge: it is only bridging the seconds a rebuild takes.
-	$edge_age = 'STALE' === $label ? 0 : wpopt_pc_edge_max_age( $edge, $ttl, (int) $now - (int) $mtime );
+	$edge_age = 'STALE' === $label || 'USER' === $label ? 0 : wpopt_pc_edge_max_age( $edge, $ttl, (int) $now - (int) $mtime );
 	if ( $edge_age > 0 ) {
 		header( 'Cloudflare-CDN-Cache-Control: max-age=' . $edge_age );
 	}

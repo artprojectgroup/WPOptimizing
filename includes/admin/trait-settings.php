@@ -915,7 +915,7 @@ else :
 		// Lite has none of them, only the note; Pro without a license shows it locked.
 		$fp_pro = false;
 		if ( ! $fp_pro ) {
-			$fp_note = __( 'Preloading key resources, self-hosted Google Fonts and CDN rewriting are not included in this plugin.', 'wpoptimizing' );
+			$fp_note = __( 'Preloading key resources, self-hosted Google Fonts, Gravatars and gtag.js, and CDN rewriting are not included in this plugin.', 'wpoptimizing' );
 			echo '<tr><th scope="row">' . esc_html__( 'More delivery options', 'wpoptimizing' ) . '</th><td>';
 			$this->render_pro_note( $fp_note );
 			echo '</td></tr>';

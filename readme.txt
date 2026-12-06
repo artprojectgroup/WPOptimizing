@@ -76,7 +76,7 @@ Most cleanup plugins delete blindly. WPOptimizing attributes every option, post/
 * **Estimated** — Prefix pattern match only. Review before deleting.
 * **Undetermined** — No attribution possible. Never delete without manual review.
 
-WPOptimizing Pro, sold separately at [wpoptimizing.com](https://wpoptimizing.com), adds serving cached pages without PHP, preload, Brotli, HTML minification, hit diagnostics and pages at Cloudflare's edge to the page cache, plus Smart Assets, delayed JavaScript, critical CSS, image optimization, the media library audit, scheduled cleanup, deletion in bulk and tools for agencies; this plugin works fully on its own.
+WPOptimizing Pro, sold separately at [wpoptimizing.com](https://wpoptimizing.com), adds serving cached pages without PHP, preload, Brotli, HTML minification, hit diagnostics, pages at Cloudflare's edge and logged-in users to the page cache, plus Smart Assets, delayed JavaScript, critical CSS, image optimization, the media library audit, scheduled cleanup, deletion in bulk and tools for agencies; this plugin works fully on its own.
 
 = Requirements =
 

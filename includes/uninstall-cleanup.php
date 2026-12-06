@@ -39,6 +39,7 @@ function wpoptimizing_uninstall_cron_hooks() {
 		'wpoptimizing_bgjob_step',
 		'wpoptimizing_bgjob_watchdog',
 		'wpoptimizing_gfonts_prime',
+		'wpoptimizing_local3p_fetch',
 		'wpoptimizing_history_prune',
 		'wpoptimizing_kb_sync_cron',
 		'wpoptimizing_license_heartbeat',
@@ -370,6 +371,11 @@ function wpoptimizing_uninstall_purge_blog() {
 			$gf_dir = untrailingslashit( wp_normalize_path( (string) $gf_up['basedir'] ) ) . '/wpoptimizing-fonts';
 			if ( wpoptimizing_uninstall_path_is_safe( $gf_dir ) && is_dir( $gf_dir ) ) {
 				wpoptimizing_uninstall_rrmdir( $gf_dir );
+			}
+			// Local Gravatars and gtag.js (local-third-party.php).
+			$l3_dir = untrailingslashit( wp_normalize_path( (string) $gf_up['basedir'] ) ) . '/wpoptimizing-local';
+			if ( wpoptimizing_uninstall_path_is_safe( $l3_dir ) && is_dir( $l3_dir ) ) {
+				wpoptimizing_uninstall_rrmdir( $l3_dir );
 			}
 		}
 	}
