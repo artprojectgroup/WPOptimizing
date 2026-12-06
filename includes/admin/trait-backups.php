@@ -554,7 +554,7 @@ trait WPOptimizing_Backups_Trait {
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- nonce verified by the shared action handler.
 		// Front-end performance features (Performance Lab): speculative loading,
 		// content-image loading optimization and the Server-Timing diagnostic.
-		// Preload, lazy embeds, Google Fonts and the CDN are Pro: their fields are only on the form
+		// Preload, Google Fonts and the CDN are Pro: their fields are only on the form
 		// (with this marker) when they can be used. Without it their stored values are kept, so a
 		// lapsed license that is renewed finds its configuration where it left it.
 		$fp_pro_rows = isset( $_POST['wpopt_fp_has_pro'] );
@@ -571,8 +571,8 @@ trait WPOptimizing_Backups_Trait {
 						'google_fonts'   => $fp_pro_rows ? ( isset( $_POST['wpopt_fp_google_fonts'] ) ? 1 : 0 ) : (int) ( $fp_prev['google_fonts'] ?? 0 ),
 						'preload'        => $fp_pro_rows ? ( isset( $_POST['wpopt_fp_preload'] ) ? 1 : 0 ) : (int) ( $fp_prev['preload'] ?? 0 ),
 						'preload_urls'   => $fp_pro_rows ? ( isset( $_POST['wpopt_fp_preload_urls'] ) ? (string) wp_unslash( $_POST['wpopt_fp_preload_urls'] ) : '' ) : (array) ( $fp_prev['preload_urls'] ?? array() ), // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each URL is sanitized with esc_url_raw() in wpoptimizing_frontend_perf_sanitize().
-						'lazy_embeds'    => $fp_pro_rows ? ( isset( $_POST['wpopt_fp_lazy_embeds'] ) ? 1 : 0 ) : (int) ( $fp_prev['lazy_embeds'] ?? 0 ),
-						'lazy_maps'      => $fp_pro_rows ? ( isset( $_POST['wpopt_fp_lazy_maps'] ) ? 1 : 0 ) : (int) ( $fp_prev['lazy_maps'] ?? 0 ),
+						'lazy_embeds'    => isset( $_POST['wpopt_fp_lazy_embeds'] ) ? 1 : 0,
+						'lazy_maps'      => isset( $_POST['wpopt_fp_lazy_maps'] ) ? 1 : 0,
 						'image_opt_page' => isset( $_POST['wpopt_fp_image_opt_page'] ) ? 1 : 0,
 						'lazy_bg'        => isset( $_POST['wpopt_fp_lazy_bg'] ) ? 1 : 0,
 						'image_lcp'      => isset( $_POST['wpopt_fp_image_lcp'] ) ? 1 : 0,

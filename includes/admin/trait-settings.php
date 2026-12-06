@@ -891,6 +891,12 @@ else :
 			esc_html__( 'Media › Image optimization › Settings', 'wpoptimizing' )
 		);
 		echo '</td></tr>';
+		echo '<tr id="wpopt-fp-lazy-embeds" class="wpopt-anchor-target"><th scope="row">' . esc_html__( 'Lazy embeds', 'wpoptimizing' ) . '</th><td>';
+		echo '<label class="wpopt-toggle"><input type="checkbox" class="wpopt-toggle-input" name="wpopt_fp_lazy_embeds" value="1" ' . checked( ! empty( $fp['lazy_embeds'] ), true, false ) . ' /><span class="wpopt-toggle-track" aria-hidden="true"><span class="wpopt-toggle-knob"></span></span><span class="wpopt-toggle-label">' . esc_html__( 'Lazy-load iframes and replace YouTube and Vimeo embeds with a click-to-load thumbnail (loads the heavy player only on click)', 'wpoptimizing' ) . '</span></label>';
+		echo '<p class="description">' . esc_html__( 'A YouTube or Vimeo embed pulls in about a megabyte of scripts before the visitor even presses play. The facade shows the video thumbnail and loads the real player (cookie-less youtube-nocookie.com for YouTube) only when clicked — a big win for LCP and privacy. Stands down when a caching/optimization plugin already handles embeds.', 'wpoptimizing' ) . '</p>';
+		echo '<label class="wpopt-toggle"><input type="checkbox" class="wpopt-toggle-input" name="wpopt_fp_lazy_maps" value="1" ' . checked( ! empty( $fp['lazy_maps'] ), true, false ) . ' /><span class="wpopt-toggle-track" aria-hidden="true"><span class="wpopt-toggle-knob"></span></span><span class="wpopt-toggle-label">' . esc_html__( 'Also show Google Maps behind a "Show map" button', 'wpoptimizing' ) . '</span></label>';
+		echo '<p class="description">' . esc_html__( 'The map, its scripts and Google cookies load only when the visitor presses the button, and it comes back exactly as it was embedded. Visitors see the button where the map was, so it is off by default. Needs Lazy embeds on.', 'wpoptimizing' ) . '</p>';
+		echo '</td></tr>';
 		echo '<tr id="wpopt-fp-lazy-render" class="wpopt-anchor-target"><th scope="row"><label for="wpopt-fp-lazy-render-list">' . esc_html__( 'Render when it comes near', 'wpoptimizing' ) . '</label></th><td>';
 		echo '<textarea id="wpopt-fp-lazy-render-list" aria-describedby="wpopt-fp-lazy-render-desc" name="wpopt_fp_lazy_render" rows="3" class="large-text code" placeholder="' . esc_attr( "footer\n.comments-area" ) . '">' . esc_textarea( implode( "\n", (array) $fp['lazy_render'] ) ) . '</textarea>';
 		echo '<p><label for="wpopt-fp-lazy-render-h">' . esc_html__( 'Height reserved until it is drawn', 'wpoptimizing' ) . '</label> <input type="number" id="wpopt-fp-lazy-render-h" name="wpopt_fp_lazy_render_h" class="small-text" min="50" max="5000" step="10" value="' . esc_attr( (string) $fp['lazy_render_h'] ) . '" /> px</p>';
@@ -905,11 +911,11 @@ else :
 		echo '<tr><th scope="row">' . esc_html__( 'Resource hints', 'wpoptimizing' ) . '</th><td>';
 		echo '<label class="wpopt-toggle"><input type="checkbox" class="wpopt-toggle-input" name="wpopt_fp_resource_hints" value="1" ' . checked( ! empty( $fp['resource_hints'] ), true, false ) . ' /><span class="wpopt-toggle-track" aria-hidden="true"><span class="wpopt-toggle-knob"></span></span><span class="wpopt-toggle-label">' . esc_html__( 'Add preconnect / dns-prefetch hints for the external origins the page loads (fonts, CDNs), so the browser connects sooner', 'wpoptimizing' ) . '</span></label>';
 		echo '</td></tr>';
-		// Preload, lazy embeds, self-hosted Google Fonts and CDN rewriting are Pro (23/10/2026):
+		// Preload, self-hosted Google Fonts and CDN rewriting are Pro (23/10/2026):
 		// Lite has none of them, only the note; Pro without a license shows it locked.
 		$fp_pro = false;
 		if ( ! $fp_pro ) {
-			$fp_note = __( 'Preloading key resources, lazy YouTube embeds, self-hosted Google Fonts and CDN rewriting are not included in this plugin.', 'wpoptimizing' );
+			$fp_note = __( 'Preloading key resources, self-hosted Google Fonts and CDN rewriting are not included in this plugin.', 'wpoptimizing' );
 			echo '<tr><th scope="row">' . esc_html__( 'More delivery options', 'wpoptimizing' ) . '</th><td>';
 			$this->render_pro_note( $fp_note );
 			echo '</td></tr>';

@@ -4,7 +4,7 @@
 # Automatically generated, 2026.
 #
 msgid ""
-msgstr "Project-Id-Version: WPOptimizing 1.0.0\nReport-Msgid-Bugs-To: https://wordpress.org/support/plugin/wpoptimizing-desarrollo\nPOT-Creation-Date: 2026-12-05T20:07:43+00:00\nPO-Revision-Date: 2026-06-04 20:41+0200\nLast-Translator: Automatically generated\nLanguage-Team: none\nLanguage: ru\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpoptimizing\nPlural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+msgstr "Project-Id-Version: WPOptimizing 1.0.0\nReport-Msgid-Bugs-To: https://wordpress.org/support/plugin/wpoptimizing-desarrollo\nPOT-Creation-Date: 2026-12-06T15:15:30+00:00\nPO-Revision-Date: 2026-06-04 20:41+0200\nLast-Translator: Automatically generated\nLanguage-Team: none\nLanguage: ru\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Domain: wpoptimizing\nPlural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
 #. Plugin Name of the plugin
 #: wpoptimizing.php
@@ -2294,7 +2294,7 @@ msgstr "Фоны конструкторов"
 msgid "the background images of sections and columns below the top of the page load when the visitor gets near them. The first section, the header and the hero image always load with the page; without JavaScript, everything loads as usual."
 msgstr "фоновые изображения секций и колонок ниже верхней части страницы загружаются, когда посетитель приближается к ним. Первая секция, шапка и главное изображение всегда загружаются вместе со страницей; без JavaScript всё загружается как обычно."
 
-#: includes/admin/class-help.php:849 includes/admin/trait-settings.php:1201
+#: includes/admin/class-help.php:849 includes/admin/trait-settings.php:1207
 #: includes/importers/importer.php:414
 msgid "Preload key resources"
 msgstr "Предзагрузка ключевых ресурсов"
@@ -2303,16 +2303,16 @@ msgstr "Предзагрузка ключевых ресурсов"
 msgid "the featured image and any address you add."
 msgstr "изображение записи и любой добавленный вами адрес."
 
-#: includes/admin/class-help.php:850 includes/admin/trait-settings.php:1209
+#: includes/admin/class-help.php:851 includes/admin/trait-settings.php:1170
 #: includes/importers/importer.php:416
 msgid "Lazy embeds"
 msgstr "Отложенные встраивания"
 
-#: includes/admin/class-help.php:850
+#: includes/admin/class-help.php:851
 msgid "iframes load when they are reached, YouTube and Vimeo videos show a thumbnail until they are clicked and, if you choose it, Google Maps waits behind a \"Show map\" button."
 msgstr "iframe загружаются, когда до них доходят, видео YouTube и Vimeo показывают миниатюру до нажатия, а Google Maps, если вы так выберете, ждёт за кнопкой «Показать карту»."
 
-#: includes/admin/class-help.php:852 includes/admin/trait-settings.php:1170
+#: includes/admin/class-help.php:852 includes/admin/trait-settings.php:1176
 msgid "Render when it comes near"
 msgstr "Отрисовывать при приближении"
 
@@ -2320,7 +2320,7 @@ msgstr "Отрисовывать при приближении"
 msgid "the parts of the page you list (footer, comments) are drawn when the visitor scrolls near them, with the height you set reserved meanwhile."
 msgstr "указанные части страницы (подвал, комментарии) отрисовываются, когда посетитель прокручивает к ним; до этого резервируется заданная высота."
 
-#: includes/admin/class-help.php:853 includes/admin/trait-settings.php:1178
+#: includes/admin/class-help.php:853 includes/admin/trait-settings.php:1184
 msgid "Server-Timing"
 msgstr "Server-Timing"
 
@@ -2328,7 +2328,7 @@ msgstr "Server-Timing"
 msgid "a header with the time the server took, to read in the developer tools of the browser."
 msgstr "заголовок со временем работы сервера, который можно посмотреть в инструментах разработчика браузера."
 
-#: includes/admin/class-help.php:854 includes/admin/trait-settings.php:1181
+#: includes/admin/class-help.php:854 includes/admin/trait-settings.php:1187
 #: includes/importers/importer.php:413
 msgid "Resource hints"
 msgstr "Подсказки ресурсов"
@@ -12314,65 +12314,65 @@ msgstr "Сжатие, WebP/AVIF, максимальный размер и раз
 msgid "Media › Image optimization › Settings"
 msgstr "Медиа › Оптимизация изображений › Настройки"
 
-#: includes/admin/trait-settings.php:1172
-msgid "Height reserved until it is drawn"
-msgstr "Резервируемая высота до отрисовки"
-
-#: includes/admin/trait-settings.php:1174
-msgid "One CSS selector per line, for parts of the page well below the top: the footer, the comments, long lists. The browser skips drawing them until the visitor scrolls near (<code>content-visibility: auto</code>), so the first screen is ready sooner. Nothing is hidden or removed, and search in the page still finds their text. Leave it empty to turn it off; never list anything visible when the page opens."
-msgstr "Один CSS-селектор в строке — для частей страницы, расположенных намного ниже начала: подвал, комментарии, длинные списки. Браузер не отрисовывает их, пока посетитель не прокрутит ближе (<code>content-visibility: auto</code>), поэтому первый экран готов быстрее. Ничего не скрывается и не удаляется, а поиск по странице по-прежнему находит их текст. Оставьте поле пустым, чтобы отключить; никогда не указывайте то, что видно при открытии страницы."
-
-#: includes/admin/trait-settings.php:1179
-msgid "Send a Server-Timing header (DB queries, object-cache hit rate) for diagnostics"
-msgstr "Отправлять заголовок Server-Timing (запросы к БД, доля попаданий объектного кэша) для диагностики"
-
-#: includes/admin/trait-settings.php:1182
-msgid "Add preconnect / dns-prefetch hints for the external origins the page loads (fonts, CDNs), so the browser connects sooner"
-msgstr "Добавляет подсказки preconnect / dns-prefetch для внешних источников, которые загружает страница (шрифты, CDN), чтобы браузер подключался раньше"
-
-#: includes/admin/trait-settings.php:1191
-msgid "Preloading key resources, lazy YouTube embeds, self-hosted Google Fonts and CDN rewriting are not included in this plugin."
-msgstr "Предзагрузка ключевых ресурсов, отложенные вставки YouTube, локально размещённые Google Fonts и переписывание URL на CDN в этот плагин не входят."
-
-#: includes/admin/trait-settings.php:1193
-msgid "Preloading key resources, lazy YouTube embeds, self-hosted Google Fonts and CDN rewriting are part of Pro and need an active license."
-msgstr "Предзагрузка ключевых ресурсов, отложенные вставки YouTube, локально размещённые Google Fonts и переписывание URL на CDN входят в Pro и требуют активной лицензии."
-
-#: includes/admin/trait-settings.php:1195
-msgid "More delivery options"
-msgstr "Другие параметры доставки"
-
-#: includes/admin/trait-settings.php:1203
-msgid "Preload the featured image (likely LCP) on posts and pages so it starts downloading sooner"
-msgstr "Предзагружать изображение записи (вероятный LCP) на записях и страницах, чтобы оно начинало загружаться раньше"
-
-#: includes/admin/trait-settings.php:1205 includes/importers/importer.php:415
-msgid "Also preload these URLs (one per line): above-the-fold fonts or a hero image"
-msgstr "Также предзагружать эти URL (по одному в строке): шрифты верхней части страницы или главное изображение"
-
-#: includes/admin/trait-settings.php:1206
-msgid "https://example.com/wp-content/themes/x/fonts/brand.woff2"
-msgstr "https://example.com/wp-content/themes/x/fonts/brand.woff2"
-
-#: includes/admin/trait-settings.php:1207
-msgid "The right type (image, font, style, script) is detected from the file extension; fonts get crossorigin automatically. Only preload what is actually above the fold — preloading too much slows the page down."
-msgstr "Правильный тип (изображение, шрифт, стиль, скрипт) определяется по расширению файла; шрифты автоматически получают crossorigin. Предзагружайте только то, что действительно в верхней части страницы — избыток предзагрузки замедляет страницу."
-
-#: includes/admin/trait-settings.php:1210
+#: includes/admin/trait-settings.php:1171
 msgid "Lazy-load iframes and replace YouTube and Vimeo embeds with a click-to-load thumbnail (loads the heavy player only on click)"
 msgstr "Отложенная загрузка iframe и замена видео YouTube и Vimeo миниатюрой (тяжёлый плеер загружается только по клику)"
 
-#: includes/admin/trait-settings.php:1211
+#: includes/admin/trait-settings.php:1172
 msgid "A YouTube or Vimeo embed pulls in about a megabyte of scripts before the visitor even presses play. The facade shows the video thumbnail and loads the real player (cookie-less youtube-nocookie.com for YouTube) only when clicked — a big win for LCP and privacy. Stands down when a caching/optimization plugin already handles embeds."
 msgstr "Видео YouTube или Vimeo загружает около мегабайта скриптов ещё до того, как посетитель нажмёт «воспроизвести». Фасад показывает миниатюру видео и загружает настоящий плеер (для YouTube — youtube-nocookie.com без cookie) только по клику: большой выигрыш для LCP и конфиденциальности. Отключается, если встраиваниями уже занимается плагин кеширования или оптимизации."
 
-#: includes/admin/trait-settings.php:1212
+#: includes/admin/trait-settings.php:1173
 msgid "Also show Google Maps behind a \"Show map\" button"
 msgstr "Также показывать Google Maps за кнопкой «Показать карту»"
 
-#: includes/admin/trait-settings.php:1213
+#: includes/admin/trait-settings.php:1174
 msgid "The map, its scripts and Google cookies load only when the visitor presses the button, and it comes back exactly as it was embedded. Visitors see the button where the map was, so it is off by default. Needs Lazy embeds on."
 msgstr "Карта, её скрипты и cookie Google загружаются только после нажатия кнопки, и карта возвращается точно в том виде, в каком была встроена. Посетители видят кнопку на месте карты, поэтому по умолчанию это выключено. Требуется включить «Отложенные встраивания»."
+
+#: includes/admin/trait-settings.php:1178
+msgid "Height reserved until it is drawn"
+msgstr "Резервируемая высота до отрисовки"
+
+#: includes/admin/trait-settings.php:1180
+msgid "One CSS selector per line, for parts of the page well below the top: the footer, the comments, long lists. The browser skips drawing them until the visitor scrolls near (<code>content-visibility: auto</code>), so the first screen is ready sooner. Nothing is hidden or removed, and search in the page still finds their text. Leave it empty to turn it off; never list anything visible when the page opens."
+msgstr "Один CSS-селектор в строке — для частей страницы, расположенных намного ниже начала: подвал, комментарии, длинные списки. Браузер не отрисовывает их, пока посетитель не прокрутит ближе (<code>content-visibility: auto</code>), поэтому первый экран готов быстрее. Ничего не скрывается и не удаляется, а поиск по странице по-прежнему находит их текст. Оставьте поле пустым, чтобы отключить; никогда не указывайте то, что видно при открытии страницы."
+
+#: includes/admin/trait-settings.php:1185
+msgid "Send a Server-Timing header (DB queries, object-cache hit rate) for diagnostics"
+msgstr "Отправлять заголовок Server-Timing (запросы к БД, доля попаданий объектного кэша) для диагностики"
+
+#: includes/admin/trait-settings.php:1188
+msgid "Add preconnect / dns-prefetch hints for the external origins the page loads (fonts, CDNs), so the browser connects sooner"
+msgstr "Добавляет подсказки preconnect / dns-prefetch для внешних источников, которые загружает страница (шрифты, CDN), чтобы браузер подключался раньше"
+
+#: includes/admin/trait-settings.php:1197
+msgid "Preloading key resources, self-hosted Google Fonts and CDN rewriting are not included in this plugin."
+msgstr "Предзагрузка ключевых ресурсов, локально размещённые Google Fonts и переписывание URL на CDN в этот плагин не входят."
+
+#: includes/admin/trait-settings.php:1199
+msgid "Preloading key resources, self-hosted Google Fonts and CDN rewriting are part of Pro and need an active license."
+msgstr "Предзагрузка ключевых ресурсов, локально размещённые Google Fonts и переписывание URL на CDN входят в Pro и требуют активной лицензии."
+
+#: includes/admin/trait-settings.php:1201
+msgid "More delivery options"
+msgstr "Другие параметры доставки"
+
+#: includes/admin/trait-settings.php:1209
+msgid "Preload the featured image (likely LCP) on posts and pages so it starts downloading sooner"
+msgstr "Предзагружать изображение записи (вероятный LCP) на записях и страницах, чтобы оно начинало загружаться раньше"
+
+#: includes/admin/trait-settings.php:1211 includes/importers/importer.php:415
+msgid "Also preload these URLs (one per line): above-the-fold fonts or a hero image"
+msgstr "Также предзагружать эти URL (по одному в строке): шрифты верхней части страницы или главное изображение"
+
+#: includes/admin/trait-settings.php:1212
+msgid "https://example.com/wp-content/themes/x/fonts/brand.woff2"
+msgstr "https://example.com/wp-content/themes/x/fonts/brand.woff2"
+
+#: includes/admin/trait-settings.php:1213
+msgid "The right type (image, font, style, script) is detected from the file extension; fonts get crossorigin automatically. Only preload what is actually above the fold — preloading too much slows the page down."
+msgstr "Правильный тип (изображение, шрифт, стиль, скрипт) определяется по расширению файла; шрифты автоматически получают crossorigin. Предзагружайте только то, что действительно в верхней части страницы — избыток предзагрузки замедляет страницу."
 
 #: includes/admin/trait-settings.php:1216
 msgid "Self-host Google Fonts (serve the font CSS and files from this site, so the browser never contacts Google)"
@@ -13863,23 +13863,23 @@ msgstr "Показать карту"
 msgid "Loads Google Maps"
 msgstr "Загружает Google Maps"
 
-#: includes/frontend-perf.php:1294
+#: includes/frontend-perf.php:1292
 msgid "Enable the persistent object cache — the single biggest server-TTFB win."
 msgstr "Включите постоянный объектный кэш — это самый большой выигрыш для серверного TTFB."
 
-#: includes/frontend-perf.php:1299
+#: includes/frontend-perf.php:1297
 msgid "Object-cache hit rate is low: check the backend (Redis/Memcached/APCu) is healthy and not being flushed too often."
 msgstr "Низкий процент попаданий объектного кэша: проверьте, что бэкенд (Redis/Memcached/APCu) работает исправно и не сбрасывается слишком часто."
 
-#: includes/frontend-perf.php:1305
+#: includes/frontend-perf.php:1303
 msgid "Reduce the autoload weight loaded on every request."
 msgstr "Уменьшите вес autoload, загружаемый при каждом запросе."
 
-#: includes/frontend-perf.php:1311
+#: includes/frontend-perf.php:1309
 msgid "Move WP-Cron to a real system cron (define DISABLE_WP_CRON) so scheduled tasks do not run during visitor requests."
 msgstr "Перенесите WP-Cron на настоящий системный cron (определите DISABLE_WP_CRON), чтобы запланированные задачи не выполнялись во время визитов."
 
-#: includes/frontend-perf.php:1319
+#: includes/frontend-perf.php:1317
 msgid "Database, object cache and autoload are already optimal — the remaining response time is your server/host. Check the PHP version, that OPcache is enabled, the hosting plan resources, and any theme or plugin doing heavy work on every load. WPOptimizing cannot lower this further."
 msgstr "База данных, объектный кэш и autoload уже оптимальны — оставшееся время ответа приходится на ваш сервер/хостинг. Проверьте версию PHP, включён ли OPcache, ресурсы тарифа хостинга и все темы или плагины, выполняющие тяжёлую работу при каждой загрузке. WPOptimizing не может снизить это дальше."
 

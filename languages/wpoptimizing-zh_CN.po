@@ -1,5 +1,5 @@
 msgid ""
-msgstr "Project-Id-Version: WPOptimizing\nReport-Msgid-Bugs-To: https://wordpress.org/support/plugin/wpoptimizing-desarrollo\nPOT-Creation-Date: 2026-12-05T20:07:43+00:00\nPO-Revision-Date: 2026-02-19 09:32+0000\nLast-Translator: Art Project Group\nLanguage-Team: Chinese (China)\nLanguage: zh_CN\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Generator: Loco https://localise.biz/\nPlural-Forms: nplurals=1; plural=0;\n"
+msgstr "Project-Id-Version: WPOptimizing\nReport-Msgid-Bugs-To: https://wordpress.org/support/plugin/wpoptimizing-desarrollo\nPOT-Creation-Date: 2026-12-06T15:15:30+00:00\nPO-Revision-Date: 2026-02-19 09:32+0000\nLast-Translator: Art Project Group\nLanguage-Team: Chinese (China)\nLanguage: zh_CN\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Generator: Loco https://localise.biz/\nPlural-Forms: nplurals=1; plural=0;\n"
 
 #. Plugin Name of the plugin
 #: wpoptimizing.php
@@ -2245,7 +2245,7 @@ msgstr "构建器背景"
 msgid "the background images of sections and columns below the top of the page load when the visitor gets near them. The first section, the header and the hero image always load with the page; without JavaScript, everything loads as usual."
 msgstr "页面顶部以下的分区和列的背景图片会在访客接近时加载。第一个分区、页头和主图始终随页面加载；没有 JavaScript 时，一切照常加载。"
 
-#: includes/admin/class-help.php:849 includes/admin/trait-settings.php:1201
+#: includes/admin/class-help.php:849 includes/admin/trait-settings.php:1207
 #: includes/importers/importer.php:414
 msgid "Preload key resources"
 msgstr "预加载关键资源"
@@ -2254,16 +2254,16 @@ msgstr "预加载关键资源"
 msgid "the featured image and any address you add."
 msgstr "特色图片以及你添加的任何地址。"
 
-#: includes/admin/class-help.php:850 includes/admin/trait-settings.php:1209
+#: includes/admin/class-help.php:851 includes/admin/trait-settings.php:1170
 #: includes/importers/importer.php:416
 msgid "Lazy embeds"
 msgstr "延迟嵌入"
 
-#: includes/admin/class-help.php:850
+#: includes/admin/class-help.php:851
 msgid "iframes load when they are reached, YouTube and Vimeo videos show a thumbnail until they are clicked and, if you choose it, Google Maps waits behind a \"Show map\" button."
 msgstr "iframe 在滚动到时才加载，YouTube 和 Vimeo 视频在点击前显示缩略图；如果您选择，Google 地图会在“显示地图”按钮后等待。"
 
-#: includes/admin/class-help.php:852 includes/admin/trait-settings.php:1170
+#: includes/admin/class-help.php:852 includes/admin/trait-settings.php:1176
 msgid "Render when it comes near"
 msgstr "接近时再渲染"
 
@@ -2271,7 +2271,7 @@ msgstr "接近时再渲染"
 msgid "the parts of the page you list (footer, comments) are drawn when the visitor scrolls near them, with the height you set reserved meanwhile."
 msgstr "您列出的页面部分（页脚、评论）在访客滚动接近时才绘制，在此之前保留您设定的高度。"
 
-#: includes/admin/class-help.php:853 includes/admin/trait-settings.php:1178
+#: includes/admin/class-help.php:853 includes/admin/trait-settings.php:1184
 msgid "Server-Timing"
 msgstr "Server-Timing"
 
@@ -2279,7 +2279,7 @@ msgstr "Server-Timing"
 msgid "a header with the time the server took, to read in the developer tools of the browser."
 msgstr "一个记录服务器耗时的响应头，可在浏览器的开发者工具中查看。"
 
-#: includes/admin/class-help.php:854 includes/admin/trait-settings.php:1181
+#: includes/admin/class-help.php:854 includes/admin/trait-settings.php:1187
 #: includes/importers/importer.php:413
 msgid "Resource hints"
 msgstr "资源提示"
@@ -12171,65 +12171,65 @@ msgstr "压缩、WebP/AVIF、最大尺寸以及 WordPress 生成的尺寸在媒�
 msgid "Media › Image optimization › Settings"
 msgstr "媒体 › 图片优化 › 设置"
 
-#: includes/admin/trait-settings.php:1172
-msgid "Height reserved until it is drawn"
-msgstr "绘制前保留的高度"
-
-#: includes/admin/trait-settings.php:1174
-msgid "One CSS selector per line, for parts of the page well below the top: the footer, the comments, long lists. The browser skips drawing them until the visitor scrolls near (<code>content-visibility: auto</code>), so the first screen is ready sooner. Nothing is hidden or removed, and search in the page still finds their text. Leave it empty to turn it off; never list anything visible when the page opens."
-msgstr "每行一个 CSS 选择器，用于远低于页面顶部的部分：页脚、评论、长列表。浏览器在访客滚动接近之前不绘制它们（<code>content-visibility: auto</code>），因此首屏更快就绪。不会隐藏或删除任何内容，页内搜索仍能找到其中的文字。留空即关闭；切勿列出打开页面时就可见的内容。"
-
-#: includes/admin/trait-settings.php:1179
-msgid "Send a Server-Timing header (DB queries, object-cache hit rate) for diagnostics"
-msgstr "发送 Server-Timing 标头（数据库查询、对象缓存命中率）以便诊断"
-
-#: includes/admin/trait-settings.php:1182
-msgid "Add preconnect / dns-prefetch hints for the external origins the page loads (fonts, CDNs), so the browser connects sooner"
-msgstr "为页面加载的外部来源（字体、CDN）添加 preconnect / dns-prefetch 提示，让浏览器更早建立连接"
-
-#: includes/admin/trait-settings.php:1191
-msgid "Preloading key resources, lazy YouTube embeds, self-hosted Google Fonts and CDN rewriting are not included in this plugin."
-msgstr "本插件不包含预加载关键资源、延迟加载 YouTube 嵌入、自托管 Google Fonts 和 CDN 重写。"
-
-#: includes/admin/trait-settings.php:1193
-msgid "Preloading key resources, lazy YouTube embeds, self-hosted Google Fonts and CDN rewriting are part of Pro and need an active license."
-msgstr "预加载关键资源、延迟加载 YouTube 嵌入、自托管 Google Fonts 和 CDN 重写属于 Pro，需要有效的许可证。"
-
-#: includes/admin/trait-settings.php:1195
-msgid "More delivery options"
-msgstr "更多交付选项"
-
-#: includes/admin/trait-settings.php:1203
-msgid "Preload the featured image (likely LCP) on posts and pages so it starts downloading sooner"
-msgstr "在文章和页面上预加载特色图片（可能的 LCP），使其更早开始下载"
-
-#: includes/admin/trait-settings.php:1205 includes/importers/importer.php:415
-msgid "Also preload these URLs (one per line): above-the-fold fonts or a hero image"
-msgstr "也预加载这些网址（每行一个）：首屏字体或主视觉图片"
-
-#: includes/admin/trait-settings.php:1206
-msgid "https://example.com/wp-content/themes/x/fonts/brand.woff2"
-msgstr "https://example.com/wp-content/themes/x/fonts/brand.woff2"
-
-#: includes/admin/trait-settings.php:1207
-msgid "The right type (image, font, style, script) is detected from the file extension; fonts get crossorigin automatically. Only preload what is actually above the fold — preloading too much slows the page down."
-msgstr "正确的类型（图片、字体、样式、脚本）会根据文件扩展名自动检测；字体会自动添加 crossorigin。只预加载真正位于首屏的资源——预加载过多会拖慢页面。"
-
-#: includes/admin/trait-settings.php:1210
+#: includes/admin/trait-settings.php:1171
 msgid "Lazy-load iframes and replace YouTube and Vimeo embeds with a click-to-load thumbnail (loads the heavy player only on click)"
 msgstr "延迟加载 iframe，并用点击加载的缩略图替换 YouTube 和 Vimeo 视频（沉重的播放器仅在点击时加载）"
 
-#: includes/admin/trait-settings.php:1211
+#: includes/admin/trait-settings.php:1172
 msgid "A YouTube or Vimeo embed pulls in about a megabyte of scripts before the visitor even presses play. The facade shows the video thumbnail and loads the real player (cookie-less youtube-nocookie.com for YouTube) only when clicked — a big win for LCP and privacy. Stands down when a caching/optimization plugin already handles embeds."
 msgstr "YouTube 或 Vimeo 视频在访客点击播放之前就会加载约 1 MB 的脚本。外观占位只显示视频缩略图，点击后才加载真正的播放器（YouTube 使用无 Cookie 的 youtube-nocookie.com），大幅改善 LCP 和隐私。当缓存或优化插件已处理嵌入内容时自动让位。"
 
-#: includes/admin/trait-settings.php:1212
+#: includes/admin/trait-settings.php:1173
 msgid "Also show Google Maps behind a \"Show map\" button"
 msgstr "同时将 Google 地图放在“显示地图”按钮后"
 
-#: includes/admin/trait-settings.php:1213
+#: includes/admin/trait-settings.php:1174
 msgid "The map, its scripts and Google cookies load only when the visitor presses the button, and it comes back exactly as it was embedded. Visitors see the button where the map was, so it is off by default. Needs Lazy embeds on."
 msgstr "地图、其脚本和 Google Cookie 仅在访客点击按钮时加载，并按原样恢复嵌入。访客会在地图位置看到按钮，因此默认关闭。需要开启“延迟嵌入”。"
+
+#: includes/admin/trait-settings.php:1178
+msgid "Height reserved until it is drawn"
+msgstr "绘制前保留的高度"
+
+#: includes/admin/trait-settings.php:1180
+msgid "One CSS selector per line, for parts of the page well below the top: the footer, the comments, long lists. The browser skips drawing them until the visitor scrolls near (<code>content-visibility: auto</code>), so the first screen is ready sooner. Nothing is hidden or removed, and search in the page still finds their text. Leave it empty to turn it off; never list anything visible when the page opens."
+msgstr "每行一个 CSS 选择器，用于远低于页面顶部的部分：页脚、评论、长列表。浏览器在访客滚动接近之前不绘制它们（<code>content-visibility: auto</code>），因此首屏更快就绪。不会隐藏或删除任何内容，页内搜索仍能找到其中的文字。留空即关闭；切勿列出打开页面时就可见的内容。"
+
+#: includes/admin/trait-settings.php:1185
+msgid "Send a Server-Timing header (DB queries, object-cache hit rate) for diagnostics"
+msgstr "发送 Server-Timing 标头（数据库查询、对象缓存命中率）以便诊断"
+
+#: includes/admin/trait-settings.php:1188
+msgid "Add preconnect / dns-prefetch hints for the external origins the page loads (fonts, CDNs), so the browser connects sooner"
+msgstr "为页面加载的外部来源（字体、CDN）添加 preconnect / dns-prefetch 提示，让浏览器更早建立连接"
+
+#: includes/admin/trait-settings.php:1197
+msgid "Preloading key resources, self-hosted Google Fonts and CDN rewriting are not included in this plugin."
+msgstr "本插件不包含预加载关键资源、自托管 Google Fonts 和 CDN 重写。"
+
+#: includes/admin/trait-settings.php:1199
+msgid "Preloading key resources, self-hosted Google Fonts and CDN rewriting are part of Pro and need an active license."
+msgstr "预加载关键资源、自托管 Google Fonts 和 CDN 重写属于 Pro，需要有效的许可证。"
+
+#: includes/admin/trait-settings.php:1201
+msgid "More delivery options"
+msgstr "更多交付选项"
+
+#: includes/admin/trait-settings.php:1209
+msgid "Preload the featured image (likely LCP) on posts and pages so it starts downloading sooner"
+msgstr "在文章和页面上预加载特色图片（可能的 LCP），使其更早开始下载"
+
+#: includes/admin/trait-settings.php:1211 includes/importers/importer.php:415
+msgid "Also preload these URLs (one per line): above-the-fold fonts or a hero image"
+msgstr "也预加载这些网址（每行一个）：首屏字体或主视觉图片"
+
+#: includes/admin/trait-settings.php:1212
+msgid "https://example.com/wp-content/themes/x/fonts/brand.woff2"
+msgstr "https://example.com/wp-content/themes/x/fonts/brand.woff2"
+
+#: includes/admin/trait-settings.php:1213
+msgid "The right type (image, font, style, script) is detected from the file extension; fonts get crossorigin automatically. Only preload what is actually above the fold — preloading too much slows the page down."
+msgstr "正确的类型（图片、字体、样式、脚本）会根据文件扩展名自动检测；字体会自动添加 crossorigin。只预加载真正位于首屏的资源——预加载过多会拖慢页面。"
 
 #: includes/admin/trait-settings.php:1216
 msgid "Self-host Google Fonts (serve the font CSS and files from this site, so the browser never contacts Google)"
@@ -13702,23 +13702,23 @@ msgstr "显示地图"
 msgid "Loads Google Maps"
 msgstr "加载 Google 地图"
 
-#: includes/frontend-perf.php:1294
+#: includes/frontend-perf.php:1292
 msgid "Enable the persistent object cache — the single biggest server-TTFB win."
 msgstr "启用持久对象缓存——这是对服务器 TTFB 最大的改善。"
 
-#: includes/frontend-perf.php:1299
+#: includes/frontend-perf.php:1297
 msgid "Object-cache hit rate is low: check the backend (Redis/Memcached/APCu) is healthy and not being flushed too often."
 msgstr "对象缓存命中率偏低：检查后端（Redis/Memcached/APCu）是否正常，且未被过于频繁地清空。"
 
-#: includes/frontend-perf.php:1305
+#: includes/frontend-perf.php:1303
 msgid "Reduce the autoload weight loaded on every request."
 msgstr "减少每次请求加载的 autoload 体积。"
 
-#: includes/frontend-perf.php:1311
+#: includes/frontend-perf.php:1309
 msgid "Move WP-Cron to a real system cron (define DISABLE_WP_CRON) so scheduled tasks do not run during visitor requests."
 msgstr "将 WP-Cron 改为真正的系统 cron（定义 DISABLE_WP_CRON），使计划任务不在访客请求期间运行。"
 
-#: includes/frontend-perf.php:1319
+#: includes/frontend-perf.php:1317
 msgid "Database, object cache and autoload are already optimal — the remaining response time is your server/host. Check the PHP version, that OPcache is enabled, the hosting plan resources, and any theme or plugin doing heavy work on every load. WPOptimizing cannot lower this further."
 msgstr "数据库、对象缓存和 autoload 都已处于最佳状态——剩余的响应时间来自你的服务器/主机。请检查 PHP 版本、是否启用 OPcache、主机套餐资源，以及任何在每次加载时执行繁重工作的主题或插件。WPOptimizing 无法进一步降低它。"
 

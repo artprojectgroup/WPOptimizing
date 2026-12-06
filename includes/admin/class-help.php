@@ -378,6 +378,7 @@ class WPOptimizing_Help {
 					__( 'How the page reaches the visitor. All optional and off by default.', 'wpoptimizing' ),
 					__( 'Speculative loading', 'wpoptimizing' ) => __( 'the browser prepares the next page on click (conservative) or on hover (eager). The admin, login, cart and checkout are left out.', 'wpoptimizing' ),
 					__( 'Image loading', 'wpoptimizing' )  => __( 'gives priority to the first image and lazy-loads the rest.', 'wpoptimizing' ),
+					__( 'Lazy embeds', 'wpoptimizing' )    => __( 'iframes load when they are reached, YouTube and Vimeo videos show a thumbnail until they are clicked and, if you choose it, Google Maps waits behind a "Show map" button.', 'wpoptimizing' ),
 					__( 'Render when it comes near', 'wpoptimizing' ) => __( 'the parts of the page you list (footer, comments) are drawn when the visitor scrolls near them, with the height you set reserved meanwhile.', 'wpoptimizing' ),
 					__( 'Server-Timing', 'wpoptimizing' )  => __( 'a header with the time the server took, to read in the developer tools of the browser.', 'wpoptimizing' ),
 					__( 'Resource hints', 'wpoptimizing' ) => __( 'automatic: preconnect for the Google Fonts origins and dns-prefetch for the other external origins whose scripts and styles the page loads.', 'wpoptimizing' ),

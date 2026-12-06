@@ -1,5 +1,5 @@
 msgid ""
-msgstr "Project-Id-Version: WPOptimizing\nReport-Msgid-Bugs-To: https://wordpress.org/support/plugin/wpoptimizing-desarrollo\nPOT-Creation-Date: 2026-12-05T20:07:43+00:00\nPO-Revision-Date: 2026-02-19 09:32+0000\nLast-Translator: Art Project Group\nLanguage-Team: Español\nLanguage: es_ES\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Generator: Loco https://localise.biz/\nPlural-Forms: nplurals=2; plural=(n != 1);\nX-Loco-Version: 2.8.1; wp-6.9.1; php-8.4.10\n"
+msgstr "Project-Id-Version: WPOptimizing\nReport-Msgid-Bugs-To: https://wordpress.org/support/plugin/wpoptimizing-desarrollo\nPOT-Creation-Date: 2026-12-06T15:15:30+00:00\nPO-Revision-Date: 2026-02-19 09:32+0000\nLast-Translator: Art Project Group\nLanguage-Team: Español\nLanguage: es_ES\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nX-Generator: Loco https://localise.biz/\nPlural-Forms: nplurals=2; plural=(n != 1);\nX-Loco-Version: 2.8.1; wp-6.9.1; php-8.4.10\n"
 
 #. Plugin Name of the plugin
 #: wpoptimizing.php
@@ -2267,7 +2267,7 @@ msgstr "Fondos de maquetadores"
 msgid "the background images of sections and columns below the top of the page load when the visitor gets near them. The first section, the header and the hero image always load with the page; without JavaScript, everything loads as usual."
 msgstr "las imágenes de fondo de las secciones y columnas que quedan por debajo de la parte de arriba se cargan cuando el visitante se acerca a ellas. La primera sección, la cabecera y la imagen principal se cargan siempre con la página; sin JavaScript, todo se carga como siempre."
 
-#: includes/admin/class-help.php:849 includes/admin/trait-settings.php:1201
+#: includes/admin/class-help.php:849 includes/admin/trait-settings.php:1207
 #: includes/importers/importer.php:414
 msgid "Preload key resources"
 msgstr "Precargar recursos clave"
@@ -2276,16 +2276,16 @@ msgstr "Precargar recursos clave"
 msgid "the featured image and any address you add."
 msgstr "la imagen destacada y cualquier dirección que añadas."
 
-#: includes/admin/class-help.php:850 includes/admin/trait-settings.php:1209
+#: includes/admin/class-help.php:851 includes/admin/trait-settings.php:1170
 #: includes/importers/importer.php:416
 msgid "Lazy embeds"
 msgstr "Incrustados diferidos"
 
-#: includes/admin/class-help.php:850
+#: includes/admin/class-help.php:851
 msgid "iframes load when they are reached, YouTube and Vimeo videos show a thumbnail until they are clicked and, if you choose it, Google Maps waits behind a \"Show map\" button."
 msgstr "los iframes se cargan cuando se llega a ellos, los vídeos de YouTube y Vimeo muestran una miniatura hasta que se pulsan y, si lo eliges, Google Maps espera tras un botón «Mostrar mapa»."
 
-#: includes/admin/class-help.php:852 includes/admin/trait-settings.php:1170
+#: includes/admin/class-help.php:852 includes/admin/trait-settings.php:1176
 msgid "Render when it comes near"
 msgstr "Dibujar al acercarse"
 
@@ -2293,7 +2293,7 @@ msgstr "Dibujar al acercarse"
 msgid "the parts of the page you list (footer, comments) are drawn when the visitor scrolls near them, with the height you set reserved meanwhile."
 msgstr "las partes de la página que indiques (pie, comentarios) se dibujan cuando el visitante se acerca a ellas, con la altura que fijes reservada mientras tanto."
 
-#: includes/admin/class-help.php:853 includes/admin/trait-settings.php:1178
+#: includes/admin/class-help.php:853 includes/admin/trait-settings.php:1184
 msgid "Server-Timing"
 msgstr "Server-Timing"
 
@@ -2301,7 +2301,7 @@ msgstr "Server-Timing"
 msgid "a header with the time the server took, to read in the developer tools of the browser."
 msgstr "una cabecera con el tiempo que tardó el servidor, para consultarla en las herramientas para desarrolladores del navegador."
 
-#: includes/admin/class-help.php:854 includes/admin/trait-settings.php:1181
+#: includes/admin/class-help.php:854 includes/admin/trait-settings.php:1187
 #: includes/importers/importer.php:413
 msgid "Resource hints"
 msgstr "Pistas de recursos"
@@ -12240,65 +12240,65 @@ msgstr "La compresión, WebP/AVIF, el tamaño máximo y los tamaños que genera 
 msgid "Media › Image optimization › Settings"
 msgstr "Medios › Optimización de imágenes › Ajustes"
 
-#: includes/admin/trait-settings.php:1172
-msgid "Height reserved until it is drawn"
-msgstr "Altura reservada hasta que se dibuja"
-
-#: includes/admin/trait-settings.php:1174
-msgid "One CSS selector per line, for parts of the page well below the top: the footer, the comments, long lists. The browser skips drawing them until the visitor scrolls near (<code>content-visibility: auto</code>), so the first screen is ready sooner. Nothing is hidden or removed, and search in the page still finds their text. Leave it empty to turn it off; never list anything visible when the page opens."
-msgstr "Un selector CSS por línea, para partes de la página muy por debajo del principio: el pie, los comentarios, listas largas. El navegador no las dibuja hasta que el visitante se acerca (<code>content-visibility: auto</code>), así que la primera pantalla está lista antes. No se oculta ni se quita nada, y la búsqueda en la página sigue encontrando su texto. Déjalo vacío para desactivarlo; no pongas nunca nada que se vea al abrir la página."
-
-#: includes/admin/trait-settings.php:1179
-msgid "Send a Server-Timing header (DB queries, object-cache hit rate) for diagnostics"
-msgstr "Enviar una cabecera Server-Timing (consultas a la BD, tasa de aciertos de la caché de objetos) para diagnóstico"
-
-#: includes/admin/trait-settings.php:1182
-msgid "Add preconnect / dns-prefetch hints for the external origins the page loads (fonts, CDNs), so the browser connects sooner"
-msgstr "Añade pistas preconnect / dns-prefetch para los orígenes externos que carga la página (fuentes, CDNs), para que el navegador conecte antes"
-
-#: includes/admin/trait-settings.php:1191
-msgid "Preloading key resources, lazy YouTube embeds, self-hosted Google Fonts and CDN rewriting are not included in this plugin."
-msgstr "La precarga de recursos clave, los vídeos de YouTube diferidos, las Google Fonts alojadas en tu servidor y la reescritura a CDN no están incluidos en este plugin."
-
-#: includes/admin/trait-settings.php:1193
-msgid "Preloading key resources, lazy YouTube embeds, self-hosted Google Fonts and CDN rewriting are part of Pro and need an active license."
-msgstr "La precarga de recursos clave, los vídeos de YouTube diferidos, las Google Fonts alojadas en tu servidor y la reescritura a CDN forman parte de Pro y necesitan una licencia activa."
-
-#: includes/admin/trait-settings.php:1195
-msgid "More delivery options"
-msgstr "Más opciones de entrega"
-
-#: includes/admin/trait-settings.php:1203
-msgid "Preload the featured image (likely LCP) on posts and pages so it starts downloading sooner"
-msgstr "Precargar la imagen destacada (probable LCP) en entradas y páginas para que empiece a descargarse antes"
-
-#: includes/admin/trait-settings.php:1205 includes/importers/importer.php:415
-msgid "Also preload these URLs (one per line): above-the-fold fonts or a hero image"
-msgstr "Precargar también estas URL (una por línea): fuentes del pliegue superior o una imagen principal"
-
-#: includes/admin/trait-settings.php:1206
-msgid "https://example.com/wp-content/themes/x/fonts/brand.woff2"
-msgstr "https://example.com/wp-content/themes/x/fonts/brand.woff2"
-
-#: includes/admin/trait-settings.php:1207
-msgid "The right type (image, font, style, script) is detected from the file extension; fonts get crossorigin automatically. Only preload what is actually above the fold — preloading too much slows the page down."
-msgstr "El tipo correcto (imagen, fuente, estilo, script) se detecta por la extensión del fichero; las fuentes reciben crossorigin automáticamente. Precarga solo lo que está de verdad en el pliegue superior — precargar de más ralentiza la página."
-
-#: includes/admin/trait-settings.php:1210
+#: includes/admin/trait-settings.php:1171
 msgid "Lazy-load iframes and replace YouTube and Vimeo embeds with a click-to-load thumbnail (loads the heavy player only on click)"
 msgstr "Cargar los iframes en diferido y sustituir los vídeos de YouTube y Vimeo por una miniatura que carga al pulsar (el reproductor pesado sólo se carga al hacer clic)"
 
-#: includes/admin/trait-settings.php:1211
+#: includes/admin/trait-settings.php:1172
 msgid "A YouTube or Vimeo embed pulls in about a megabyte of scripts before the visitor even presses play. The facade shows the video thumbnail and loads the real player (cookie-less youtube-nocookie.com for YouTube) only when clicked — a big win for LCP and privacy. Stands down when a caching/optimization plugin already handles embeds."
 msgstr "Un vídeo de YouTube o Vimeo descarga cerca de un megabyte de scripts antes de que el visitante pulse siquiera el botón de reproducir. La fachada muestra la miniatura del vídeo y carga el reproductor real (youtube-nocookie.com, sin cookies, en YouTube) sólo al pulsarla: una gran mejora para el LCP y para la privacidad. Se aparta cuando otro plugin de caché u optimización ya se ocupa de las inserciones."
 
-#: includes/admin/trait-settings.php:1212
+#: includes/admin/trait-settings.php:1173
 msgid "Also show Google Maps behind a \"Show map\" button"
 msgstr "Mostrar también Google Maps tras un botón «Mostrar mapa»"
 
-#: includes/admin/trait-settings.php:1213
+#: includes/admin/trait-settings.php:1174
 msgid "The map, its scripts and Google cookies load only when the visitor presses the button, and it comes back exactly as it was embedded. Visitors see the button where the map was, so it is off by default. Needs Lazy embeds on."
 msgstr "El mapa, sus scripts y las cookies de Google sólo se cargan cuando el visitante pulsa el botón, y vuelve tal como estaba insertado. Los visitantes ven el botón donde estaba el mapa, por eso viene desactivado. Necesita activar Incrustados diferidos."
+
+#: includes/admin/trait-settings.php:1178
+msgid "Height reserved until it is drawn"
+msgstr "Altura reservada hasta que se dibuja"
+
+#: includes/admin/trait-settings.php:1180
+msgid "One CSS selector per line, for parts of the page well below the top: the footer, the comments, long lists. The browser skips drawing them until the visitor scrolls near (<code>content-visibility: auto</code>), so the first screen is ready sooner. Nothing is hidden or removed, and search in the page still finds their text. Leave it empty to turn it off; never list anything visible when the page opens."
+msgstr "Un selector CSS por línea, para partes de la página muy por debajo del principio: el pie, los comentarios, listas largas. El navegador no las dibuja hasta que el visitante se acerca (<code>content-visibility: auto</code>), así que la primera pantalla está lista antes. No se oculta ni se quita nada, y la búsqueda en la página sigue encontrando su texto. Déjalo vacío para desactivarlo; no pongas nunca nada que se vea al abrir la página."
+
+#: includes/admin/trait-settings.php:1185
+msgid "Send a Server-Timing header (DB queries, object-cache hit rate) for diagnostics"
+msgstr "Enviar una cabecera Server-Timing (consultas a la BD, tasa de aciertos de la caché de objetos) para diagnóstico"
+
+#: includes/admin/trait-settings.php:1188
+msgid "Add preconnect / dns-prefetch hints for the external origins the page loads (fonts, CDNs), so the browser connects sooner"
+msgstr "Añade pistas preconnect / dns-prefetch para los orígenes externos que carga la página (fuentes, CDNs), para que el navegador conecte antes"
+
+#: includes/admin/trait-settings.php:1197
+msgid "Preloading key resources, self-hosted Google Fonts and CDN rewriting are not included in this plugin."
+msgstr "La precarga de recursos clave, las Google Fonts alojadas en tu servidor y la reescritura a CDN no están incluidas en este plugin."
+
+#: includes/admin/trait-settings.php:1199
+msgid "Preloading key resources, self-hosted Google Fonts and CDN rewriting are part of Pro and need an active license."
+msgstr "La precarga de recursos clave, las Google Fonts alojadas en tu servidor y la reescritura a CDN forman parte de Pro y necesitan una licencia activa."
+
+#: includes/admin/trait-settings.php:1201
+msgid "More delivery options"
+msgstr "Más opciones de entrega"
+
+#: includes/admin/trait-settings.php:1209
+msgid "Preload the featured image (likely LCP) on posts and pages so it starts downloading sooner"
+msgstr "Precargar la imagen destacada (probable LCP) en entradas y páginas para que empiece a descargarse antes"
+
+#: includes/admin/trait-settings.php:1211 includes/importers/importer.php:415
+msgid "Also preload these URLs (one per line): above-the-fold fonts or a hero image"
+msgstr "Precargar también estas URL (una por línea): fuentes del pliegue superior o una imagen principal"
+
+#: includes/admin/trait-settings.php:1212
+msgid "https://example.com/wp-content/themes/x/fonts/brand.woff2"
+msgstr "https://example.com/wp-content/themes/x/fonts/brand.woff2"
+
+#: includes/admin/trait-settings.php:1213
+msgid "The right type (image, font, style, script) is detected from the file extension; fonts get crossorigin automatically. Only preload what is actually above the fold — preloading too much slows the page down."
+msgstr "El tipo correcto (imagen, fuente, estilo, script) se detecta por la extensión del fichero; las fuentes reciben crossorigin automáticamente. Precarga solo lo que está de verdad en el pliegue superior — precargar de más ralentiza la página."
 
 #: includes/admin/trait-settings.php:1216
 msgid "Self-host Google Fonts (serve the font CSS and files from this site, so the browser never contacts Google)"
@@ -13780,23 +13780,23 @@ msgstr "Mostrar mapa"
 msgid "Loads Google Maps"
 msgstr "Carga Google Maps"
 
-#: includes/frontend-perf.php:1294
+#: includes/frontend-perf.php:1292
 msgid "Enable the persistent object cache — the single biggest server-TTFB win."
 msgstr "Activa la caché de objetos persistente: es la mayor mejora del TTFB de servidor."
 
-#: includes/frontend-perf.php:1299
+#: includes/frontend-perf.php:1297
 msgid "Object-cache hit rate is low: check the backend (Redis/Memcached/APCu) is healthy and not being flushed too often."
 msgstr "La tasa de aciertos de la caché de objetos es baja: comprueba que el backend (Redis/Memcached/APCu) está sano y que no se vacía con demasiada frecuencia."
 
-#: includes/frontend-perf.php:1305
+#: includes/frontend-perf.php:1303
 msgid "Reduce the autoload weight loaded on every request."
 msgstr "Reduce el peso de autoload que se carga en cada petición."
 
-#: includes/frontend-perf.php:1311
+#: includes/frontend-perf.php:1309
 msgid "Move WP-Cron to a real system cron (define DISABLE_WP_CRON) so scheduled tasks do not run during visitor requests."
 msgstr "Mueve WP-Cron a un cron real del sistema (define DISABLE_WP_CRON) para que las tareas programadas no se ejecuten durante las visitas."
 
-#: includes/frontend-perf.php:1319
+#: includes/frontend-perf.php:1317
 msgid "Database, object cache and autoload are already optimal — the remaining response time is your server/host. Check the PHP version, that OPcache is enabled, the hosting plan resources, and any theme or plugin doing heavy work on every load. WPOptimizing cannot lower this further."
 msgstr "La base de datos, la caché de objetos y el autoload ya están óptimos: el tiempo de respuesta restante es tu servidor/hosting. Revisa la versión de PHP, que OPcache esté activado, los recursos del plan de alojamiento y cualquier tema o plugin que haga trabajo pesado en cada carga. WPOptimizing no puede bajar esto más."
 

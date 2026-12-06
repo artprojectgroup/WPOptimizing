@@ -339,6 +339,345 @@ function wpoptimizing_speculation_rooted( $path ) {
 }
 
 
+// Incrustados diferidos (YouTube, Vimeo y Google Maps): gratuitos desde el 06/12/2026; fueron Pro desde el 23/10/2026.
+/**
+ * Extract the YouTube video id from an embed URL (youtube.com/embed/ID, youtu.be/ID,
+ * youtube-nocookie.com/embed/ID). Pure (unit-tested). Returns '' when it is not a YouTube URL.
+ *
+ * @param string $src Iframe src.
+ * @return string 11-char video id, or ''.
+ */
+function wpoptimizing_embed_youtube_id( $src ) {
+	$src = (string) $src;
+	if ( preg_match( '#(?:youtube(?:-nocookie)?\.com/embed/|youtu\.be/)([A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])#', $src, $m ) && 'videoseries' !== $m[1] ) {
+		// /embed/videoseries?list=… is a playlist, not a video: it has no thumbnail to show.
+		return $m[1];
+	}
+	return '';
+}
+
+/**
+ * The player parameters of an embed URL, to carry over to the nocookie URL. Pure.
+ *
+ * The facade used to rebuild the URL from the id alone, so a video embedded to start at 1:30
+ * (`?start=90`) started at 0:00 and a video inside a playlist (`?list=…`) lost the playlist.
+ * Everything is kept except autoplay, which the click sets itself.
+ *
+ * @since 0.1.0
+ * @param string $src Iframe src (HTML-escaped or not).
+ * @return string Query string without the "?", or ''.
+ */
+function wpoptimizing_embed_youtube_query( $src ) {
+	$query = (string) wp_parse_url( html_entity_decode( (string) $src, ENT_QUOTES ), PHP_URL_QUERY );
+	$keep  = array();
+	foreach ( explode( '&', $query ) as $pair ) {
+		$name = strtolower( (string) strtok( $pair, '=' ) );
+		if ( '' !== $pair && 'autoplay' !== $name ) {
+			$keep[] = $pair;
+		}
+	}
+	return implode( '&', $keep );
+}
+
+/**
+ * Build the click-to-load facade for a YouTube embed: a thumbnail + play button that swaps in
+ * the real (nocookie) iframe on click. Pure. The heavy YouTube iframe (~1 MB of JS + cookies)
+ * only loads when the visitor actually clicks play, so it never blocks the initial render.
+ *
+ * @param string $id    11-char YouTube id.
+ * @param string $query Player parameters of the original embed (see wpoptimizing_embed_youtube_query()).
+ * @return string
+ */
+function wpoptimizing_build_video_facade( $id, $query = '' ) {
+	$id = preg_replace( '/[^A-Za-z0-9_-]/', '', (string) $id );
+	if ( '' === $id ) {
+		return '';
+	}
+	$embed = 'https://www.youtube-nocookie.com/embed/' . $id . ( '' !== (string) $query ? '?' . (string) $query : '' );
+	$thumb = 'https://i.ytimg.com/vi/' . $id . '/hqdefault.jpg';
+	return '<div class="wpopt-video-facade" data-src="' . esc_url( $embed ) . '">'
+		. '<img class="wpopt-video-thumb" src="' . esc_url( $thumb ) . '" alt="" loading="lazy" width="480" height="360" />'
+		. '<button type="button" class="wpopt-video-play" aria-label="' . esc_attr__( 'Play video', 'wpoptimizing' ) . '"></button>'
+		. '</div>';
+}
+
+/**
+ * The Vimeo video of an embed URL (player.vimeo.com/video/ID, with the private-link hash of an
+ * unlisted video when there is one). Pure.
+ *
+ * @since 0.1.0
+ * @param string $src Iframe src (HTML-escaped or not).
+ * @return array{id: string, hash: string}|null Null when it is not a Vimeo video.
+ */
+function wpoptimizing_embed_vimeo( $src ) {
+	$src = html_entity_decode( (string) $src, ENT_QUOTES );
+	if ( ! preg_match( '#^(?:https?:)?//player\.vimeo\.com/video/(\d{1,12})(?![0-9])#i', $src, $m ) ) {
+		return null;
+	}
+	$hash  = '';
+	$query = (string) wp_parse_url( $src, PHP_URL_QUERY );
+	if ( preg_match( '/(?:^|&)h=([0-9a-f]{6,20})(?:&|$)/i', $query, $h ) ) {
+		$hash = strtolower( $h[1] );
+	}
+	return array(
+		'id'   => $m[1],
+		'hash' => $hash,
+	);
+}
+
+/**
+ * The thumbnail of a Vimeo video, through Vimeo's public oEmbed endpoint.
+ *
+ * Vimeo, unlike YouTube, has no thumbnail address built from the id: it has to be asked. The
+ * answer is kept 30 days, and a failed one a day, so a page asks at most once per video and
+ * never again while it is cached. Without a thumbnail the embed is left as an iframe with
+ * native lazy-loading: a facade with a black box would look broken.
+ *
+ * @since 0.1.0
+ * @param array{id: string, hash: string} $video From wpoptimizing_embed_vimeo().
+ * @return string Thumbnail URL on vimeocdn.com, or ''.
+ */
+function wpoptimizing_vimeo_thumbnail( array $video ) {
+	$key    = 'wpopt_vimeo_thumb_' . md5( $video['id'] . '/' . $video['hash'] );
+	$cached = get_transient( $key );
+	if ( is_string( $cached ) ) {
+		return $cached;
+	}
+	$page = 'https://vimeo.com/' . $video['id'] . ( '' !== $video['hash'] ? '/' . $video['hash'] : '' );
+	/**
+	 * Vimeo's oEmbed endpoint, used to find the thumbnail of a video.
+	 *
+	 * @since 0.1.0
+	 * @param string $endpoint URL the page address is appended to.
+	 */
+	$endpoint = (string) apply_filters( 'wpoptimizing_vimeo_oembed_url', 'https://vimeo.com/api/oembed.json?width=640&url=' );
+	$res      = wp_remote_get(
+		$endpoint . rawurlencode( $page ),
+		array(
+			'timeout'     => 3,
+			'redirection' => 1,
+		)
+	);
+	$thumb    = '';
+	if ( ! is_wp_error( $res ) && 200 === (int) wp_remote_retrieve_response_code( $res ) ) {
+		$data  = json_decode( (string) wp_remote_retrieve_body( $res ), true );
+		$thumb = wpoptimizing_vimeo_thumbnail_from_oembed( is_array( $data ) ? $data : array() );
+	}
+	set_transient( $key, $thumb, '' !== $thumb ? 30 * DAY_IN_SECONDS : DAY_IN_SECONDS );
+	return $thumb;
+}
+
+/**
+ * The thumbnail URL in a Vimeo oEmbed answer, only if it is served by Vimeo's CDN. Pure.
+ *
+ * @since 0.1.0
+ * @param array $data Decoded oEmbed JSON.
+ * @return string
+ */
+function wpoptimizing_vimeo_thumbnail_from_oembed( array $data ) {
+	$url  = isset( $data['thumbnail_url'] ) ? (string) $data['thumbnail_url'] : '';
+	$host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
+	if ( 'https' !== strtolower( (string) wp_parse_url( $url, PHP_URL_SCHEME ) ) || ! preg_match( '/(^|\.)vimeocdn\.com$/', $host ) ) {
+		return '';
+	}
+	return $url;
+}
+
+/**
+ * Click-to-load facade for a Vimeo embed: the thumbnail and a play button; the player, with
+ * every parameter of the original embed, loads on click. Pure.
+ *
+ * @since 0.1.0
+ * @param string $src   Original iframe src.
+ * @param string $thumb Thumbnail URL.
+ * @return string
+ */
+function wpoptimizing_build_vimeo_facade( $src, $thumb ) {
+	$src = html_entity_decode( (string) $src, ENT_QUOTES );
+	if ( '' === $thumb || null === wpoptimizing_embed_vimeo( $src ) ) {
+		return '';
+	}
+	if ( 0 === strpos( $src, '//' ) ) {
+		$src = 'https:' . $src;
+	}
+	return '<div class="wpopt-video-facade" data-src="' . esc_url( $src ) . '" data-title="' . esc_attr__( 'Vimeo video', 'wpoptimizing' ) . '">'
+		. '<img class="wpopt-video-thumb" src="' . esc_url( $thumb ) . '" alt="" loading="lazy" width="640" height="360" />'
+		. '<button type="button" class="wpopt-video-play" aria-label="' . esc_attr__( 'Play video', 'wpoptimizing' ) . '"></button>'
+		. '</div>';
+}
+
+/**
+ * Whether an embed URL is a Google Maps map. Pure.
+ *
+ * @since 0.1.0
+ * @param string $src Iframe src.
+ * @return bool
+ */
+function wpoptimizing_embed_is_google_map( $src ) {
+	$src = html_entity_decode( (string) $src, ENT_QUOTES );
+	if ( preg_match( '#^(?:https?:)?//(?:www\.)?google\.[a-z.]{2,6}/maps/embed(?:/|\?)#i', $src ) ) {
+		return true;
+	}
+	// The old form: maps.google.com/maps?…&output=embed (or google.com/maps?…).
+	return (bool) preg_match( '#^(?:https?:)?//(?:maps\.|www\.)?google\.[a-z.]{2,6}/maps\?[^\s]*\boutput=embed#i', $src );
+}
+
+/**
+ * Click-to-load facade for a Google Maps embed. Pure.
+ *
+ * The map is about half a megabyte of scripts, fonts and tiles, plus Google cookies, loaded
+ * even if nobody looks at it. The facade keeps the original iframe, untouched, in a template
+ * and swaps it in when the button is pressed, so the map comes back exactly as it was
+ * embedded. It takes the iframe's size, so nothing moves when it loads.
+ *
+ * @since 0.1.0
+ * @param string $iframe The original iframe tag.
+ * @return string
+ */
+function wpoptimizing_build_map_facade( $iframe ) {
+	$iframe = (string) $iframe;
+	$width  = preg_match( '/\swidth\s*=\s*["\']?(\d{2,4})(?:px)?["\'\s>]/i', $iframe, $w ) ? (int) $w[1] : 0;
+	$height = preg_match( '/\sheight\s*=\s*["\']?(\d{2,4})(?:px)?["\'\s>]/i', $iframe, $h ) ? (int) $h[1] : 0;
+	$style  = 'aspect-ratio:4/3';
+	if ( $width > 0 && $height > 0 ) {
+		$style = 'aspect-ratio:' . $width . '/' . $height . ';max-width:' . $width . 'px';
+	} elseif ( $height > 0 ) {
+		$style = 'height:' . $height . 'px';
+	}
+	return '<div class="wpopt-map-facade" style="' . esc_attr( $style ) . '">'
+		. '<button type="button" class="wpopt-map-load">' . esc_html__( 'Show map', 'wpoptimizing' ) . '</button>'
+		. '<span class="wpopt-map-note">' . esc_html__( 'Loads Google Maps', 'wpoptimizing' ) . '</span>'
+		. '<template>' . $iframe . '</template>'
+		. '</div>';
+}
+
+/**
+ * Third-party lazy-load / embed optimizers we should defer to (avoid double-processing).
+ *
+ * @return bool
+ */
+function wpoptimizing_lazy_embeds_conflict() {
+	// Returns a LABEL now, not a bool: the old version could tell that something else was
+	// lazy-loading but not what, so no notice could name it. '' still means "ours runs".
+	return wpoptimizing_compat_owner( 'lazy_media' );
+}
+
+/**
+ * Lazy-load iframes and replace YouTube and Vimeo embeds (and Google Maps, when chosen) with a
+ * lightweight facade. Filters the_content
+ * on the main front-end loop only; skips already-lazied/faded iframes and stands down when
+ * another optimizer is active.
+ *
+ * @param string $content Post content.
+ * @return string
+ */
+function wpoptimizing_lazy_embeds_content( $content ) {
+	if ( empty( wpoptimizing_frontend_perf_settings()['lazy_embeds'] )
+		|| is_admin() || ! is_string( $content ) || '' === $content
+		|| ( function_exists( 'is_feed' ) && is_feed() )
+		|| wpoptimizing_lazy_embeds_conflict() ) {
+		return $content;
+	}
+	if ( false === stripos( $content, '<iframe' ) ) {
+		return $content;
+	}
+	$did  = false;
+	$map  = false;
+	$maps = ! empty( wpoptimizing_frontend_perf_settings()['lazy_maps'] );
+	$out  = preg_replace_callback(
+		'#<iframe\b[^>]*>.*?</iframe>#is',
+		static function ( $m ) use ( &$did, &$map, $maps ) {
+			$tag = $m[0];
+			// Leave alone anything already lazied/faded by us or another tool.
+			if ( false !== stripos( $tag, 'data-src' ) || false !== stripos( $tag, 'wpopt-video' ) ) {
+				return $tag;
+			}
+			if ( preg_match( '/\ssrc\s*=\s*(["\'])(.*?)\1/i', $tag, $s ) ) {
+				$yt = wpoptimizing_embed_youtube_id( $s[2] );
+				if ( '' !== $yt ) {
+					$facade = wpoptimizing_build_video_facade( $yt, wpoptimizing_embed_youtube_query( $s[2] ) );
+					if ( '' !== $facade ) {
+						$did = true;
+						return $facade;
+					}
+				}
+				$vimeo = wpoptimizing_embed_vimeo( $s[2] );
+				if ( null !== $vimeo ) {
+					$facade = wpoptimizing_build_vimeo_facade( $s[2], wpoptimizing_vimeo_thumbnail( $vimeo ) );
+					if ( '' !== $facade ) {
+						$did = true;
+						return $facade;
+					}
+				}
+				if ( $maps && wpoptimizing_embed_is_google_map( $s[2] ) ) {
+					$map = true;
+					return wpoptimizing_build_map_facade( preg_replace( '/\sloading\s*=\s*(["\']?)[a-z]*\1/i', '', $tag ) );
+				}
+			}
+			// Any other iframe: add native lazy-loading if it has none.
+			if ( ! preg_match( '/\sloading\s*=/i', $tag ) ) {
+				$tag = preg_replace( '/<iframe\b/i', '<iframe loading="lazy"', $tag, 1 );
+			}
+			return $tag;
+		},
+		$content
+	);
+	if ( $did ) {
+		$GLOBALS['wpopt_video_facade'] = true; // Tell the footer to print the tiny CSS/JS once.
+	}
+	if ( $map ) {
+		$GLOBALS['wpopt_map_facade'] = true;
+	}
+	return null === $out ? $content : $out;
+}
+add_filter( 'the_content', 'wpoptimizing_lazy_embeds_content', 15 );
+
+/**
+ * The facade inside a core embed block. Pure.
+ *
+ * With responsive embeds, core reserves the 16:9 box itself, with a padding-top on the
+ * wrapper's ::before, and positions the iframe absolutely over it. The facade sat in the
+ * normal flow below that empty box, so the block showed a blank 16:9 area and then the video.
+ * It now takes the iframe's place over the reserved box instead.
+ *
+ * @since 0.1.0
+ * @return string
+ */
+function wpoptimizing_video_facade_embed_css() {
+	return '.wp-embed-responsive .wp-has-aspect-ratio .wp-block-embed__wrapper{position:relative}'
+		. '.wp-embed-responsive .wp-has-aspect-ratio .wp-block-embed__wrapper>.wpopt-video-facade{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;aspect-ratio:auto}';
+}
+
+/**
+ * The map facade's look: a neutral box the size of the map, with the button in the middle.
+ * Pure. Colors follow the theme's text color, so it fits light and dark designs.
+ *
+ * @since 0.1.0
+ * @return string
+ */
+function wpoptimizing_map_facade_css() {
+	return '.wpopt-map-facade{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5em;width:100%;max-width:100%;box-sizing:border-box;background:rgba(127,127,127,.12);border:1px solid rgba(127,127,127,.25)}'
+		. '.wpopt-map-load{cursor:pointer;font:inherit;padding:.6em 1.2em;border:1px solid currentColor;border-radius:4px;background:transparent;color:inherit}'
+		. '.wpopt-map-note{font-size:.8em;opacity:.7}';
+}
+
+/**
+ * Print the facade CSS + click-to-load JS once, only when a facade was actually output.
+ *
+ * @return void
+ */
+function wpoptimizing_video_facade_assets() {
+	if ( ! empty( $GLOBALS['wpopt_map_facade'] ) ) {
+		echo '<style id="wpopt-map-facade-css">' . wpoptimizing_map_facade_css() . '</style>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static CSS literal; nothing user-supplied.
+		echo '<script id="wpopt-map-facade-js">document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".wpopt-map-load");if(!b)return;var f=b.closest(".wpopt-map-facade"),t=f&&f.querySelector("template");if(!t)return;f.replaceWith(t.content.cloneNode(true));});</script>' . "\n"; // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedScript -- tiny inline handler printed once, only when a map facade exists.
+	}
+	if ( empty( $GLOBALS['wpopt_video_facade'] ) ) {
+		return;
+	}
+	echo '<style id="wpopt-video-facade-css">.wpopt-video-facade{position:relative;cursor:pointer;background:#000;max-width:100%;aspect-ratio:16/9;overflow:hidden}.wpopt-video-facade img{width:100%;height:100%;object-fit:cover;display:block}.wpopt-video-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:68px;height:48px;border:0;border-radius:12px;background:rgba(23,23,23,.75);cursor:pointer;padding:0}.wpopt-video-play::before{content:"";position:absolute;top:50%;left:50%;transform:translate(-40%,-50%);border-style:solid;border-width:11px 0 11px 18px;border-color:transparent transparent transparent #fff}.wpopt-video-facade:hover .wpopt-video-play{background:#f00}.wpopt-video-frame{width:100%;height:100%;border:0}' . wpoptimizing_video_facade_embed_css() . '</style>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static CSS literals only (wpoptimizing_video_facade_embed_css() returns a constant string); nothing user-supplied.
+	echo '<script id="wpopt-video-facade-js">document.addEventListener("click",function(e){var f=e.target.closest&&e.target.closest(".wpopt-video-facade");if(!f||f.dataset.loaded)return;var s=f.getAttribute("data-src");if(!s)return;var i=document.createElement("iframe");i.src=s+(s.indexOf("?")>-1?"&":"?")+"autoplay=1";i.className="wpopt-video-frame";i.setAttribute("allow","accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture");i.setAttribute("allowfullscreen","");i.setAttribute("title",f.getAttribute("data-title")||"YouTube video");f.dataset.loaded="1";f.innerHTML="";f.appendChild(i);});</script>' . "\n"; // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedScript -- tiny inline handler printed once, only when a facade exists; no external dependency.
+}
+add_action( 'wp_footer', 'wpoptimizing_video_facade_assets', 99 );
 
 /**
  * Send a diagnostic Server-Timing header on front-end requests.
