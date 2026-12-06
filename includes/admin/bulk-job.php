@@ -26,7 +26,7 @@ const WPOPT_BULK_JOB = 'bulk';
  * @return string[]
  */
 function wpoptimizing_bulk_scopes() {
-	$scopes = array( 'db', 'empty', 'fs', 'autoload', 'media_dupes', 'unused', 'cron', 'optimize_tables', 'convert_innodb', 'trust_unused' );
+	$scopes = array( 'db', 'empty', 'fs', 'autoload', 'media_dupes', 'unused', 'cron', 'optimize_tables', 'convert_innodb', 'repair_tables', 'trust_unused' );
 	return $scopes;
 }
 
@@ -43,7 +43,7 @@ function wpoptimizing_bulk_batch_size( $scope ) {
 	if ( $one_by_one ) {
 		return 1;
 	}
-	return in_array( $scope, array( 'optimize_tables', 'convert_innodb', 'media_dupes' ), true ) ? 3 : 50;
+	return in_array( $scope, array( 'optimize_tables', 'convert_innodb', 'repair_tables', 'media_dupes' ), true ) ? 3 : 50;
 }
 
 /** Separates the scope from the item in the list of a job with several scopes. */
@@ -183,6 +183,7 @@ function wpoptimizing_bulk_verb( $scope ) {
 	$verbs = array(
 		'optimize_tables' => __( 'Optimizing tables', 'wpoptimizing' ),
 		'convert_innodb'  => __( 'Converting tables to InnoDB', 'wpoptimizing' ),
+		'repair_tables'   => __( 'Checking and repairing tables', 'wpoptimizing' ),
 		'unused'          => __( 'Deleting attachments', 'wpoptimizing' ),
 		'trust_unused'    => __( 'Marking as known', 'wpoptimizing' ),
 		'media_dupes'     => __( 'Deleting duplicates', 'wpoptimizing' ),

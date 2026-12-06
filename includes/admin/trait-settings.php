@@ -891,6 +891,14 @@ else :
 			esc_html__( 'Media › Image optimization › Settings', 'wpoptimizing' )
 		);
 		echo '</td></tr>';
+		echo '<tr id="wpopt-fp-lazy-render" class="wpopt-anchor-target"><th scope="row"><label for="wpopt-fp-lazy-render-list">' . esc_html__( 'Render when it comes near', 'wpoptimizing' ) . '</label></th><td>';
+		echo '<textarea id="wpopt-fp-lazy-render-list" aria-describedby="wpopt-fp-lazy-render-desc" name="wpopt_fp_lazy_render" rows="3" class="large-text code" placeholder="' . esc_attr( "footer\n.comments-area" ) . '">' . esc_textarea( implode( "\n", (array) $fp['lazy_render'] ) ) . '</textarea>';
+		echo '<p><label for="wpopt-fp-lazy-render-h">' . esc_html__( 'Height reserved until it is drawn', 'wpoptimizing' ) . '</label> <input type="number" id="wpopt-fp-lazy-render-h" name="wpopt_fp_lazy_render_h" class="small-text" min="50" max="5000" step="10" value="' . esc_attr( (string) $fp['lazy_render_h'] ) . '" /> px</p>';
+		echo '<p id="wpopt-fp-lazy-render-desc" class="description">' . wp_kses(
+			__( 'One CSS selector per line, for parts of the page well below the top: the footer, the comments, long lists. The browser skips drawing them until the visitor scrolls near (<code>content-visibility: auto</code>), so the first screen is ready sooner. Nothing is hidden or removed, and search in the page still finds their text. Leave it empty to turn it off; never list anything visible when the page opens.', 'wpoptimizing' ),
+			array( 'code' => array() )
+		) . '</p>';
+		echo '</td></tr>';
 		echo '<tr><th scope="row">' . esc_html__( 'Server-Timing', 'wpoptimizing' ) . '</th><td>';
 		echo '<label class="wpopt-toggle"><input type="checkbox" class="wpopt-toggle-input" name="wpopt_fp_server_timing" value="1" ' . checked( ! empty( $fp['server_timing'] ), true, false ) . ' /><span class="wpopt-toggle-track" aria-hidden="true"><span class="wpopt-toggle-knob"></span></span><span class="wpopt-toggle-label">' . esc_html__( 'Send a Server-Timing header (DB queries, object-cache hit rate) for diagnostics', 'wpoptimizing' ) . '</span></label>';
 		echo '</td></tr>';

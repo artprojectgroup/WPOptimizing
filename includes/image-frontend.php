@@ -131,6 +131,7 @@ function wpoptimizing_image_resize_upload( $upload ) {
 			'strip_meta'   => ! empty( $cfg['strip_meta'] ),
 			'lossless'     => true, // Resizing only: never a second lossy pass on what needs none.
 			'backup'       => true,
+			'resize'       => 'any', // The upload itself: its attachment does not exist yet.
 		)
 	);
 	return $upload;

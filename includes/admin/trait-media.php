@@ -2332,6 +2332,12 @@ trait WPOptimizing_Media_Trait {
 	}
 
 	/**
+	 * Bulk-delete potentially-unused attachments. Every file is backed up FIRST
+	 * (via the shared FS backup pipeline); an attachment whose files could not be
+	 * fully backed up is skipped, never deleted. Prunes the cached media report so
+	 * counts/rows update without a full re-scan. No flash — the caller decides how
+	 * to report (sync handler vs async batch accumulator).
+	 *
 	 * @param int[] $ids Attachment ids.
 	 * @return array{deleted:int,skipped:int,backed:int}
 	 */
@@ -2420,6 +2426,7 @@ trait WPOptimizing_Media_Trait {
 		$report = wpoptimizing_media_report_get();
 		if ( is_array( $report ) && isset( $report['unused']['sample'] ) ) {
 			$del                        = array_flip( $ids );
+			$before                     = count( (array) $report['unused']['sample'] );
 			$report['unused']['sample'] = array_values(
 				array_filter(
 					(array) $report['unused']['sample'],
@@ -2428,7 +2435,9 @@ trait WPOptimizing_Media_Trait {
 					}
 				)
 			);
-			$report['unused']['count']  = max( 0, (int) ( $report['unused']['count'] ?? 0 ) - $deleted );
+			// What left the list, not what was deleted: an attachment deleted from elsewhere (the
+			// media library, WP-CLI) was never counted as unused.
+			$report['unused']['count'] = max( 0, (int) ( $report['unused']['count'] ?? 0 ) - ( $before - count( $report['unused']['sample'] ) ) );
 			wpoptimizing_media_report_save( $report );
 			if ( function_exists( 'wpoptimizing_store_media_stats' ) ) {
 				wpoptimizing_store_media_stats( $report );

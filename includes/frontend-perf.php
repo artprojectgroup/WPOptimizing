@@ -56,6 +56,9 @@ function wpoptimizing_frontend_perf_sanitize( array $raw ) {
 		'preload'        => empty( $raw['preload'] ) ? 0 : 1,
 		'preload_urls'   => $preload_urls,
 		'lazy_embeds'    => empty( $raw['lazy_embeds'] ) ? 0 : 1,
+		// Google Maps behind a «Show map» button. Off by default: unlike a video, the visitor
+		// sees a button where the map was, so it is a choice and not a silent swap.
+		'lazy_maps'      => empty( $raw['lazy_maps'] ) ? 0 : 1,
 		'image_opt_page' => empty( $raw['image_opt_page'] ) ? 0 : 1,
 		// Images never deferred at the top of the document: -1 = automatic (the first image of
 		// the content, the first three of the whole page: what it always did), else 0-5.
@@ -67,8 +70,76 @@ function wpoptimizing_frontend_perf_sanitize( array $raw ) {
 		// Background images of page-builder sections below the top, loaded as they come near.
 		// On unless switched off, like image_lcp: saved settings from before it do not carry it.
 		'lazy_bg'        => array_key_exists( 'lazy_bg', $raw ) ? ( empty( $raw['lazy_bg'] ) ? 0 : 1 ) : 1,
+		// Parts of the page the browser skips painting until they come near (content-visibility).
+		'lazy_render'    => wpoptimizing_lazy_render_sanitize( $raw['lazy_render'] ?? array() ),
+		'lazy_render_h'  => isset( $raw['lazy_render_h'] ) ? max( 50, min( 5000, (int) $raw['lazy_render_h'] ) ) : 600,
 	);
 }
+
+/**
+ * «Render when it comes near» selectors, sanitized. Pure.
+ *
+ * One CSS selector per line (or an array). The list ends up inside a <style> element, so
+ * anything that could leave the rule is refused instead of escaped: a line with <, {, }, ;,
+ * @ or a backslash is dropped whole. At most 30 selectors of 200 characters.
+ *
+ * @since 0.1.0
+ * @param mixed $value Raw value.
+ * @return string[]
+ */
+function wpoptimizing_lazy_render_sanitize( $value ) {
+	$lines = is_array( $value ) ? $value : preg_split( '/[\r\n]+/', (string) $value );
+	$out   = array();
+	foreach ( (array) $lines as $line ) {
+		$line = trim( preg_replace( '/\s+/', ' ', (string) $line ) );
+		$line = trim( $line, ', ' );
+		if ( '' === $line || strlen( $line ) > 200 || preg_match( '/[<{};@\\\\]|\/\*/', $line ) ) {
+			continue;
+		}
+		$out[] = $line;
+	}
+	return array_slice( array_values( array_unique( $out ) ), 0, 30 );
+}
+
+/**
+ * The CSS rule for «Render when it comes near». Pure.
+ *
+ * content-visibility:auto lets the browser skip layout and paint of an element while it is
+ * off screen; contain-intrinsic-size reserves its height meanwhile, and «auto» makes the
+ * browser remember the real height once it has been rendered, so the scrollbar settles.
+ *
+ * @since 0.1.0
+ * @param string[] $selectors From wpoptimizing_lazy_render_sanitize().
+ * @param int      $height    Height reserved before the first render, in pixels.
+ * @return string '' when there is nothing to apply.
+ */
+function wpoptimizing_lazy_render_css( array $selectors, $height ) {
+	if ( ! $selectors ) {
+		return '';
+	}
+	return implode( ',', $selectors ) . '{content-visibility:auto;contain-intrinsic-size:auto ' . max( 50, (int) $height ) . 'px}';
+}
+
+/**
+ * Add the «Render when it comes near» rule to the page, as an inline style of its own handle.
+ *
+ * @since 0.1.0
+ * @return void
+ */
+function wpoptimizing_lazy_render_enqueue() {
+	if ( is_admin() || ( function_exists( 'is_customize_preview' ) && is_customize_preview() ) ) {
+		return;
+	}
+	$fp  = wpoptimizing_frontend_perf_settings();
+	$css = wpoptimizing_lazy_render_css( $fp['lazy_render'], $fp['lazy_render_h'] );
+	if ( '' === $css ) {
+		return;
+	}
+	wp_register_style( 'wpoptimizing-lazy-render', false, array(), WPOPTIMIZING_VERSION );
+	wp_enqueue_style( 'wpoptimizing-lazy-render' );
+	wp_add_inline_style( 'wpoptimizing-lazy-render', $css );
+}
+add_action( 'wp_enqueue_scripts', 'wpoptimizing_lazy_render_enqueue', 20 );
 
 /**
  * «Images never deferred at the top», sanitized. Pure.
@@ -941,6 +1012,7 @@ function wpoptimizing_front_bypass() {
 		array( 'post_thumbnail_html', 'wpoptimizing_image_filter_attachment_html', 20 ),
 		array( 'wp_enqueue_scripts', 'wpoptimizing_assets_apply_rules', 9999 ),
 		array( 'wp_enqueue_scripts', 'wpoptimizing_assets_apply_page_rules', 9999 ),
+		array( 'wp_enqueue_scripts', 'wpoptimizing_lazy_render_enqueue', 20 ),
 	);
 	foreach ( $hooks as $h ) {
 		remove_filter( $h[0], $h[1], $h[2] );

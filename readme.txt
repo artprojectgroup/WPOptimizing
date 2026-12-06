@@ -41,10 +41,10 @@ Most cleanup plugins delete blindly. WPOptimizing attributes every option, post/
 * **Query deduplication** drop-in that collapses identical reads within a request and attributes duplicate queries to the responsible plugin or theme.
 * **Database and Redis diagnosis** that lists only what needs fixing, each with the setting that fixes it.
 * **Autoload management**: see the weight of every autoloaded option and who owns it, disable the heavy ones, run Smart Deactivation/Activation, all reversible.
-* **Tables**: engine, size and recoverable overhead, OPTIMIZE, and MyISAM → InnoDB conversion.
+* **Tables**: engine, size and recoverable overhead, OPTIMIZE, MyISAM → InnoDB conversion, and check and repair of damaged tables.
 * **Cron**: flags and removes orphaned scheduled events left by uninstalled plugins.
 * **CSS and JavaScript minification** (opt-in), with test mode and exclusions.
-* **Front-end performance** (opt-in): Speculative Loading, LCP image priority and lazy-loading with exclusions, resource hints and a Server-Timing diagnostic.
+* **Front-end performance** (opt-in): Speculative Loading, LCP image priority and lazy-loading with exclusions, parts of the page drawn as they come near (`content-visibility`), resource hints and a Server-Timing diagnostic.
 * **Heartbeat control** by area (admin, editor, front end) and cached dashboard comment counts.
 * **Host and plugin cache coexistence**: detects WP Rocket, LiteSpeed, SiteGround Speed Optimizer, W3 Total Cache, WP Super Cache, Kinsta, Varnish and many more, and purges them after a cleanup and whenever content changes (WP Engine, Kinsta, SiteGround, Cloudways, Pressable, Nginx Helper, RunCloud, GridPane, Pantheon), plus a one-click "Flush all caches". What an old cache plugin left behind (.htaccess rules, its advanced-cache.php, a second WP_CACHE line) is cleaned up with a backup.
 * **Import from another plugin**: brings over the settings of WP Rocket, LiteSpeed Cache, W3 Total Cache, WP Super Cache, WP Fastest Cache, SiteGround Speed Optimizer, Perfmatters, FlyingPress, Breeze, WP-Optimize, Powered Cache, xSpeed, Hummingbird, Autoptimize, Cache Enabler, Comet Cache, Swift Performance, SpeedyCache, Jetpack Boost, Super Page Cache and Redis Object Cache, with a preview and one-click undo; credentials are never copied and nothing is switched on that was not on there.

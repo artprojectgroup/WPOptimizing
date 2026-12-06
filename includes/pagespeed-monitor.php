@@ -529,7 +529,7 @@ function wpoptimizing_psi_monitor_findings( array $latest ) {
 				// The words of the newest measurement: an older one may be in another language
 				// (before the report followed the site's) or carry an outdated saving.
 				foreach ( array( 'title', 'description', 'display', 'items' ) as $k ) {
-					$rows[ $id ][ $k ] = $f[ $k ] ?? $rows[ $id ][ $k ];
+					$rows[ $id ][ $k ] = $f[ $k ] ?? ( $rows[ $id ][ $k ] ?? null );
 				}
 				$rows[ $id ]['ts'] = $ts;
 			}

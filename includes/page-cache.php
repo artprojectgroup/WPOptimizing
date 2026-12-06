@@ -626,6 +626,25 @@ function wpoptimizing_page_cache_gc_busy( &$checked ) {
  * @return int 1 when an expired page was deleted.
  */
 function wpoptimizing_page_cache_gc_file( SplFileInfo $file, $now, $ttl ) {
+	// isFile() and getMTime() are two calls, and a purge running at the same time can delete the
+	// file between them; getMTime() then throws. That file is already gone, which is what this
+	// pass wanted, so it counts as nothing instead of ending the pass.
+	try {
+		return wpoptimizing_page_cache_gc_file_checked( $file, $now, $ttl );
+	} catch ( RuntimeException $e ) {
+		return 0;
+	}
+}
+
+/**
+ * The body of wpoptimizing_page_cache_gc_file(), which catches what the filesystem throws.
+ *
+ * @param SplFileInfo $file File.
+ * @param int         $now  Current time.
+ * @param int         $ttl  Page lifetime (0 = never expires).
+ * @return int 1 when an expired page was deleted.
+ */
+function wpoptimizing_page_cache_gc_file_checked( SplFileInfo $file, $now, $ttl ) {
 	// A purge mark (wpopt_pc_purged_after()) only matters to the requests that were rendering
 	// when it was left. Once it is older than any request can run, it goes, so a site that
 	// purges thousands of URLs does not keep a mark in each of their folders for ever.

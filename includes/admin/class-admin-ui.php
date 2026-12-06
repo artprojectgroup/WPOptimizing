@@ -85,6 +85,41 @@ class WPOPT_Admin_UI {
 	protected $bd_split_cache = null;
 
 	/**
+	 * The notice to carry over the redirect that follows an action: what the action said itself
+	 * through add_settings_error(), or the generic one when it said nothing. Those notices only
+	 * live for the request that adds them, and every action here redirects, so «Settings saved.»,
+	 * «Backup created.», the result of «Send a test now» and a cleanup whose backup failed all
+	 * reached the screen as «Actions executed» (05/12/2026). Pure.
+	 *
+	 * @param array<int,array{code?:string,message?:string,type?:string}> $notices get_settings_errors( 'wpoptimizing' ).
+	 * @return array{code:string,msg:string,type:string}
+	 */
+	public static function flash_from_notices( array $notices ) {
+		$msgs  = array();
+		$error = false;
+		foreach ( $notices as $n ) {
+			$msg = isset( $n['message'] ) ? trim( wp_strip_all_tags( (string) $n['message'] ) ) : '';
+			if ( '' === $msg ) {
+				continue;
+			}
+			$msgs[] = $msg;
+			$error  = $error || 'error' === ( $n['type'] ?? '' );
+		}
+		if ( ! $msgs ) {
+			return array(
+				'code' => 'wpoptimizing_saved',
+				'msg'  => __( 'Actions executed. Run a rescan to refresh the lists.', 'wpoptimizing' ),
+				'type' => 'updated',
+			);
+		}
+		return array(
+			'code' => 'wpoptimizing_saved',
+			'msg'  => implode( ' ', array_unique( $msgs ) ),
+			'type' => $error ? 'error' : 'updated',
+		);
+	}
+
+	/**
 	 * Stash a flash notice to be rendered inside the relevant tab/section rather than
 	 * at the very top of the page.
 	 *
@@ -1211,15 +1246,7 @@ class WPOPT_Admin_UI {
 			// them: "nothing was deleted, the backup failed" and "still there after deleting it"
 			// both reached the screen as "Actions executed".
 			if ( false === get_transient( 'wpoptimizing_flash' ) ) {
-				set_transient(
-					'wpoptimizing_flash',
-					array(
-						'code' => 'wpoptimizing_saved',
-						'msg'  => __( 'Actions executed. Run a rescan to refresh the lists.', 'wpoptimizing' ),
-						'type' => 'updated',
-					),
-					60
-				);
+				set_transient( 'wpoptimizing_flash', self::flash_from_notices( get_settings_errors( 'wpoptimizing' ) ), 60 );
 			}
 
 			$tab  = isset( $_REQUEST['tab'] ) ? sanitize_key( wp_unslash( $_REQUEST['tab'] ) ) : '';
@@ -3238,9 +3265,11 @@ class WPOPT_Admin_UI {
 		// Optional secondary bulk action (e.g. MyISAM → InnoDB conversion). Shares
 		// the same checkboxes, overlay and nonce as the primary action but targets
 		// its own scope; "all" operates on a caller-supplied subset list.
-		$extra      = is_array( $o['extra_action'] ) ? $o['extra_action'] : array();
-		$ex_values  = ( ! empty( $extra['scope'] ) && isset( $extra['all_values'] ) && is_array( $extra['all_values'] ) ) ? array_values( $extra['all_values'] ) : array();
-		$ex_list_id = ! empty( $extra['scope'] ) ? wpoptimizing_bulk_list_store( (string) $extra['scope'], $ex_values ) : '';
+		// One action or a list of them.
+		$extras = is_array( $o['extra_action'] ) ? $o['extra_action'] : array();
+		if ( isset( $extras['scope'] ) ) {
+			$extras = array( $extras );
+		}
 
 		// Progress bar (hidden until a job starts). Reuses the .wpopt-pb-* look.
 		// Centered progress overlay (the very same modal the analysis uses), shown
@@ -3298,10 +3327,15 @@ class WPOPT_Admin_UI {
 		if ( '' !== (string) $o['extra_buttons'] ) {
 			echo ' ' . $o['extra_buttons']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Caller passes pre-escaped button HTML.
 		}
-		if ( ! empty( $extra['scope'] ) ) {
-			$ex_scope  = (string) $extra['scope'];
-			$ex_total  = count( $ex_values );
-			$ex_btncls = isset( $extra['button_class'] ) ? (string) $extra['button_class'] : '';
+		foreach ( $extras as $extra ) {
+			if ( ! is_array( $extra ) || empty( $extra['scope'] ) ) {
+				continue;
+			}
+			$ex_values  = isset( $extra['all_values'] ) && is_array( $extra['all_values'] ) ? array_values( $extra['all_values'] ) : array();
+			$ex_list_id = wpoptimizing_bulk_list_store( (string) $extra['scope'], $ex_values );
+			$ex_scope   = (string) $extra['scope'];
+			$ex_total   = count( $ex_values );
+			$ex_btncls  = isset( $extra['button_class'] ) ? (string) $extra['button_class'] : '';
 			// Secondary action (e.g. MyISAM -> InnoDB) as ONE dynamic button too:
 			// "Convert all (N)" with nothing checked, "Convert selected (M)" otherwise.
 			// It shares the checkboxes; the server re-validates and silently skips
@@ -4462,6 +4496,30 @@ form.addEventListener("submit",function(e){
 							$opt_acc
 						),
 						$opt_err
+					);
+				}
+				break;
+			case 'repair_tables':
+				// CHECK the selected tables and REPAIR the damaged ones (never deletes data).
+				$rep     = $this->repair_table_list( $ids );
+				$rep_acc = (array) get_transient( 'wpoptimizing_repair_acc' );
+				foreach ( array( 'checked', 'repaired' ) as $k ) {
+					$rep_acc[ $k ] = (int) ( $rep_acc[ $k ] ?? 0 ) + (int) ( $rep[ $k ] ?? 0 );
+				}
+				set_transient( 'wpoptimizing_repair_acc', $rep_acc, HOUR_IN_SECONDS );
+				if ( $final ) {
+					delete_transient( 'wpoptimizing_repair_acc' );
+					$rep_err = (array) get_transient( 'wpoptimizing_repair_err' );
+					delete_transient( 'wpoptimizing_repair_err' );
+					$this->set_table_op_flash(
+						'wpoptimizing_repair',
+						sprintf(
+							/* translators: 1: number of tables checked, 2: number of them repaired. */
+							_n( '%1$d table checked, %2$d repaired.', '%1$d tables checked, %2$d repaired.', (int) $rep_acc['checked'], 'wpoptimizing' ),
+							(int) $rep_acc['checked'],
+							(int) $rep_acc['repaired']
+						),
+						$rep_err
 					);
 				}
 				break;

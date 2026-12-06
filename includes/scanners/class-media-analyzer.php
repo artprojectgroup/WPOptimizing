@@ -972,10 +972,8 @@ class WPOPT_Media_Analyzer {
 				$keys += self::upload_usage_keys_in( $value );
 				// Fall through to the IDs: a blob names files AND attachments.
 			case 'ids_in':
-				if ( preg_match_all( '/\d{1,10}/', $value, $m ) ) {
-					foreach ( $m[0] as $n ) {
-						$add( $n );
-					}
+				foreach ( self::numbers_in_value( $value ) as $n ) {
+					$add( $n );
 				}
 				break;
 			case 'urls':
@@ -1171,7 +1169,7 @@ class WPOPT_Media_Analyzer {
 	 * The delete buttons act on a report that can be days old. Between the analysis and the
 	 * click an editor can have put the image on a page, and the report has no way to know.
 	 * So the batch that is about to delete asks again — for its own IDs only, which lets the
-	 * database filter (a REGEXP on the IDs) instead of handing every row to PHP — through the
+	 * database filter (a LIKE per ID) instead of handing every row to PHP — through the
 	 * same signals the analysis uses: the ID in a numeric, list, serialized or JSON value of
 	 * any meta table, in a serialized option (widgets, theme_mods) or a bare-ID option, in
 	 * post content (wp-image-N, gallery and block ids, Avada image_id), and the file — any size
@@ -1208,25 +1206,40 @@ class WPOPT_Media_Analyzer {
 		$deadline = microtime( true ) + $this->usage_time_budget();
 		$id_list  = array_keys( $ids );
 		$in       = implode( ',', array_fill( 0, count( $id_list ), '%d' ) );
-		// Digits and pipes only, so it is safe as a REGEXP value; prepare() quotes it.
-		$num_re = '(^|[^0-9])(' . implode( '|', $id_list ) . ')([^0-9]|$)';
-		$ok     = true;
+		// Only narrows: what counts is decided in PHP by the same extractors the analysis uses.
+		// A LIKE per ID, never a REGEXP: MySQL 8 gives up on «(^|[^0-9])(1|2|…)([^0-9]|$)» over a
+		// long serialized option («Timeout exceeded in regular expression match»), the walk then
+		// reported an unfinished check and «Unused media › Delete» deleted nothing (05/12/2026).
+		$num_like = static function ( $col ) use ( $id_list ) {
+			return array(
+				'( ' . implode( ' OR ', array_fill( 0, count( $id_list ), $col . ' LIKE %s' ) ) . ' )',
+				array_map(
+					static function ( $id ) {
+						return '%' . $id . '%';
+					},
+					$id_list
+				),
+			);
+		};
+		$ok       = true;
 
 		$by_value = static function ( $v ) use ( &$hit, $ids ) {
 			$hit += self::ids_in_value( $v, $ids );
 		};
 
 		// The ID in any meta table, in the same value shapes the analysis reads.
-		$shapes      = "( meta_value REGEXP '^[0-9]+(,[0-9]+)*$' OR meta_value LIKE %s OR meta_value LIKE %s OR meta_value LIKE %s ) AND meta_value REGEXP %s";
-		$ok          = $ok && $this->walk_column(
+		[ $meta_num, $meta_num_args ] = $num_like( 'meta_value' );
+		$shapes                       = "( meta_value REGEXP '^[0-9]+(,[0-9]+)*$' OR meta_value LIKE %s OR meta_value LIKE %s OR meta_value LIKE %s ) AND " . $meta_num;
+		$ok                           = $ok && $this->walk_column(
 			$wpdb->postmeta,
 			'meta_id',
 			'meta_value',
 			$shapes . " AND post_id NOT IN ({$in}) AND meta_key NOT IN ( %s, %s )",
-			array_merge( self::BLOB_LIKES, array( $num_re ), $id_list, array( '_wp_attachment_metadata', '_wp_attachment_backup_sizes' ) ),
+			array_merge( self::BLOB_LIKES, $meta_num_args, $id_list, array( '_wp_attachment_metadata', '_wp_attachment_backup_sizes' ) ),
 			$by_value,
 			$deadline
 		);
+
 		$meta_tables = array(
 			$wpdb->termmeta    => 'meta_id',
 			$wpdb->usermeta    => 'umeta_id',
@@ -1234,15 +1247,16 @@ class WPOPT_Media_Analyzer {
 		);
 		foreach ( $meta_tables as $meta_table => $meta_pk ) {
 			if ( $ok && '' !== (string) $meta_table ) {
-				$ok = $this->walk_column( $meta_table, $meta_pk, 'meta_value', $shapes, array_merge( self::BLOB_LIKES, array( $num_re ) ), $by_value, $deadline );
+				$ok = $this->walk_column( $meta_table, $meta_pk, 'meta_value', $shapes, array_merge( self::BLOB_LIKES, $meta_num_args ), $by_value, $deadline );
 			}
 		}
-		$ok = $ok && $this->walk_column(
+		[ $opt_num, $opt_num_args ] = $num_like( 'option_value' );
+		$ok                         = $ok && $this->walk_column(
 			$wpdb->options,
 			'option_id',
 			'option_value',
-			'option_value LIKE %s AND option_value REGEXP %s',
-			array( 'a:%', $num_re ),
+			'option_value LIKE %s AND ' . $opt_num,
+			array_merge( array( 'a:%' ), $opt_num_args ),
 			$by_value,
 			$deadline
 		);
@@ -1253,14 +1267,15 @@ class WPOPT_Media_Analyzer {
 			}
 		}
 
-		// The ID in post content. The REGEXP only narrows; what counts is decided by the same
+		// The ID in post content. The LIKE only narrows; what counts is decided by the same
 		// extractors the analysis uses, so a price of "123" is not a reference to image 123.
-		$ok = $ok && $this->walk_column(
+		[ $post_num, $post_num_args ] = $num_like( 'post_content' );
+		$ok                           = $ok && $this->walk_column(
 			$wpdb->posts,
 			'ID',
 			'post_content',
-			"post_status NOT IN ('trash','auto-draft') AND ( post_content LIKE %s OR post_content LIKE %s ) AND post_content REGEXP %s",
-			array( '%wp-image-%', '%id%', $num_re ),
+			"post_status NOT IN ('trash','auto-draft') AND ( post_content LIKE %s OR post_content LIKE %s ) AND " . $post_num,
+			array_merge( array( '%wp-image-%', '%id%' ), $post_num_args ),
 			static function ( $c ) use ( &$hit, $ids ) {
 				$hit += self::ids_in_content( $c, $ids );
 			},
@@ -1326,14 +1341,85 @@ class WPOPT_Media_Analyzer {
 	 */
 	public static function ids_in_value( $value, array $ids ) {
 		$out = array();
-		if ( preg_match_all( '/\d{1,10}/', (string) $value, $m ) ) {
-			foreach ( $m[0] as $n ) {
-				if ( isset( $ids[ (int) $n ] ) ) {
-					$out[ (int) $n ] = true;
-				}
+		foreach ( self::numbers_in_value( $value ) as $n ) {
+			if ( isset( $ids[ $n ] ) ) {
+				$out[ $n ] = true;
 			}
 		}
 		return $out;
+	}
+
+	/**
+	 * The whole numbers a stored value holds, as data and not as syntax. Pure.
+	 *
+	 * Every number in the raw text used to count, so in a serialized value the string lengths
+	 * (s:5), the counts (a:3) and the positions of a list (i:20239;) were all «references».
+	 * On artprojectgroup.es a Complianz list of 23,053 post IDs made every attachment with a
+	 * lower ID look used, and nothing could be deleted as unused (05/12/2026). A serialized or
+	 * JSON value is now read as data: its values count, and so do the keys of a map, but not
+	 * the positions of a list. Anything that cannot be read that way, or a plain string, still
+	 * counts every number in it: a reference must never be missed.
+	 *
+	 * @since 0.1.0
+	 * @param string $value Stored value.
+	 * @return int[]
+	 */
+	public static function numbers_in_value( $value ) {
+		$value = (string) $value;
+		$text  = trim( $value );
+		$data  = null;
+		if ( preg_match( '/^[aO]:\d+:/', $text ) ) {
+			$data = @unserialize( $text, array( 'allowed_classes' => false ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize -- no classes are instantiated; a broken value falls back to the text.
+		} elseif ( '' !== $text && ( '{' === $text[0] || '[' === $text[0] ) ) {
+			$data = json_decode( $text, true );
+		}
+		$out = array();
+		if ( is_array( $data ) || is_object( $data ) ) {
+			self::collect_numbers( $data, $out, 0 );
+		} elseif ( preg_match_all( '/\d{1,10}/', $value, $m ) ) {
+			$out = array_map( 'intval', $m[0] );
+		}
+		return array_values( array_unique( $out ) );
+	}
+
+	/**
+	 * Walk decoded data for numbers_in_value(). Pure.
+	 *
+	 * @since 0.1.0
+	 * @param array|object $data  Decoded value.
+	 * @param int[]        $out   Numbers found (added to).
+	 * @param int          $depth Nesting level.
+	 * @return void
+	 */
+	private static function collect_numbers( $data, array &$out, $depth ) {
+		$data = (array) $data;
+		if ( $depth > 64 ) {
+			return;
+		}
+		$position = 0;
+		$is_list  = true;
+		foreach ( $data as $k => $unused ) {
+			if ( $k !== $position++ ) {
+				$is_list = false;
+				break;
+			}
+		}
+		foreach ( $data as $k => $v ) {
+			if ( ! $is_list && is_int( $k ) ) {
+				$out[] = $k;
+			}
+			if ( is_array( $v ) || is_object( $v ) ) {
+				self::collect_numbers( $v, $out, $depth + 1 );
+			} elseif ( is_int( $v ) ) {
+				$out[] = $v;
+			} elseif ( is_float( $v ) && floor( $v ) === $v && $v < 1e10 ) {
+				$out[] = (int) $v;
+			} elseif ( is_string( $v ) && '' !== $v ) {
+				foreach ( self::numbers_in_value( $v ) as $n ) {
+					$out[] = $n;
+				}
+			}
+		}
 	}
 
 	/**

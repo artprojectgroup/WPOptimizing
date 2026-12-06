@@ -265,7 +265,11 @@ class WPOPT_Performance_Logger {
 		$total = 0;
 		$it    = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $dir, FilesystemIterator::SKIP_DOTS ), RecursiveIteratorIterator::LEAVES_ONLY, RecursiveIteratorIterator::CATCH_GET_CHILD );
 		foreach ( $it as $file ) {
-			$total += (int) $file->getSize();
+			try {
+				$total += (int) $file->getSize();
+			} catch ( RuntimeException $e ) {
+				continue; // A broken link or a file deleted meanwhile has no size to add.
+			}
 		}
 		return $total;
 	}

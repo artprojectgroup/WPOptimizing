@@ -572,11 +572,14 @@ trait WPOptimizing_Backups_Trait {
 						'preload'        => $fp_pro_rows ? ( isset( $_POST['wpopt_fp_preload'] ) ? 1 : 0 ) : (int) ( $fp_prev['preload'] ?? 0 ),
 						'preload_urls'   => $fp_pro_rows ? ( isset( $_POST['wpopt_fp_preload_urls'] ) ? (string) wp_unslash( $_POST['wpopt_fp_preload_urls'] ) : '' ) : (array) ( $fp_prev['preload_urls'] ?? array() ), // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each URL is sanitized with esc_url_raw() in wpoptimizing_frontend_perf_sanitize().
 						'lazy_embeds'    => $fp_pro_rows ? ( isset( $_POST['wpopt_fp_lazy_embeds'] ) ? 1 : 0 ) : (int) ( $fp_prev['lazy_embeds'] ?? 0 ),
+						'lazy_maps'      => $fp_pro_rows ? ( isset( $_POST['wpopt_fp_lazy_maps'] ) ? 1 : 0 ) : (int) ( $fp_prev['lazy_maps'] ?? 0 ),
 						'image_opt_page' => isset( $_POST['wpopt_fp_image_opt_page'] ) ? 1 : 0,
 						'lazy_bg'        => isset( $_POST['wpopt_fp_lazy_bg'] ) ? 1 : 0,
 						'image_lcp'      => isset( $_POST['wpopt_fp_image_lcp'] ) ? 1 : 0,
 						'image_eager'    => isset( $_POST['wpopt_fp_image_eager'] ) ? sanitize_key( wp_unslash( $_POST['wpopt_fp_image_eager'] ) ) : 'auto',
 						'lazy_exclude'   => isset( $_POST['wpopt_fp_lazy_exclude'] ) ? sanitize_textarea_field( wp_unslash( $_POST['wpopt_fp_lazy_exclude'] ) ) : '',
+						'lazy_render'    => isset( $_POST['wpopt_fp_lazy_render'] ) ? sanitize_textarea_field( wp_unslash( $_POST['wpopt_fp_lazy_render'] ) ) : '',
+						'lazy_render_h'  => isset( $_POST['wpopt_fp_lazy_render_h'] ) ? absint( $_POST['wpopt_fp_lazy_render_h'] ) : 600,
 					)
 				),
 				true
@@ -1827,8 +1830,11 @@ trait WPOptimizing_Backups_Trait {
 			update_option( 'wpoptimizing_core_tweaks', wpoptimizing_core_tweaks_sanitize( $tweaks_raw ), true );
 		}
 
-		$cleanup     = $this->get_general_cleanup_service();
-		$gc_settings = $cleanup->settings_from_request( $_POST );
+		$cleanup = $this->get_general_cleanup_service();
+		// Over what is stored, not instead of it: the form does not carry every key (the age of the
+		// Action Scheduler log rows has no field), and replacing the option dropped them on every
+		// save, so a value set by an import or the command line went back to its default.
+		$gc_settings = array_merge( $cleanup->get_settings(), $cleanup->settings_from_request( $_POST ) );
 		$cleanup->save_settings( $gc_settings );
 
 		// Automatic background analysis: frequency + low-traffic (off-peak) window.

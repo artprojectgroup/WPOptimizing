@@ -927,8 +927,16 @@ class WPOPT_Code_Scanner {
 			}
 
 			$ext = strtolower( pathinfo( $path, PATHINFO_EXTENSION ) );
-			// Guard: skip very large files (> 1.5 MB) to keep scan cost sane.
-			if ( $spl->getSize() > 1572864 ) {
+			// Guard: skip very large files (> 1.5 MB) to keep scan cost sane. getSize() throws on a
+			// symlink whose target is gone, or on a file deleted while the folder is walked: that one
+			// file is skipped, instead of the exception ending the whole analysis (05/12/2026, a
+			// screenshot of another plugin pointing to a deleted backup failed every scheduled scan).
+			try {
+				$size = $spl->getSize();
+			} catch ( RuntimeException $e ) {
+				continue;
+			}
+			if ( $size > 1572864 ) {
 				continue;
 			}
 			if ( in_array( $ext, $this->scan_ext, true ) ) {

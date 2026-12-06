@@ -47,13 +47,16 @@ function wpoptimizing_scan_reason_label( $reason ) {
 
 /**
  * Whether someone asked for this analysis and is waiting for it, so it never waits for the
- * off-peak window: the button on this site, or «Analyze» in a MainWP Dashboard.
+ * off-peak window: the button on this site, «Analyze» in a MainWP Dashboard, `wp wpoptimizing
+ * scan` (whose help says it does what the button does) and POST /scan of the REST API. Those two
+ * waited until the small hours before (05/12/2026). «Analyze all» on a network still waits: it
+ * starts every site at once.
  *
  * @param string $reason Scan reason.
  * @return bool
  */
 function wpoptimizing_scan_reason_is_requested( $reason ) {
-	return in_array( (string) $reason, array( 'manual', 'mainwp' ), true );
+	return in_array( (string) $reason, array( 'manual', 'mainwp', 'cli', 'api' ), true );
 }
 
 /**

@@ -1332,6 +1332,26 @@ function wpoptimizing_image_rel_to_uploads( $abs ) {
 }
 
 /**
+ * Whether a file is the main file of an attachment (its _wp_attached_file), as opposed to a
+ * generated size, the original WordPress keeps beside a scaled image, or a stray file.
+ *
+ * @since 0.1.0
+ * @param string $abs Absolute path.
+ * @return bool
+ */
+function wpoptimizing_image_is_attachment_file( $abs ) {
+	global $wpdb;
+	if ( ! isset( $wpdb ) || ! is_object( $wpdb ) || ! method_exists( $wpdb, 'get_var' ) ) {
+		return false;
+	}
+	$rel = wpoptimizing_image_rel_to_uploads( $abs );
+	if ( '' === $rel ) {
+		return false;
+	}
+	return (bool) $wpdb->get_var( $wpdb->prepare( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_wp_attached_file' AND meta_value = %s LIMIT 1", $rel ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- asked only for a file over the size limit.
+}
+
+/**
  * Back up one original before it is overwritten (no-op if already backed up).
  *
  * @param string $abs Absolute source path.
@@ -1440,7 +1460,8 @@ function wpoptimizing_image_fit_within( $w, $h, $max_w, $max_h ) {
  * recompression is not possible with GD/Imagick.
  *
  * @param string $abs  Absolute path.
- * @param array  $opts { quality:int, max_width:int, max_height:int, strip_meta:bool, lossless:bool }.
+ * @param array  $opts { quality:int, max_width:int, max_height:int, strip_meta:bool, lossless:bool,
+ *                     resize:'main'|'any' (default 'main': only an attachment's own file is resized) }.
  * @return array{ok:bool,changed:bool,saved:int}|false
  */
 function wpoptimizing_image_compress_one( $abs, $opts = array() ) {
@@ -1484,6 +1505,15 @@ function wpoptimizing_image_compress_one( $abs, $opts = array() ) {
 	$h0              = ( is_array( $info ) && isset( $info[1] ) ) ? (int) $info[1] : 0;
 	list( $tw, $th ) = wpoptimizing_image_fit_within( $w0, $h0, $max_w, $max_h );
 	$needs_resize    = ( $w0 > 0 && $h0 > 0 && ( $tw !== $w0 || $th !== $h0 ) );
+	// Only the attachment's own file is brought down to the maximum (artprojectgroup.es,
+	// 05/12/2026). A generated size bigger than the box, 2048x1536 under a 1920 limit, came out
+	// at 1920x1440 under its old name and heavier than before; and the original WordPress keeps
+	// beside a scaled or converted image, the copy to go back to, was cut down as well. Those
+	// keep their dimensions now. The upload path passes 'resize' => 'any': it runs before the
+	// attachment exists, on the file that will be its own.
+	if ( $needs_resize && 'any' !== ( $o['resize'] ?? 'main' ) && ! wpoptimizing_image_is_attachment_file( $abs ) ) {
+		$needs_resize = false;
+	}
 
 	// Lossless + JPEG or WebP that needs no resize → leave it untouched (re-encoding either is
 	// lossy), so just mark it processed.

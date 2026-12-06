@@ -250,6 +250,22 @@ function wpoptimizing_tasks_from_scan( $move ) {
 	}
 	$progress = get_transient( 'wpoptimizing_scan_progress' );
 	$progress = is_array( $progress ) ? $progress : array();
+	// An automatic analysis that has not started yet waits for the low-traffic window: said so,
+	// instead of «Preparing scan…» at 2 % for hours, which read as stuck (05/12/2026).
+	$reason = is_array( $state ) ? (string) ( $state['reason'] ?? '' ) : '';
+	if ( is_array( $state ) && 0 === (int) ( $state['index'] ?? 0 ) && '' !== $reason
+		&& function_exists( 'wpoptimizing_scan_reason_is_requested' ) && function_exists( 'wpoptimizing_is_offpeak_now' )
+		&& ! wpoptimizing_scan_reason_is_requested( $reason ) && ! wpoptimizing_is_offpeak_now() ) {
+		$progress['pct']   = -1;
+		$progress['label'] = sprintf(
+			/* translators: 1: hour the low-traffic window opens, 2: hour it closes (site time, e.g. 2:00 and 6:00). */
+			__( 'Waiting for the low-traffic window (%1$s to %2$s) to start.', 'wpoptimizing' ),
+			/** This filter is documented in includes/scan-engine.php */
+			(int) apply_filters( 'wpoptimizing_offpeak_start_hour', (int) get_option( 'wpoptimizing_scan_offpeak_start', 2 ) ) . ':00',
+			/** This filter is documented in includes/scan-engine.php */
+			(int) apply_filters( 'wpoptimizing_offpeak_end_hour', (int) get_option( 'wpoptimizing_scan_offpeak_end', 6 ) ) . ':00'
+		);
+	}
 	return array(
 		array(
 			'id'      => 'scan:analysis',
