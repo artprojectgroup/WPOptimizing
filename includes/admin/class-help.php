@@ -289,6 +289,7 @@ class WPOptimizing_Help {
 					__( 'PageSpeed Insights', 'wpoptimizing' ) => __( 'tests a page of your site, on mobile or desktop, with the public API of Google. It sends the address of that page to Google and changes nothing on your site. With your own API key you can also load the history of real visitors (Chrome UX Report).', 'wpoptimizing' ),
 					__( 'Automatic measurement', 'wpoptimizing' ) => __( 'measures every kind of page, on mobile and desktop, in performance, accessibility, best practices and SEO, every day or every week, and lists what fails with who fixes it and a link to the setting. Only the public address of each page is sent, and only to Google; without an API key only the home page is measured.', 'wpoptimizing' ),
 					__( 'PageSpeed API key', 'wpoptimizing' ) => __( 'free. In the Google Cloud console: create or pick a project, enable «PageSpeed Insights API» in the API library, then Credentials › Create credentials › API key; restrict it to that API (and, if you want, to the IP of your server), paste it here, save it and press «Test the connection». The full steps are in the help window, behind the «?» next to the field.', 'wpoptimizing' ),
+					__( 'Back/forward cache', 'wpoptimizing' ) => __( 'reads your home page and the scripts of your site it loads, and lists what keeps the browser from restoring it instantly when the visitor goes back: a «Cache-Control: no-store» header, an «unload» listener or a WebSocket, each with the plugin or theme it comes from. Read-only: it changes nothing.', 'wpoptimizing' ),
 					__( 'Server', 'wpoptimizing' )  => __( 'the levers the plugin can apply with one click (object cache, query deduplication, autoload, Heartbeat), the ones that need server access as guidance (system cron, PHP and OPcache) and a read-only check of the database and Redis.', 'wpoptimizing' ),
 				),
 			),
@@ -675,7 +676,7 @@ class WPOptimizing_Help {
 		$lite_note_2 = __( 'Webhooks are not included in this plugin.', 'wpoptimizing' ); // Lite only says it is not included; Pro explains every setting.
 		// MainWP (26/11/2026): in both editions the site shows up in the Dashboard, which can analyse
 		// it and flush its caches; cleanup by profile and the schedules from there are Pro.
-		$mainwp_help = __( 'With the MainWP Child plugin on this site and the free WPOptimizing for MainWP extension on your MainWP Dashboard, this site shows its WPOptimizing status in the Dashboard, which can analyse it and flush its caches. Each action sent from MainWP is recorded in the Activity log, with MainWP as its origin.', 'wpoptimizing' );
+		$mainwp_help = __( 'With the MainWP Child plugin on this site and the free WPOptimizing for MainWP extension on your MainWP Dashboard, this site shows its WPOptimizing status in the Dashboard, which can analyze it and flush its caches. Each action sent from MainWP is recorded in the Activity log, with MainWP as its origin.', 'wpoptimizing' );
 		return array(
 			'general'  => array(
 				'title' => __( 'Backups and notifications', 'wpoptimizing' ),
@@ -703,6 +704,7 @@ class WPOptimizing_Help {
 				'items' => array(
 					__( 'Revisions to keep per post', 'wpoptimizing' )     => __( '2 by default; the older revisions of each post are deleted on every cleanup. A post marked "Keep all revisions" keeps all of them.', 'wpoptimizing' ),
 					__( 'Database cleanup tasks', 'wpoptimizing' )         => __( 'what the general cleanup removes. Auto-drafts, trashed posts, spam and trashed comments, expired transients and table optimization are on by default; the rest are off.', 'wpoptimizing' ),
+					__( 'Keep logs of other plugins for (days)', 'wpoptimizing' ) => __( 'shown when the site has a log WPOptimizing knows (Redirection, Rank Math 404, WooCommerce, mail loggers, Simple History, Stream, Solid Security). With «Delete old logs of other plugins» on, older rows are deleted without a backup; on a network, the shared logs only from the main site.', 'wpoptimizing' ),
 					__( 'Keep trash and spam for at least (days)', 'wpoptimizing' ) => __( 'leaves alone what was sent to the trash or marked as spam more recently, so a mistake can still be undone.', 'wpoptimizing' ),
 					__( 'Automatic analysis', 'wpoptimizing' )             => __( 'daily by default, only inside the low-traffic window (02:00 to 06:00, site time). A manual analysis always runs at once.', 'wpoptimizing' ),
 				),
@@ -774,7 +776,7 @@ class WPOptimizing_Help {
 					__( 'Network quick setup', 'wpoptimizing' ) => __( 'applies a quick profile to every site or to the ones chosen, and sets the alert thresholds of that profile. Nothing is deleted.', 'wpoptimizing' ),
 					__( 'Analyze all sites', 'wpoptimizing' ) => __( 'schedules a new analysis on every site.', 'wpoptimizing' ),
 					__( 'Export CSV', 'wpoptimizing' )   => __( 'the table, to open it in a spreadsheet; View report opens a printable version.', 'wpoptimizing' ),
-					__( 'Email alerts', 'wpoptimizing' ) => __( 'a daily summary to the network administrator when a site has this much orphaned data, has not been analysed in this many days or has this much autoload. 0 disables each one; the same sites are not reported again for a week.', 'wpoptimizing' ),
+					__( 'Email alerts', 'wpoptimizing' ) => __( 'a daily summary to the network administrator when a site has this much orphaned data, has not been analyzed in this many days or has this much autoload. 0 disables each one; the same sites are not reported again for a week.', 'wpoptimizing' ),
 				),
 			),
 		);

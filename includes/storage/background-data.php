@@ -75,7 +75,16 @@ function wpoptimizing_table_belongs_to_current_blog( $table ) {
 	if ( preg_match( '/^([0-9]+)_/', $rest, $m ) ) {
 		return (int) $m[1] === $current; // Per-blog table: only ours.
 	}
-	return 1 === $current; // No per-blog id segment -> main site / shared globals.
+	if ( 1 !== $current ) {
+		return false; // No per-blog id segment -> main site / shared globals.
+	}
+	// The network's own tables (users, usermeta, sitemeta, blogs…) belong to the network, not to
+	// the main site: optimizing or repairing them locks them for every site, so only a network
+	// administrator (or WP-CLI) gets them, even from the main site.
+	if ( in_array( $table, $wpdb->tables( 'global' ), true ) ) {
+		return ( defined( 'WP_CLI' ) && WP_CLI ) || ! function_exists( 'current_user_can' ) || current_user_can( 'manage_network_options' );
+	}
+	return true;
 }
 
 /**

@@ -27,8 +27,8 @@ trait WPOptimizing_Settings_Trait {
 		$site_name = get_bloginfo( 'name' );
 		$site_url  = home_url();
 		$last_scan = (int) get_option( 'wpoptimizing_last_scan', 0 );
-		$scan_date = $last_scan > 0 ? wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $last_scan ) : __( 'Never', 'wpoptimizing' );
-		$gen_date  = wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), time() );
+		$scan_date = $last_scan > 0 ? wpoptimizing_datetime( $last_scan ) : __( 'Never', 'wpoptimizing' );
+		$gen_date  = wpoptimizing_datetime( time() );
 
 		// Helper: parse a scan CSV and return status counts, totals and per-extension stats.
 		$parse_scan_csv = static function ( $path ) {
@@ -55,13 +55,7 @@ trait WPOptimizing_Settings_Trait {
 				fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 				return compact( 'counts', 'ext_stats', 'total_rows', 'total_size' );
 			}
-			$delim_map = array(
-				','  => substr_count( $first_line, ',' ),
-				"\t" => substr_count( $first_line, "\t" ),
-				';'  => substr_count( $first_line, ';' ),
-			);
-			arsort( $delim_map );
-			$delim  = (string) array_key_first( $delim_map );
+			$delim = wpoptimizing_csv_delimiter( $first_line );
 			$header = str_getcsv( $first_line, $delim, '"', '\\' );
 			$hmap   = $header ? array_flip( array_map( 'strtolower', array_map( 'trim', $header ) ) ) : array();
 			$si     = $hmap['project_status'] ?? $hmap['proyecto_estado'] ?? $hmap['status'] ?? null;
@@ -188,7 +182,7 @@ trait WPOptimizing_Settings_Trait {
 <div class="summary-grid">
 	<div class="card">
 		<div class="num"><?php echo esc_html( number_format_i18n( $total_scanned ) ); ?></div>
-		<div class="lbl"><?php esc_html_e( 'Records analysed', 'wpoptimizing' ); ?></div>
+		<div class="lbl"><?php esc_html_e( 'Records analyzed', 'wpoptimizing' ); ?></div>
 	</div>
 	<div class="card">
 		<div class="num"><?php echo esc_html( number_format_i18n( $total_deleted ) ); ?></div>
@@ -196,7 +190,7 @@ trait WPOptimizing_Settings_Trait {
 	</div>
 	<div class="card">
 		<div class="num"><?php echo esc_html( $total_size > 0 ? size_format( $total_size, 1 ) : '—' ); ?></div>
-		<div class="lbl"><?php esc_html_e( 'DB size analysed', 'wpoptimizing' ); ?></div>
+		<div class="lbl"><?php esc_html_e( 'DB size analyzed', 'wpoptimizing' ); ?></div>
 	</div>
 	<div class="card">
 		<div class="num"><?php echo esc_html( number_format_i18n( $status_counts['orphan'] ) ); ?></div>
@@ -277,7 +271,7 @@ else :
 			<?php
 			foreach ( $audit_entries as $entry ) :
 				$ts    = isset( $entry['ts'] ) ? strtotime( (string) $entry['ts'] ) : 0;
-				$ddisp = $ts > 0 ? wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $ts ) : (string) ( $entry['ts'] ?? '' );
+				$ddisp = $ts > 0 ? wpoptimizing_datetime( $ts ) : (string) ( $entry['ts'] ?? '' );
 				$act   = (string) ( $entry['action'] ?? '' );
 				$login = esc_html( (string) ( $entry['login'] ?? '' ) );
 				$cnt   = (int) ( $entry['count'] ?? 0 );
@@ -517,6 +511,7 @@ else :
 		echo '<p id="wpopt_gc_trash_min_age_days-desc" class="description">' . esc_html__( 'Posts and comments sent to the trash or marked as spam more recently than this are left alone, so a mistake can still be undone. 0 empties them whatever their age.', 'wpoptimizing' ) . '</p>';
 		echo '</td></tr>';
 		echo '<tr><th scope="row">' . esc_html__( 'Database cleanup tasks', 'wpoptimizing' ) . '</th><td>';
+		$gc_plugin_logs  = function_exists( 'wpoptimizing_plugin_log_tables_present' ) ? wpoptimizing_plugin_log_tables_present() : array();
 		$gc_task_options = array(
 			'delete_auto_drafts'          => __( 'Delete auto-drafts', 'wpoptimizing' ),
 			'delete_trashed_posts'        => __( 'Delete trashed posts', 'wpoptimizing' ),
@@ -531,7 +526,8 @@ else :
 			'delete_unused_tags'          => __( 'Delete unused tags', 'wpoptimizing' ),
 			'delete_orphan_elements'      => __( 'Delete orphan elements', 'wpoptimizing' ),
 			'delete_duplicate_meta'       => __( 'Delete duplicate metadata (keeps the oldest copy)', 'wpoptimizing' ),
-			'delete_action_scheduler'     => __( 'Delete finished Action Scheduler logs (completed/failed/cancelled, 30+ days)', 'wpoptimizing' ),
+			'delete_action_scheduler'     => __( 'Delete finished Action Scheduler logs (completed/failed/canceled, 30+ days)', 'wpoptimizing' ),
+			'delete_plugin_logs'          => __( 'Delete old logs of other plugins (404s, redirects, sent emails, activity)', 'wpoptimizing' ),
 			'delete_wc_sessions'          => __( 'WooCommerce: delete expired customer sessions', 'wpoptimizing' ),
 			'delete_wc_orphan_variations' => __( 'WooCommerce: delete orphaned product variations (their product no longer exists)', 'wpoptimizing' ),
 			'optimize_tables'             => __( 'Optimize database tables', 'wpoptimizing' ),
@@ -543,6 +539,9 @@ else :
 		foreach ( $gc_task_options as $task_key => $task_label ) {
 			// Hide the Action Scheduler option entirely when it is not installed.
 			if ( 'delete_action_scheduler' === $task_key && ! WPOPT_General_Cleanup::has_action_scheduler() ) {
+				continue;
+			}
+			if ( 'delete_plugin_logs' === $task_key && ! $gc_plugin_logs ) {
 				continue;
 			}
 			// Same for the store tasks: HIDDEN, not disabled. On a site with no shop they are
@@ -561,13 +560,30 @@ else :
 		}
 		echo '</div>';
 		echo '</td></tr>';
+		if ( $gc_plugin_logs ) {
+			$gc_log_names = array();
+			foreach ( $gc_plugin_logs as $gc_log ) {
+				/* translators: 1: plugin name, 2: log name (e.g. «404 log»). */
+				$gc_log_names[] = sprintf( __( '%1$s (%2$s)', 'wpoptimizing' ), $gc_log['plugin'], $gc_log['label'] );
+			}
+			echo '<tr><th scope="row"><label for="wpopt_gc_plugin_logs_keep_days">' . esc_html__( 'Keep logs of other plugins for (days)', 'wpoptimizing' ) . '</label></th><td>';
+			echo '<input type="number" id="wpopt_gc_plugin_logs_keep_days" aria-describedby="wpopt_gc_plugin_logs_keep_days-desc" min="1" max="3650" name="wpopt_gc_plugin_logs_keep_days" value="' . esc_attr( (string) (int) $gc_settings['plugin_logs_keep_days'] ) . '" />';
+			echo '<p id="wpopt_gc_plugin_logs_keep_days-desc" class="description">' . esc_html(
+				sprintf(
+					/* translators: %s: list of logs found, e.g. «Redirection (404 log), WooCommerce (Database log)». */
+					__( 'Found on this site: %s. Older rows are deleted without a backup when the task above is on.', 'wpoptimizing' ),
+					wp_sprintf_l( '%l', $gc_log_names )
+				)
+			) . '</p>';
+			echo '</td></tr>';
+		}
 		echo '<tr><th scope="row">' . esc_html__( 'Detailed cleanup log', 'wpoptimizing' ) . '</th><td>';
 		echo '<label class="wpopt-toggle"><input type="checkbox" class="wpopt-toggle-input" name="wpopt_gc_generate_report" value="1" ' . checked( ! empty( $gc_settings['generate_report'] ), true, false ) . ' /><span class="wpopt-toggle-track" aria-hidden="true"><span class="wpopt-toggle-knob"></span></span><span class="wpopt-toggle-label">' . esc_html__( 'Generate detailed log', 'wpoptimizing' ) . '</span></label>';
 		echo '<p class="description">' . esc_html__( 'Summary report is always stored. Enable this to include per-step event lines.', 'wpoptimizing' ) . '</p>';
 		echo '</td></tr>';
-		echo '<tr><th scope="row">' . esc_html__( 'Tables excluded from optimization', 'wpoptimizing' ) . '</th><td>';
+		echo '<tr><th scope="row"><label for="wpopt_gc_excluded_tables">' . esc_html__( 'Tables excluded from optimization', 'wpoptimizing' ) . '</label></th><td>';
 		echo '<div class="wpopt-select-290">';
-		echo '<select name="wpopt_gc_excluded_tables[]" class="wpopt-select2" multiple="multiple">';
+		echo '<select id="wpopt_gc_excluded_tables" name="wpopt_gc_excluded_tables[]" class="wpopt-select2" multiple="multiple">';
 		echo '<option value="__none__"' . selected( empty( $gc_settings['excluded_optimize_tables'] ), true, false ) . '>' . esc_html__( 'None', 'wpoptimizing' ) . '</option>';
 		foreach ( $gc_tables as $table_name ) {
 			echo '<option value="' . esc_attr( $table_name ) . '"' . selected( in_array( $table_name, (array) $gc_settings['excluded_optimize_tables'], true ), true, false ) . '>' . esc_html( $table_name ) . '</option>';
@@ -714,7 +730,7 @@ else :
 		// are Pro, and need this site's consent: the switch below, off by default.
 		$this->render_section_header(
 			__( 'MainWP', 'wpoptimizing' ),
-			__( 'With the MainWP Child connected, this site shows its WPOptimizing status in your MainWP Dashboard, and the Dashboard can analyse it and flush its caches.', 'wpoptimizing' ),
+			__( 'With the MainWP Child connected, this site shows its WPOptimizing status in your MainWP Dashboard, and the Dashboard can analyze it and clear its caches.', 'wpoptimizing' ),
 			array(
 				'icon'   => 'networking',
 				'doc'    => 'wpopt-doc-mainwp',
@@ -741,7 +757,7 @@ else :
 			)
 		);
 		echo '<p class="description wpopt-desc-mb">'
-			. esc_html__( 'WPOptimizing can contribute attribution metadata to a shared dataset that improves accuracy for everyone. Only names (of options, meta keys, tables and files), their sizes and how often they are seen are sent, together with your site’s domain, which authorises the exchange — never option values, post or user content, or any record contents. Sharing is opt-in and reciprocal: while it is off, the plugin keeps working with locally captured attribution but does not exchange data with the shared dataset.', 'wpoptimizing' )
+			. esc_html__( 'WPOptimizing can contribute attribution metadata to a shared dataset that improves accuracy for everyone. Only names (of options, meta keys, tables and files), their sizes and how often they are seen are sent, together with your site’s domain, which authorizes the exchange — never option values, post or user content, or any record contents. Sharing is opt-in and reciprocal: while it is off, the plugin keeps working with locally captured attribution but does not exchange data with the shared dataset.', 'wpoptimizing' )
 			. '</p>';
 		echo '<table class="form-table wpopt-table" role="presentation"><tbody>';
 		echo '<tr><th scope="row">' . esc_html__( 'Contribute & receive', 'wpoptimizing' ) . '</th><td>';
@@ -1232,7 +1248,7 @@ else :
 				'anchor' => 'wpopt-set-importer',
 			)
 		);
-		echo '<p class="description wpopt-desc-tight">' . esc_html__( 'Moving from another cache or performance plugin? One click does the whole move: WPOptimizing brings over the settings it left on this site that have an equivalent here, deactivates it (without deleting it), removes what it left in .htaccess, wp-config.php and wp-content (backing each file up first) and, if it was serving your pages, switches the WPOptimizing page cache on in its place. Passwords, licence and API keys are never copied.', 'wpoptimizing' ) . '</p>';
+		echo '<p class="description wpopt-desc-tight">' . esc_html__( 'Moving from another cache or performance plugin? One click does the whole move: WPOptimizing brings over the settings it left on this site that have an equivalent here, deactivates it (without deleting it), removes what it left in .htaccess, wp-config.php and wp-content (backing each file up first) and, if it was serving your pages, switches the WPOptimizing page cache on in its place. Passwords, license and API keys are never copied.', 'wpoptimizing' ) . '</p>';
 
 		$undo  = get_option( WPOPTIMIZING_IMPORTER_UNDO_OPTION );
 		$found = wpoptimizing_importer_detected();
@@ -1242,7 +1258,7 @@ else :
 		echo '<input type="hidden" name="page" value="wpoptimizing" />';
 		echo '<input type="hidden" name="tab" value="settings" />';
 		if ( empty( $found ) ) {
-			echo '<p>' . esc_html__( 'No settings from another cache or performance plugin were found on this site.', 'wpoptimizing' ) . '</p>';
+			$this->render_empty_section_notice( __( 'No settings from another cache or performance plugin were found on this site.', 'wpoptimizing' ) );
 		}
 		foreach ( $found as $id => $src ) {
 			$n = count( $src['plan']['changes'] );
@@ -1266,7 +1282,7 @@ else :
 					/* translators: 1: plugin name, 2: date. */
 					__( 'Undo the import from %1$s (%2$s)', 'wpoptimizing' ),
 					$label,
-					wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $undo['when'] )
+					wpoptimizing_datetime( (int) $undo['when'] )
 				)
 			) . '</button></p>';
 		}

@@ -1978,6 +1978,11 @@ function apg_wpopt_rtmap_index_write( array $hashes ) {
  * capturadores resuelven el dueño primero; lo que se compraba con él era velocidad, y lo que
  * costaba era no registrar nunca al segundo dueño de una clave.
  *
+ * Ningún capturador de este fichero la llama ya, pero NO es código muerto: la usa la batería
+ * del laboratorio (`apg-wpoptimizing/tests/probar-rtmap-flujo.php`, en wpoptimizing.local),
+ * que corre contra este mismo fichero desplegado. Borrarla rompe esa batería en el siguiente
+ * despliegue; si algún día sobra, se acuerda antes en el cuaderno entre agentes.
+ *
  * @param string $slug  Dueño.
  * @param string $tipo  Item type.
  * @param string $clave Item key.

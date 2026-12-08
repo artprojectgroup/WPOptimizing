@@ -490,9 +490,9 @@ trait WPOptimizing_Cron_Trait {
 				'all_label'        => __( 'Unschedule all', 'wpoptimizing' ),
 				'description'      => __( 'Only orphaned events (a hook with no callback) can be removed; active and WordPress-core events are protected.', 'wpoptimizing' ),
 				/* translators: %d: number of selected cron events. */
-				'confirm_selected' => __( 'Unschedule the %d selected orphaned event(s)?', 'wpoptimizing' ),
+				'confirm_selected' => _n_noop( 'Unschedule the %d selected orphaned event?', 'Unschedule the %d selected orphaned events?', 'wpoptimizing' ),
 				/* translators: %d: number of filtered cron events. */
-				'confirm_all'      => __( 'Unschedule ALL %d filtered orphaned event(s)?', 'wpoptimizing' ),
+				'confirm_all'      => _n_noop( 'Unschedule the %d filtered orphaned event?', 'Unschedule ALL %d filtered orphaned events?', 'wpoptimizing' ),
 			)
 		);
 		echo '</form>';

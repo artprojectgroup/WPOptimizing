@@ -43,18 +43,6 @@ trait WPOptimizing_Attr_Suggest_Trait {
 	protected $attr_suggest_clases = array();
 
 	/**
-	 * Names of the database records still without an owner, as the Pending screen shows them.
-	 *
-	 * Same reading as the screen —scan CSV, overlay, split by status— so the analysis asks the
-	 * assistant about exactly what a person would see under "To identify".
-	 *
-	 * @return string[]
-	 */
-	public function pending_db_names() {
-		return array_keys( $this->pending_db_rows() );
-	}
-
-	/**
 	 * The same names, each with the kinds of record it appears as (option, postmeta, table…):
 	 * the assistant is asked by name, and its answer only applies to those kinds.
 	 *

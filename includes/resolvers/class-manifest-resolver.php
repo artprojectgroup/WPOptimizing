@@ -80,15 +80,6 @@ class WPOPT_Manifest_Resolver {
 	}
 
 	/**
-	 * Return true if the manifest has been loaded (even if empty).
-	 *
-	 * @return bool
-	 */
-	public function is_loaded() {
-		return null !== self::$path_index;
-	}
-
-	/**
 	 * Olvidar los índices en memoria. NO toca el disco.
 	 *
 	 * Esto es lo que quiere quien acaba de descargar la capa: que la siguiente atribución lea
@@ -195,7 +186,7 @@ class WPOPT_Manifest_Resolver {
 
 		if ( $stale && '' !== $this->base_url ) {
 			$url = trailingslashit( $this->base_url ) . 'wp-plugin-manifest.csv';
-			$this->download( $url, $local );
+			wpoptimizing_download_kb_dataset( $url, $local, 20 );
 			// Reject an oversized freshly-downloaded manifest instead of parsing it every run.
 			if ( $cap > 0 && file_exists( $local ) && (int) filesize( $local ) > $cap ) {
 				return '';
@@ -203,54 +194,6 @@ class WPOPT_Manifest_Resolver {
 		}
 
 		return file_exists( $local ) ? $local : '';
-	}
-
-	/**
-	 * Download manifest CSV to local path (best-effort, no fatal on failure).
-	 *
-	 * @param string $url   Remote URL.
-	 * @param string $local Local destination path.
-	 * @return void
-	 */
-	protected function download( $url, $local ) {
-		// Preferred: the authenticated gateway (the static datasets host is retired).
-		if ( function_exists( 'wpoptimizing_download_kb_file' ) && wpoptimizing_download_kb_file( basename( $local ), $local ) ) {
-			return;
-		}
-
-		require_once ABSPATH . 'wp-admin/includes/file.php';
-
-		$tmp = download_url( $url, 20 );
-		if ( is_wp_error( $tmp ) ) {
-			return;
-		}
-		// Una página web servida con un 200 no es el dataset: ver wpoptimizing_looks_like_csv().
-		if ( ! wpoptimizing_looks_like_csv( $tmp ) ) {
-			wp_delete_file( $tmp );
-			return;
-		}
-
-		$dir = dirname( $local );
-		if ( ! is_dir( $dir ) ) {
-			wp_mkdir_p( $dir );
-		}
-
-		/*
-		 * copy() writes the destination IN PLACE, so a reader — and every request that resolves
-		 * attribution is one — can read it half-copied. Half a dataset is not a smaller
-		 * dataset: it is wrong answers about who owns what, on a screen that offers deletion.
-		 * Stage beside the destination and rename over it; rename() within one directory is
-		 * atomic.
-		 */
-		$staged = wpoptimizing_atomic_tmp_path( $local );
-		if ( ! copy( $tmp, $staged ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_copy
-			wp_delete_file( $tmp );
-			return;
-		}
-		wp_delete_file( $tmp );
-		if ( ! @rename( $staged, $local ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename, WordPress.PHP.NoSilencedErrors.Discouraged -- failure leaves the previous copy in place, which is the safe outcome.
-			wp_delete_file( $staged );
-		}
 	}
 
 	/**

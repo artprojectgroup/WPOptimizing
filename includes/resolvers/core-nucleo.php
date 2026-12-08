@@ -102,23 +102,3 @@ function wpoptimizing_nucleo_has( $tipo, $clave ) {
 	}
 	return false;
 }
-
-/**
- * The WordPress releases an item was seen in: the third level, the difference between releases.
- *
- * @param string $tipo  Tipo.
- * @param string $clave Name.
- * @return array{first:string,last:string,network:bool}|null Null when it is not core.
- */
-function wpoptimizing_nucleo_seen( $tipo, $clave ) {
-	$idx = wpoptimizing_nucleo_index();
-	$hit = $idx['items'][ strtolower( (string) $tipo ) ][ strtolower( (string) $clave ) ] ?? null;
-	if ( null === $hit ) {
-		return null;
-	}
-	return array(
-		'first'   => $hit[1],
-		'last'    => $hit[2],
-		'network' => 'network' === $hit[0],
-	);
-}

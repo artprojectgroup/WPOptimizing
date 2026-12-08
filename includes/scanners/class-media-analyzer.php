@@ -454,6 +454,23 @@ class WPOPT_Media_Analyzer {
 	}
 
 	/**
+	 * The exact file a reference names, extension included: "=dir/file.ext". Pure.
+	 *
+	 * usage_key() folds every spelling of one image into one key, which is right for "is this
+	 * attachment used" and blind for a leftover beside it: "foto.jpg" left behind when the
+	 * library moved to "foto.webp" shares the key, so a page still showing the old .jpg could
+	 * not be told apart from one showing the .webp. The "=" keeps it from ever matching a key.
+	 *
+	 * @since 0.1.0
+	 * @param string $rel Path relative to the uploads folder (URL-encoded is fine).
+	 * @return string
+	 */
+	public static function usage_exact_key( $rel ) {
+		$rel = self::normalize_rel( rawurldecode( (string) $rel ) );
+		return '=' . strtolower( (string) preg_replace( '#^sites/\d+/#', '', $rel ) );
+	}
+
+	/**
 	 * Run the analysis against the uploads directory.
 	 *
 	 * @param array $args {
@@ -831,9 +848,11 @@ class WPOPT_Media_Analyzer {
 		// file name, and without them "a.jpg,/uploads/b.jpg" read as one long path.
 		if ( false !== strpos( $blob, '/uploads/' ) && preg_match_all( '#/uploads/([^\s"\'\\\\<>()\[\],;|]+\.[a-z0-9]{2,5})#i', $blob, $m ) ) {
 			foreach ( $m[1] as $u ) {
-				$key = self::usage_key( (string) preg_replace( '/[?#].*$/', '', (string) $u ) );
+				$u   = (string) preg_replace( '/[?#].*$/', '', (string) $u );
+				$key = self::usage_key( $u );
 				if ( '' !== $key ) {
-					$out[ $key ] = true;
+					$out[ $key ]                       = true;
+					$out[ self::usage_exact_key( $u ) ] = true;
 				}
 			}
 		}
@@ -930,7 +949,97 @@ class WPOPT_Media_Analyzer {
 		// and JSON values, so these files read as unused while a page showed them.
 		$passes[] = $pass( $wpdb->postmeta, 'meta_id', 'meta_value', '( meta_value LIKE %s OR meta_value LIKE %s ) AND meta_value NOT LIKE %s AND meta_value NOT LIKE %s AND meta_value NOT LIKE %s', array_merge( array( '%/uploads/%', $escaped_uploads ), self::BLOB_LIKES ), 'urls' );
 
+		// 6) The OTHER sites of a network that write into THIS site's uploads folder. A plugin
+		// that shares the media library (a global upload_dir filter) makes every site save its
+		// files here, so a picture only another site's post shows read as an orphan of this one:
+		// a published post of the second site lost its image the day the list was emptied.
+		// Those passes are URL-only on purpose: another site's attachment IDs are not ours, and
+		// reading them as IDs would keep the wrong files.
+		foreach ( self::shared_upload_sites() as $blog_id ) {
+			$prefix   = $wpdb->get_blog_prefix( $blog_id );
+			$passes[] = $pass( "{$prefix}posts", 'ID', 'post_content', "post_status NOT IN ('trash','auto-draft') AND ( post_content LIKE %s OR post_content LIKE %s )", array( '%/uploads/%', $escaped_uploads ), 'urls' );
+			$passes[] = $pass( "{$prefix}postmeta", 'meta_id', 'meta_value', '( meta_value LIKE %s OR meta_value LIKE %s )', array( '%/uploads/%', $escaped_uploads ), 'urls' );
+			$passes[] = $pass( "{$prefix}options", 'option_id', 'option_value', '( option_value LIKE %s OR option_value LIKE %s )', array( '%/uploads/%', $escaped_uploads ), 'urls' );
+		}
+
 		return $passes;
+	}
+
+	/**
+	 * The other sites of the network whose uploads folder is this site's one.
+	 *
+	 * Read by switching to each site and asking wp_upload_dir(), so whatever shares the
+	 * library (a plugin's filter, a constant, UPLOADS) is seen as it really resolves. Kept for
+	 * an hour: the media job rebuilds the pass list on every step and resumes BY INDEX, so the
+	 * list must not change in the middle of a sweep.
+	 *
+	 * @since 0.1.0
+	 * @return int[] Blog IDs, sorted.
+	 */
+	protected static function shared_upload_sites() {
+		static $memo = null;
+		if ( null !== $memo ) {
+			return $memo;
+		}
+		$memo = array();
+		if ( ! is_multisite() || ! function_exists( 'get_sites' ) ) {
+			return $memo;
+		}
+		$current = get_current_blog_id();
+		$key     = 'wpopt_media_shared_sites_' . $current;
+		$cached  = get_site_transient( $key );
+		if ( is_array( $cached ) ) {
+			$memo = array_map( 'intval', $cached );
+			return $memo;
+		}
+		$ids = get_sites(
+			array(
+				'fields'   => 'ids',
+				'number'   => 50,
+				'deleted'  => 0,
+				'archived' => 0,
+				'spam'     => 0,
+			)
+		);
+		$dirs = array();
+		foreach ( (array) $ids as $id ) {
+			$id = (int) $id;
+			switch_to_blog( $id );
+			$up          = wp_upload_dir( null, false );
+			$dirs[ $id ] = isset( $up['basedir'] ) ? (string) $up['basedir'] : '';
+			restore_current_blog();
+		}
+		$memo = self::sites_sharing_basedir( $current, $dirs );
+		set_site_transient( $key, $memo, HOUR_IN_SECONDS );
+		return $memo;
+	}
+
+	/**
+	 * Which of the given sites keep their uploads in the same folder as the current one. Pure.
+	 *
+	 * @since 0.1.0
+	 * @param int                $current Current blog ID.
+	 * @param array<int,string>  $dirs    Uploads basedir by blog ID (the current one included).
+	 * @return int[] Other blog IDs sharing the current basedir, sorted.
+	 */
+	public static function sites_sharing_basedir( $current, array $dirs ) {
+		$current = (int) $current;
+		$norm    = static function ( $d ) {
+			return rtrim( str_replace( '\\', '/', (string) $d ), '/' );
+		};
+		$mine = isset( $dirs[ $current ] ) ? $norm( $dirs[ $current ] ) : '';
+		if ( '' === $mine ) {
+			return array();
+		}
+		$out = array();
+		foreach ( $dirs as $id => $dir ) {
+			$id = (int) $id;
+			if ( $id !== $current && $norm( $dir ) === $mine ) {
+				$out[] = $id;
+			}
+		}
+		sort( $out );
+		return $out;
 	}
 
 	/**

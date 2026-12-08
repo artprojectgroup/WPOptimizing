@@ -1020,28 +1020,6 @@ class WPOPT_Code_Scanner {
 	 * ============================================================ */
 
 	/**
-	 * Extracts a “line” around an offset to safely parse args.
-	 *
-	 * @param string $content Full file content.
-	 * @param int    $offset  Byte offset.
-	 * @return string
-	 */
-	protected function extract_line_from_offset( $content, $offset ) {
-		$start = max( 0, $offset - 300 );
-		$end   = min( strlen( $content ), $offset + 300 );
-		$chunk = substr( $content, $start, $end - $start );
-
-		// Trim to first “);” or newline after offset
-		if ( preg_match( '/^[\s\S]{0,400}?\);/m', $chunk, $m ) ) {
-			return $m[0];
-		}
-		if ( preg_match( '/^[^\n\r]{0,400}/', $chunk, $m ) ) {
-			return $m[0];
-		}
-		return $chunk;
-	}
-
-	/**
 	 * Extracts an SQL block around offset (for dbDelta/CREATE TABLE).
 	 *
 	 * @param string $content Full content.
@@ -1300,38 +1278,6 @@ class WPOPT_Code_Scanner {
 			'prefixed' => $prefixed,
 		);
 	}
-	/**
-	 * Extracts first literal string argument: 'foo' or "foo".
-	 *
-	 * @param string $line Line-like chunk.
-	 * @return string
-	 */
-	protected function extract_first_arg_string( $line ) {
-		// First quoted string inside parentheses
-		if ( preg_match( '/\(\s*([\'"])(.*?)\1/s', $line, $m ) ) {
-			$val = html_entity_decode( stripslashes( (string) $m[2] ) );
-			return trim( $val );
-		}
-		return '';
-	}
-
-	/**
-	 * Extracts a first path-looking argument if it is a literal.
-	 *
-	 * @param string $line Chunk around call.
-	 * @return string Empty if not a literal path.
-	 */
-	protected function extract_first_path_arg( $line ) {
-		if ( preg_match( '/\(\s*([\'"])(.*?)\1/s', $line, $m ) ) {
-			$val = html_entity_decode( stripslashes( (string) $m[2] ) );
-			// Quick path heuristic (has slash or dot)
-			if ( preg_match( '#[\\/\.]#', $val ) ) {
-				return $val;
-			}
-		}
-		return '';
-	}
-
 	/**
 	 * Validates slugs/keys to avoid invalid or unsafe values (e.g., error messages or arbitrary text).
 	 *
@@ -2177,32 +2123,17 @@ class WPOPT_Code_Scanner {
 	}
 
 	/**
-	 * Extract a scalar string value for a given associative key from the first array argument
-	 * of a function call that starts at (or near) the given offset.
+	 * The argument list of a call, from its opening parenthesis to the matching closing one.
 	 *
-	 * This performs a lightweight parse: it scans the argument list, finds the first array
-	 * literal ( [...] or array( ... ) ), and searches for a "'key' => 'value'" or
-	 * '"key" => "value"' pattern, returning the literal value if found.
-	 *
-	 * Limitations:
-	 * - Only supports simple literal arrays in the first argument position.
-	 * - Only returns literal quoted values (no variables or expressions).
+	 * String-aware: parentheses inside quoted strings do not count. Shared by the extractors
+	 * that read the first array argument of a call.
 	 *
 	 * @param string $content Full file contents.
-	 * @param int    $offset  Byte offset where the function name was matched.
-	 * @param string $assoc_key The associative key to look for (e.g. 'post_type').
-	 * @return string The literal value if found, or an empty string.
+	 * @param int    $open    Offset of the opening parenthesis.
+	 * @return string|null The text between the parentheses, or null when the call never closes.
 	 */
-	protected static function extract_assoc_value_from_first_array_arg( $content, $offset, $assoc_key ) {
-		// Find opening parenthesis after the match.
-		$open = strpos( $content, '(', $offset );
-		if ( false === $open ) {
-			return '';
-		}
-
-		// Find end of the call (matching ')')—reuse a small balanced parse like above.
+	protected static function call_args_string( $content, $open ) {
 		$depth = 0;
-		$end   = $open;
 		$len   = strlen( $content );
 		$in_s  = false;
 		$s_q   = '';
@@ -2228,19 +2159,44 @@ class WPOPT_Code_Scanner {
 			} elseif ( ')' === $ch ) {
 				--$depth;
 				if ( 0 === $depth ) {
-					$end = $i;
-					break;
+					return substr( $content, $open + 1, $i - $open - 1 );
 				}
 			} elseif ( '\'' === $ch || '"' === $ch ) {
 				$in_s = true;
 				$s_q  = $ch;
 			}
 		}
-		if ( $end <= $open ) {
+		return null;
+	}
+
+	/**
+	 * Extract a scalar string value for a given associative key from the first array argument
+	 * of a function call that starts at (or near) the given offset.
+	 *
+	 * This performs a lightweight parse: it scans the argument list, finds the first array
+	 * literal ( [...] or array( ... ) ), and searches for a "'key' => 'value'" or
+	 * '"key" => "value"' pattern, returning the literal value if found.
+	 *
+	 * Limitations:
+	 * - Only supports simple literal arrays in the first argument position.
+	 * - Only returns literal quoted values (no variables or expressions).
+	 *
+	 * @param string $content Full file contents.
+	 * @param int    $offset  Byte offset where the function name was matched.
+	 * @param string $assoc_key The associative key to look for (e.g. 'post_type').
+	 * @return string The literal value if found, or an empty string.
+	 */
+	protected static function extract_assoc_value_from_first_array_arg( $content, $offset, $assoc_key ) {
+		// Find opening parenthesis after the match.
+		$open = strpos( $content, '(', $offset );
+		if ( false === $open ) {
 			return '';
 		}
 
-		$args_str = substr( $content, $open + 1, $end - $open - 1 );
+		$args_str = self::call_args_string( $content, $open );
+		if ( null === $args_str ) {
+			return '';
+		}
 
 		// Try to capture the first array-like literal in the argument list.
 		// Heuristics: find either "[ ... ]" or "array( ... )" earliest in $args_str.
@@ -2273,47 +2229,10 @@ class WPOPT_Code_Scanner {
 			return array();
 		}
 
-		// Balanced parse of the call to isolate its argument list (string-aware).
-		$depth = 0;
-		$end   = $open;
-		$len   = strlen( $content );
-		$in_s  = false;
-		$s_q   = '';
-		$esc   = false;
-		for ( $i = $open; $i < $len; $i++ ) {
-			$ch = $content[ $i ];
-			if ( $in_s ) {
-				if ( $esc ) {
-					$esc = false;
-					continue;
-				}
-				if ( '\\' === $ch ) {
-					$esc = true;
-					continue;
-				}
-				if ( $ch === $s_q ) {
-					$in_s = false;
-				}
-				continue;
-			}
-			if ( '(' === $ch ) {
-				++$depth;
-			} elseif ( ')' === $ch ) {
-				--$depth;
-				if ( 0 === $depth ) {
-					$end = $i;
-					break;
-				}
-			} elseif ( '\'' === $ch || '"' === $ch ) {
-				$in_s = true;
-				$s_q  = $ch;
-			}
-		}
-		if ( $end <= $open ) {
+		$args_str = self::call_args_string( $content, $open );
+		if ( null === $args_str ) {
 			return array();
 		}
-
-		$args_str = substr( $content, $open + 1, $end - $open - 1 );
 
 		// Isolate the first array literal with a balanced, string-aware scan so
 		// that function calls used as values (e.g. __( 'Header', 'td' )) and

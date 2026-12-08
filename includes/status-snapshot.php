@@ -76,13 +76,7 @@ function wpoptimizing_scan_count_file( $path ) {
 		fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 		return $out;
 	}
-	$delims = array(
-		','  => substr_count( $first, ',' ),
-		"\t" => substr_count( $first, "\t" ),
-		';'  => substr_count( $first, ';' ),
-	);
-	arsort( $delims );
-	$delim  = (string) array_key_first( $delims );
+	$delim = wpoptimizing_csv_delimiter( $first );
 	$header = str_getcsv( $first, $delim, '"', '\\' );
 	$hmap   = $header ? array_flip( array_map( 'strtolower', array_map( 'trim', $header ) ) ) : array();
 	$si     = $hmap['project_status'] ?? $hmap['proyecto_estado'] ?? $hmap['status'] ?? null;

@@ -20,6 +20,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/htaccess-block.php';
+
 /**
  * Marker of our block in the uploads .htaccess.
  *
@@ -100,18 +102,6 @@ function wpoptimizing_nextgen_rewrite_nginx_snippet( $path ) {
 }
 
 /**
- * Remove our block (markers included) from .htaccess contents. Pure.
- *
- * @param string $contents File contents.
- * @return string
- */
-function wpoptimizing_nextgen_rewrite_strip( $contents ) {
-	$marker = wpoptimizing_nextgen_rewrite_marker();
-	$out    = preg_replace( '/\n*' . preg_quote( '# BEGIN ' . $marker, '/' ) . '.*?' . preg_quote( '# END ' . $marker, '/' ) . '[^\n]*\n?/s', "\n", (string) $contents );
-	return null === $out ? (string) $contents : ltrim( $out, "\n" );
-}
-
-/**
  * The uploads folder and its .htaccess.
  *
  * @return array{basedir:string,baseurl:string,path:string}
@@ -132,8 +122,7 @@ function wpoptimizing_nextgen_rewrite_paths() {
  * @return bool
  */
 function wpoptimizing_nextgen_rewrite_active() {
-	$p = wpoptimizing_nextgen_rewrite_paths();
-	return '' !== $p['path'] && is_readable( $p['path'] ) && false !== strpos( (string) file_get_contents( $p['path'] ), '# BEGIN ' . wpoptimizing_nextgen_rewrite_marker() ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+	return wpoptimizing_htaccess_block_present( wpoptimizing_nextgen_rewrite_paths()['path'], wpoptimizing_nextgen_rewrite_marker() );
 }
 
 /**
@@ -161,76 +150,14 @@ function wpoptimizing_nextgen_rewrite_apply( $enable ) {
 			'code' => 'nouploads',
 		);
 	}
-	if ( file_exists( $path ) ? ! wp_is_writable( $path ) : ! wp_is_writable( dirname( $path ) ) ) {
-		return array(
-			'ok'   => false,
-			'code' => 'notwritable',
-		);
-	}
-	// Removing a block that is not there changes nothing, and needs no backup.
-	$current = file_exists( $path ) ? (string) file_get_contents( $path ) : null; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
-	if ( ! $enable && ( null === $current || wpoptimizing_nextgen_rewrite_strip( $current ) === $current ) ) {
+	$code = wpoptimizing_htaccess_block_apply( $path, wpoptimizing_nextgen_rewrite_marker(), $enable ? wpoptimizing_nextgen_rewrite_rules() : null, true );
+	// The stored "does the server answer?" check describes rules that are now gone.
+	if ( ! $enable && 'notwritable' !== $code && 'nobackup' !== $code ) {
 		delete_option( 'wpoptimizing_nextgen_rewrite_check' );
-		return array(
-			'ok'   => true,
-			'code' => 'done',
-		);
-	}
-	// Backup-first: the file as it is now goes into the Backups tab; without it nothing is written.
-	if ( function_exists( 'wpoptimizing_load_lib' ) ) {
-		wpoptimizing_load_lib( 'includes/cleanup/backup-store.php' );
-	}
-	if ( ! function_exists( 'wpoptimizing_backup_file_first' ) || ! wpoptimizing_backup_file_first( $path, 'htaccess' ) ) {
-		return array(
-			'ok'   => false,
-			'code' => 'nobackup',
-		);
-	}
-	if ( $enable ) {
-		if ( ! function_exists( 'insert_with_markers' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/misc.php';
-		}
-		$ok = (bool) insert_with_markers( $path, wpoptimizing_nextgen_rewrite_marker(), wpoptimizing_nextgen_rewrite_rules() );
-		return array(
-			'ok'   => $ok,
-			'code' => $ok ? 'done' : 'writefail',
-		);
-	}
-	delete_option( 'wpoptimizing_nextgen_rewrite_check' );
-	if ( ! file_exists( $path ) ) {
-		return array(
-			'ok'   => true,
-			'code' => 'done',
-		);
-	}
-	$contents = (string) file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
-	$new      = wpoptimizing_nextgen_rewrite_strip( $contents );
-	if ( $new === $contents ) {
-		return array(
-			'ok'   => true,
-			'code' => 'done',
-		);
-	}
-	// Only our block was in it: leave no empty .htaccess behind.
-	if ( '' === trim( $new ) ) {
-		wp_delete_file( $path );
-		return array(
-			'ok'   => ! file_exists( $path ),
-			'code' => file_exists( $path ) ? 'writefail' : 'done',
-		);
-	}
-	$tmp = wpoptimizing_atomic_tmp_path( $path );
-	// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents, PluginCheck.CodeAnalysis.WriteFile.PluginDirectoryWrite -- Rewriting the uploads .htaccess without our block, via a temp file.
-	if ( false === file_put_contents( $tmp, $new, LOCK_EX ) || ! @rename( $tmp, $path ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.rename_rename
-		wp_delete_file( $tmp );
-		return array(
-			'ok'   => false,
-			'code' => 'writefail',
-		);
 	}
 	return array(
-		'ok'   => true,
-		'code' => 'done',
+		'ok'   => 'done' === $code,
+		'code' => $code,
 	);
 }
 

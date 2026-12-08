@@ -423,7 +423,6 @@ trait WPOptimizing_Cache_Trait {
 			$this->cache_flash( __( 'Could not write wp-content/object-cache.php. Check filesystem permissions.', 'wpoptimizing' ), 'error' );
 			return;
 		}
-		update_option( 'wpoptimizing_cache_dropin', 1, false );
 		// The persistent backend only becomes active on the NEXT request. Until it is
 		// primed it can serve a stale/cold `wp_user_roles` (missing manage_options and
 		// our own cap), which makes WordPress deny access to the admin page right after
@@ -476,7 +475,6 @@ trait WPOptimizing_Cache_Trait {
 				wp_delete_file( $cache_dir . $f );
 			}
 		}
-		update_option( 'wpoptimizing_cache_dropin', 0, false );
 		if ( function_exists( 'wpoptimizing_audit_log' ) ) {
 			wpoptimizing_audit_log( 'cache_dropin_uninstall', array() );
 		}
@@ -525,7 +523,6 @@ trait WPOptimizing_Cache_Trait {
 			$this->cache_flash( __( 'Could not write wp-content/db.php. Check filesystem permissions.', 'wpoptimizing' ), 'error' );
 			return;
 		}
-		update_option( 'wpoptimizing_db_dropin', 1, false );
 		// See install_object_cache_dropin(): the db.php drop-in also only takes effect
 		// next request, so arm the same one-shot recache to avoid a stale roles read.
 		update_option( 'wpoptimizing_cache_recache_once', 1, true );
@@ -559,7 +556,6 @@ trait WPOptimizing_Cache_Trait {
 				@opcache_invalidate( $dest, true ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 			}
 		}
-		update_option( 'wpoptimizing_db_dropin', 0, false );
 		if ( function_exists( 'wpoptimizing_audit_log' ) ) {
 			wpoptimizing_audit_log( 'db_dropin_uninstall', array() );
 		}
@@ -609,12 +605,12 @@ trait WPOptimizing_Cache_Trait {
 		 * every sub-site administrator.
 		 */
 		if ( ! $this->can_manage_dropin() ) {
-			$this->cache_flash( __( 'Only a network administrator can flush the object cache: on a network it is shared by every site.', 'wpoptimizing' ), 'error' );
+			$this->cache_flash( __( 'Only a network administrator can clear the object cache: on a network it is shared by every site.', 'wpoptimizing' ), 'error' );
 			return;
 		}
 		$ok = function_exists( 'wp_cache_flush' ) ? wp_cache_flush() : false;
 		$this->cache_flash(
-			$ok ? __( 'Object cache flushed.', 'wpoptimizing' ) : __( 'Could not flush the object cache.', 'wpoptimizing' ),
+			$ok ? __( 'Object cache cleared.', 'wpoptimizing' ) : __( 'Could not clear the object cache.', 'wpoptimizing' ),
 			$ok ? 'updated' : 'warning'
 		);
 	}
@@ -853,7 +849,7 @@ trait WPOptimizing_Cache_Trait {
 		);
 		echo '<tr><th scope="row">' . esc_html__( 'When to purge', 'wpoptimizing' ) . '</th><td>';
 		foreach ( array(
-			'wpopt_cf_on_cleanup' => array( $cf['on_cleanup'], __( 'Purge everything when WPOptimizing flushes caches (after a cleanup and from “Flush all caches”)', 'wpoptimizing' ) ),
+			'wpopt_cf_on_cleanup' => array( $cf['on_cleanup'], __( 'Purge everything when WPOptimizing clears caches (after a cleanup and from “Clear all caches”)', 'wpoptimizing' ) ),
 			'wpopt_cf_on_content' => array( $cf['on_content'], __( 'Purge the affected pages when a post, page or comment changes', 'wpoptimizing' ) ),
 		) as $name => $row ) {
 			echo '<p class="wpopt-form-check"><label class="wpopt-toggle"><input type="checkbox" class="wpopt-toggle-input" name="' . esc_attr( $name ) . '" value="1"' . checked( ! empty( $row[0] ), true, false ) . ' />'
@@ -862,7 +858,7 @@ trait WPOptimizing_Cache_Trait {
 		}
 		echo '</td></tr>';
 		if ( ! empty( $last['time'] ) ) {
-			$when = wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $last['time'] );
+			$when = wpoptimizing_datetime( (int) $last['time'] );
 			$what = 'everything' === ( $last['what'] ?? '' )
 				? __( 'everything', 'wpoptimizing' )
 				: sprintf(
@@ -889,7 +885,7 @@ trait WPOptimizing_Cache_Trait {
 		submit_button( __( 'Save and test Cloudflare', 'wpoptimizing' ), 'primary wpopt-save-btn', 'wpopt_cf_save', false );
 		if ( $has_token ) {
 			echo ' ';
-			submit_button( __( 'Remove token', 'wpoptimizing' ), 'delete', 'wpopt_cf_forget', false );
+			submit_button( __( 'Remove token', 'wpoptimizing' ), 'button-link-delete', 'wpopt_cf_forget', false, array( 'onclick' => 'return confirm(' . wp_json_encode( __( 'Remove the Cloudflare token? Purges and edge rules stop until you enter one again.', 'wpoptimizing' ) ) . ');' ) );
 		}
 		echo '</form>';
 	}
@@ -1319,7 +1315,8 @@ trait WPOptimizing_Cache_Trait {
 
 		$an   = $this->get_cache_analytics();
 		$csec = isset( $_GET['csec'] ) ? sanitize_key( wp_unslash( $_GET['csec'] ) ) : 'object'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		if ( ! in_array( $csec, array( 'object', 'page', 'browser', 'dedup', 'analytics', 'cloudflare', 'settings' ), true ) ) {
+		$csecs = array( 'object', 'page', 'browser', 'dedup', 'analytics', 'cloudflare', 'settings' );
+		if ( ! in_array( $csec, $csecs, true ) ) {
 			$csec = 'object';
 		}
 		// Behind Cloudflare but not purging it: say so on every Cache screen, with the way to fix it.
@@ -1333,19 +1330,13 @@ trait WPOptimizing_Cache_Trait {
 		$this->render_cache_leftovers( $base_url, $nonce );
 
 		echo '<ul class="subsubsub wpopt-subsubsub">';
-		$this->cache_menu_link( 'object', __( 'Object cache', 'wpoptimizing' ), $csec );
-		echo ' | ';
-		$this->cache_menu_link( 'page', __( 'Page cache', 'wpoptimizing' ), $csec );
-		echo ' | ';
-		$this->cache_menu_link( 'browser', __( 'Browser & server', 'wpoptimizing' ), $csec );
-		echo ' | ';
-		$this->cache_menu_link( 'dedup', __( 'Query deduplication', 'wpoptimizing' ), $csec );
-		echo ' | ';
-		$this->cache_menu_link( 'analytics', __( 'Analytics', 'wpoptimizing' ), $csec );
-		echo ' | ';
-		$this->cache_menu_link( 'cloudflare', 'Cloudflare', $csec );
-		echo ' | ';
-		$this->cache_menu_link( 'settings', __( 'Settings', 'wpoptimizing' ), $csec );
+		$this->subsection_menu_link( 'cache', 'csec', 'object', __( 'Object cache', 'wpoptimizing' ), $csec );
+		$this->subsection_menu_link( 'cache', 'csec', 'page', __( 'Page cache', 'wpoptimizing' ), $csec );
+		$this->subsection_menu_link( 'cache', 'csec', 'browser', __( 'Browser & server', 'wpoptimizing' ), $csec );
+		$this->subsection_menu_link( 'cache', 'csec', 'dedup', __( 'Query deduplication', 'wpoptimizing' ), $csec );
+		$this->subsection_menu_link( 'cache', 'csec', 'analytics', __( 'Analytics', 'wpoptimizing' ), $csec );
+		$this->subsection_menu_link( 'cache', 'csec', 'cloudflare', 'Cloudflare', $csec );
+		$this->subsection_menu_link( 'cache', 'csec', 'settings', __( 'Settings', 'wpoptimizing' ), $csec );
 		echo '</ul><br class="clear" />';
 
 		// ===== Object cache section =====
@@ -1432,7 +1423,7 @@ trait WPOptimizing_Cache_Trait {
 					}
 				);
 				if ( ! empty( $page_caches ) ) {
-					$detected_note = __( 'WPOptimizing detects your host or plugin page cache and purges it automatically after a cleanup (and from the toolbar “Flush all caches”), so visitors never see stale content. Its own page cache, in this tab, is optional and does not run alongside another one.', 'wpoptimizing' );
+					$detected_note = __( 'WPOptimizing detects your host or plugin page cache and purges it automatically after a cleanup (and from the toolbar “Clear all caches”), so visitors never see stale content. Its own page cache, in this tab, is optional and does not run alongside another one.', 'wpoptimizing' );
 					$this->render_subsection_header(
 						__( 'Detected page caches', 'wpoptimizing' ),
 						$detected_note
@@ -1476,13 +1467,13 @@ trait WPOptimizing_Cache_Trait {
 				}
 				submit_button( __( 'Disable object cache', 'wpoptimizing' ), 'secondary', 'wpopt_cache_uninstall', false );
 				echo ' ';
-				submit_button( __( 'Flush cache now', 'wpoptimizing' ), 'secondary', 'wpopt_cache_flush', false );
+				submit_button( __( 'Clear cache now', 'wpoptimizing' ), 'secondary', 'wpopt_cache_flush', false );
 			} elseif ( ! $st['dropin_foreign'] ) {
 				submit_button( __( 'Enable object cache', 'wpoptimizing' ), 'primary', 'wpopt_cache_install', false );
 			}
 
 			if ( $st['dropin_foreign'] ) {
-				submit_button( __( 'Flush cache now', 'wpoptimizing' ), 'secondary', 'wpopt_cache_flush', false );
+				submit_button( __( 'Clear cache now', 'wpoptimizing' ), 'secondary', 'wpopt_cache_flush', false );
 			}
 			echo '</form>';
 		} // end Object cache section
@@ -1691,7 +1682,7 @@ trait WPOptimizing_Cache_Trait {
 			if ( $host_purge ) {
 				$this->render_subsection_header(
 					__( 'Hosting cache', 'wpoptimizing' ),
-					__( 'WPOptimizing purges your host’s page cache when content changes and when the whole site does (theme, menus, updates, “Flush all caches”), even with its own page cache off. Hosts that can only empty everything are emptied only for site-wide changes.', 'wpoptimizing' )
+					__( 'WPOptimizing purges your host’s page cache when content changes and when the whole site does (theme, menus, updates, “Clear all caches”), even with its own page cache off. Hosts that can only empty everything are emptied only for site-wide changes.', 'wpoptimizing' )
 				);
 				echo '<table class="widefat striped wpopt-table-full"><thead><tr>';
 				printf( '<th scope="col">%s</th><th scope="col">%s</th></tr></thead><tbody>', esc_html__( 'Cache', 'wpoptimizing' ), esc_html__( 'Last purge', 'wpoptimizing' ) );
@@ -1704,7 +1695,7 @@ trait WPOptimizing_Cache_Trait {
 							? __( 'everything', 'wpoptimizing' )
 							/* translators: %d: number of URLs. */
 							: sprintf( _n( '%d page', '%d pages', (int) $hp_last['count'], 'wpoptimizing' ), (int) $hp_last['count'] );
-						$hp_text = wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $hp_last['time'] ) . ' — ' . $hp_what;
+						$hp_text = wpoptimizing_datetime( (int) $hp_last['time'] ) . ' — ' . $hp_what;
 						$hp_cell = ! empty( $hp_last['ok'] )
 							? '<span class="wpopt-ok">' . esc_html( $hp_text ) . '</span>'
 							: '<span class="wpopt-warn">' . esc_html( $hp_text . ' — ' . __( 'Failed', 'wpoptimizing' ) ) . '</span>';
@@ -1745,6 +1736,7 @@ trait WPOptimizing_Cache_Trait {
 			echo '</form>';
 
 		} // end Browser & server section
+
 
 		// ===== Analytics section =====
 		if ( 'analytics' === $csec ) {
@@ -2023,13 +2015,13 @@ trait WPOptimizing_Cache_Trait {
 			// browser extension, cached copy or shoulder away from leaking.
 			$has_redis_pw = '' !== (string) $settings['redis_password'];
 			printf(
-				'<tr><th scope="row">%s</th><td><input type="password" class="wpopt-inline wpopt-input-host" name="wpopt_cache_redis_password" value="" placeholder="%s" autocomplete="new-password" />%s</td></tr>',
+				'<tr><th scope="row"><label for="wpopt_cache_redis_password">%s</label></th><td><input type="password" class="wpopt-inline wpopt-input-host" id="wpopt_cache_redis_password" name="wpopt_cache_redis_password" value="" placeholder="%s" autocomplete="new-password" />%s</td></tr>',
 				esc_html__( 'Redis password', 'wpoptimizing' ),
 				esc_attr( $has_redis_pw ? __( 'Saved — leave empty to keep it', 'wpoptimizing' ) : '' ),
 				$has_redis_pw ? ' <label><input type="checkbox" name="wpopt_cache_redis_password_forget" value="1" /> ' . esc_html__( 'Remove the saved password', 'wpoptimizing' ) . '</label>' : '' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static markup; the text is escaped in place.
 			);
 			printf(
-				'<tr><th scope="row">%s</th><td><input type="number" class="wpopt-inline wpopt-input-num" name="wpopt_cache_redis_database" value="%d" min="0" max="255" /> <span class="description">%s</span></td></tr>',
+				'<tr><th scope="row"><label for="wpopt_cache_redis_database">%s</label></th><td><input type="number" class="wpopt-inline wpopt-input-num" id="wpopt_cache_redis_database" name="wpopt_cache_redis_database" value="%d" min="0" max="255" /> <span class="description">%s</span></td></tr>',
 				esc_html__( 'Redis database', 'wpoptimizing' ),
 				(int) $settings['redis_database'],
 				esc_html__( 'Numeric index (0–255). Leave 0 unless your Redis uses a dedicated database.', 'wpoptimizing' )
@@ -2063,7 +2055,7 @@ trait WPOptimizing_Cache_Trait {
 			);
 			echo '<p><strong>' . esc_html__( 'Heartbeat by area', 'wpoptimizing' ) . '</strong>: <a href="' . esc_url( $hb_url ) . '">' . esc_html__( 'Performance', 'wpoptimizing' ) . ' › ' . esc_html__( 'Server', 'wpoptimizing' ) . '</a></p>';
 
-			submit_button( __( 'Save cache settings', 'wpoptimizing' ), 'primary wpopt-save-btn', 'wpopt_cache_settings', false );
+			submit_button( __( 'Save settings', 'wpoptimizing' ), 'primary wpopt-save-btn', 'wpopt_cache_settings', false );
 			echo '</form>';
 		} // end Settings section
 
@@ -2071,46 +2063,6 @@ trait WPOptimizing_Cache_Trait {
 		if ( 'cloudflare' === $csec ) {
 			$this->render_cloudflare_settings( $base_url, $nonce );
 		}
-	}
-
-	/**
-	 * Subsection nav link for the Cache tab.
-	 *
-	 * @param string $key   Subsection key.
-	 * @param string $label Label.
-	 * @param string $curr  Current subsection.
-	 * @return void
-	 */
-	protected function cache_menu_link( $key, $label, $curr ) {
-		$this->subsection_menu_link( 'cache', 'csec', $key, $label, $curr );
-	}
-
-	/**
-	 * A link of a tab's sub-section menu (Cache, Performance). One renderer, so every tab's
-	 * sub-menu looks and behaves the same.
-	 *
-	 * @param string $tab   Tab.
-	 * @param string $param Query arg that selects the sub-section.
-	 * @param string $key   Sub-section key.
-	 * @param string $label Label.
-	 * @param string $curr  Current sub-section.
-	 * @return void
-	 */
-	protected function subsection_menu_link( $tab, $param, $key, $label, $curr ) {
-		$url = add_query_arg(
-			array(
-				'page' => 'wpoptimizing',
-				'tab'  => $tab,
-				$param => $key,
-			),
-			admin_url( 'admin.php' )
-		);
-		printf(
-			'<li><a href="%s" class="%s">%s</a></li>',
-			esc_url( $url ),
-			$curr === $key ? 'current' : '',
-			esc_html( $label )
-		);
 	}
 
 	/**

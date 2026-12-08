@@ -619,46 +619,6 @@ class WPOPT_Impact_Cleaner {
 	}
 
 	/**
-	 * Build a list of active extension slugs (plugins + active theme/parent).
-	 *
-	 * @return string[] Unique slugs.
-	 */
-	protected function get_active_project_slugs() {
-		$slugs = array();
-
-		// Plugins (single + network).
-		require_once ABSPATH . 'wp-admin/includes/plugin.php';
-		$all_plugins = function_exists( 'get_plugins' ) ? get_plugins() : array();
-		$active      = (array) get_option( 'active_plugins', array() );
-		$network     = is_multisite() ? array_keys( (array) get_site_option( 'active_sitewide_plugins', array() ) ) : array();
-
-		foreach ( $all_plugins as $plugin_file => $_data ) {
-			// e.g. 'woocommerce/woocommerce.php' → 'woocommerce'
-			$slug = ( false !== strpos( $plugin_file, '/' ) ) ? explode( '/', $plugin_file, 2 )[0] : basename( $plugin_file, '.php' );
-			if ( in_array( $plugin_file, $active, true ) || in_array( $plugin_file, $network, true ) ) {
-				$slugs[ $slug ] = true;
-			}
-		}
-
-		// Must-use plugins: always loaded, never in active_plugins.
-		if ( function_exists( 'wpoptimizing_mu_plugin_slugs' ) ) {
-			$slugs += wpoptimizing_mu_plugin_slugs();
-		}
-
-		// Theme (stylesheet + template).
-		$stylesheet = get_stylesheet();
-		$template   = get_template();
-		if ( $stylesheet ) {
-			$slugs[ $stylesheet ] = true;
-		}
-		if ( $template ) {
-			$slugs[ $template ] = true;
-		}
-
-		return array_keys( $slugs );
-	}
-
-	/**
 	 * Build the installed prefix map for tables/options (filterable).
 	 *
 	 * @param string[] $slugs Installed slugs.
@@ -1506,28 +1466,6 @@ class WPOPT_Impact_Cleaner {
 	}
 
 	/**
-	 * Convert a slug to regex patterns with boundaries.
-	 *
-	 * @param string $slug Slug.
-	 * @return string[]
-	 */
-	protected function slug_to_patterns( $slug ) {
-		$slug = (string) $slug;
-		if ( '' === $slug ) {
-			return array();
-		}
-		// Minimum 6 chars: shorter fragments ("post", "smtp", "wpop"…) are too
-		// generic and produce false-positive matches in unrelated meta keys.
-		if ( strlen( $slug ) < 6 ) {
-			return array();
-		}
-		$base    = preg_quote( $slug, '/' );
-		$base    = str_replace( '\-', '[-_]', $base );
-		$pattern = '/(^|[^a-z0-9])' . $base . '([^a-z0-9]|$)/';
-		return array( $pattern );
-	}
-
-	/**
 	 * Match any installed slug pattern in a value.
 	 *
 	 * @param string $value Value to check.
@@ -1930,33 +1868,13 @@ class WPOPT_Impact_Cleaner {
 	}
 
 	/**
-	 * Save the disposable DB CSV with header.
+	 * Write the CSV with the shared DB-scan header, then atomically swap it in.
 	 *
-	 * @param array<int,array{string,string,string,string,string,string,int,int,string}> $rows Rows.
+	 * @param array<int,array{0:string,1:string,2:string,3:string,4:string,5:string,6:int,7:int,8:string}> $rows Rows.
 	 * @return void
 	 */
 	protected function save_csv( $rows ) {
-		$tmp_path = wpoptimizing_atomic_tmp_path( $this->csv_result_path );
-		if ( file_exists( $tmp_path ) ) {
-			wp_delete_file( $tmp_path );
-		}
-		$fh = fopen( $tmp_path, 'w' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen
-		if ( false === $fh ) {
-			return;
-		}
-		fputcsv( $fh, array( 'type', 'value', 'suggested_status', 'project_status', 'project_origins', 'project_slugs', 'size_bytes', 'count_rows', 'confianza' ), ',', '"', '\\' );
-		foreach ( (array) $rows as $item ) {
-			fputcsv( $fh, $item, ',', '"', '\\' );
-		}
-		fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
-
-		// Atomic swap to avoid partial reads. rename() is atomic within the same
-		// directory and overwrites the destination in one step, so a reader never
-		// sees a missing or partially written file (copy()+delete left a window
-		// where the destination did not exist).
-		if ( file_exists( $tmp_path ) ) {
-			rename( $tmp_path, $this->csv_result_path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rename, WordPress.WP.AlternativeFunctions.rename_rename
-		}
+		wpoptimizing_write_db_scan_csv( $this->csv_result_path, $rows );
 	}
 
 	/**
@@ -2449,61 +2367,16 @@ class WPOPT_Impact_Cleaner {
 			return false;
 		}
 
-		$skip_dirs = array( 'vendor', 'node_modules', '.git', '.svn', 'tests', 'test', 'languages' );
-		$max_files = 600;
-
-		foreach ( $base_dirs as $base_dir ) {
-			try {
-				$it    = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $base_dir, FilesystemIterator::SKIP_DOTS ), RecursiveIteratorIterator::LEAVES_ONLY, RecursiveIteratorIterator::CATCH_GET_CHILD );
-				$files = 0;
-				foreach ( $it as $info ) {
-					if ( function_exists( 'wpoptimizing_scan_heartbeat' ) ) {
-						wpoptimizing_scan_heartbeat(); // Up to 600 files for one row: keep the stage alive.
-					}
-					if ( ! $info->isFile() ) {
-						continue;
-					}
-					$path = wp_normalize_path( $info->getPathname() );
-					$rel  = ltrim( str_replace( $base_dir, '', $path ), '/' );
-					if ( '' === $rel ) {
-						continue;
-					}
-					$parts = explode( '/', $rel );
-					$skip  = false;
-					foreach ( $parts as $part ) {
-						if ( in_array( $part, $skip_dirs, true ) ) {
-							$skip = true;
-							break;
-						}
-					}
-					if ( $skip ) {
-						continue;
-					}
-					$ext = strtolower( pathinfo( $path, PATHINFO_EXTENSION ) );
-					if ( '' === $ext || ! in_array( $ext, $this->heuristic_scan_ext, true ) ) {
-						continue;
-					}
-					$size = (int) $info->getSize();
-					if ( $size <= 0 || $size > 1024 * 1024 ) {
-						continue;
-					}
-					$content = file_get_contents( $path ); // phpcs:ignore WordPressVIPMinimum.Performance.FetchingRemoteData.FileGetContentsUnknown
-					if ( ! is_string( $content ) || '' === $content ) {
-						continue;
-					}
-					$content_lc = strtolower( $content );
-					foreach ( $tokens as $token ) {
-						if ( false !== strpos( $content_lc, $token ) ) {
-							return true;
-						}
-					}
-					++$files;
-					if ( $files >= $max_files ) {
-						break;
-					}
+		$heartbeat = static function () {
+			if ( function_exists( 'wpoptimizing_scan_heartbeat' ) ) {
+				wpoptimizing_scan_heartbeat(); // Up to 600 files for one row: keep the stage alive.
+			}
+		};
+		foreach ( $this->slug_code_contents( $base_dirs, $heartbeat ) as $content_lc ) {
+			foreach ( $tokens as $token ) {
+				if ( false !== strpos( $content_lc, $token ) ) {
+					return true;
 				}
-			} catch ( Exception $e ) {
-				continue;
 			}
 		}
 
@@ -2545,76 +2418,25 @@ class WPOPT_Impact_Cleaner {
 			return false;
 		}
 
-		$skip_dirs = array( 'vendor', 'node_modules', '.git', '.svn', 'tests', 'test', 'languages' );
-		$max_files = 600;
 		// The key must appear as a quoted string literal in the source.
 		$needle_sq = "'" . $meta_key . "'";
 		$needle_dq = '"' . $meta_key . '"';
+		$heartbeat = static function () {
+			if ( function_exists( 'wpoptimizing_scan_heartbeat' ) ) {
+				wpoptimizing_scan_heartbeat(); // Up to 600 files for one row: keep the stage alive.
+			}
+		};
 
-		foreach ( $base_dirs as $base_dir ) {
-			try {
-				$it    = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $base_dir, FilesystemIterator::SKIP_DOTS ), RecursiveIteratorIterator::LEAVES_ONLY, RecursiveIteratorIterator::CATCH_GET_CHILD );
-				$files = 0;
-				foreach ( $it as $info ) {
-					if ( function_exists( 'wpoptimizing_scan_heartbeat' ) ) {
-						wpoptimizing_scan_heartbeat(); // Up to 600 files for one row: keep the stage alive.
-					}
-					if ( ! $info->isFile() ) {
-						continue;
-					}
-					$path = wp_normalize_path( $info->getPathname() );
-					$rel  = ltrim( str_replace( $base_dir, '', $path ), '/' );
-					if ( '' === $rel ) {
-						continue;
-					}
-					$parts = explode( '/', $rel );
-					$skip  = false;
-					foreach ( $parts as $part ) {
-						if ( in_array( $part, $skip_dirs, true ) ) {
-							$skip = true;
-							break;
-						}
-					}
-					if ( $skip ) {
-						continue;
-					}
-					$ext = strtolower( pathinfo( $path, PATHINFO_EXTENSION ) );
-					if ( '' === $ext || ! in_array( $ext, $this->heuristic_scan_ext, true ) ) {
-						continue;
-					}
-					$size = (int) $info->getSize();
-					if ( $size <= 0 || $size > 1024 * 1024 ) {
-						continue;
-					}
-					$content = file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_get_contents
-					if ( ! is_string( $content ) || '' === $content ) {
-						continue;
-					}
-					$content_lc = strtolower( $content );
-
-					// The exact meta key must appear as a quoted string literal in this file.
-					if ( false === strpos( $content_lc, $needle_sq ) && false === strpos( $content_lc, $needle_dq ) ) {
-						++$files;
-						if ( $files >= $max_files ) {
-							break;
-						}
-						continue;
-					}
-
-					// AND a write/register function must also appear in the same file.
-					foreach ( $write_functions as $func ) {
-						if ( false !== strpos( $content_lc, $func ) ) {
-							return true;
-						}
-					}
-
-					++$files;
-					if ( $files >= $max_files ) {
-						break;
-					}
-				}
-			} catch ( Exception $e ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement
+		foreach ( $this->slug_code_contents( $base_dirs, $heartbeat ) as $content_lc ) {
+			// The exact meta key must appear as a quoted string literal in this file...
+			if ( false === strpos( $content_lc, $needle_sq ) && false === strpos( $content_lc, $needle_dq ) ) {
 				continue;
+			}
+			// ...AND a write/register function must also appear in the same file.
+			foreach ( $write_functions as $func ) {
+				if ( false !== strpos( $content_lc, $func ) ) {
+					return true;
+				}
 			}
 		}
 

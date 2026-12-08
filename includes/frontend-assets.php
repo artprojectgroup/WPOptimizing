@@ -230,89 +230,23 @@ function wpoptimizing_asset_owner_by_handle( $handle ) {
 }
 
 /**
- * Group parsed asset rows by owner (plugin/theme) into a sortable summary.
- *
- * @param array $rows Output of wpoptimizing_assets_parse_registry().
- * @return array{owners:array<int,array{owner_type:string,owner_slug:string,scripts:int,styles:int,total:int,handles:string[]}>,totals:array{scripts:int,styles:int,owners:int}}
- */
-function wpoptimizing_assets_summary( array $rows ) {
-	$by_owner = array();
-	$seen     = array(); // de-dupe identical (owner|kind|handle) rows from many samples
-	$t_script = 0;
-	$t_style  = 0;
-
-	foreach ( $rows as $r ) {
-		$owner_slug = '' !== $r['owner_slug'] ? $r['owner_slug'] : '(unknown)';
-		$key        = $r['owner_type'] . '|' . $owner_slug;
-		$dedupe     = $key . '|' . $r['kind'] . '|' . $r['handle'];
-		if ( isset( $seen[ $dedupe ] ) ) {
-			continue;
-		}
-		$seen[ $dedupe ] = true;
-
-		if ( ! isset( $by_owner[ $key ] ) ) {
-			$by_owner[ $key ] = array(
-				'owner_type' => $r['owner_type'],
-				'owner_slug' => $owner_slug,
-				'scripts'    => 0,
-				'styles'     => 0,
-				'total'      => 0,
-				'handles'    => array(),
-			);
-		}
-		if ( 'script' === $r['kind'] ) {
-			++$by_owner[ $key ]['scripts'];
-			++$t_script;
-		} else {
-			++$by_owner[ $key ]['styles'];
-			++$t_style;
-		}
-		++$by_owner[ $key ]['total'];
-		$by_owner[ $key ]['handles'][] = $r['handle'];
-	}
-
-	$owners = array_values( $by_owner );
-	usort(
-		$owners,
-		static function ( $a, $b ) {
-			if ( $a['total'] === $b['total'] ) {
-				return strcmp( $a['owner_slug'], $b['owner_slug'] );
-			}
-			return $b['total'] <=> $a['total'];
-		}
-	);
-
-	return array(
-		'owners' => $owners,
-		'totals' => array(
-			'scripts' => $t_script,
-			'styles'  => $t_style,
-			'owners'  => count( $owners ),
-		),
-	);
-}
-
-/**
- * Read + summarize the local assets registry. Returns the empty summary when the
- * registry does not exist yet (collection is sampled and opt-in).
- *
- * @return array Summary as returned by wpoptimizing_assets_summary().
- */
-function wpoptimizing_assets_inventory() {
-	$path = defined( 'WPOPT_CSV_ASSETS' ) ? WPOPT_CSV_ASSETS : '';
-	$csv  = ( '' !== $path && is_readable( $path ) ) ? (string) file_get_contents( $path ) : ''; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
-	return wpoptimizing_assets_summary( wpoptimizing_assets_parse_registry( $csv ) );
-}
-
-/**
  * The de-duplicated individual asset handles recorded for this site, sorted by owner
  * then handle. Used by the manual-unload UI (one checkbox per handle).
  *
  * @return array<int,array{kind:string,handle:string,owner_type:string,owner_slug:string}>
  */
 function wpoptimizing_assets_inventory_rows() {
+	// One screen asks for the inventory several times (the list, the automatic-mode preview,
+	// the rules audit) and each pass asks the knowledge base about every unnamed handle: the
+	// first load of the Assets tab took 31 s. Kept per request, keyed on the file's state.
+	static $memo = array();
 	$path = defined( 'WPOPT_CSV_ASSETS' ) ? WPOPT_CSV_ASSETS : '';
-	$csv  = ( '' !== $path && is_readable( $path ) ) ? (string) file_get_contents( $path ) : ''; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+	clearstatcache( true, $path );
+	$key = '' !== $path && is_readable( $path ) ? $path . '|' . filemtime( $path ) . '|' . filesize( $path ) : '';
+	if ( isset( $memo[ $key ] ) ) {
+		return $memo[ $key ];
+	}
+	$csv  = '' !== $key ? (string) file_get_contents( $path ) : ''; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 	$rows = wpoptimizing_assets_parse_registry( $csv );
 
 	$seen = array();
@@ -353,6 +287,7 @@ function wpoptimizing_assets_inventory_rows() {
 			return ( 0 !== $o ) ? $o : strcmp( $a['handle'], $b['handle'] );
 		}
 	);
+	$memo = array( $key => $out );
 	return $out;
 }
 

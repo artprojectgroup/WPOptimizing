@@ -1328,7 +1328,7 @@ class WPOptimizing_Image_Diag_List_Table extends WPOptimizing_Base_List_Table {
 		}
 		$id   = (int) ( $item['id'] ?? 0 );
 		$edit = $id > 0 ? (string) get_edit_post_link( $id ) : '';
-		return '<a href="#" class="wpopt-mthumb" data-full="' . esc_url( $url ) . '"'
+		return '<a href="' . esc_url( $url ) . '" class="wpopt-mthumb" data-full="' . esc_url( $url ) . '"'
 			. ' data-title="' . esc_attr( basename( $rel ) ) . '"'
 			. ' data-meta="' . esc_attr( implode( '   ·   ', $meta ) ) . '"'
 			. ( '' !== $edit ? ' data-edit="' . esc_url( $edit ) . '"' : '' )
@@ -1609,7 +1609,7 @@ class WPOptimizing_Cron_List_Table extends WPOptimizing_Base_List_Table {
 					? sprintf( __( 'in %s', 'wpoptimizing' ), $human )
 					/* translators: %s: human-readable time difference. */
 					: sprintf( __( '%s ago', 'wpoptimizing' ), $human );
-				return esc_html( wp_date( 'Y-m-d H:i', $ts ) . ' (' . $when . ')' );
+				return esc_html( wpoptimizing_datetime( $ts ) . ' (' . $when . ')' );
 			case 'status':
 				if ( $this->is_paused( $item ) ) {
 					return '<span class="wpopt-conf-badge wpopt-conf-heuristic">' . esc_html__( 'Paused', 'wpoptimizing' ) . '</span>';

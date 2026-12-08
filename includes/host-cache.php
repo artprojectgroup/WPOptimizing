@@ -6,7 +6,7 @@
  * Webempresa…) and plugins (WP Rocket, LiteSpeed, W3TC…) do. Instead of competing
  * with them, we DETECT them and INTEGRATE their purge: after a cleanup/optimization
  * (which changes the database) we flush their page caches so visitors never see
- * stale content, and the toolbar offers a single "Flush all caches" action.
+ * stale content, and the toolbar offers a single "Clear all caches" action.
  *
  * A generic `do_action( 'wpoptimizing_flush_all' )` lets hosts without a known API
  * (or custom setups) hook their own purge.
@@ -589,6 +589,16 @@ function wpoptimizing_host_cache_run_purge( $purge ) {
 }
 
 /**
+ * Whether a flush runs for one sub-site only: on a network, for anyone below a super admin and
+ * outside WP-CLI. Caches that cannot purge by site are then left alone.
+ *
+ * @return bool
+ */
+function wpoptimizing_flush_is_subsite_only() {
+	return is_multisite() && ! ( defined( 'WP_CLI' ) && WP_CLI ) && ! current_user_can( 'manage_network_options' );
+}
+
+/**
  * Flush caches to keep content fresh after WPOptimizing changes the database.
  *
  * @param string $scope 'page' (page/CDN caches only — used after a cleanup) or
@@ -610,11 +620,15 @@ function wpoptimizing_flush_all_caches( $scope = 'all' ) {
 			//
 			// The guard lives here rather than at the three call sites, because that is the
 			// mistake this audit keeps finding: a rule enforced by whoever remembers it.
-			if ( is_multisite()
-				&& ! ( defined( 'WP_CLI' ) && WP_CLI )
-				&& ! current_user_can( 'manage_network_options' ) ) {
+			if ( wpoptimizing_flush_is_subsite_only() ) {
 				continue;
 			}
+		}
+		// The same reasoning for the catalog's page caches: most of them purge EVERYTHING they
+		// hold (W3TC, SiteGround, Nginx Helper…), which on a network is every site's pages. A
+		// sub-site administrator would keep the whole network's server cache cold.
+		if ( 'page' === $c['type'] && wpoptimizing_flush_is_subsite_only() ) {
+			continue;
 		}
 		if ( empty( $c['purge'] ) ) {
 			continue; // Managed/auto-purge provider (e.g. Kinsta): nothing to call.

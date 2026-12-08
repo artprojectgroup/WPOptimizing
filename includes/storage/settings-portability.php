@@ -212,7 +212,7 @@ function wpoptimizing_portable_keep_local( $key, $value, $can_manage_dropin ) {
 		// set or dropped by a file. Dropping it left the rules in place with nothing to take
 		// them out (Codex, 06/11/2026).
 		$value['static'] = is_array( $current ) && ! empty( $current['static'] );
-		foreach ( array( 'static_offset', 'static_checked', 'static_rules' ) as $local ) {
+		foreach ( array( 'static_offset', 'static_checked', 'static_rules', 'static_leak' ) as $local ) {
 			if ( is_array( $current ) && isset( $current[ $local ] ) ) {
 				$value[ $local ] = $current[ $local ];
 			}

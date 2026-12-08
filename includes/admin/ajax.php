@@ -47,7 +47,7 @@ function wpoptimizing_ajax_scan_status() {
 	// own 5-minute TTL would otherwise expire mid-scan) so the pump drives the scan in the
 	// foreground — including a background 'scheduled' one — instead of leaving it frozen on a
 	// host whose cron/loopback never fires. The flag is cleared when the scan completes.
-	if ( is_array( get_option( 'wpoptimizing_scan_state', null ) ) ) {
+	if ( is_array( function_exists( 'wpoptimizing_scan_state' ) ? wpoptimizing_scan_state() : get_option( 'wpoptimizing_scan_state', null ) ) ) {
 		set_transient( 'wpoptimizing_scan_pending_ui', 1, 3 * MINUTE_IN_SECONDS );
 		// The since mark has to last as long as the flag it dates, or a scan longer than its
 		// 5 minutes leaves a flag nobody can tell is already served.
@@ -79,7 +79,7 @@ function wpoptimizing_ajax_scan_status() {
 	// (network-bulk, activation, plugin-change, API) must NOT be reported as done
 	// just because a *previous* scan left last_scan>0 — that made the progress
 	// overlay reload the page in a loop while the scan was still running.
-	$in_progress = $lock || is_array( get_option( 'wpoptimizing_scan_state', null ) );
+	$in_progress = $lock || is_array( function_exists( 'wpoptimizing_scan_state' ) ? wpoptimizing_scan_state() : get_option( 'wpoptimizing_scan_state', null ) );
 
 	if ( $pending && $since > 0 ) {
 		$done = ( ! $in_progress ) && ( $last_ts >= $since );
@@ -714,7 +714,6 @@ function wpoptimizing_ajax_cache_flush() {
 	);
 }
 add_action( 'wp_ajax_wpoptimizing_cache_flush', 'wpoptimizing_ajax_cache_flush' );
-
 
 
 /**

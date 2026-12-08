@@ -343,7 +343,7 @@ function wpoptimizing_mainwp_do_flush( array $post ) {
 		wpoptimizing_load_lib( 'includes/host-cache.php' );
 	}
 	if ( ! function_exists( 'wpoptimizing_flush_all_caches' ) ) {
-		return wpoptimizing_mainwp_reply( false, 'failed', null, __( 'The caches could not be flushed.', 'wpoptimizing' ) );
+		return wpoptimizing_mainwp_reply( false, 'failed', null, __( 'The caches could not be cleared.', 'wpoptimizing' ) );
 	}
 	$caches = array_values( array_map( 'strval', (array) wpoptimizing_flush_all_caches( $scope ) ) );
 	return wpoptimizing_mainwp_reply(
@@ -353,7 +353,7 @@ function wpoptimizing_mainwp_do_flush( array $post ) {
 			'scope'  => $scope,
 			'caches' => $caches,
 		),
-		__( 'Caches flushed.', 'wpoptimizing' )
+		__( 'Caches cleared.', 'wpoptimizing' )
 	);
 }
 
@@ -367,7 +367,7 @@ function wpoptimizing_mainwp_do_scan() {
 	// An automatic analysis already under way may be waiting for the off-peak window (it does
 	// not hold the lock while it waits). The Dashboard asked for one now, so that one becomes
 	// the MainWP analysis and goes on straight away instead of starting a second one.
-	$state = get_option( 'wpoptimizing_scan_state', null );
+	$state = function_exists( 'wpoptimizing_scan_state' ) ? wpoptimizing_scan_state() : get_option( 'wpoptimizing_scan_state', null );
 	if ( is_array( $state ) && isset( $state['index'] ) && function_exists( 'wpoptimizing_scan_enqueue_step' ) ) {
 		if ( function_exists( 'wpoptimizing_scan_reason_is_requested' ) && ! wpoptimizing_scan_reason_is_requested( isset( $state['reason'] ) ? $state['reason'] : '' ) ) {
 			$state['reason'] = 'mainwp';

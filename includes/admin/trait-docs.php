@@ -49,12 +49,8 @@ trait WPOptimizing_Docs_Trait {
 
 		// Sub-navigation menu.
 		echo '<ul class="subsubsub wpopt-subsubsub">';
-		$keys = array_keys( $groups );
-		foreach ( $keys as $i => $gkey ) {
-			$this->docs_menu_link( $gkey, $groups[ $gkey ]['label'], $dsec );
-			if ( $i < count( $keys ) - 1 ) {
-				echo ' | ';
-			}
+		foreach ( array_keys( $groups ) as $gkey ) {
+			$this->subsection_menu_link( 'docs', 'dsec', $gkey, $groups[ $gkey ]['label'], $dsec );
 		}
 		echo '</ul>';
 		echo '<br class="clear" />';
@@ -113,31 +109,6 @@ trait WPOptimizing_Docs_Trait {
 	}
 
 	/**
-	 * Sub-nav menu link for the docs tab (?dsec=).
-	 *
-	 * @param string $key   Group key.
-	 * @param string $label Label to display.
-	 * @param string $curr  Current active group key.
-	 * @return void
-	 */
-	protected function docs_menu_link( $key, $label, $curr ) {
-		$url = add_query_arg(
-			array(
-				'page' => 'wpoptimizing',
-				'tab'  => 'docs',
-				'dsec' => $key,
-			),
-			admin_url( 'admin.php' )
-		);
-		printf(
-			'<li><a href="%s" class="%s">%s</a></li>',
-			esc_url( $url ),
-			$curr === $key ? 'current' : '',
-			esc_html( $label )
-		);
-	}
-
-	/**
 	 * Return the ordered list of documentation sections.
 	 * Keys are the anchor IDs (without leading #).
 	 * Each value: [ 'title', 'icon', 'summary' (1-3 sentences, shown in modal),
@@ -176,8 +147,8 @@ trait WPOptimizing_Docs_Trait {
 			'media_backup'      => __( 'Every media deletion is backed up first, so it is reversible: WPOptimizing copies each file before removing anything. If you ever need to undo a deletion, the Media tab shows how many file backups are available and links straight to the Backups tab, where you restore a whole operation in one click. Nothing is deleted that was not fully backed up.', 'wpoptimizing' ),
 			'media_imgopt'      => __( 'Image optimization (front-end WebP/AVIF serving, scaling down oversized uploads and the analysis of the library) has its own sub-section, documented separately under Image optimization.', 'wpoptimizing' ),
 			'media_entries'     => __( 'Media has six entries: Orphans (with a filter for orphan files, orphan thumbnails and other files), Duplicate sets, Unused attachments, Image optimization (Summary and Heaviest images), Trash and Library audit. Merging duplicates and the library audit are not included in this plugin: their entries only say so.', 'wpoptimizing' ),
-			'mainwp_summary'    => __( 'With the MainWP Child plugin on this site and the free WPOptimizing for MainWP extension on your MainWP Dashboard, the site shows its WPOptimizing status in the Dashboard, which can analyse it and flush its caches from there.', 'wpoptimizing' ),
-			'mainwp_actions'    => __( 'From the Dashboard you can queue an analysis, which runs in the background like the automatic one, and flush the page caches or every cache, exactly as “Flush all caches” in the toolbar does. Each action sent from MainWP is recorded in the Activity log as a remote action, with MainWP as its origin.', 'wpoptimizing' ),
+			'mainwp_summary'    => __( 'With the MainWP Child plugin on this site and the free WPOptimizing for MainWP extension on your MainWP Dashboard, the site shows its WPOptimizing status in the Dashboard, which can analyze it and flush its caches from there.', 'wpoptimizing' ),
+			'mainwp_actions'    => __( 'From the Dashboard you can queue an analysis, which runs in the background like the automatic one, and clear the page caches or every cache, exactly as “Clear all caches” in the toolbar does. Each action sent from MainWP is recorded in the Activity log as a remote action, with MainWP as its origin.', 'wpoptimizing' ),
 		);
 
 		$sections = array(
@@ -218,7 +189,7 @@ trait WPOptimizing_Docs_Trait {
 					. '<p>' . esc_html__( 'Server TTFB and what to do about it: the Cache analytics show the server share of TTFB (the time WordPress takes to start sending the page, not the visitor network). WPOptimizing rates it (good / improvable / high), folds it into the Optimization health score, and gives prioritized actions. The advice is context-aware: if the object cache is off it suggests enabling it; if autoload is heavy it points you there; and — crucially — when the database, cache and autoload are already optimal it tells you honestly that the bottleneck is the server itself (PHP version, OPcache, hosting resources or a heavy theme/plugin), which the plugin cannot fix.', 'wpoptimizing' ) . '</p>'
 					// The basic page cache is in both editions (24/11/2026).
 					. '<p>' . esc_html__( 'Page cache (opt-in, off by default): WPOptimizing can also serve a static HTML copy of each page to anonymous visitors, so most requests never boot WordPress — the biggest speed win. It stays disabled until you enable it in the Cache tab, and it never caches logged-in users, carts, checkout, admin, feeds, search, REST/AJAX or requests with a non-tracking query string; the cache is purged automatically whenever content changes. Leave it off and WPOptimizing only caches database queries and objects, which can never serve a stale page or break a nonce.', 'wpoptimizing' ) . '</p>'
-					. '<p>' . esc_html__( 'Coexistence with host and plugin caches: WPOptimizing refuses to enable its own page cache alongside a third-party one (WP Rocket, LiteSpeed, W3 Total Cache…) or a host page cache, and it never overwrites another plugin’s advanced-cache.php. It detects them and purges their page cache automatically after a cleanup, and from the toolbar “Flush all caches”, so a database cleanup never leaves stale pages. The Cache tab lists the page caches it detected; a wpoptimizing_flush_all action lets hosts without a known API hook their own purge.', 'wpoptimizing' ) . '</p>'
+					. '<p>' . esc_html__( 'Coexistence with host and plugin caches: WPOptimizing refuses to enable its own page cache alongside a third-party one (WP Rocket, LiteSpeed, W3 Total Cache…) or a host page cache, and it never overwrites another plugin’s advanced-cache.php. It detects them and purges their page cache automatically after a cleanup, and from the toolbar “Clear all caches”, so a database cleanup never leaves stale pages. The Cache tab lists the page caches it detected; a wpoptimizing_flush_all action lets hosts without a known API hook their own purge.', 'wpoptimizing' ) . '</p>'
 					. '<p>' . esc_html__( 'Browser cache and compression (Apache): from the Cache tab WPOptimizing can add a managed block to your .htaccess that sets far-future Expires/Cache-Control headers for static files (images, CSS, JS, fonts) and enables on-the-fly compression (Brotli when the server offers it, otherwise gzip). Returning visitors then reuse files from their own browser instead of re-downloading them, and every text response travels compressed. The block is written between clearly marked WPOptimizing markers, a timestamped backup of .htaccess is kept, and disabling it removes exactly that block and nothing else. It is skipped when the server is not Apache or when another plugin already manages these headers.', 'wpoptimizing' ) . '</p>'
 					. '<p>' . esc_html( $txt['cache_minify'] ) . '</p>'
 					. '<p>' . esc_html__( 'Cloudflare: if the site is behind Cloudflare, WPOptimizing also purges its cache — everything when it flushes the other caches, and only the affected pages when content changes. It needs the zone ID and an API token with the Zone › Cache Purge › Purge permission; “How to get them” in the Cache tab shows the steps. The Global API Key is refused, because it opens the whole account. A token for “All zones” can be reused on every site of the account, and it can only purge.', 'wpoptimizing' ) . '</p>'
@@ -277,7 +248,7 @@ trait WPOptimizing_Docs_Trait {
 				'summary' => __( 'Optional toggles in Settings that disable WordPress features you may not use (emojis, the version meta, RSD/WLW links, jQuery Migrate, oEmbed extras, REST API head links and more), trimming front-end weight and head noise. All are off by default and reversible.', 'wpoptimizing' ),
 				'body'    => '<p>' . esc_html__( 'WordPress loads a number of features on every page that many sites never use: the emoji script and its DNS prefetch, a generator meta tag with your version, RSD and Windows Live Writer links, a shortlink tag, the jQuery Migrate compatibility script, oEmbed discovery and the wp-embed script, REST API discovery links, and more. Each one is small, but together they add markup, requests and a little attack surface. The Core tweaks section lets you switch off the ones you do not need.', 'wpoptimizing' ) . '</p>'
 					. '<p>' . esc_html__( 'Tweaks are grouped by risk so you can decide how far to go. Safe tweaks have no visible effect (they only remove head noise). Moderate tweaks may affect a few setups — for example removing jQuery Migrate can reveal an old theme or plugin that still relies on deprecated jQuery, and removing front-end Dashicons assumes your theme does not use that icon font for logged-out visitors.', 'wpoptimizing' ) . '</p>'
-					. '<p>' . esc_html__( 'Everything here is fully reversible: a tweak only removes a core hook or adds a short-circuit filter while it is enabled, and unticking it restores the default behaviour on the next page load. No content or settings are deleted. Features that WPOptimizing already manages elsewhere — Heartbeat, post revisions and autosave, the oEmbed cache, the object cache, query deduplication and front-end asset unloading — are intentionally not duplicated here; configure those on their own screens. Security-oriented switches such as XML-RPC are also out of scope and belong to dedicated hardening tools.', 'wpoptimizing' ) . '</p>'
+					. '<p>' . esc_html__( 'Everything here is fully reversible: a tweak only removes a core hook or adds a short-circuit filter while it is enabled, and unticking it restores the default behavior on the next page load. No content or settings are deleted. Features that WPOptimizing already manages elsewhere — Heartbeat, post revisions and autosave, the oEmbed cache, the object cache, query deduplication and front-end asset unloading — are intentionally not duplicated here; configure those on their own screens. Security-oriented switches such as XML-RPC are also out of scope and belong to dedicated hardening tools.', 'wpoptimizing' ) . '</p>'
 					. '<p>' . esc_html__( 'You do not have to enable these one by one: each cleanup profile (applied from Settings or the welcome wizard) already turns on a sensible set — all the Safe tweaks for every profile, plus selected Moderate ones for the blog and aggressive presets.', 'wpoptimizing' ) . '</p>',
 			),
 
@@ -347,7 +318,7 @@ trait WPOptimizing_Docs_Trait {
 				'summary' => __( 'Manually tell WPOptimizing who owns items it could not attribute. Matched items leave “To identify” and move to Orphan or Inactive depending on whether the owner is installed.', 'wpoptimizing' ),
 				'body'    => '<p>' . esc_html__( 'Use this panel when you know who owns an item to identify but the shared dataset does not. Add a rule that matches either by “contains” — a family of items that share a fragment, e.g. wysija → MailPoet — or by “exact”, a single specific value. Rules are applied at display time, so matched items leave “To identify” on the next load without re-scanning, and are re-classified as Orphan (owner not installed) or Inactive (owner installed but currently off).', 'wpoptimizing' ) . '</p>'
 					. '<p>' . esc_html__( 'Pick one or more owners per rule. The owner box searches as you type across three sources: your installed plugins and themes, the public wordpress.org repository, and the shared knowledge base — so you can pin the exact extension even if it is no longer installed, or type a slug for one that is not listed. Choosing several owners at once (e.g. MailPoet and MailPoet Premium) creates one rule per owner, which is useful when a value belongs to a plugin and its add-ons.', 'wpoptimizing' ) . '</p>'
-					. '<p>' . esc_html__( 'Faster still: tick the rows you recognise in the “To identify” list, click “Attribute selected”, and choose the owner(s) once — WPOptimizing creates one exact rule per selected row and owner and opens this panel with them prefilled.', 'wpoptimizing' ) . '</p>'
+					. '<p>' . esc_html__( 'Faster still: tick the rows you recognize in the “To identify” list, click “Attribute selected”, and choose the owner(s) once — WPOptimizing creates one exact rule per selected row and owner and opens this panel with them prefilled.', 'wpoptimizing' ) . '</p>'
 					. '<p>' . esc_html__( 'If the owner you pick is currently active, WPOptimizing also refuses to delete the matched items — including items already ticked in a list that was loaded before you added the rule. An owner that is switched off or no longer installed does not protect anything: attributing an orphan is how you get to delete it knowingly.', 'wpoptimizing' ) . '</p>'
 					. '<p>' . esc_html__( 'The rules you have added are listed under the form with their own search, owner filter and pagination; click “Remove” to delete a rule. Removing a rule sends its matched items back to “To identify” on the next load.', 'wpoptimizing' ) . '</p>'
 					. '<p>' . esc_html__( 'With your consent (the shared-dataset setting), each rule is also sent — batched and off-request, never blocking the page — to the shared knowledge base, where it is verified before being promoted. Your manual hints improve automatic attribution for everyone over time.', 'wpoptimizing' ) . '</p>',
@@ -397,7 +368,7 @@ trait WPOptimizing_Docs_Trait {
 				'icon'    => 'chart-area',
 				'summary' => __( 'Tracks your site\'s database size, autoload weight, table overhead and other metrics over time. A snapshot is recorded automatically after every scan and cleanup so you can measure the impact of each action.', 'wpoptimizing' ),
 				'body'    => '<p>' . esc_html__( 'Every time a scan completes or a cleanup runs, WPOptimizing captures a snapshot of key metrics: total database size, autoloaded options weight, total table overhead, number of orphaned records, and more. These snapshots build a timeline you can browse to see whether your site is getting leaner over time.', 'wpoptimizing' ) . '</p>'
-					. '<p>' . esc_html__( 'The headline cards at the top summarise the metrics that matter most — including a Server TTFB card with a trend sparkline — each showing the current value, the change since the baseline, and a mini chart of its evolution. A card always shows the latest recorded value of its metric, even if the most recent snapshot happened to be a database-only scan that did not capture it, so the same set of cards appears consistently.', 'wpoptimizing' ) . '</p>'
+					. '<p>' . esc_html__( 'The headline cards at the top summarize the metrics that matter most — including a Server TTFB card with a trend sparkline — each showing the current value, the change since the baseline, and a mini chart of its evolution. A card always shows the latest recorded value of its metric, even if the most recent snapshot happened to be a database-only scan that did not capture it, so the same set of cards appears consistently.', 'wpoptimizing' ) . '</p>'
 					. '<p>' . esc_html__( 'The baseline is the very first snapshot recorded. All subsequent values are shown relative to it so you can see absolute improvements at a glance. You can reset the baseline at any time — for example, after a major cleanup — to start measuring from a new reference point.', 'wpoptimizing' ) . '</p>'
 					. '<p>' . esc_html__( 'The Export button streams the full timeline as a CSV file. Import it into a spreadsheet to build your own charts, share it with a client, or keep it as an audit record.', 'wpoptimizing' ) . '</p>'
 					. '<p>' . esc_html__( 'Browse the timeline with the event and date filters, per-page and search — the same controls as the other tables. You decide how long snapshots are kept with the "Keep timeline data" control below the timeline (Forever, 3 months by default, 6 months or 1 year); older ones are pruned automatically each day, while the pinned baseline is always kept.', 'wpoptimizing' ) . '</p>',
@@ -416,7 +387,7 @@ trait WPOptimizing_Docs_Trait {
 				'title'   => __( 'Backups', 'wpoptimizing' ),
 				'icon'    => 'backup',
 				'summary' => $txt['backups_summary'],
-				'body'    => '<p>' . esc_html__( 'Before WPOptimizing removes or changes database rows, it serialises them into a backup file under wp-content/wpoptimizing/backups/ (not in the database). For filesystem deletions it writes a manifest and copies each file alongside it; an edited file (.htaccess, wp-config.php) is copied whole. Each entry is tagged with the operation that created it (orphan deletion, database cleanup, autoload change, media deletion, etc.) and a timestamp, so you can quickly find the one you need. If the backup cannot be written — disk full, permissions, or the size limit set in Settings — the action does not run.', 'wpoptimizing' ) . '</p>'
+				'body'    => '<p>' . esc_html__( 'Before WPOptimizing removes or changes database rows, it serializes them into a backup file under wp-content/wpoptimizing/backups/ (not in the database). For filesystem deletions it writes a manifest and copies each file alongside it; an edited file (.htaccess, wp-config.php) is copied whole. Each entry is tagged with the operation that created it (orphan deletion, database cleanup, autoload change, media deletion, etc.) and a timestamp, so you can quickly find the one you need. If the backup cannot be written — disk full, permissions, or the size limit set in Settings — the action does not run.', 'wpoptimizing' ) . '</p>'
 					. '<p>' . esc_html__( 'To restore a backup, open the Backups tab, find the entry, and click Restore. For database backups this re-inserts the rows keeping their original IDs; for file backups it copies the files back to their original paths and reports any it could not restore.', 'wpoptimizing' ) . '</p>'
 					. '<p>' . esc_html__( 'Old backups are pruned automatically according to the maximum count and maximum age limits set in Settings. You can also delete individual backups manually once you are confident the cleanup was correct. Creating a manual backup from the Backups tab captures the current state of a table or option set you specify.', 'wpoptimizing' ) . '</p>'
 					. '<p>' . esc_html__( 'Clean uninstall: by default, deleting the plugin from the Plugins screen removes every trace it created — all settings and transients, scheduled tasks, the object-cache and database drop-ins, the runtime mu-plugin, every backup and scan file, and the WebP/AVIF copies it generated. Your already-optimized images are kept (only the extra next-gen copies and the backups are removed; originals are not restored). You can turn this off in Settings if you plan to reinstall and want to keep your configuration and backups. Note that deactivating the plugin never deletes anything — only deleting it does.', 'wpoptimizing' ) . '</p>',
@@ -450,7 +421,7 @@ trait WPOptimizing_Docs_Trait {
 				'icon'    => 'share',
 				'summary' => __( 'WPOptimizing uses a community manifest that maps plugin and theme slugs to their known database tables, options and files. The more sites that contribute their scan results, the more accurate attribution becomes for everyone.', 'wpoptimizing' ),
 				'body'    => '<p>' . esc_html__( 'Attribution accuracy is the core quality metric of WPOptimizing: the more precisely the plugin can say "this option belongs to plugin X", the safer and more useful the cleanup is. The shared dataset is a crowd-sourced manifest that grows with every participating site. When your site uploads its scan results, the new data is merged into the dataset and made available to every participating site on the next update.', 'wpoptimizing' ) . '</p>'
-					. '<p>' . esc_html__( 'Dataset uploads never include page URLs, post content, user data, option values or personal information. The upload contains only structural metadata: table names, option key patterns, file path patterns, and the plugin slug they are associated with, plus your site’s domain, which authorises the exchange.', 'wpoptimizing' ) . '</p>'
+					. '<p>' . esc_html__( 'Dataset uploads never include page URLs, post content, user data, option values or personal information. The upload contains only structural metadata: table names, option key patterns, file path patterns, and the plugin slug they are associated with, plus your site’s domain, which authorizes the exchange.', 'wpoptimizing' ) . '</p>'
 					. '<p>' . esc_html( $txt['dataset_optout'] ) . '</p>',
 			),
 

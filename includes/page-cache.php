@@ -2292,7 +2292,7 @@ function wpoptimizing_page_cache_can_purge_page() {
 }
 
 /**
- * Link of «Flush this page's cache» in the WPOptimizing toolbar menu, on the front end, while
+ * Link of «Clear this page's cache» in the WPOptimizing toolbar menu, on the front end, while
  * some cache can drop one page: after editing a widget or a block a page shares, the person fixes
  * what they are looking at without emptying the whole cache. The menu places it next to «Flush
  * all caches» (includes/admin-bar.php): added last, with its own icon style, it went unseen.
@@ -2335,6 +2335,15 @@ function wpoptimizing_page_cache_purge_page_action() {
 	if ( '' === $url || strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) ) !== strtolower( $home ) ) {
 		wp_safe_redirect( home_url( '/' ) );
 		exit;
+	}
+	// On a subdirectory network every subsite shares the host: the URL must also belong to THIS
+	// site, or a subsite administrator could empty another site's copies and its CDN purges.
+	if ( is_multisite() && ! current_user_can( 'manage_network_options' ) ) {
+		$owner = get_site_by_path( (string) wp_parse_url( $url, PHP_URL_HOST ), (string) wp_parse_url( $url, PHP_URL_PATH ) );
+		if ( ! $owner || (int) $owner->blog_id !== get_current_blog_id() ) {
+			wp_safe_redirect( home_url( '/' ) );
+			exit;
+		}
 	}
 	wpoptimizing_page_cache_purge_everywhere( array( $url ) );
 	wp_safe_redirect( $url );

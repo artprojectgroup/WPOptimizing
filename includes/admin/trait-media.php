@@ -230,14 +230,14 @@ trait WPOptimizing_Media_Trait {
 		$all_rows = $this->attach_media_ids( $all_rows );
 
 		// Two stat boxes, matching the other media subsections (Orphan files, Unused…).
-		echo '<div class="wpopt-kpi-grid wpopt-section-totals">';
+		echo '<div class="wpopt-cards-grid wpopt-cards-grid--auto wpopt-section-totals">';
 		printf(
-			'<div class="wpopt-kpi"><div class="wpopt-kpi-num is-info">%1$s</div><div class="wpopt-kpi-label">%2$s</div></div>',
+			'<div class="wpopt-card wpopt-card-centered"><div class="wpopt-card-num is-info">%1$s</div><div class="wpopt-card-label">%2$s</div></div>',
 			esc_html( number_format_i18n( count( $all_rows ) ) ),
 			esc_html__( 'Images to act on', 'wpoptimizing' )
 		);
 		printf(
-			'<div class="wpopt-kpi"><div class="wpopt-kpi-num is-warn">%1$s</div><div class="wpopt-kpi-label">%2$s</div></div>',
+			'<div class="wpopt-card wpopt-card-centered"><div class="wpopt-card-num is-warn">%1$s</div><div class="wpopt-card-label">%2$s</div></div>',
 			esc_html( size_format( $total_bytes, 1 ) ),
 			esc_html__( 'Combined weight', 'wpoptimizing' )
 		);
@@ -464,7 +464,7 @@ trait WPOptimizing_Media_Trait {
 		echo '</div>';
 		echo '</td></tr>';
 		echo '</tbody></table>';
-		submit_button( __( 'Save settings', 'wpoptimizing' ), 'secondary', '', false );
+		submit_button( __( 'Save settings', 'wpoptimizing' ), 'primary wpopt-save-btn', '', false );
 		echo '</form>';
 		$this->render_nextgen_rewrite();
 	}
@@ -527,6 +527,7 @@ trait WPOptimizing_Media_Trait {
 	 *
 	 * @return void
 	 */
+
 	protected function render_image_shared_notice() {
 		echo '<div class="notice notice-info inline wpopt-notice"><p>';
 		echo esc_html__( 'This site shares the media library of the main site, so its images are optimized from the main site. Here they are only shown: optimizing them from two sites would compress the same files twice.', 'wpoptimizing' );
@@ -616,13 +617,13 @@ trait WPOptimizing_Media_Trait {
 			return;
 		}
 
-		echo '<div class="wpopt-kpi-grid wpopt-kpi-grid--3">';
-		printf( '<div class="wpopt-kpi"><div class="wpopt-kpi-num is-info">%s</div><div class="wpopt-kpi-label">%s</div></div>', esc_html( number_format_i18n( (int) $s['total']['count'] ) ), esc_html__( 'Images', 'wpoptimizing' ) );
-		printf( '<div class="wpopt-kpi"><div class="wpopt-kpi-num">%s</div><div class="wpopt-kpi-label">%s</div></div>', esc_html( size_format( (int) $s['total']['bytes'], 1 ) ), esc_html__( 'Total image weight', 'wpoptimizing' ) );
-		printf( '<div class="wpopt-kpi"><div class="wpopt-kpi-num is-warn">%s</div><div class="wpopt-kpi-label">%s</div></div>', esc_html( number_format_i18n( (int) $s['large']['count'] ) ), esc_html__( 'Large images (≥ 300 KB)', 'wpoptimizing' ) );
-		printf( '<div class="wpopt-kpi"><div class="wpopt-kpi-num is-warn">%s</div><div class="wpopt-kpi-label">%s</div></div>', esc_html( number_format_i18n( (int) ( $s['oversized']['count'] ?? 0 ) ) ), esc_html__( 'Larger than max size', 'wpoptimizing' ) );
-		printf( '<div class="wpopt-kpi"><div class="wpopt-kpi-num is-warn">%s</div><div class="wpopt-kpi-label">%s</div></div>', esc_html( number_format_i18n( (int) $s['without_nextgen']['count'] ) ), esc_html__( 'Without WebP/AVIF copy', 'wpoptimizing' ) );
-		printf( '<div class="wpopt-kpi"><div class="wpopt-kpi-num is-good">%s</div><div class="wpopt-kpi-label">%s</div></div>', esc_html( size_format( (int) $s['est_savings_bytes'], 1 ) ), esc_html__( 'Estimated WebP savings', 'wpoptimizing' ) );
+		echo '<div class="wpopt-cards-grid wpopt-cards-grid--auto wpopt-cards-grid--3">';
+		printf( '<div class="wpopt-card wpopt-card-centered"><div class="wpopt-card-num is-info">%s</div><div class="wpopt-card-label">%s</div></div>', esc_html( number_format_i18n( (int) $s['total']['count'] ) ), esc_html__( 'Images', 'wpoptimizing' ) );
+		printf( '<div class="wpopt-card wpopt-card-centered"><div class="wpopt-card-num">%s</div><div class="wpopt-card-label">%s</div></div>', esc_html( size_format( (int) $s['total']['bytes'], 1 ) ), esc_html__( 'Total image weight', 'wpoptimizing' ) );
+		printf( '<div class="wpopt-card wpopt-card-centered"><div class="wpopt-card-num is-warn">%s</div><div class="wpopt-card-label">%s</div></div>', esc_html( number_format_i18n( (int) $s['large']['count'] ) ), esc_html__( 'Large images (≥ 300 KB)', 'wpoptimizing' ) );
+		printf( '<div class="wpopt-card wpopt-card-centered"><div class="wpopt-card-num is-warn">%s</div><div class="wpopt-card-label">%s</div></div>', esc_html( number_format_i18n( (int) ( $s['oversized']['count'] ?? 0 ) ) ), esc_html__( 'Larger than max size', 'wpoptimizing' ) );
+		printf( '<div class="wpopt-card wpopt-card-centered"><div class="wpopt-card-num is-warn">%s</div><div class="wpopt-card-label">%s</div></div>', esc_html( number_format_i18n( (int) $s['without_nextgen']['count'] ) ), esc_html__( 'Without WebP/AVIF copy', 'wpoptimizing' ) );
+		printf( '<div class="wpopt-card wpopt-card-centered"><div class="wpopt-card-num is-good">%s</div><div class="wpopt-card-label">%s</div></div>', esc_html( size_format( (int) $s['est_savings_bytes'], 1 ) ), esc_html__( 'Estimated WebP savings', 'wpoptimizing' ) );
 		echo '</div>';
 
 		if ( ! empty( $s['by_format'] ) ) {
@@ -750,7 +751,7 @@ trait WPOptimizing_Media_Trait {
 		$sizes = wp_get_registered_image_subsizes();
 		$usage = $this->image_sizes_content_usage( array_keys( $sizes ) );
 		echo '<tr><th scope="row">' . esc_html__( 'Image sizes', 'wpoptimizing' ) . '</th><td>';
-		echo '<table class="widefat striped wpopt-table-full"><thead><tr><th>' . esc_html__( 'Size', 'wpoptimizing' ) . '</th><th>' . esc_html__( 'Dimensions', 'wpoptimizing' ) . '</th><th>' . esc_html__( 'Posts showing it', 'wpoptimizing' ) . '</th><th>' . esc_html__( 'Stop generating', 'wpoptimizing' ) . '</th></tr></thead><tbody>';
+		echo '<table class="widefat striped wpopt-table-full"><thead><tr><th scope="col">' . esc_html__( 'Size', 'wpoptimizing' ) . '</th><th scope="col">' . esc_html__( 'Dimensions', 'wpoptimizing' ) . '</th><th scope="col">' . esc_html__( 'Posts showing it', 'wpoptimizing' ) . '</th><th scope="col">' . esc_html__( 'Stop generating', 'wpoptimizing' ) . '</th></tr></thead><tbody>';
 		foreach ( $sizes as $name => $size ) {
 			$protected = in_array( $name, wpoptimizing_image_protected_sizes(), true );
 			$w         = (int) $size['width'];
@@ -774,7 +775,7 @@ trait WPOptimizing_Media_Trait {
 			echo '</td></tr>';
 		}
 		echo '</tbody></table>';
-		echo '<p class="description">' . esc_html__( 'Each size is one more file written for every upload. A size switched off is no longer generated for new uploads; existing files stay. The count only sees images placed in post content: a size your theme prints from its templates (product grids, sliders, featured images) shows 0 here and still matters, so switch off only sizes you recognise.', 'wpoptimizing' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'Each size is one more file written for every upload. A size switched off is no longer generated for new uploads; existing files stay. The count only sees images placed in post content: a size your theme prints from its templates (product grids, sliders, featured images) shows 0 here and still matters, so switch off only sizes you recognize.', 'wpoptimizing' ) . '</p>';
 		echo '</td></tr>';
 	}
 
@@ -867,9 +868,9 @@ trait WPOptimizing_Media_Trait {
 	/**
 	 * Media Trash subsection: a media-focused recovery view of the files deleted from the media
 	 * sections (unused attachments, duplicates, orphan files/thumbnails) and other file cleanups.
-	 * It reuses the shared backup engine — same restorable copies as the Backups tab, no separate
-	 * store — but surfaced here, in context, with per-set Restore / Delete permanently that keep
-	 * the user in this subsection. Restore/delete are processed by the shared request handler.
+	 * It reuses the shared backup engine and the Backups tab's own list — same restorable copies,
+	 * same search, filter, pagination and confirmations — filtered to the file backups, with the
+	 * actions returning to this subsection. Restore/delete go through the shared request handler.
 	 *
 	 * @return void
 	 */
@@ -903,57 +904,7 @@ trait WPOptimizing_Media_Trait {
 			return;
 		}
 
-		echo '<table class="widefat striped wpopt-table wpopt-backups-table">';
-		echo '<thead><tr>';
-		echo '<th class="wpopt-backups-col-op" scope="col">' . esc_html__( 'Operation', 'wpoptimizing' ) . '</th>';
-		echo '<th class="wpopt-backups-col-contents" scope="col">' . esc_html__( 'Contents', 'wpoptimizing' ) . '</th>';
-		echo '<th class="wpopt-backups-col-date" scope="col">' . esc_html__( 'Date', 'wpoptimizing' ) . '</th>';
-		echo '<th class="wpopt-backups-col-size" scope="col">' . esc_html__( 'Size', 'wpoptimizing' ) . '</th>';
-		echo '<th class="wpopt-backups-col-actions" scope="col">' . esc_html__( 'Actions', 'wpoptimizing' ) . '</th>';
-		echo '</tr></thead><tbody>';
-
-		foreach ( $groups as $b ) {
-			$mtime        = (int) ( $b['mtime'] ?? 0 );
-			$date_display = $mtime > 0 ? wp_date( get_option( 'date_format' ), $mtime ) : (string) $b['date'];
-			$count        = (int) ( $b['count'] ?? 0 );
-
-			echo '<tr>';
-			echo '<td><strong>' . esc_html( $this->backup_trigger_label( (string) ( $b['trigger'] ?? '' ) ) ) . '</strong>';
-			echo '<br><span class="wpopt-key">' . esc_html( (string) $b['key'] ) . '</span></td>';
-
-			echo '<td><span>' . esc_html( ( '' !== (string) $b['type'] ) ? (string) $b['type'] : '—' );
-			if ( $count > 0 ) {
-				echo ' <span class="wpopt-muted">(' . esc_html( number_format_i18n( $count ) . ' ' . _n( 'item', 'items', $count, 'wpoptimizing' ) ) . ')</span>';
-			}
-			echo '</span>';
-			$this->render_backup_detail( $b );
-			echo '</td>';
-
-			echo '<td>' . esc_html( $date_display );
-			if ( $mtime > 0 ) {
-				echo '<br><span class="wpopt-meta">' . esc_html( wp_date( get_option( 'time_format' ), $mtime ) ) . '</span>';
-			}
-			echo '</td>';
-			echo '<td>' . esc_html( size_format( (int) $b['size'] ) ) . '</td>';
-
-			echo '<td><div class="wpopt-row-actions">';
-			foreach ( array(
-				'wpopt_backup_restore' => array( __( 'Restore', 'wpoptimizing' ), 'secondary' ),
-				'wpopt_backup_delete'  => array( __( 'Delete', 'wpoptimizing' ), 'delete' ),
-			) as $action => $btn ) {
-				echo '<form method="post" class="wpopt-form-inline">';
-				wp_nonce_field( $this->nonce_action, $this->nonce_field, false, true );
-				echo '<input type="hidden" name="page" value="wpoptimizing" />';
-				echo '<input type="hidden" name="tab" value="media" />';
-				echo '<input type="hidden" name="msec" value="trash" />';
-				echo '<input type="hidden" name="backup_id" value="' . esc_attr( $b['id'] ) . '" />';
-				submit_button( $btn[0], $btn[1], $action, false );
-				echo '</form>';
-			}
-			echo '</div></td>';
-			echo '</tr>';
-		}
-		echo '</tbody></table>';
+		$this->render_backups_list( $groups, 'media', 'trash' );
 	}
 
 	protected function render_media_tab() {
@@ -980,9 +931,9 @@ trait WPOptimizing_Media_Trait {
 		// Media is analysed as part of the unified "Analyze now" scan, so this tab is
 		// fed automatically — no separate button. Just surface when it was last done.
 		echo '<p class="description wpopt-notice">';
-		echo esc_html__( 'Media is analysed automatically as part of “Analyze now”.', 'wpoptimizing' );
+		echo esc_html__( 'Media is analyzed automatically as part of “Analyze now”.', 'wpoptimizing' );
 		if ( is_array( $report ) && ! empty( $report['generated_at'] ) ) {
-			echo ' ' . esc_html( sprintf( /* translators: %s: date */ __( 'Last analyzed: %s', 'wpoptimizing' ), wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $report['generated_at'] ) ) );
+			echo ' ' . esc_html( sprintf( /* translators: %s: date */ __( 'Last analyzed: %s', 'wpoptimizing' ), wpoptimizing_datetime( (int) $report['generated_at'] ) ) );
 		}
 		echo '</p>';
 
@@ -1035,30 +986,25 @@ trait WPOptimizing_Media_Trait {
 		// columns / lopsided second line like grid auto-fill produced).
 		echo '<div class="wpopt-media-cards">';
 		$cards = array(
-			array( __( 'Files scanned', 'wpoptimizing' ), number_format_i18n( (int) ( $report['files_scanned'] ?? 0 ) ), '#2271b1' ),
-			array( __( 'Orphan files', 'wpoptimizing' ), number_format_i18n( (int) $of['count'] ) . ' · ' . size_format( (int) $of['size_bytes'], 1 ), (int) $of['count'] > 0 ? '#bd8600' : '#2271b1' ),
-			array( __( 'Orphan thumbnails', 'wpoptimizing' ), number_format_i18n( (int) $ot['count'] ) . ' · ' . size_format( (int) $ot['size_bytes'], 1 ), (int) $ot['count'] > 0 ? '#bd8600' : '#2271b1' ),
-			array( __( 'Other files', 'wpoptimizing' ), number_format_i18n( (int) $oth['count'] ) . ' · ' . size_format( (int) $oth['size_bytes'], 1 ), (int) $oth['count'] > 0 ? '#787c82' : '#2271b1' ),
+			array( __( 'Files scanned', 'wpoptimizing' ), number_format_i18n( (int) ( $report['files_scanned'] ?? 0 ) ), 'info' ),
+			array( __( 'Orphan files', 'wpoptimizing' ), number_format_i18n( (int) $of['count'] ) . ' · ' . size_format( (int) $of['size_bytes'], 1 ), (int) $of['count'] > 0 ? 'warn' : 'info' ),
+			array( __( 'Orphan thumbnails', 'wpoptimizing' ), number_format_i18n( (int) $ot['count'] ) . ' · ' . size_format( (int) $ot['size_bytes'], 1 ), (int) $ot['count'] > 0 ? 'warn' : 'info' ),
+			array( __( 'Other files', 'wpoptimizing' ), number_format_i18n( (int) $oth['count'] ) . ' · ' . size_format( (int) $oth['size_bytes'], 1 ), (int) $oth['count'] > 0 ? 'muted' : 'info' ),
 			array(
 				/* translators: card showing N duplicate sets reclaiming X space. */
 				_n( 'Duplicate set', 'Duplicate sets', (int) $dup['groups'], 'wpoptimizing' ),
 				number_format_i18n( (int) $dup['groups'] ) . ( (int) $dup['reclaimable_bytes'] > 0 ? ' · ' . size_format( (int) $dup['reclaimable_bytes'], 1 ) : '' ),
-				(int) $dup['groups'] > 0 ? '#bd8600' : '#2271b1',
+				(int) $dup['groups'] > 0 ? 'warn' : 'info',
 			),
 			array(
 				__( 'Potentially unused', 'wpoptimizing' ),
 				number_format_i18n( (int) $un['count'] ) . ( (int) $un['size_bytes'] > 0 ? ' · ' . size_format( (int) $un['size_bytes'], 1 ) : '' ),
-				(int) $un['count'] > 0 ? '#bd8600' : '#2271b1',
+				(int) $un['count'] > 0 ? 'warn' : 'info',
 			),
 		);
 		foreach ( $cards as $c ) {
 			echo '<div class="wpopt-card wpopt-card-centered">';
-			$num_cls = array(
-				'#2271b1' => 'is-info',
-				'#bd8600' => 'is-warn',
-				'#787c82' => 'is-muted',
-			);
-			$cls     = $num_cls[ strtolower( (string) $c[2] ) ] ?? 'is-info';
+			$cls = 'is-' . $c[2];
 			echo '<div class="wpopt-card-num wpopt-nowrap ' . esc_attr( $cls ) . '">' . esc_html( $c[1] ) . '</div>';
 			echo '<div class="wpopt-card-label">' . esc_html( $c[0] ) . '</div>';
 			echo '</div>';
@@ -1091,7 +1037,7 @@ trait WPOptimizing_Media_Trait {
 
 		// Subsection navigation (WP-native subsubsub) so the tables aren't stacked.
 		$msec = isset( $_GET['msec'] ) ? sanitize_key( wp_unslash( $_GET['msec'] ) ) : 'files'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		if ( ! in_array( $msec, array( 'files', 'thumbs', 'other', 'renamed', 'duplicates', 'unused', 'optimize', 'heavy', 'imgset', 'trash', 'audit' ), true ) ) {
+		if ( ! in_array( $msec, array( 'files', 'thumbs', 'other', 'renamed', 'duplicates', 'unused', 'optimize', 'heavy', 'imgset', 'folders', 'trash', 'audit' ), true ) ) {
 			$msec = 'files';
 		}
 		/*
@@ -1104,17 +1050,12 @@ trait WPOptimizing_Media_Trait {
 		 */
 		$orphan_keys = array( 'files', 'thumbs', 'other' );
 		echo '<ul class="subsubsub wpopt-subsubsub">';
-		$this->media_menu_link( 'files', __( 'Orphans', 'wpoptimizing' ), $msec, (int) $of['count'] + (int) $ot['count'] + (int) $oth['count'], $orphan_keys );
-		echo ' | ';
-		$this->media_menu_link( 'duplicates', __( 'Duplicate sets', 'wpoptimizing' ), $msec, (int) $dup['groups'] );
-		echo ' | ';
-		$this->media_menu_link( 'unused', __( 'Unused attachments', 'wpoptimizing' ), $msec, (int) $un['count'] );
-		echo ' | ';
-		$this->media_menu_link( 'optimize', __( 'Image optimization', 'wpoptimizing' ), $msec, 0, array( 'optimize', 'heavy', 'imgset' ) );
-		echo ' | ';
-		$this->media_menu_link( 'trash', __( 'Trash', 'wpoptimizing' ), $msec, $this->media_trash_group_count() );
-		echo ' | ';
-		$this->media_menu_link( 'audit', __( 'Library audit', 'wpoptimizing' ), $msec, 0, array( 'audit', 'renamed' ) );
+		$this->subsection_menu_link( 'media', 'msec', 'files', __( 'Orphans', 'wpoptimizing' ), $msec, (int) $of['count'] + (int) $ot['count'] + (int) $oth['count'], $orphan_keys );
+		$this->subsection_menu_link( 'media', 'msec', 'duplicates', __( 'Duplicate sets', 'wpoptimizing' ), $msec, (int) $dup['groups'] );
+		$this->subsection_menu_link( 'media', 'msec', 'unused', __( 'Unused attachments', 'wpoptimizing' ), $msec, (int) $un['count'] );
+		$this->subsection_menu_link( 'media', 'msec', 'optimize', __( 'Image optimization', 'wpoptimizing' ), $msec, 0, array( 'optimize', 'heavy', 'imgset', 'folders' ) );
+		$this->subsection_menu_link( 'media', 'msec', 'trash', __( 'Trash', 'wpoptimizing' ), $msec, $this->media_trash_group_count() );
+		$this->subsection_menu_link( 'media', 'msec', 'audit', __( 'Library audit', 'wpoptimizing' ), $msec, 0, array( 'audit', 'renamed' ) );
 		echo '</ul><br class="clear" />';
 
 		// Read-only audit — its own self-contained subsection, nothing shared with the tables.
@@ -1129,17 +1070,14 @@ trait WPOptimizing_Media_Trait {
 			return;
 		}
 
-		if ( 'optimize' === $msec || 'heavy' === $msec || 'imgset' === $msec ) {
-			$this->render_media_chips(
-				array(
-					'optimize' => array( __( 'Summary', 'wpoptimizing' ), 'info', null ),
-					'heavy'    => array( __( 'Heaviest images', 'wpoptimizing' ), 'info', null ),
-					'imgset'   => array( __( 'Settings', 'wpoptimizing' ), 'info', null ),
-				),
-				$msec,
-				__( 'Image optimization views', 'wpoptimizing' )
+		if ( 'optimize' === $msec || 'heavy' === $msec || 'imgset' === $msec || 'folders' === $msec ) {
+			$img_views = array(
+				'optimize' => array( __( 'Summary', 'wpoptimizing' ), 'info', null ),
+				'heavy'    => array( __( 'Heaviest images', 'wpoptimizing' ), 'info', null ),
+				'imgset'   => array( __( 'Settings', 'wpoptimizing' ), 'info', null ),
 			);
-			if ( 'optimize' === $msec ) {
+			$this->render_media_chips( $img_views, $msec, __( 'Image optimization views', 'wpoptimizing' ) );
+			if ( 'optimize' === $msec || 'folders' === $msec ) {
 				$this->render_image_optimization();
 			} elseif ( 'imgset' === $msec ) {
 				$this->render_image_settings();
@@ -1171,7 +1109,7 @@ trait WPOptimizing_Media_Trait {
 		$this->render_media_subsection_description( $msec );
 
 		// Totals for the active subsection, shown as two stat boxes under the
-		// description (same wpopt-kpi component as the rest of the UI), so the count
+		// description (same wpopt-card component as the rest of the UI), so the count
 		// and reclaimable size are visible at a glance without leaving the section.
 		$sub_totals = array(
 			'files'      => array( (int) $of['count'], (int) $of['size_bytes'], false ),
@@ -1184,14 +1122,14 @@ trait WPOptimizing_Media_Trait {
 			list( $t_count, $t_bytes, $t_reclaim ) = $sub_totals[ $msec ];
 			$count_label                           = $t_reclaim ? _n( 'Duplicate set', 'Duplicate sets', $t_count, 'wpoptimizing' ) : __( 'Items', 'wpoptimizing' );
 			$size_label                            = $t_reclaim ? __( 'Reclaimable', 'wpoptimizing' ) : __( 'Total size', 'wpoptimizing' );
-			echo '<div class="wpopt-kpi-grid wpopt-section-totals">';
+			echo '<div class="wpopt-cards-grid wpopt-cards-grid--auto wpopt-section-totals">';
 			printf(
-				'<div class="wpopt-kpi"><div class="wpopt-kpi-num is-info">%1$s</div><div class="wpopt-kpi-label">%2$s</div></div>',
+				'<div class="wpopt-card wpopt-card-centered"><div class="wpopt-card-num is-info">%1$s</div><div class="wpopt-card-label">%2$s</div></div>',
 				esc_html( number_format_i18n( $t_count ) ),
 				esc_html( $count_label )
 			);
 			printf(
-				'<div class="wpopt-kpi"><div class="wpopt-kpi-num is-%1$s">%2$s</div><div class="wpopt-kpi-label">%3$s</div></div>',
+				'<div class="wpopt-card wpopt-card-centered"><div class="wpopt-card-num is-%1$s">%2$s</div><div class="wpopt-card-label">%3$s</div></div>',
 				esc_attr( $t_bytes > 0 ? 'warn' : 'info' ),
 				esc_html( size_format( $t_bytes, 1 ) ),
 				esc_html( $size_label )
@@ -1297,9 +1235,9 @@ trait WPOptimizing_Media_Trait {
 					'all_label'        => __( 'Mark all as known', 'wpoptimizing' ),
 					'button_class'     => '',
 					/* translators: %d: number of selected attachments. */
-					'confirm_selected' => __( 'Mark the %d selected attachment(s) as known? They will stop appearing as unused.', 'wpoptimizing' ),
+					'confirm_selected' => _n_noop( 'Mark the %d selected attachment as known? It will stop appearing as unused.', 'Mark the %d selected attachments as known? They will stop appearing as unused.', 'wpoptimizing' ),
 					/* translators: %d: number of attachments. */
-					'confirm_all'      => __( 'Mark ALL %d attachment(s) as known? They will stop appearing as unused.', 'wpoptimizing' ),
+					'confirm_all'      => _n_noop( 'Mark the %d attachment as known? It will stop appearing as unused.', 'Mark ALL %d attachments as known? They will stop appearing as unused.', 'wpoptimizing' ),
 				);
 				if ( $can_delete ) {
 					$this->render_bulk_controls(
@@ -1307,12 +1245,12 @@ trait WPOptimizing_Media_Trait {
 						array(
 							'selected_label'   => __( 'Delete selected', 'wpoptimizing' ),
 							'all_label'        => __( 'Delete all', 'wpoptimizing' ),
-							'button_class'     => 'button-delete',
+							'button_class'     => 'button-link-delete',
 							'description'      => __( 'A backup is saved to the Backups tab before deletion, and a file that could not be fully backed up is never deleted. Or mark items as known to keep them and hide them from this list.', 'wpoptimizing' ),
 							/* translators: %d: number of selected attachments. */
-							'confirm_selected' => __( 'Delete the %d selected attachment(s)? A backup is created first.', 'wpoptimizing' ),
+							'confirm_selected' => _n_noop( 'Delete the %d selected attachment? A backup is created first.', 'Delete the %d selected attachments? A backup is created first.', 'wpoptimizing' ),
 							/* translators: %d: number of filtered attachments. */
-							'confirm_all'      => __( 'Delete ALL %d filtered attachment(s)? A backup is created first — and remember this list is heuristic, so verify they are truly unused.', 'wpoptimizing' ),
+							'confirm_all'      => _n_noop( 'Delete the %d filtered attachment? A backup is created first — and remember this list is heuristic, so verify it is truly unused.', 'Delete ALL %d filtered attachments? A backup is created first — and remember this list is heuristic, so verify they are truly unused.', 'wpoptimizing' ),
 							// A bounded scan did not weigh every reference and discard it — it never
 							// saw some of them. "Delete all" over a list built that way is the one
 							// action that turns a detection limit into missing images, so it is
@@ -1459,12 +1397,12 @@ trait WPOptimizing_Media_Trait {
 					array(
 						'selected_label'   => __( 'Delete selected', 'wpoptimizing' ),
 						'all_label'        => __( 'Delete all', 'wpoptimizing' ),
-						'button_class'     => 'button-delete',
+						'button_class'     => 'button-link-delete',
 						'description'      => __( 'A copy is saved to the Backups tab before deletion.', 'wpoptimizing' ),
 						/* translators: %d: number of selected files. */
-						'confirm_selected' => __( 'Delete the %d selected media file(s)? A backup is created first.', 'wpoptimizing' ),
+						'confirm_selected' => _n_noop( 'Delete the %d selected media file? A backup is created first.', 'Delete the %d selected media files? A backup is created first.', 'wpoptimizing' ),
 						/* translators: %d: number of filtered files. */
-						'confirm_all'      => __( 'Delete ALL %d filtered media file(s)? A backup is created first.', 'wpoptimizing' ),
+						'confirm_all'      => _n_noop( 'Delete the %d filtered media file? A backup is created first.', 'Delete ALL %d filtered media files? A backup is created first.', 'wpoptimizing' ),
 					)
 				);
 				echo '</form>';
@@ -1608,14 +1546,14 @@ trait WPOptimizing_Media_Trait {
 			$total_bytes += (int) $r['size_bytes'];
 		}
 
-		echo '<div class="wpopt-kpi-grid wpopt-section-totals">';
+		echo '<div class="wpopt-cards-grid wpopt-cards-grid--auto wpopt-section-totals">';
 		printf(
-			'<div class="wpopt-kpi"><div class="wpopt-kpi-num is-info">%1$s</div><div class="wpopt-kpi-label">%2$s</div></div>',
+			'<div class="wpopt-card wpopt-card-centered"><div class="wpopt-card-num is-info">%1$s</div><div class="wpopt-card-label">%2$s</div></div>',
 			esc_html( number_format_i18n( count( $rows ) ) ),
 			esc_html__( 'Leftover backups', 'wpoptimizing' )
 		);
 		printf(
-			'<div class="wpopt-kpi"><div class="wpopt-kpi-num is-warn">%1$s</div><div class="wpopt-kpi-label">%2$s</div></div>',
+			'<div class="wpopt-card wpopt-card-centered"><div class="wpopt-card-num is-warn">%1$s</div><div class="wpopt-card-label">%2$s</div></div>',
 			esc_html( size_format( $total_bytes, 1 ) ),
 			esc_html__( 'Reclaimable', 'wpoptimizing' )
 		);
@@ -1661,12 +1599,12 @@ trait WPOptimizing_Media_Trait {
 				array(
 					'selected_label'   => __( 'Delete selected', 'wpoptimizing' ),
 					'all_label'        => __( 'Delete all', 'wpoptimizing' ),
-					'button_class'     => 'button-delete',
+					'button_class'     => 'button-link-delete',
 					'description'      => __( 'A copy is saved to the Backups tab before deletion, and the leftover original_image reference is cleared.', 'wpoptimizing' ),
 					/* translators: %d: number of selected files. */
-					'confirm_selected' => __( 'Delete the %d selected backup(s)? A backup is created first.', 'wpoptimizing' ),
+					'confirm_selected' => _n_noop( 'Delete the %d selected backup? A backup is created first.', 'Delete the %d selected backups? A backup is created first.', 'wpoptimizing' ),
 					/* translators: %d: number of filtered files. */
-					'confirm_all'      => __( 'Delete ALL %d filtered backup(s)? A backup is created first.', 'wpoptimizing' ),
+					'confirm_all'      => _n_noop( 'Delete the %d filtered backup? A backup is created first.', 'Delete ALL %d filtered backups? A backup is created first.', 'wpoptimizing' ),
 				)
 			);
 		}
@@ -1674,32 +1612,6 @@ trait WPOptimizing_Media_Trait {
 
 	}
 
-	/**
-	 * Internal subsection link (subsubsub) for the Media tab.
-	 *
-	 * @param string $key   Subsection key (files|thumbs|duplicates).
-	 * @param string $label Label.
-	 * @param string $curr  Current subsection.
-	 * @param int    $count Item count badge.
-	 * @return void
-	 */
-	protected function media_menu_link( $key, $label, $curr, $count = 0, array $also = array() ) {
-		$url = add_query_arg(
-			array(
-				'page' => 'wpoptimizing',
-				'tab'  => 'media',
-				'msec' => $key,
-			),
-			admin_url( 'admin.php' )
-		);
-		printf(
-			'<li><a href="%s" class="%s">%s%s</a></li>',
-			esc_url( $url ),
-			( $curr === $key || in_array( $curr, $also, true ) ) ? 'current' : '',
-			esc_html( $label ),
-			$count ? ' <span class="count">(' . esc_html( number_format_i18n( (int) $count ) ) . ')</span>' : ''
-		);
-	}
 	/**
 	 * Chips that switch between the views of one Media entry (the kinds of orphan, or the two
 	 * optimization views), with the look of the Analysis results state filter.
@@ -1751,7 +1663,7 @@ trait WPOptimizing_Media_Trait {
 		$ext = strtolower( (string) $type );
 
 		if ( class_exists( 'WPOPT_Media_Analyzer' ) && in_array( $ext, WPOPT_Media_Analyzer::IMAGE_EXTS, true ) ) {
-			return '<a href="#" class="wpopt-mthumb" data-full="' . esc_url( $url ) . '" title="' . esc_attr__( 'View image', 'wpoptimizing' ) . '">'
+			return '<a href="' . esc_url( $url ) . '" class="wpopt-mthumb" data-full="' . esc_url( $url ) . '" title="' . esc_attr__( 'View image', 'wpoptimizing' ) . '">'
 				. '<img src="' . esc_url( $url ) . '" loading="lazy" alt="" class="wpopt-media-thumb" /></a>';
 		}
 
@@ -2076,13 +1988,7 @@ trait WPOptimizing_Media_Trait {
 			fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 			return $cache;
 		}
-		$delims = array(
-			','  => substr_count( $first, ',' ),
-			"\t" => substr_count( $first, "\t" ),
-			';'  => substr_count( $first, ';' ),
-		);
-		arsort( $delims );
-		$delim  = (string) array_key_first( $delims );
+		$delim = wpoptimizing_csv_delimiter( $first );
 		$header = array_flip( array_map( 'strtolower', array_map( 'trim', (array) str_getcsv( $first, $delim, '"', '\\' ) ) ) );
 		$pi     = $header['relative_path'] ?? $header['ruta_relativa'] ?? null;
 		$si     = $header['project_slugs'] ?? $header['proyecto_slugs'] ?? null;
@@ -2476,7 +2382,7 @@ trait WPOptimizing_Media_Trait {
 				'code' => 'wpoptimizing_unused',
 				'msg'  => sprintf(
 					/* translators: 1: deleted count, 2: skipped count */
-					__( '%1$d unused attachment(s) deleted (backup saved to the Backups tab). %2$d skipped.', 'wpoptimizing' ),
+					__( 'Unused attachments deleted: %1$d (backup saved to the Backups tab). Skipped: %2$d.', 'wpoptimizing' ),
 					(int) $deleted,
 					(int) $skipped
 				),

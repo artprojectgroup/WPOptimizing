@@ -57,3 +57,33 @@ function wpoptimizing_atomic_tmp_path( $path ) {
 	// pluggable.php. The suffix only has to be unique, never unpredictable.
 	return $path . '.tmp.' . uniqid( '', true );
 }
+
+/**
+ * Write a DB-scan result CSV (shared header) through a temp file and swap it in.
+ *
+ * The extension-attribution scan and the empty-values scan write the same CSV shape to the
+ * same kind of path. rename() is atomic within the same directory and overwrites the
+ * destination in one step, so a reader never sees a missing or partially written file
+ * (copy()+delete left a window where the destination did not exist).
+ *
+ * @param string $path Destination CSV.
+ * @param array  $rows Rows: type, value, suggested_status, project_status, project_origins,
+ *                     project_slugs, size_bytes, count_rows, confianza.
+ * @return bool Whether the file was swapped in.
+ */
+function wpoptimizing_write_db_scan_csv( $path, $rows ) {
+	$tmp_path = wpoptimizing_atomic_tmp_path( $path );
+	if ( file_exists( $tmp_path ) ) {
+		wp_delete_file( $tmp_path );
+	}
+	$fh = fopen( $tmp_path, 'w' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen
+	if ( false === $fh ) {
+		return false;
+	}
+	fputcsv( $fh, array( 'type', 'value', 'suggested_status', 'project_status', 'project_origins', 'project_slugs', 'size_bytes', 'count_rows', 'confianza' ), ',', '"', '\\' );
+	foreach ( (array) $rows as $item ) {
+		fputcsv( $fh, $item, ',', '"', '\\' );
+	}
+	fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+	return file_exists( $tmp_path ) && rename( $tmp_path, $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rename, WordPress.WP.AlternativeFunctions.rename_rename
+}

@@ -428,7 +428,7 @@ function wpoptimizing_importer_target_labels() {
 		'wpoptimizing_general_cleanup_settings.delete_unused_tags' => __( 'Delete unused tags', 'wpoptimizing' ),
 		'wpoptimizing_general_cleanup_settings.delete_orphan_elements' => __( 'Delete orphan elements', 'wpoptimizing' ),
 		'wpoptimizing_general_cleanup_settings.delete_duplicate_meta' => __( 'Delete duplicate metadata (keeps the oldest copy)', 'wpoptimizing' ),
-		'wpoptimizing_general_cleanup_settings.delete_action_scheduler' => __( 'Delete finished Action Scheduler logs (completed/failed/cancelled, 30+ days)', 'wpoptimizing' ),
+		'wpoptimizing_general_cleanup_settings.delete_action_scheduler' => __( 'Delete finished Action Scheduler logs (completed/failed/canceled, 30+ days)', 'wpoptimizing' ),
 		'wpoptimizing_general_cleanup_settings.delete_wc_sessions' => __( 'WooCommerce: delete expired customer sessions', 'wpoptimizing' ),
 		'wpoptimizing_general_cleanup_settings.delete_wc_orphan_variations' => __( 'WooCommerce: delete orphaned product variations (their product no longer exists)', 'wpoptimizing' ),
 		'wpoptimizing_general_cleanup_settings.optimize_tables' => __( 'Optimize database tables', 'wpoptimizing' ),
@@ -1104,7 +1104,7 @@ function wpoptimizing_importer_finish() {
 			++$on;
 		} elseif ( 'unsupported' === $code ) {
 			// A site of a network without its own Pro licence (wpoptimizing_page_cache_unsupported()).
-			$failed[] = __( 'that site has no Pro licence', 'wpoptimizing' );
+			$failed[] = __( 'that site has no Pro license', 'wpoptimizing' );
 		} elseif ( null !== $code ) {
 			$failed[] = $code;
 		}

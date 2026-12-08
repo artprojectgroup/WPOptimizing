@@ -266,7 +266,8 @@ if ( ! defined( 'WPOPT_ADVCACHE_VERSION' ) ) {
 	// v18: a render cut short (client gone, time limit, fatal) is not stored; text files, one copy.
 	// v19: folder named after the allowed host, only HTML stored as a page, cap on query variants.
 	// v20: logged-in visitors' own copies, per session (Pro).
-	define( 'WPOPT_ADVCACHE_VERSION', '20' );
+	// v21: bypass causes sampled.
+	define( 'WPOPT_ADVCACHE_VERSION', '21' );
 }
 // Bump in lockstep with the "WPOPT_OBJECT_CACHE vN" signature in the drop-in
 // template so installed sites are offered an update when the drop-in changes.
@@ -1031,6 +1032,7 @@ function wpoptimizing_load_engine() {
 	require_once __DIR__ . '/includes/dropin-owner.php'; // Who owns object-cache.php / db.php / advanced-cache.php, and the replace-with-backup path.
 
 	require_once __DIR__ . '/includes/scanners/class-wp-core-registry.php';
+	require_once __DIR__ . '/includes/resolvers/kb-dataset-download.php';
 	require_once __DIR__ . '/includes/resolvers/class-manifest-resolver.php';
 	require_once __DIR__ . '/includes/storage/class-sqlite-index.php';
 	require_once __DIR__ . '/includes/resolvers/class-runtime-resolver.php';
@@ -1410,13 +1412,11 @@ function wpoptimizing_register_install( $force = false ) {
 /**
  * A token the gateway rejects is forgotten, so the next request registers again.
  *
- * Registering revokes every earlier token of the same domain (rotation). So a second install
- * answering to the same name — a clone, a staging copy, or a local tool run against the wrong
- * database, which is how it was found on 15/10/2026 — silently revoked the first one's token,
- * and that install kept sending the revoked token forever: every download and upload got a 401
- * and nothing ever re-registered. One hook sees every gateway answer; on a 401 from a
- * token-gated call the site binding is dropped, and wpoptimizing_get_data_token() registers
- * again on the next call, within the spacing and cap of wpoptimizing_register_gate().
+ * A clone or staging copy answering to the same name revokes this install's token when it
+ * registers (rotation; found 15/10/2026), and the revoked token got a 401 forever. A token
+ * issued before the domain proof (gateway 2.3.34) gets a 403 on every upload instead. On either
+ * answer the site binding is dropped and wpoptimizing_get_data_token() registers again, with
+ * the proof, within the spacing and cap of wpoptimizing_register_gate().
  *
  * @param mixed  $response HTTP response or WP_Error.
  * @param string $context  Hook context.
@@ -1433,7 +1433,8 @@ function wpoptimizing_gateway_auth_watch( $response, $context, $klass, $args, $u
 	if ( 0 !== strpos( $url, (string) wpoptimizing_gateway_url() ) || false !== strpos( $url, 'action=register' ) ) {
 		return;
 	}
-	if ( 401 === (int) wp_remote_retrieve_response_code( $response ) ) {
+	$code = (int) wp_remote_retrieve_response_code( $response );
+	if ( 401 === $code || ( 403 === $code && false !== strpos( (string) wp_remote_retrieve_body( $response ), 'Domain not verified' ) ) ) {
 		delete_option( 'wpoptimizing_data_token_site' );
 	}
 }
@@ -2229,13 +2230,12 @@ function wpoptimizing_isotype_data_uri() {
  */
 function wpoptimizing_schedule_scan( $reason = 'manual' ) {
 	$hook = 'wpoptimizing_cron_scan';
+	function_exists( 'wpoptimizing_scan_promote' ) && wpoptimizing_scan_promote( $reason );
 	if ( ! wpoptimizing_scan_event_pending() ) {
-		// Programa casi inmediato para no bloquear upgrades/activaciones en curso.
 		wp_schedule_single_event( time() + 5, $hook, array( $reason ) );
-		update_option( 'wpoptimizing_scan_scheduled_reason', sanitize_key( $reason ), false );
 	}
 
-	// Intento de disparar cron ya (loopback). Si está deshabilitado, no pasa nada.
+	// Tick WP-Cron now (loopback); nothing happens if it is disabled.
 	if ( ! defined( 'DISABLE_WP_CRON' ) || ! DISABLE_WP_CRON ) {
 		if ( function_exists( 'spawn_cron' ) ) {
 			// Fuerza un “tick” ahora.

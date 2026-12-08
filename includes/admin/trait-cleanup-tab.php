@@ -646,9 +646,8 @@ trait WPOptimizing_Cleanup_Tab_Trait {
 
 		// Subsection nav.
 		echo '<ul class="subsubsub wpopt-subsubsub">';
-		$this->pending_menu_link( 'bd', __( 'Database', 'wpoptimizing' ), $osec, count( $bd_none ) );
-		echo ' | ';
-		$this->pending_menu_link( 'fs', __( 'Files', 'wpoptimizing' ), $osec, count( $fs_none ) );
+		$this->subsection_menu_link( 'pending', 'osec', 'bd', __( 'Database', 'wpoptimizing' ), $osec, count( $bd_none ) );
+		$this->subsection_menu_link( 'pending', 'osec', 'fs', __( 'Files', 'wpoptimizing' ), $osec, count( $fs_none ) );
 		echo '</ul>';
 		echo '<br class="clear" />';
 
@@ -896,35 +895,6 @@ trait WPOptimizing_Cleanup_Tab_Trait {
 	}
 
 	/**
-	 * Render a subsection nav link for the Pending tab.
-	 *
-	 * @param string $key   Subsection key ('bd' or 'fs').
-	 * @param string $label Display label.
-	 * @param string $curr  Active subsection key.
-	 * @param int    $count Optional count shown in parentheses.
-	 * @return void
-	 */
-	protected function pending_menu_link( $key, $label, $curr, $count = 0 ) {
-		$base = add_query_arg(
-			array(
-				'page' => 'wpoptimizing',
-				'tab'  => 'pending',
-				'osec' => $key,
-			),
-			admin_url( 'admin.php' )
-		);
-
-		$is_current = ( $curr === $key );
-		printf(
-			'<li><a href="%s" class="%s">%s%s</a></li>',
-			esc_url( $base ),
-			$is_current ? 'current' : '',
-			esc_html( $label ),
-			$count ? ' <span class="count">(' . esc_html( (string) $count ) . ')</span>' : ''
-		);
-	}
-
-	/**
 	 * Human labels for each general-cleanup estimate bucket. Single source shared by the
 	 * always-on "what would be removed" summary and the dry-run preview table.
 	 *
@@ -941,6 +911,7 @@ trait WPOptimizing_Cleanup_Tab_Trait {
 			'orphans'          => __( 'Orphaned elements', 'wpoptimizing' ),
 			'duplicate_meta'   => __( 'Duplicate metadata', 'wpoptimizing' ),
 			'action_scheduler' => __( 'Action Scheduler logs', 'wpoptimizing' ),
+			'plugin_logs'      => __( 'Logs of other plugins', 'wpoptimizing' ),
 		);
 	}
 
@@ -1004,12 +975,12 @@ trait WPOptimizing_Cleanup_Tab_Trait {
 			's'     => $strings,
 		);
 		wp_print_inline_script_tag(
-			'(function(){'
+			'(function(){' . wpoptimizing_admin_js_helpers()
 			. 'var C=' . wp_json_encode( $config ) . ',S=C.s;'
 			. 'var ov=document.getElementById("wpopt-gc-overlay"),fill=document.getElementById("wpopt-gc-pb-fill"),pct=document.getElementById("wpopt-gc-pb-pct"),lab=document.getElementById("wpopt-gc-pb-label");'
 			// The estimate can fall short (it is one): the bar never claims 100% before the end.
-			. 'function upd(n){var t=Math.max(C.total,Math.round(n*1.05),1),p=Math.min(99,Math.round(n/t*100));if(fill){fill.style.width=Math.max(2,p)+"%";}if(pct){pct.textContent=p+"%";}if(lab){lab.textContent=S.run.replace("%s",n.toLocaleString());}}'
-			. 'function post(f){var b=new URLSearchParams();b.set("action","wpoptimizing_gc_step");b.set("nonce",C.nonce);Object.keys(f).forEach(function(k){b.set(k,f[k]);});return fetch(ajaxurl,{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:b.toString()}).then(function(r){return r.json();});}'
+			. 'function upd(n){var t=Math.max(C.total,Math.round(n*1.05),1),p=Math.min(99,Math.round(n/t*100));if(fill){fill.style.width=Math.max(2,p)+"%";}if(pct){pct.textContent=p+"%";}if(lab){lab.textContent=S.run.replace("%s",wpoptNum(n));}}'
+			. 'function post(f){return wpoptPost(ajaxurl,Object.assign({action:"wpoptimizing_gc_step",nonce:C.nonce},f));}'
 			. 'function finish(){if(lab){lab.textContent=S.done;}if(fill){fill.style.width="100%";}if(pct){pct.textContent="100%";}post({finish:1}).finally(function(){setTimeout(function(){location.reload();},700);});}'
 			. 'function start(first){if(ov){ov.style.display="flex";}var n=0,f=first?1:0;upd(0);(function step(){post({first:f}).then(function(r){if(!r||!r.success){if(lab){lab.textContent=S.err;}return;}var d=r.data||{};f=0;if(d.locked){if(lab){lab.textContent=S.wait;}setTimeout(step,5000);return;}n+=d.deleted||0;upd(n);if(d.more){step();}else{finish();}}).catch(function(){if(lab){lab.textContent=S.err;}});})();}'
 			. 'var run=document.getElementById("wpopt-gc-run");if(run){run.addEventListener("click",function(e){e.preventDefault();if(window.confirm(run.getAttribute("data-confirm")||"")){start(true);}});}'
@@ -1051,6 +1022,7 @@ trait WPOptimizing_Cleanup_Tab_Trait {
 			'orphans'                    => 0,
 			'action_scheduler'           => 0,
 			'action_scheduler_logs'      => 0,
+			'plugin_logs'                => 0,
 			'optimized_tables'           => 0,
 			'db_size_before_bytes'       => 0,
 			'db_size_after_bytes'        => 0,
@@ -1117,16 +1089,14 @@ trait WPOptimizing_Cleanup_Tab_Trait {
 		echo '<div class="wpopt-nav-bar">';
 		echo '<ul class="subsubsub wpopt-subsubsub">';
 		echo '<li><a href="' . esc_url( $run_url ) . '" class="' . ( 'run' === $gsec ? 'current' : '' ) . '">' . esc_html__( 'Run cleanup', 'wpoptimizing' ) . '</a></li>';
-		echo ' | ';
 		echo '<li><a href="' . esc_url( $logs_url ) . '" class="' . ( 'logs' === $gsec ? 'current' : '' ) . '">' . esc_html__( 'Logs', 'wpoptimizing' ) . '</a></li>';
-		echo ' | ';
 		echo '<li><a href="' . esc_url( $bytype_url ) . '" class="' . ( 'bytype' === $gsec ? 'current' : '' ) . '">' . esc_html__( 'By content type', 'wpoptimizing' ) . '</a></li>';
 		echo '</ul>';
 		if ( $last_run > 0 ) {
 			echo '<span class="description wpopt-muted">';
 			echo wpoptimizing_icon( 'clock', 'wpopt-icon-inline' ) . ' '; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wpoptimizing_icon() escapes.
 			/* translators: %s: localized date and time of last cleanup run. */
-			echo esc_html( sprintf( __( 'Last run: %s', 'wpoptimizing' ), wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $last_run ) ) );
+			echo esc_html( sprintf( __( 'Last run: %s', 'wpoptimizing' ), wpoptimizing_datetime( $last_run ) ) );
 			echo '</span>';
 		}
 		echo '</div>';
@@ -1152,7 +1122,7 @@ trait WPOptimizing_Cleanup_Tab_Trait {
 						/* translators: 1: number of passes run so far, 2: localized date and time the cleanup started. */
 						__( 'The cleanup reached its time limit and is continuing by itself in the background since %2$s (passes so far: %1$s). You can leave this page, or follow it here until it is done.', 'wpoptimizing' ),
 						number_format_i18n( (int) $gc_resume['passes'] ),
-						wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $gc_resume['since'] )
+						wpoptimizing_datetime( (int) $gc_resume['since'] )
 					)
 				) . '</p><p><button type="button" class="button" id="wpopt-gc-continue">' . esc_html__( 'Continue now', 'wpoptimizing' ) . '</button></p></div>';
 			}
@@ -1177,6 +1147,7 @@ trait WPOptimizing_Cleanup_Tab_Trait {
 					array( __( 'Orphan rows removed', 'wpoptimizing' ), number_format_i18n( (int) ( $aggregate_stats['orphans'] ?? 0 ) ) ),
 					array( __( 'Action Scheduler entries removed', 'wpoptimizing' ), number_format_i18n( (int) ( $aggregate_stats['action_scheduler'] ?? 0 ) ) ),
 					array( __( 'Action Scheduler log rows removed (no backup)', 'wpoptimizing' ), number_format_i18n( (int) ( $aggregate_stats['action_scheduler_logs'] ?? 0 ) ) ),
+					array( __( 'Log rows of other plugins removed (no backup)', 'wpoptimizing' ), number_format_i18n( (int) ( $aggregate_stats['plugin_logs'] ?? 0 ) ) ),
 					array( __( 'Tables optimized', 'wpoptimizing' ), number_format_i18n( (int) ( $aggregate_stats['optimized_tables'] ?? 0 ) ) ),
 					array( __( 'DB size (before)', 'wpoptimizing' ), size_format( (int) ( $aggregate_stats['db_size_before_bytes'] ?? 0 ), 2 ) ),
 					array( __( 'DB size (after)', 'wpoptimizing' ), size_format( (int) ( $aggregate_stats['db_size_after_bytes'] ?? 0 ), 2 ) ),
@@ -1218,10 +1189,13 @@ trait WPOptimizing_Cleanup_Tab_Trait {
 			);
 			if ( WPOPT_General_Cleanup::has_action_scheduler() ) {
 				$active_rows[] = array( __( 'Delete finished Action Scheduler logs', 'wpoptimizing' ), ! empty( $settings['delete_action_scheduler'] ) ? $yes : $no );
-				if ( class_exists( 'WPOPT_General_Cleanup' ) && WPOPT_General_Cleanup::has_woocommerce() ) {
-					$active_rows[] = array( __( 'Expired WooCommerce sessions', 'wpoptimizing' ), ! empty( $settings['delete_wc_sessions'] ) ? $yes : $no );
-					$active_rows[] = array( __( 'Orphaned product variations', 'wpoptimizing' ), ! empty( $settings['delete_wc_orphan_variations'] ) ? $yes : $no );
-				}
+			}
+			if ( function_exists( 'wpoptimizing_plugin_log_tables_present' ) && wpoptimizing_plugin_log_tables_present() ) {
+				$active_rows[] = array( __( 'Delete old logs of other plugins', 'wpoptimizing' ), ! empty( $settings['delete_plugin_logs'] ) ? $yes : $no );
+			}
+			if ( WPOPT_General_Cleanup::has_woocommerce() ) {
+				$active_rows[] = array( __( 'Expired WooCommerce sessions', 'wpoptimizing' ), ! empty( $settings['delete_wc_sessions'] ) ? $yes : $no );
+				$active_rows[] = array( __( 'Orphaned product variations', 'wpoptimizing' ), ! empty( $settings['delete_wc_orphan_variations'] ) ? $yes : $no );
 			}
 			$active_rows[] = array( __( 'Optimize database tables', 'wpoptimizing' ), ! empty( $settings['optimize_tables'] ) ? $yes : $no );
 			$this->render_gc_stats_table( $active_rows );
@@ -1286,6 +1260,15 @@ trait WPOptimizing_Cleanup_Tab_Trait {
 			if ( '' !== $gc_as_note ) {
 				echo '<p class="description wpopt-desc-tight">' . esc_html( $gc_as_note ) . '</p>';
 			}
+			if ( (int) ( $gc_est['plugin_logs'] ?? 0 ) > 0 ) {
+				echo '<p class="description wpopt-desc-tight">' . esc_html(
+					sprintf(
+						/* translators: %d: days of logs kept. */
+						_n( 'Log rows of other plugins older than %d day are deleted without a backup.', 'Log rows of other plugins older than %d days are deleted without a backup.', (int) $settings['plugin_logs_keep_days'], 'wpoptimizing' ),
+						(int) $settings['plugin_logs_keep_days']
+					)
+				) . '</p>';
+			}
 			echo '</div>';
 
 			echo '<p class="description wpopt-desc-tight">' . esc_html__( 'Tip: use Preview (dry run) first to see exactly what would be removed. Like every other deletion, the general cleanup backs up what it removes first (listed under Backups).', 'wpoptimizing' ) . '</p>';
@@ -1338,7 +1321,6 @@ trait WPOptimizing_Cleanup_Tab_Trait {
 				)
 			);
 
-			$date_fmt    = get_option( 'date_format' ) . ' ' . get_option( 'time_format' );
 			$has_summary = ! empty( $last_stats );
 			$has_report  = ! empty( $report );
 
@@ -1364,6 +1346,7 @@ trait WPOptimizing_Cleanup_Tab_Trait {
 						array( __( 'Orphan rows removed', 'wpoptimizing' ), number_format_i18n( (int) ( $last_stats['orphans'] ?? 0 ) ) ),
 						array( __( 'Action Scheduler entries removed', 'wpoptimizing' ), number_format_i18n( (int) ( $last_stats['action_scheduler'] ?? 0 ) ) ),
 						array( __( 'Action Scheduler log rows removed (no backup)', 'wpoptimizing' ), number_format_i18n( (int) ( $last_stats['action_scheduler_logs'] ?? 0 ) ) ),
+						array( __( 'Log rows of other plugins removed (no backup)', 'wpoptimizing' ), number_format_i18n( (int) ( $last_stats['plugin_logs'] ?? 0 ) ) ),
 						array( __( 'Tables optimized', 'wpoptimizing' ), number_format_i18n( (int) ( $last_stats['optimized_tables'] ?? 0 ) ) ),
 						array( __( 'DB size (before)', 'wpoptimizing' ), size_format( (int) ( $last_stats['db_size_before_bytes'] ?? 0 ), 2 ) ),
 						array( __( 'DB size (after)', 'wpoptimizing' ), size_format( (int) ( $last_stats['db_size_after_bytes'] ?? 0 ), 2 ) ),
@@ -1401,11 +1384,11 @@ trait WPOptimizing_Cleanup_Tab_Trait {
 				echo '<strong>' . esc_html( sprintf( __( 'Status: %s', 'wpoptimizing' ), $report_status ) ) . '</strong>';
 				if ( false !== $started_ts ) {
 					/* translators: %s: cleanup start date/time. */
-					echo ' &nbsp;&mdash;&nbsp; ' . esc_html( sprintf( __( 'Started: %s', 'wpoptimizing' ), wp_date( $date_fmt, $started_ts ) ) );
+					echo ' &nbsp;&mdash;&nbsp; ' . esc_html( sprintf( __( 'Started: %s', 'wpoptimizing' ), wpoptimizing_datetime( $started_ts ) ) );
 				}
 				if ( false !== $ended_ts ) {
 					/* translators: %s: cleanup end date/time. */
-					echo ' &nbsp;&mdash;&nbsp; ' . esc_html( sprintf( __( 'Finished: %s', 'wpoptimizing' ), wp_date( $date_fmt, $ended_ts ) ) );
+					echo ' &nbsp;&mdash;&nbsp; ' . esc_html( sprintf( __( 'Finished: %s', 'wpoptimizing' ), wpoptimizing_datetime( $ended_ts ) ) );
 				}
 				/* translators: %d: cleanup duration in milliseconds. */
 				echo ' &nbsp;&mdash;&nbsp; ' . esc_html( sprintf( __( 'Duration: %d ms', 'wpoptimizing' ), $duration_ms ) );
@@ -1484,7 +1467,7 @@ trait WPOptimizing_Cleanup_Tab_Trait {
 						$first_id = $item_id;
 					}
 					$item_end_ts = '' !== $item_end ? strtotime( $item_end ) : false;
-					$item_label  = ( false !== $item_end_ts ) ? wp_date( $date_fmt, $item_end_ts ) : $item_id;
+					$item_label  = ( false !== $item_end_ts ) ? wpoptimizing_datetime( $item_end_ts ) : $item_id;
 					$item_label .= ' — ' . $item_state;
 					echo '<option value="' . esc_attr( $item_id ) . '"' . selected( $view_id, $item_id, false ) . '>' . esc_html( $item_label ) . '</option>';
 				}
@@ -1567,7 +1550,7 @@ trait WPOptimizing_Cleanup_Tab_Trait {
 			$by_type    = $this->get_general_cleanup_service()->content_by_post_type();
 			$large_site = function_exists( 'wpoptimizing_scan_large_site' ) && wpoptimizing_scan_large_site();
 			if ( empty( $by_type ) ) {
-				echo '<div class="notice notice-info inline wpopt-notice"><p>' . esc_html__( 'No content found.', 'wpoptimizing' ) . '</p></div>';
+				$this->render_empty_section_notice( __( 'No content found.', 'wpoptimizing' ) );
 			} else {
 				echo '<div class="wpopt-table-scroll">';
 				echo '<table class="widefat striped wp-list-table">';

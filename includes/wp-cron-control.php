@@ -39,24 +39,6 @@ function wpoptimizing_wp_cron_block_body() {
 }
 
 /**
- * Begin marker for the managed wp-config block.
- *
- * @return string
- */
-function wpoptimizing_wp_cron_marker_begin() {
-	return wpoptimizing_wpconfig_marker_begin( wpoptimizing_wp_cron_block_name() );
-}
-
-/**
- * The managed block written into wp-config.php.
- *
- * @return string
- */
-function wpoptimizing_wp_cron_managed_block() {
-	return wpoptimizing_wpconfig_managed_block( wpoptimizing_wp_cron_block_name(), wpoptimizing_wp_cron_block_body() );
-}
-
-/**
  * Does the wp-config content already contain our managed block?
  *
  * @param string $contents wp-config.php contents.
@@ -64,27 +46,6 @@ function wpoptimizing_wp_cron_managed_block() {
  */
 function wpoptimizing_wp_cron_config_has_block( $contents ) {
 	return wpoptimizing_wpconfig_has_block( $contents, wpoptimizing_wp_cron_block_name() );
-}
-
-/**
- * Insert the managed block right after the opening PHP tag. Idempotent; null when
- * no `<?php` opening tag is found.
- *
- * @param string $contents wp-config.php contents.
- * @return string|null Modified contents, or null when the opening tag is missing.
- */
-function wpoptimizing_wp_cron_config_add( $contents ) {
-	return wpoptimizing_wpconfig_add_block( $contents, wpoptimizing_wp_cron_block_name(), wpoptimizing_wp_cron_block_body() );
-}
-
-/**
- * Remove the managed block. Returns the input unchanged when the block is absent.
- *
- * @param string $contents wp-config.php contents.
- * @return string
- */
-function wpoptimizing_wp_cron_config_strip( $contents ) {
-	return wpoptimizing_wpconfig_strip_block( $contents, wpoptimizing_wp_cron_block_name() );
 }
 
 /**

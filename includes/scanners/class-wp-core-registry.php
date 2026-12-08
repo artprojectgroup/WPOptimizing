@@ -944,21 +944,4 @@ class WPOPT_WP_Core_Registry {
 		return self::$tables;
 	}
 
-	/**
-	 * Return the full list of core post types.
-	 *
-	 * @return array<string,true>
-	 */
-	public static function get_core_post_types() {
-		return self::$post_types;
-	}
-
-	/**
-	 * Return the full list of core taxonomies.
-	 *
-	 * @return array<string,true>
-	 */
-	public static function get_core_taxonomies() {
-		return self::$taxonomies;
-	}
 }

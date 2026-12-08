@@ -112,6 +112,14 @@ class WPOPT_Media_Analysis_Job extends WPOPT_Media_Analyzer {
 	protected $registered_dir = null;
 
 	/**
+	 * Of the folder's registered files, the originals a format conversion kept (see
+	 * converted_originals()).
+	 *
+	 * @var array<string,true>
+	 */
+	protected $converted = array();
+
+	/**
 	 * The folder's registered files by usage_key(), so an unregistered file can say which
 	 * library file it is a copy of. Built once per folder.
 	 *
@@ -592,6 +600,13 @@ class WPOPT_Media_Analysis_Job extends WPOPT_Media_Analyzer {
 			foreach ( array_keys( self::build_registered_set( $attached, array_filter( $blobs ) ) ) as $rel ) {
 				$shards[ self::dir_of( $rel ) ][] = $rel;
 			}
+			// Marked with a leading "~" in the same shard, next to their plain line: they are
+			// still registered files, and only classify_file() needs to know which ones.
+			if ( isset( $blobs[0] ) && is_array( $blobs[0] ) ) {
+				foreach ( self::converted_originals( $file, $blobs[0] ) as $rel ) {
+					$shards[ self::dir_of( $rel ) ][] = '~' . $rel;
+				}
+			}
 			unset( $by_id[ $id ] );
 		}
 
@@ -599,7 +614,11 @@ class WPOPT_Media_Analysis_Job extends WPOPT_Media_Analyzer {
 		foreach ( $shards as $dir => $paths ) {
 			$this->append( 'reg/' . md5( $dir ) . '.txt', implode( "\n", $paths ) . "\n" );
 		}
-		$this->state['report']['registered'] += array_sum( array_map( 'count', $shards ) );
+		foreach ( $shards as $paths ) {
+			foreach ( $paths as $path ) {
+				$this->state['report']['registered'] += ( '~' === $path[0] ) ? 0 : 1;
+			}
+		}
 
 		$idx['cursor'] = (int) end( $ids );
 		$idx['done']  += count( $ids );
@@ -796,7 +815,77 @@ class WPOPT_Media_Analysis_Job extends WPOPT_Media_Analyzer {
 	 * @return array<string,true>
 	 */
 	protected function load_shard( $rel_dir ) {
-		return $this->load_set( 'reg/' . md5( (string) $rel_dir ) . '.txt' );
+		$set             = $this->load_set( 'reg/' . md5( (string) $rel_dir ) . '.txt' );
+		$this->converted = array();
+		foreach ( array_keys( $set ) as $line ) {
+			if ( '~' === substr( (string) $line, 0, 1 ) ) {
+				$this->converted[ substr( (string) $line, 1 ) ] = true;
+				unset( $set[ $line ] );
+			}
+		}
+		return $set;
+	}
+
+	/**
+	 * The originals an attachment keeps from before a format conversion: an original_image
+	 * whose extension is not the attachment's own. Pure.
+	 *
+	 * A plugin that converts a library to WebP points _wp_attached_file at "foto.webp" and keeps
+	 * "foto.jpg" as original_image. That original is still the attachment's, but the JPEG sizes
+	 * cut from it before the conversion ("foto-300x200.jpg") are not: the metadata lists only
+	 * the .webp ones. They used to pass as sizes of a registered file because "foto.jpg" is
+	 * registered, so on artprojectgroup.es whole folders of them were never reported.
+	 *
+	 * @since 0.1.0
+	 * @param string $file _wp_attached_file, relative to uploads.
+	 * @param array  $meta Attachment metadata (slimmed is fine).
+	 * @return string[] Paths relative to uploads.
+	 */
+	public static function converted_originals( $file, array $meta ) {
+		$file = (string) $file;
+		$orig = isset( $meta['original_image'] ) && is_string( $meta['original_image'] ) ? basename( $meta['original_image'] ) : '';
+		if ( '' === $file || '' === $orig ) {
+			return array();
+		}
+		$ext_file = strtolower( (string) pathinfo( $file, PATHINFO_EXTENSION ) );
+		$ext_orig = strtolower( (string) pathinfo( $orig, PATHINFO_EXTENSION ) );
+		if ( '' === $ext_orig || $ext_file === $ext_orig ) {
+			return array();
+		}
+		$dir = self::dir_of( $file );
+		return array( self::normalize_rel( ( '' !== $dir ? $dir . '/' : '' ) . $orig ) );
+	}
+
+	/**
+	 * Whether a file is a size cut from a converted original before the conversion, or the
+	 * WebP/AVIF copy of one: an unregistered -WxH name whose only registered source is such an
+	 * original. Pure.
+	 *
+	 * @since 0.1.0
+	 * @param string             $rel        Path relative to uploads.
+	 * @param array<string,true> $registered Registered paths of its folder.
+	 * @param array<string,true> $converted  Converted originals of its folder.
+	 * @return bool
+	 */
+	public static function is_conversion_leftover( $rel, array $registered, array $converted ) {
+		$rel = (string) $rel;
+		if ( empty( $converted ) || isset( $registered[ $rel ] ) ) {
+			return false;
+		}
+		$raster = (string) preg_replace( '/^(.+\.(?:jpe?g|png|gif|bmp|tiff?))\.(?:webp|avif)$/i', '$1', $rel );
+		if ( ! self::is_thumbnail( basename( $raster ) ) || isset( $registered[ $raster ] ) ) {
+			return false;
+		}
+		$found = false;
+		foreach ( self::derivative_sources( $rel ) as $src ) {
+			if ( isset( $registered[ $src ] ) ) {
+				if ( ! isset( $converted[ $src ] ) ) {
+					return false; // A live file of the attachment still accounts for it.
+				}
+				$found = true;
+			}
+		}
+		return $found;
 	}
 
 	/**
@@ -819,6 +908,28 @@ class WPOPT_Media_Analysis_Job extends WPOPT_Media_Analyzer {
 			return;
 		}
 		$ext = strtolower( (string) pathinfo( $rel, PATHINFO_EXTENSION ) );
+		// The leftovers of a format conversion are checked first: by name they look like the
+		// companions skipped just below, and that is exactly how they went unreported.
+		$leftover = self::is_conversion_leftover( $rel, $registered, $this->converted );
+		if ( ! $leftover ) {
+			$this->classify_untracked( $rel, $abs, $name, $ext, $registered, $sample );
+			return;
+		}
+		$this->add_to_bucket( 'orphan_thumbs', $rel, $abs, $ext, $registered, $sample, true );
+	}
+
+	/**
+	 * classify_file() for every file that is not a conversion leftover.
+	 *
+	 * @param string             $rel        Path relative to uploads.
+	 * @param string             $abs        Absolute path.
+	 * @param string             $name       Basename.
+	 * @param string             $ext        Lowercase extension.
+	 * @param array<string,true> $registered Registered paths of its folder.
+	 * @param int                $sample     Sample size per bucket.
+	 * @return void
+	 */
+	protected function classify_untracked( $rel, $abs, $name, $ext, array $registered, $sample ) {
 		// Skip next-gen copies (.webp/.avif) that image optimizers (LiteSpeed,
 		// EWWW, ShortPixel…) generate for an original still on disk: they have
 		// no DB record by design and are NOT orphans. Genuinely orphaned
@@ -833,7 +944,6 @@ class WPOPT_Media_Analysis_Job extends WPOPT_Media_Analyzer {
 		if ( self::is_registered_derivative( $rel, $registered ) ) {
 			return;
 		}
-		$size = (int) @filesize( $abs ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 		if ( self::is_thumbnail( $name ) ) {
 			$bucket = 'orphan_thumbs';
 		} elseif ( self::is_plugin_like_path( $rel ) ) {
@@ -847,6 +957,23 @@ class WPOPT_Media_Analysis_Job extends WPOPT_Media_Analyzer {
 		} else {
 			$bucket = 'orphan_files';
 		}
+		$this->add_to_bucket( $bucket, $rel, $abs, $ext, $registered, $sample, false );
+	}
+
+	/**
+	 * Count a file in its bucket, and keep it in the sample while there is room.
+	 *
+	 * @param string             $bucket     orphan_files, orphan_thumbs or other_files.
+	 * @param string             $rel        Path relative to uploads.
+	 * @param string             $abs        Absolute path.
+	 * @param string             $ext        Lowercase extension.
+	 * @param array<string,true> $registered Registered paths of its folder.
+	 * @param int                $sample     Sample size per bucket.
+	 * @param bool               $leftover   A size left by a format conversion.
+	 * @return void
+	 */
+	protected function add_to_bucket( $bucket, $rel, $abs, $ext, array $registered, $sample, $leftover ) {
+		$size   = (int) @filesize( $abs ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 		$report =& $this->state['report'];
 		++$report[ $bucket ]['count'];
 		$report[ $bucket ]['size_bytes'] += $size;
@@ -866,6 +993,9 @@ class WPOPT_Media_Analysis_Job extends WPOPT_Media_Analyzer {
 					$row['twin'] = $twin;
 				}
 			}
+			if ( $leftover ) {
+				$row['leftover'] = 1;
+			}
 			$report[ $bucket ]['sample'][] = $row;
 		}
 	}
@@ -883,7 +1013,9 @@ class WPOPT_Media_Analysis_Job extends WPOPT_Media_Analyzer {
 		$pos = strrpos( $rel, '/' );
 		$dir = ( false === $pos ) ? '' : substr( $rel, 0, $pos );
 		if ( null === $this->twins || $this->twins_dir !== $dir ) {
-			$this->twins     = self::twin_index( array_keys( $registered ) );
+			// A converted original is the attachment's spare, not the image the screen should
+			// name: "foto-300x200.jpg" is a leftover of foto.webp, not of the kept foto.jpg.
+			$this->twins     = self::twin_index( array_keys( array_diff_key( $registered, $this->converted ) ) );
 			$this->twins_dir = $dir;
 		}
 		$key = self::usage_key( $rel );
@@ -928,6 +1060,7 @@ class WPOPT_Media_Analysis_Job extends WPOPT_Media_Analyzer {
 	 */
 	public static function drop_referenced_orphans( array &$report, array $used_keys ) {
 		$dropped = 0;
+		$formats = null;
 		foreach ( array( 'orphan_files', 'orphan_thumbs' ) as $bucket ) {
 			if ( empty( $report[ $bucket ]['sample'] ) || ! is_array( $report[ $bucket ]['sample'] ) ) {
 				continue;
@@ -935,7 +1068,20 @@ class WPOPT_Media_Analysis_Job extends WPOPT_Media_Analyzer {
 			$keep = array();
 			foreach ( $report[ $bucket ]['sample'] as $row ) {
 				$key = self::usage_key( (string) ( $row['file'] ?? '' ) );
-				if ( empty( $row['twin'] ) && '' !== $key && isset( $used_keys[ $key ] ) ) {
+				// A leftover twin of a library image shares its key, so only a reference to THIS
+				// exact file keeps it (a page still showing the old .jpg, a sharing plugin's cache).
+				$exact = self::usage_exact_key( (string) ( $row['file'] ?? '' ) );
+				$named = '' !== $key && ( isset( $used_keys[ $exact ] ) || ( empty( $row['twin'] ) && isset( $used_keys[ $key ] ) ) );
+				// A conversion leftover is also in use when a page names ANY file of its image in
+				// its old format: a theme that builds srcsets by rewriting the URL (Avada does)
+				// turns "foto.jpg" into "foto-300x200.jpg" without the database ever saying so.
+				if ( ! $named && '' !== $key && ! empty( $row['leftover'] ) ) {
+					if ( null === $formats ) {
+						$formats = self::referenced_formats( $used_keys );
+					}
+					$named = isset( $formats[ $key . '|' . self::raster_ext( (string) $row['file'] ) ] );
+				}
+				if ( $named ) {
 					$report[ $bucket ]['count']      = max( 0, (int) $report[ $bucket ]['count'] - 1 );
 					$report[ $bucket ]['size_bytes'] = max( 0, (int) $report[ $bucket ]['size_bytes'] - (int) ( $row['size_bytes'] ?? 0 ) );
 					++$dropped;
@@ -949,6 +1095,43 @@ class WPOPT_Media_Analysis_Job extends WPOPT_Media_Analyzer {
 			$report['referenced_orphans'] = (int) ( $report['referenced_orphans'] ?? 0 ) + $dropped;
 		}
 		return $dropped;
+	}
+
+	/**
+	 * Every image and format the database names: "dir/trunk|ext" for each exact reference.
+	 * Pure.
+	 *
+	 * @since 0.1.0
+	 * @param array<string,true> $used_keys usage_key() and usage_exact_key() values.
+	 * @return array<string,true>
+	 */
+	public static function referenced_formats( array $used_keys ) {
+		$out = array();
+		foreach ( array_keys( $used_keys ) as $k ) {
+			$k = (string) $k;
+			if ( '=' !== substr( $k, 0, 1 ) ) {
+				continue;
+			}
+			$rel = substr( $k, 1 );
+			$key = self::usage_key( $rel );
+			if ( '' !== $key ) {
+				$out[ $key . '|' . self::raster_ext( $rel ) ] = true;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * The extension a file is served as when asked for by URL: "jpg" for "foto-300x200.jpg"
+	 * and for its copy "foto-300x200.jpg.webp". Lowercase. Pure.
+	 *
+	 * @since 0.1.0
+	 * @param string $rel File name or path.
+	 * @return string
+	 */
+	public static function raster_ext( $rel ) {
+		$rel = (string) preg_replace( '/^(.+\.(?:jpe?g|png|gif|bmp|tiff?))\.(?:webp|avif)$/i', '$1', (string) $rel );
+		return strtolower( (string) pathinfo( $rel, PATHINFO_EXTENSION ) );
 	}
 
 	/*

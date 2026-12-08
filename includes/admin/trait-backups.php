@@ -58,6 +58,23 @@ trait WPOptimizing_Backups_Trait {
 			return;
 		}
 
+		$this->render_backups_list( $backups, 'backups' );
+
+	}
+
+
+	/**
+	 * The backups list: search, operation filter, pagination and per-row Restore / Delete.
+	 *
+	 * Shared by the Backups tab and the media Trash, which shows the same copies filtered to
+	 * the file backups. One list, so both screens confirm, paginate and act the same way.
+	 *
+	 * @param array       $backups Backups from list_backups(), already filtered by the caller.
+	 * @param string      $tab     Tab the actions return to.
+	 * @param string|null $sub     Media subsection the actions return to (msec), if any.
+	 * @return void
+	 */
+	protected function render_backups_list( array $backups, $tab, $sub = null ) {
 		// Reuse the shared pre-rendered-cells list table (the same engine as the History
 		// timeline) so Backups get the identical search + operation filter + per-page +
 		// pagination with zero bespoke controls. Rows carry a 'cells' map; the per-row
@@ -82,7 +99,6 @@ trait WPOptimizing_Backups_Trait {
 		}
 
 		$needle       = strtolower( $bk_q );
-		$datetime_fmt = get_option( 'date_format' ) . ' ' . get_option( 'time_format' );
 		$rows         = array();
 		foreach ( $backups as $b ) {
 			$trigger = (string) ( $b['trigger'] ?? '' );
@@ -103,7 +119,7 @@ trait WPOptimizing_Backups_Trait {
 				$date_ts      = preg_match( '/^\d{8}$/', (string) $b['date'] ) ? strtotime( (string) $b['date'] ) : false;
 				$date_display = $date_ts ? wp_date( get_option( 'date_format' ), $date_ts ) : (string) $b['date'];
 			}
-			$time_display = $mtime > 0 ? wp_date( $datetime_fmt, $mtime ) : $date_display;
+			$time_display = $mtime > 0 ? wpoptimizing_datetime( $mtime ) : $date_display;
 			$count        = (int) ( $b['count'] ?? 0 );
 
 			// Contents: summary + the expandable detail (captured; already escaped inside).
@@ -156,17 +172,19 @@ trait WPOptimizing_Backups_Trait {
 				'type_filter'    => $bk_tr,
 				'type_choices'   => $trigger_choices,
 				'type_all_label' => __( 'All operations', 'wpoptimizing' ),
-				'hidden_fields'  => array( 'tab' => 'backups' ),
+				'hidden_fields'  => 'backups' === $tab ? array( 'tab' => 'backups' ) : array(),
 			)
 		);
 		$table->prepare_items();
 		echo '<form method="post" id="wpopt-backup-row-action" class="wpopt-form-inline">';
 		wp_nonce_field( $this->nonce_action, $this->nonce_field, false, true );
-		echo '<input type="hidden" name="page" value="wpoptimizing" /><input type="hidden" name="tab" value="backups" /></form>';
-		$this->render_table_form( $table, 'backups', null, null, false, false );
-
+		echo '<input type="hidden" name="page" value="wpoptimizing" /><input type="hidden" name="tab" value="' . esc_attr( $tab ) . '" />';
+		if ( null !== $sub ) {
+			echo '<input type="hidden" name="msec" value="' . esc_attr( $sub ) . '" />';
+		}
+		echo '</form>';
+		$this->render_table_form( $table, $tab, $sub, null, false, false );
 	}
-
 
 	/**
 	 * Human-readable label for an operation trigger.

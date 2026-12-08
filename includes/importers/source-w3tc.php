@@ -259,7 +259,7 @@ function wpoptimizing_import_src_w3tc_map( array $r ) {
 	$delay   = isset( $active['user-experience-defer-scripts'] );
 	$preload = isset( $active['user-experience-preload-requests'] );
 	if ( ( $delay || $preload ) && ! $pro ) {
-		$notes[] = wpoptimizing_importer_note( 'info', __( 'Delay Scripts and Preload Requests: they are W3 Total Cache Pro features and this site has no Pro licence, so they were not acting and were not imported.', 'wpoptimizing' ) );
+		$notes[] = wpoptimizing_importer_note( 'info', __( 'Delay Scripts and Preload Requests: they are W3 Total Cache Pro features and this site has no Pro license, so they were not acting and were not imported.', 'wpoptimizing' ) );
 	}
 	if ( $delay && $pro ) {
 		$defer = is_array( $r['user-experience-defer-scripts'] ?? null ) ? $r['user-experience-defer-scripts'] : array();

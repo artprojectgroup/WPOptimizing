@@ -49,7 +49,6 @@ trait WPOptimizing_Performance_Trait {
 		}
 		echo '<ul class="subsubsub wpopt-subsubsub">';
 		$this->subsection_menu_link( 'frontend', 'fsec', 'assets', __( 'Minification', 'wpoptimizing' ), $fsec );
-		echo ' | ';
 		$this->subsection_menu_link( 'frontend', 'fsec', 'loading', __( 'Loading & delivery', 'wpoptimizing' ), $fsec );
 		echo '</ul><br class="clear" />';
 
@@ -77,7 +76,7 @@ trait WPOptimizing_Performance_Trait {
 			echo '<table class="form-table wpopt-table" role="presentation"><tbody>';
 			$this->render_frontend_perf_rows();
 			echo '</tbody></table>';
-			submit_button( __( 'Save front-end settings', 'wpoptimizing' ), 'primary wpopt-save-btn', 'wpopt_frontend_save' );
+			submit_button( __( 'Save settings', 'wpoptimizing' ), 'primary wpopt-save-btn', 'wpopt_frontend_save' );
 			echo '</form>';
 			return;
 		}
@@ -118,18 +117,24 @@ trait WPOptimizing_Performance_Trait {
 		 * links land there (see the tab resolution in class-admin-ui.php).
 		 */
 		$psec = isset( $_GET['psec'] ) ? sanitize_key( wp_unslash( $_GET['psec'] ) ) : 'summary'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only view switch.
-		if ( ! in_array( $psec, array( 'summary', 'pagespeed', 'server' ), true ) ) {
+		if ( ! in_array( $psec, array( 'summary', 'pagespeed', 'server', 'bfcache' ), true ) ) {
 			$psec = 'summary';
 		}
 		echo '<ul class="subsubsub wpopt-subsubsub">';
 		$this->subsection_menu_link( 'performance', 'psec', 'summary', __( 'Summary', 'wpoptimizing' ), $psec );
 		if ( function_exists( 'wpoptimizing_psi_run' ) ) {
-			echo ' | ';
 			$this->subsection_menu_link( 'performance', 'psec', 'pagespeed', __( 'PageSpeed', 'wpoptimizing' ), $psec );
 		}
-		echo ' | ';
 		$this->subsection_menu_link( 'performance', 'psec', 'server', __( 'Server', 'wpoptimizing' ), $psec );
+		if ( function_exists( 'wpoptimizing_bfcache_run' ) ) {
+			$this->subsection_menu_link( 'performance', 'psec', 'bfcache', __( 'Back/forward cache', 'wpoptimizing' ), $psec );
+		}
 		echo '</ul><br class="clear" />';
+
+		if ( 'bfcache' === $psec && function_exists( 'wpoptimizing_bfcache_run' ) ) {
+			$this->render_bfcache_panel();
+			return;
+		}
 
 		// PageSpeed has a sub-section of its own: the results, what to improve, the history, a
 		// single test and its settings were all stacked under the TTFB on the summary, one after
@@ -471,7 +476,7 @@ trait WPOptimizing_Performance_Trait {
 			echo '</select></td></tr>';
 		}
 		echo '</tbody></table>';
-		echo '<p><button type="submit" name="wpopt_perf_heartbeat_zones" value="1" class="button button-primary">' . esc_html__( 'Save settings', 'wpoptimizing' ) . '</button></p>';
+		echo '<p><button type="submit" name="wpopt_perf_heartbeat_zones" value="1" class="button button-primary wpopt-save-btn">' . esc_html__( 'Save settings', 'wpoptimizing' ) . '</button></p>';
 		echo '</form>';
 	}
 
@@ -516,6 +521,100 @@ trait WPOptimizing_Performance_Trait {
 	 *
 	 * @return void
 	 */
+	/**
+	 * Performance › Back/forward cache: what keeps the browser from restoring the home page
+	 * instantly when the visitor goes back to it, and whose code it is.
+	 *
+	 * @return void
+	 */
+	protected function render_bfcache_panel() {
+		$this->render_section_header(
+			__( 'Back/forward cache', 'wpoptimizing' ),
+			__( 'When a visitor goes back or forward, the browser can show the page again instantly from memory, with no request to your server. Some code prevents it, and then the page loads from scratch. This check reads your home page and the scripts of your site it loads.', 'wpoptimizing' ),
+			array(
+				'icon' => 'undo',
+				'doc'  => 'wpopt-doc-performance',
+			)
+		);
+		$report = get_option( WPOPTIMIZING_BFCACHE_OPTION, array() );
+		$report = is_array( $report ) ? $report : array();
+		if ( empty( $report['ts'] ) ) {
+			$this->render_empty_section_notice( __( 'Not checked yet.', 'wpoptimizing' ) );
+		} elseif ( '' !== (string) ( $report['error'] ?? '' ) ) {
+			wp_admin_notice(
+				esc_html(
+					sprintf(
+						/* translators: %s: error message. */
+						__( 'The home page could not be read: %s', 'wpoptimizing' ),
+						(string) $report['error']
+					)
+				),
+				array(
+					'type'               => 'error',
+					'additional_classes' => array( 'inline' ),
+				)
+			);
+		} elseif ( empty( $report['findings'] ) ) {
+			wp_admin_notice(
+				esc_html(
+					sprintf(
+						/* translators: %s: number of scripts read. */
+						_n( 'Nothing blocks the back/forward cache on your home page (%s script of your site read).', 'Nothing blocks the back/forward cache on your home page (%s scripts of your site read).', (int) $report['scripts'], 'wpoptimizing' ),
+						number_format_i18n( (int) $report['scripts'] )
+					)
+				),
+				array(
+					'type'               => 'success',
+					'additional_classes' => array( 'inline' ),
+				)
+			);
+		} else {
+			$what  = array(
+				'no-store'  => __( 'The page is sent with «Cache-Control: no-store». Browsers do not keep such a page. It usually comes from a plugin that marks every page as private, or from the server or CDN configuration.', 'wpoptimizing' ),
+				'unload'    => __( 'An «unload» listener. Browsers do not keep a page that has one; «pagehide» does the same job without blocking it.', 'wpoptimizing' ),
+				'websocket' => __( 'A WebSocket connection. While it is open, the page may not be kept.', 'wpoptimizing' ),
+			);
+			$types = array(
+				'plugin' => __( 'Plugin', 'wpoptimizing' ),
+				'theme'  => __( 'Theme', 'wpoptimizing' ),
+				'core'   => __( 'WordPress', 'wpoptimizing' ),
+			);
+			echo '<table class="widefat striped wpopt-table"><thead><tr>';
+			echo '<th scope="col">' . esc_html__( 'What blocks it', 'wpoptimizing' ) . '</th>';
+			echo '<th scope="col">' . esc_html__( 'Where', 'wpoptimizing' ) . '</th>';
+			echo '<th scope="col">' . esc_html__( 'Whose', 'wpoptimizing' ) . '</th>';
+			echo '</tr></thead><tbody>';
+			foreach ( (array) $report['findings'] as $f ) {
+				$where = (string) ( $f['where'] ?? '' );
+				if ( 'header' === $where ) {
+					$where = __( 'Response headers', 'wpoptimizing' );
+				} elseif ( 'inline' === $where ) {
+					$where = __( 'Code inside the page', 'wpoptimizing' );
+				}
+				$type  = (string) ( $f['type'] ?? '' );
+				$whose = isset( $types[ $type ] ) ? $types[ $type ] . ( '' !== (string) $f['slug'] && 'core' !== $type ? ': ' . (string) $f['slug'] : '' ) : '—';
+				echo '<tr><td>' . esc_html( $what[ (string) ( $f['code'] ?? '' ) ] ?? (string) ( $f['code'] ?? '' ) ) . '</td>';
+				echo '<td><code>' . esc_html( $where ) . '</code></td>';
+				echo '<td>' . esc_html( $whose ) . '</td></tr>';
+			}
+			echo '</tbody></table>';
+		}
+		if ( ! empty( $report['ts'] ) ) {
+			echo '<p class="description">' . esc_html(
+				sprintf(
+					/* translators: %s: date and time. */
+					__( 'Last checked: %s', 'wpoptimizing' ),
+					wpoptimizing_datetime( (int) $report['ts'] )
+				)
+			) . '</p>';
+		}
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="wpopt-btn-row">';
+		echo '<input type="hidden" name="action" value="wpoptimizing_bfcache_check" />';
+		wp_nonce_field( 'wpoptimizing_bfcache_check' );
+		submit_button( __( 'Check now', 'wpoptimizing' ), 'primary', 'submit', false );
+		echo '</form>';
+	}
+
 	protected function render_pagespeed_panel() {
 		if ( ! function_exists( 'wpoptimizing_psi_run' ) ) {
 			return;
@@ -637,7 +736,7 @@ trait WPOptimizing_Performance_Trait {
 		if ( '' !== $masked ) {
 			echo '<p><label><input type="checkbox" name="wpopt_psi_key_clear" value="1" /> ' . esc_html__( 'Delete the saved key', 'wpoptimizing' ) . '</label></p>';
 		}
-		submit_button( __( 'Save API key', 'wpoptimizing' ), 'secondary wpopt-save-btn', 'wpopt_psi_key_save', false );
+		submit_button( __( 'Save API key', 'wpoptimizing' ), 'primary wpopt-save-btn', 'wpopt_psi_key_save', false );
 		echo ' ';
 		submit_button( __( 'Test the connection', 'wpoptimizing' ), 'secondary', 'wpopt_psi_key_test', false );
 		echo '</form>';
@@ -710,11 +809,11 @@ trait WPOptimizing_Performance_Trait {
 			echo '<p class="description">' . esc_html__( 'No page has been measured yet: switch on the automatic measurement below, or press «Measure all pages now».', 'wpoptimizing' ) . '</p>';
 			return;
 		}
-		echo '<table class="widefat striped wpopt-table-full"><thead><tr><th>' . esc_html__( 'Page', 'wpoptimizing' ) . '</th><th>' . esc_html__( 'Device', 'wpoptimizing' ) . '</th>';
+		echo '<table class="widefat striped wpopt-table-full"><thead><tr><th scope="col">' . esc_html__( 'Page', 'wpoptimizing' ) . '</th><th scope="col">' . esc_html__( 'Device', 'wpoptimizing' ) . '</th>';
 		foreach ( $cats as $label ) {
-			echo '<th>' . esc_html( $label ) . '</th>';
+			echo '<th scope="col">' . esc_html( $label ) . '</th>';
 		}
-		echo '<th>LCP</th><th>TBT</th><th>CLS</th><th>' . esc_html__( 'Measured', 'wpoptimizing' ) . '</th></tr></thead><tbody>';
+		echo '<th scope="col">LCP</th><th scope="col">TBT</th><th scope="col">CLS</th><th scope="col">' . esc_html__( 'Measured', 'wpoptimizing' ) . '</th></tr></thead><tbody>';
 		$latest = $st['latest'];
 		ksort( $latest );
 		foreach ( $latest as $res ) {
@@ -885,7 +984,7 @@ trait WPOptimizing_Performance_Trait {
 		if ( ! $psi_pro ) {
 			$this->render_pro_note( __( 'Measuring again after each optimization, comparing before and after and warning when a score drops is part of Pro.', 'wpoptimizing' ) );
 		}
-		submit_button( __( 'Save', 'wpoptimizing' ), 'secondary wpopt-save-btn', 'wpopt_psi_monitor_save', false );
+		submit_button( __( 'Save settings', 'wpoptimizing' ), 'primary wpopt-save-btn', 'wpopt_psi_monitor_save', false );
 		echo ' ';
 		submit_button( __( 'Measure all pages now', 'wpoptimizing' ), 'secondary', 'wpopt_psi_sweep', false );
 		echo '</form>';
@@ -1052,11 +1151,11 @@ trait WPOptimizing_Performance_Trait {
 		}
 		$names = $this->psi_page_labels();
 		echo '<h4>' . esc_html__( 'Previous tests', 'wpoptimizing' ) . '</h4>';
-		echo '<table class="widefat striped wpopt-table-full"><thead><tr><th>' . esc_html__( 'Date', 'wpoptimizing' ) . '</th><th>' . esc_html__( 'Page', 'wpoptimizing' ) . '</th><th>' . esc_html__( 'Device', 'wpoptimizing' ) . '</th><th>' . esc_html__( 'Score', 'wpoptimizing' ) . '</th><th>LCP</th><th>CLS</th><th>TBT</th></tr></thead><tbody>';
+		echo '<table class="widefat striped wpopt-table-full"><thead><tr><th scope="col">' . esc_html__( 'Date', 'wpoptimizing' ) . '</th><th scope="col">' . esc_html__( 'Page', 'wpoptimizing' ) . '</th><th scope="col">' . esc_html__( 'Device', 'wpoptimizing' ) . '</th><th scope="col">' . esc_html__( 'Score', 'wpoptimizing' ) . '</th><th scope="col">LCP</th><th scope="col">CLS</th><th scope="col">TBT</th></tr></thead><tbody>';
 		foreach ( array_slice( $history, 0, 10 ) as $h ) {
 			printf(
 				'<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>',
-				esc_html( wp_date( get_option( 'date_format' ) . ' H:i', (int) $h['ts'] ) ),
+				esc_html( wpoptimizing_datetime( (int) $h['ts'] ) ),
 				esc_html( $names[ $h['page'] ?? '' ] ?? (string) wp_parse_url( (string) $h['url'], PHP_URL_PATH ) ),
 				esc_html( 'desktop' === ( $h['strategy'] ?? '' ) ? __( 'desktop', 'wpoptimizing' ) : __( 'mobile', 'wpoptimizing' ) ),
 				esc_html( null === $h['score'] ? '—' : (string) (int) $h['score'] ),
@@ -1092,7 +1191,7 @@ trait WPOptimizing_Performance_Trait {
 			// those can be empty while the weeks between are not.
 			$periods              = array_values( (array) $crux['periods'] );
 			list( $first, $last ) = $span;
-			echo '<table class="widefat striped wpopt-table-full"><thead><tr><th></th><th>' . esc_html( (string) $periods[ $first ] ) . '</th><th>' . esc_html( (string) $periods[ $last ] ) . '</th></tr></thead><tbody>';
+			echo '<table class="widefat striped wpopt-table-full"><thead><tr><th scope="col"></th><th scope="col">' . esc_html( (string) $periods[ $first ] ) . '</th><th scope="col">' . esc_html( (string) $periods[ $last ] ) . '</th></tr></thead><tbody>';
 			$fmt = static function ( $key, $v ) {
 				if ( null === $v ) {
 					return '—';
@@ -1245,7 +1344,7 @@ trait WPOptimizing_Performance_Trait {
 
 		// Fase 3b — Defer JavaScript (premium). Lite has neither the controls nor the saver.
 		$is_premium = false;
-		submit_button( __( 'Save minification settings', 'wpoptimizing' ), 'primary wpopt-save-btn', 'wpopt_assetmin_save', false );
+		submit_button( __( 'Save settings', 'wpoptimizing' ), 'primary wpopt-save-btn', 'wpopt_assetmin_save', false );
 		echo '</form>';
 		if ( ! $is_premium ) {
 			// Lite: una nota neutra, sin candado; el enlace a Pro lo añade render_pro_note().

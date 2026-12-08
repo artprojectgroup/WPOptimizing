@@ -276,13 +276,3 @@ function wpoptimizing_dropin_restore( $kind ) {
 	return '' !== $name ? $name : basename( $dest );
 }
 
-/**
- * Whether ours is sitting in a slot that had another drop-in before.
- *
- * @param string $kind Kind.
- * @return string The original owner's name, or ''.
- */
-function wpoptimizing_dropin_replaced_name( $kind ) {
-	$all = (array) get_option( WPOPTIMIZING_DROPIN_BACKUPS_OPTION, array() );
-	return isset( $all[ $kind ] ) ? ( '' !== (string) $all[ $kind ]['name'] ? (string) $all[ $kind ]['name'] : '?' ) : '';
-}

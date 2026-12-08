@@ -346,7 +346,7 @@ function wpoptimizing_psi_a11y_tip( $id ) {
 		'listitem'                     => __( 'These list items are not inside a list. Fix the HTML of the block or widget.', 'wpoptimizing' ),
 		'target-size'                  => __( 'These buttons or links are too small or too close together to tap with a finger. Give them at least 24×24 pixels and some space.', 'wpoptimizing' ),
 		'meta-viewport'                => __( 'The page does not let visitors zoom in. Remove user-scalable=no and maximum-scale from the viewport tag of the theme.', 'wpoptimizing' ),
-		'link-in-text-block'           => __( 'Links inside text are told apart only by colour. Underline them, or make the colour contrast more.', 'wpoptimizing' ),
+		'link-in-text-block'           => __( 'Links inside text are told apart only by color. Underline them, or make the color contrast more.', 'wpoptimizing' ),
 		'identical-links-same-purpose' => __( 'Links with the same text lead to different places. Make their texts tell them apart.', 'wpoptimizing' ),
 		'landmark-one-main'            => __( 'The page has no main landmark. The theme should wrap the content in a main element.', 'wpoptimizing' ),
 		'skip-link'                    => __( 'The skip link is not focusable. The theme should point it at the main content.', 'wpoptimizing' ),

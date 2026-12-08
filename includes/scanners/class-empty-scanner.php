@@ -156,23 +156,6 @@ class WPOPT_Empty_Scanner {
 	 * @return void
 	 */
 	protected function save_csv( $rows ) {
-		$tmp_path = wpoptimizing_atomic_tmp_path( $this->csv_result_path );
-		if ( file_exists( $tmp_path ) ) {
-			wp_delete_file( $tmp_path );
-		}
-		$fh = fopen( $tmp_path, 'w' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen
-		if ( false === $fh ) {
-			return;
-		}
-		fputcsv( $fh, array( 'type', 'value', 'suggested_status', 'project_status', 'project_origins', 'project_slugs', 'size_bytes', 'count_rows', 'confianza' ), ',', '"', '\\' );
-		foreach ( (array) $rows as $item ) {
-			fputcsv( $fh, $item, ',', '"', '\\' );
-		}
-		fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
-
-		// Atomic swap: a reader never sees a partially written file (matches WPOPT_Impact_Cleaner).
-		if ( file_exists( $tmp_path ) ) {
-			rename( $tmp_path, $this->csv_result_path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rename, WordPress.WP.AlternativeFunctions.rename_rename
-		}
+		wpoptimizing_write_db_scan_csv( $this->csv_result_path, $rows );
 	}
 }

@@ -175,10 +175,6 @@ class WPOPT_FS_Orphans {
 		if ( file_exists( $this->csv_tmp_path ) ) {
 			rename( $this->csv_tmp_path, WPOPT_CSV_SCAN_FS ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rename, WordPress.WP.AlternativeFunctions.rename_rename
 		}
-
-		// The result is partial when the time budget cut a pass or a code search short: kept
-		// beside the CSV (when, or 0), so whoever reads it can tell.
-		update_option( 'wpoptimizing_fs_orphans_partial', $this->deadline_hit ? time() : 0, false );
 	}
 
 	/**
@@ -714,28 +710,6 @@ class WPOPT_FS_Orphans {
 		$size = $this->get_path_size( $type, $rel );
 		fputcsv( $fh, array( $type, $rel, $why, 'keep', 'active', $origins, $slugs, $size ), ',', '"', '\\' );
 		fclose( $fh ); // phpcs:ignore
-	}
-
-	/**
-	 * Convert a slug to regex patterns with boundaries.
-	 *
-	 * @param string $slug Slug.
-	 * @return string[]
-	 */
-	protected function slug_to_patterns( $slug ) {
-		$slug = (string) $slug;
-		if ( '' === $slug ) {
-			return array();
-		}
-		// Minimum 6 chars: shorter fragments ("apg", "php", "wc"…) are too
-		// generic and match unrelated paths (e.g. "php" matches every .php file).
-		if ( strlen( $slug ) < 6 ) {
-			return array();
-		}
-		$base    = preg_quote( $slug, '/' );
-		$base    = str_replace( '\-', '[-_]', $base );
-		$pattern = '/(^|[^a-z0-9])' . $base . '([^a-z0-9]|$)/';
-		return array( $pattern );
 	}
 
 	/**
@@ -1332,77 +1306,33 @@ class WPOPT_FS_Orphans {
 			return false;
 		}
 
-		$skip_dirs = array( 'vendor', 'node_modules', '.git', '.svn', 'tests', 'test', 'languages' );
-		$max_files = 600;
-
-		foreach ( $base_dirs as $base_dir ) {
-			try {
-				$it    = new RecursiveIteratorIterator(
-					new RecursiveDirectoryIterator( $base_dir, FilesystemIterator::SKIP_DOTS ),
-					RecursiveIteratorIterator::LEAVES_ONLY,
-					RecursiveIteratorIterator::CATCH_GET_CHILD
-				);
-				$files = 0;
-				foreach ( $it as $info ) {
-					// Heartbeat: a single big plugin/theme can exceed the watchdog timeout on
-					// its own, so keep the scan marked alive while walking its files.
-					if ( 0 === ( $files % 100 ) ) {
-						$this->maybe_tick();
-					}
-					// Honour the wall-clock budget INSIDE the file loop: reading hundreds of (up
-					// to 1 MB) files for one slug could otherwise overrun max_execution_time and
-					// hard-fatal the worker. Past the budget: no evidence, run marked partial
-					// (see above).
-					if ( $this->past_deadline() ) {
-						$this->deadline_hit = true;
-						return false;
-					}
-					if ( ! $info->isFile() ) {
-						continue;
-					}
-					$path = wp_normalize_path( $info->getPathname() );
-					$rel  = ltrim( str_replace( $base_dir, '', $path ), '/' );
-					if ( '' === $rel ) {
-						continue;
-					}
-					$parts = explode( '/', $rel );
-					$skip  = false;
-					foreach ( $parts as $part ) {
-						if ( in_array( $part, $skip_dirs, true ) ) {
-							$skip = true;
-							break;
-						}
-					}
-					if ( $skip ) {
-						continue;
-					}
-					$ext = strtolower( pathinfo( $path, PATHINFO_EXTENSION ) );
-					if ( '' === $ext || ! in_array( $ext, $this->heuristic_scan_ext, true ) ) {
-						continue;
-					}
-					$size = (int) $info->getSize();
-					if ( $size <= 0 || $size > 1024 * 1024 ) {
-						continue;
-					}
-					$content = file_get_contents( $path ); // phpcs:ignore WordPressVIPMinimum.Performance.FetchingRemoteData.FileGetContentsUnknown
-					if ( ! is_string( $content ) || '' === $content ) {
-						continue;
-					}
-					$content_lc = strtolower( $content );
-					foreach ( $tokens as $token ) {
-						if ( false !== strpos( $content_lc, $token ) ) {
-							$this->token_search_cache[ $cache_key ] = true;
-							return true;
-						}
-					}
-					++$files;
-					if ( $files >= $max_files ) {
-						break;
-					}
-				}
-			} catch ( Exception $e ) {
-				continue;
+		$stopped = false;
+		$on_step = function ( $files ) use ( &$stopped ) {
+			// Heartbeat: a single big plugin/theme can exceed the watchdog timeout on its own,
+			// so keep the scan marked alive while walking its files.
+			if ( 0 === ( $files % 100 ) ) {
+				$this->maybe_tick();
 			}
+			// Honour the wall-clock budget INSIDE the file loop: reading hundreds of (up to
+			// 1 MB) files for one slug could otherwise overrun max_execution_time and hard-fatal
+			// the worker. Past the budget: no evidence, run marked partial (see above).
+			if ( $this->past_deadline() ) {
+				$stopped = true;
+				return false;
+			}
+			return true;
+		};
+		foreach ( $this->slug_code_contents( $base_dirs, $on_step ) as $content_lc ) {
+			foreach ( $tokens as $token ) {
+				if ( false !== strpos( $content_lc, $token ) ) {
+					$this->token_search_cache[ $cache_key ] = true;
+					return true;
+				}
+			}
+		}
+		if ( $stopped ) {
+			$this->deadline_hit = true;
+			return false;
 		}
 
 		$this->token_search_cache[ $cache_key ] = false;
@@ -1563,43 +1493,6 @@ class WPOPT_FS_Orphans {
 			}
 		}
 		return false;
-	}
-
-	/**
-	 * Build active slugs list (plugins + theme).
-	 *
-	 * @return string[]
-	 */
-	protected function get_active_project_slugs() {
-		$slugs = array();
-
-		require_once ABSPATH . 'wp-admin/includes/plugin.php';
-		$all_plugins = function_exists( 'get_plugins' ) ? get_plugins() : array();
-		$active      = (array) get_option( 'active_plugins', array() );
-		$network     = is_multisite() ? array_keys( (array) get_site_option( 'active_sitewide_plugins', array() ) ) : array();
-
-		foreach ( $all_plugins as $plugin_file => $_data ) {
-			$slug = ( false !== strpos( $plugin_file, '/' ) ) ? explode( '/', $plugin_file, 2 )[0] : basename( $plugin_file, '.php' );
-			if ( in_array( $plugin_file, $active, true ) || in_array( $plugin_file, $network, true ) ) {
-				$slugs[ $slug ] = true;
-			}
-		}
-
-		// Must-use plugins: always loaded, never in active_plugins.
-		if ( function_exists( 'wpoptimizing_mu_plugin_slugs' ) ) {
-			$slugs += wpoptimizing_mu_plugin_slugs();
-		}
-
-		$stylesheet = get_stylesheet();
-		$template   = get_template();
-		if ( $stylesheet ) {
-			$slugs[ $stylesheet ] = true;
-		}
-		if ( $template ) {
-			$slugs[ $template ] = true;
-		}
-
-		return array_keys( $slugs );
 	}
 
 	/**

@@ -210,21 +210,6 @@ function wpoptimizing_core_tweaks_enabled_ids() {
 }
 
 /**
- * Whether a given tweak is enabled (request-cached).
- *
- * @since 0.1.0
- * @param string $id Tweak id.
- * @return bool
- */
-function wpoptimizing_core_tweak_on( $id ) {
-	static $map = null;
-	if ( null === $map ) {
-		$map = array_fill_keys( wpoptimizing_core_tweaks_enabled_ids(), true );
-	}
-	return isset( $map[ $id ] );
-}
-
-/**
  * Register the hooks for every enabled tweak. Each branch only removes core
  * actions or adds short-circuit filters, so toggling a tweak off fully restores
  * the default behaviour on the next request.

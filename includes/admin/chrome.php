@@ -14,6 +14,19 @@ defined( 'ABSPATH' ) || exit;
 require_once dirname( __DIR__ ) . '/icons.php'; // wpoptimizing_icon(): the interface icons, Lite and Pro.
 
 /**
+ * Format a timestamp with the site's own date and time formats.
+ *
+ * Every screen, notice and report shows dates through here, so they all read the
+ * same way and follow Settings › General instead of a hard-coded pattern.
+ *
+ * @param int $ts Unix timestamp.
+ * @return string
+ */
+function wpoptimizing_datetime( $ts ) {
+	return (string) wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $ts );
+}
+
+/**
  * The product/brand name shown across the admin UI (menu, headings, reports).
  *
  * Uses the account-managed white-label brand when active (agency licenses),
@@ -340,4 +353,18 @@ function wpoptimizing_audit_log( $action, array $context = array() ) {
 
 	// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Our own log in our data folder.
 	file_put_contents( $log_file, $entry . "\n", FILE_APPEND | LOCK_EX );
+}
+
+/**
+ * The two helpers every admin inline script shares, defined once per page (the first script that
+ * prints them wins): wpoptPost(url, data) posts to admin-ajax and returns the JSON (data is an
+ * object, arrays sent as key[], or a URLSearchParams), and wpoptNum(n) formats a number in the
+ * language of the admin page rather than the browser's. Six scripts carried their own copy.
+ *
+ * @return string JavaScript, safe to concatenate inside a script.
+ */
+function wpoptimizing_admin_js_helpers() {
+	return 'window.wpoptPost=window.wpoptPost||function(u,d){var b=d;if(!(d instanceof URLSearchParams)){b=new URLSearchParams();Object.keys(d||{}).forEach(function(k){var v=d[k];if(Array.isArray(v)){v.forEach(function(x){b.append(k+"[]",x);});}else{b.set(k,v);}});}'
+		. 'return fetch(u,{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:b.toString()}).then(function(r){return r.json();});};'
+		. 'window.wpoptNum=window.wpoptNum||function(n){return Number(n||0).toLocaleString(document.documentElement.lang||undefined);};';
 }

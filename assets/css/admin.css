@@ -64,6 +64,15 @@
 	--wpopt-neutral-bg: #e2e3e5;   /* "nothing to report" badge */
 	--wpopt-neutral-fg: #383d41;
 
+	/* Brand gradient of the sidebar box, and the overlays/shadows. One backdrop for every
+	   dialog (they used .45, .5 and .55); the image lightbox stays darker on purpose. */
+	--wpopt-brand-teal: #01515c;
+	--wpopt-brand-lime: #c5d809;
+	--wpopt-brand-lime-light: #ddedae;
+	--wpopt-brand-shadow: rgba(0, 31, 28, .55);
+	--wpopt-backdrop: rgba(0, 0, 0, .5);
+	--wpopt-shadow: rgba(0, 0, 0, .08);
+
 	/* Attribution-confidence scale. Seven DELIBERATELY distinct hues: these encode a
 	   level, so unlike the status palette above they must stay visually separable. */
 	--wpopt-conf-heuristic-bg: #e2d9f3;
@@ -226,8 +235,8 @@
 
 /* Sidebar info box */
 .wpoptimizing-admin div.informacion {
-	background-color: #01515C;
-	background-image: linear-gradient( 45deg, #01515C 0%, #c5d809 95%, #ddedae 100% );
+	background-color: var(--wpopt-brand-teal, #01515c);
+	background-image: linear-gradient( 45deg, var(--wpopt-brand-teal, #01515c) 0%, var(--wpopt-brand-lime, #c5d809) 95%, var(--wpopt-brand-lime-light, #ddedae) 100% );
 	flex: 0 0 15%;
 	padding: 10px;
 	width: 15%;
@@ -237,7 +246,7 @@
 	color: var(--wpopt-surface, #fff);
 	/* Sombra sutil (color de marca) para mantener el blanco legible sobre la
 	   zona clara (lima) del degradado. */
-	text-shadow: 0 1px 2px rgba( 0, 31, 28, 0.55 );
+	text-shadow: 0 1px 2px var(--wpopt-brand-shadow, rgba(0, 31, 28, .55));
 	position: sticky;
 	/* Offset below the admin bar. Desktop Mode rebinds this var to 0 in its
 	   chromeless iframe, so the box sticks correctly there too (no 50px gap). */
@@ -256,7 +265,7 @@
 
 /* La sombra del cuadro es fuerte sobre el logotipo APG (fuente d3): la suavizamos. */
 .wpoptimizing-admin div.informacion .artprojectgroup {
-	text-shadow: 0 1px 1px rgba( 0, 31, 28, 0.3 );
+	text-shadow: 0 1px 1px color-mix(in srgb, var(--wpopt-brand-shadow, rgba(0, 31, 28, .55)) 55%, transparent);
 }
 
 .wpoptimizing-admin div.informacion .wpopt-wordmark {
@@ -720,8 +729,6 @@ body.desktop-mode-chromeless .wpoptimizing-admin > h1 {
    row the icons dropped to the bottom-left corner of every helper. Neutralise exactly what can
    move a flex item off the centre line — position/top, margins, float, self-alignment — at a
    specificity a generic `.button .dashicons` rule cannot beat. */
-.wpoptimizing-admin .wpopt-more-menu .button .dashicons, .wpoptimizing-admin .wpopt-more-menu .button .wpopt-icon { position: static; top: auto; bottom: auto; float: none; margin: 0; align-self: center; flex: 0 0 18px; display: inline-block; width: 18px; height: 18px; font-size: 18px; line-height: 18px; vertical-align: middle; }
-.wpoptimizing-admin .wpopt-more-menu .button .dashicons::before { line-height: 18px; vertical-align: top; }
 @media screen and (max-width: 782px) {
 	.wpoptimizing-admin .wpopt-more,
 	.wpoptimizing-admin .wpopt-more > summary { display: block; width: 100%; text-align: left; }
@@ -757,9 +764,12 @@ body.desktop-mode-chromeless .wpoptimizing-admin > h1 {
 .wpoptimizing-admin .wpopt-img-detective td { vertical-align: middle; }
 .wpoptimizing-admin .wpopt-img-detective code { background: none; padding: 0; }
 .wpoptimizing-admin .wpopt-img-ext { margin-left: 6px; font-size: 11px; color: var(--wpopt-muted, #646970); }
-.wpoptimizing-admin .wpopt-img-badge { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; line-height: 1.6; background: var(--wpopt-neutral-bg, #e2e3e5); color: var(--wpopt-neutral-fg, #383d41); }
-.wpoptimizing-admin .wpopt-img-badge--warn { background: rgba(219,166,23,0.16); color: var(--wpopt-warn-fg, #856404); }
-.wpoptimizing-admin .wpopt-img-badge--bad { background: rgba(214,54,56,0.14); color: var(--wpopt-bad-hover, #b32d2e); }
+/* One badge shape for every family (status, confidence, type, image, TTFB, licence, alerts,
+   attribution): the families only set colours and, where they need it, capitals. */
+.wpopt-badge, .wpopt-img-badge, .wpopt-type-badge, .wpopt-badge-info, .wpopt-badge-crowd, .wpopt-badge-orphan, .wpopt-badge-likely, .wpopt-ttfb-badge, .wpopt-conf-badge, .wpopt-status-badge, .wpopt-badge-lic-active, .wpopt-badge-lic-free, .wpopt-badge-alert-on, .wpopt-badge-alert-off, .wpopt-attr-badge { display: inline-block; padding: 1px 8px; border-radius: 3px; font-size: 11px; font-weight: 600; line-height: 1.6; vertical-align: middle; white-space: nowrap; }
+.wpoptimizing-admin .wpopt-img-badge { background: var(--wpopt-neutral-bg, #e2e3e5); color: var(--wpopt-neutral-fg, #383d41); }
+.wpoptimizing-admin .wpopt-img-badge--warn { background: var(--wpopt-warn-bg-soft, #fcf6e6); color: var(--wpopt-warn-fg, #856404); }
+.wpoptimizing-admin .wpopt-img-badge--bad { background: var(--wpopt-bad-bg-soft, #fbeaea); color: var(--wpopt-bad-hover, #b32d2e); }
 
 /* Trend badge (▲/▼ delta) — colour by whether the change is an improvement. */
 .wpoptimizing-admin .wpopt-trend { font-weight: 600; white-space: nowrap; }
@@ -783,11 +793,10 @@ body.desktop-mode-chromeless .wpoptimizing-admin > h1 {
 .wpoptimizing-admin .wpopt-table-full { width: 100%; margin: 0 0 16px; }
 
 /* Inline type badge (analytics: SELECT / INSERT / UPDATE / DELETE labels). */
-.wpoptimizing-admin .wpopt-type-badge { display: inline-block; padding: 1px 7px; border-radius: 3px; background: var(--wpopt-info-bg-soft, var(--wpopt-info-bg-soft, #eef5fb)); color: var(--wpopt-info-fg, #004085); font-size: 11px; font-weight: 600; font-family: monospace; white-space: nowrap; margin: 0 2px; }
+.wpoptimizing-admin .wpopt-type-badge { background: var(--wpopt-info-bg-soft, var(--wpopt-info-bg-soft, #eef5fb)); color: var(--wpopt-info-fg, #004085); font-family: monospace; white-space: nowrap; margin: 0 2px; }
 
 /* Canonical sub-section heading (h3 below a top-level render_section_header). */
-.wpoptimizing-admin .wpopt-subsection-title,
-.wpoptimizing-admin .wpopt-section-h3 { margin: 22px 0 4px; }
+.wpoptimizing-admin .wpopt-subsection-title { margin: 22px 0 4px; font-size: 1.1em; }
 .wpoptimizing-admin .wpopt-subsection-icon { margin-right: 6px; color: var(--wpopt-primary, #2271b1); vertical-align: text-bottom; }
 /* Third-level group heading: ONE uniform style for every sub-block title (Media groups,
    attribution assistant, per-rule targeting…), so they no longer drift in size/colour. */
@@ -795,13 +804,14 @@ body.desktop-mode-chromeless .wpoptimizing-admin > h1 {
 .wpoptimizing-admin .wpopt-asset-rules-title,
 .wpoptimizing-admin .wpopt-attr-title { margin: 16px 0 4px; font-size: 13px; font-weight: 600; color: var(--wpopt-ink, #1d2327); }
 
-/* Canonical sub-section description paragraph (appears directly below wpopt-subsection-title). */
-.wpoptimizing-admin .wpopt-subsection-desc,
+/* Canonical sub-section description paragraph (appears directly below wpopt-subsection-title):
+   the same spacing as the section description. */
+.wpoptimizing-admin .wpopt-subsection-desc { margin: .2em 0 14px; }
 
 /* Top-level section heading (render_section_header h3). Consistent rhythm with the
    sub-section heading so every section has the same gap above the title and below
    its description before the content (table/cards/buttons). */
-.wpoptimizing-admin .wpopt-section-title { margin: 22px 0 6px; }
+.wpoptimizing-admin .wpopt-section-title { margin: 22px 0 6px; font-size: 1.3em; }
 .wpoptimizing-admin .wpopt-section-title:first-child,
 .wpoptimizing-admin .wpoptimizing-content > .wpopt-section-title:first-child { margin-top: 4px; }
 
@@ -830,7 +840,7 @@ body.desktop-mode-chromeless .wpoptimizing-admin > h1 {
 	padding: 16px;
 	transition: box-shadow 150ms ease;
 }
-.wpoptimizing-admin .wpopt-overview-card:hover { box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+.wpoptimizing-admin .wpopt-overview-card:hover { box-shadow: 0 1px 4px var(--wpopt-shadow, rgba(0, 0, 0, .08)); }
 .wpoptimizing-admin .wpopt-overview-top { display: flex; align-items: flex-start; gap: 12px; }
 .wpoptimizing-admin .wpopt-overview-icon { color: var(--wpopt-primary, #2271b1); font-size: 28px; width: 28px; height: 28px; flex: 0 0 auto; }
 .wpoptimizing-admin .wpopt-overview-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -857,24 +867,16 @@ body.desktop-mode-chromeless .wpoptimizing-admin > h1 {
 /* ===== Unified KPI cards (Autoload / Tables / analytics summaries). Native
    wp-admin look; numeric state via class (.is-info/.is-warn/.is-good) so colour
    is supplemental to the value, never the only signal. ===== */
-.wpoptimizing-admin .wpopt-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 16px 0; }
-/* Fixed 3-per-row variant: keeps a 6-card grid balanced as 2 rows of 3 instead of a
-   lopsided 5 + 1. Falls back to the shared 2-col / 1-col rules on small screens. */
-.wpoptimizing-admin .wpopt-kpi-grid--3 { grid-template-columns: repeat(3, 1fr); }
-.wpoptimizing-admin .wpopt-kpi { background: var(--wpopt-surface, #fff); border: 1px solid var(--wpopt-border, #c3c4c7); border-radius: 4px; padding: 16px; text-align: center; }
-.wpoptimizing-admin .wpopt-kpi-num { font-size: 24px; font-weight: 600; line-height: 1.2; color: var(--wpopt-ink, #1d2327); }
-.wpoptimizing-admin .wpopt-kpi-num.is-info { color: var(--wpopt-primary, #2271b1); }
-.wpoptimizing-admin .wpopt-kpi-num.is-warn { color: var(--wpopt-num-warn, #946800); }
-.wpoptimizing-admin .wpopt-kpi-num.is-good { color: var(--wpopt-num-good, #1a7a34); }
-.wpoptimizing-admin .wpopt-kpi-label { margin-top: 4px; font-size: 12px; color: var(--wpopt-muted, #646970); }
-.wpoptimizing-admin .wpopt-kpi-health { display: inline-block; padding: 4px 12px; border-radius: 12px; font-weight: 600; font-size: 13px; }
-.wpoptimizing-admin .wpopt-kpi-health.is-healthy { background: var(--wpopt-ok-bg, #d4edda); color: var(--wpopt-ok-fg, #155724); }
-.wpoptimizing-admin .wpopt-kpi-health.is-ok { background: var(--wpopt-ok-bg-soft, var(--wpopt-ok-bg-soft, #edf7ed)); color: var(--wpopt-num-good, #1a7a34); }
-.wpoptimizing-admin .wpopt-kpi-health.is-warning { background: var(--wpopt-warn-bg, #fff3cd); color: var(--wpopt-warn-fg, #856404); }
-.wpoptimizing-admin .wpopt-kpi-health.is-critical { background: var(--wpopt-bad-bg, #f8d7da); color: var(--wpopt-bad-fg, #721c24); }
-@media screen and (max-width: 782px) { .wpoptimizing-admin .wpopt-kpi-grid { grid-template-columns: repeat(2, 1fr); } }
-/* On narrow phones two KPI cards (min 160px each) overflow; drop to one column. */
-@media screen and (max-width: 480px) { .wpoptimizing-admin .wpopt-kpi-grid { grid-template-columns: 1fr; } }
+.wpoptimizing-admin .wpopt-cards-grid--auto { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+.wpoptimizing-admin .wpopt-cards-grid--3 { grid-template-columns: repeat(3, 1fr); }
+.wpoptimizing-admin .wpopt-card-num.is-good { color: var(--wpopt-num-good, #1a7a34); }
+.wpoptimizing-admin .wpopt-card-health { display: inline-block; padding: 4px 12px; border-radius: 12px; font-weight: 600; font-size: 13px; }
+.wpoptimizing-admin .wpopt-card-health.is-healthy { background: var(--wpopt-ok-bg, #d4edda); color: var(--wpopt-ok-fg, #155724); }
+.wpoptimizing-admin .wpopt-card-health.is-ok { background: var(--wpopt-ok-bg-soft, #edf7ed); color: var(--wpopt-num-good, #1a7a34); }
+.wpoptimizing-admin .wpopt-card-health.is-warning { background: var(--wpopt-warn-bg, #fff3cd); color: var(--wpopt-warn-fg, #856404); }
+.wpoptimizing-admin .wpopt-card-health.is-critical { background: var(--wpopt-bad-bg, #f8d7da); color: var(--wpopt-bad-fg, #721c24); }
+@media screen and (max-width: 782px) { .wpoptimizing-admin .wpopt-cards-grid--auto, .wpoptimizing-admin .wpopt-cards-grid--3 { grid-template-columns: repeat(2, 1fr); } }
+@media screen and (max-width: 480px) { .wpoptimizing-admin .wpopt-cards-grid--auto, .wpoptimizing-admin .wpopt-cards-grid--3 { grid-template-columns: 1fr; } }
 
 /* ===== Accessible toggle switch (real checkbox styled as a switch).
    WP admin palette; on = var(--wpopt-primary, #2271b1). The input stays focusable and form-posting;
@@ -1023,7 +1025,7 @@ body.desktop-mode-chromeless .wpoptimizing-admin > h1 {
 /* Full-content modal (click a clipped live-query cell to read the whole value). */
 .wpoptimizing-admin .wpopt-cell-clip { cursor: pointer; }
 .wpoptimizing-admin .wpopt-cell-clip:hover { text-decoration: underline; }
-.wpopt-content-modal { display: none; position: fixed; inset: 0; z-index: 100050; background: rgba(0,0,0,.5); }
+.wpopt-content-modal { display: none; position: fixed; inset: 0; z-index: 100050; background: var(--wpopt-backdrop, rgba(0, 0, 0, .5)); }
 .wpopt-content-modal.is-open { display: flex; align-items: center; justify-content: center; }
 .wpopt-content-modal-box { background: var(--wpopt-surface, #fff); border-radius: 6px; width: min(900px, 92vw); max-height: 82vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,.3); }
 .wpopt-content-modal-head { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--wpopt-border-light, #dcdcde); }
@@ -1120,6 +1122,8 @@ body.desktop-mode-chromeless .wpoptimizing-admin > h1 {
 
 /* subsubsub list: no float, standard vertical gap. */
 .wpoptimizing-admin .wpopt-subsubsub { margin: 8px 0 14px; float: none; }
+/* The ' | ' between links is drawn here: as text it sat loose inside the <ul>, which is invalid HTML. */
+.wpoptimizing-admin .wpopt-subsubsub li + li::before { content: "|"; margin: 0 0.4em; color: var(--wpopt-muted, #646970); }
 
 /* Flex toolbar: subnav on the left, metadata on the right. */
 .wpoptimizing-admin .wpopt-nav-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px; margin-top: 1.8em; margin-bottom: 2px; }
@@ -1156,7 +1160,7 @@ body.desktop-mode-chromeless .wpoptimizing-admin > h1 {
 .wpoptimizing-admin .wpopt-info-box { border: 1px solid var(--wpopt-border-light, #dcdcde); border-radius: 4px; padding: 14px 18px; background: var(--wpopt-surface, #fff); margin: 12px 0; }
 
 /* Inline info badge (e.g. "Measuring automatically"). */
-.wpoptimizing-admin .wpopt-badge-info { display: inline-block; padding: 2px 9px; border-radius: 3px; background: var(--wpopt-info-bg, #cce5ff); color: var(--wpopt-info-fg, var(--wpopt-info-fg, #004085)); font-size: 12px; font-weight: 600; }
+.wpoptimizing-admin .wpopt-badge-info { background: var(--wpopt-info-bg, #cce5ff); color: var(--wpopt-info-fg, var(--wpopt-info-fg, #004085)); }
 
 /* Ghost button: no border/background, inherits font, left-aligned text. */
 .wpoptimizing-admin .wpopt-btn-ghost { background: none; border: none; padding: 0; cursor: pointer; font: inherit; text-align: left; max-width: 100%; }
@@ -1287,9 +1291,6 @@ body.desktop-mode-chromeless .wpoptimizing-admin > h1 {
 .wpoptimizing-admin .wpopt-card-num.is-muted { color: var(--wpopt-muted-soft, #787c82); }
 
 /* Freemium usage bar fill colour as a state class (width stays inline — dynamic). */
-.wpoptimizing-admin .wpopt-freemium-fill--ok { background: var(--wpopt-primary, #2271b1); }
-.wpoptimizing-admin .wpopt-freemium-fill--warn { background: var(--wpopt-warn, #dba617); }
-.wpoptimizing-admin .wpopt-freemium-fill--danger { background: var(--wpopt-bad, #d63638); }
 
 /* Two-column layout helpers (was inline width/float). One canonical rule serves
    both naming conventions (col-left/right and col-half-left/right) so there is no
@@ -1327,13 +1328,13 @@ body.desktop-mode-chromeless .wpoptimizing-admin > h1 {
 .wpoptimizing-admin .wpopt-para-check { margin: 12px 0 2px; font-size: 13px; color: var(--wpopt-muted-2, #50575e); }
 
 /* Crowd-confirmed orphan badge (green pill). */
-.wpoptimizing-admin .wpopt-badge-crowd { display: inline-block; padding: 1px 7px; border-radius: 9px; background: var(--wpopt-ok-bg-soft, var(--wpopt-ok-bg-soft, #edf7ed)); color: var(--wpopt-num-good, #1a7a34); font-size: 11px; font-weight: 600; white-space: nowrap; }
+.wpoptimizing-admin .wpopt-badge-crowd { background: var(--wpopt-ok-bg-soft, var(--wpopt-ok-bg-soft, #edf7ed)); color: var(--wpopt-num-good, #1a7a34); white-space: nowrap; }
 
 /* Confident orphan badge (red pill). */
-.wpoptimizing-admin .wpopt-badge-orphan { display: inline-block; padding: 1px 7px; border-radius: 3px; background: var(--wpopt-bad-bg, #f8d7da); color: var(--wpopt-bad-fg, #721c24); font-size: 11px; font-weight: 600; }
+.wpoptimizing-admin .wpopt-badge-orphan { background: var(--wpopt-bad-bg, #f8d7da); color: var(--wpopt-bad-fg, #721c24); }
 
 /* Likely-orphan badge (yellow pill). */
-.wpoptimizing-admin .wpopt-badge-likely { display: inline-block; padding: 1px 7px; border-radius: 3px; background: var(--wpopt-warn-bg, #fff3cd); color: var(--wpopt-warn-fg, #856404); font-size: 11px; font-weight: 600; }
+.wpoptimizing-admin .wpopt-badge-likely { background: var(--wpopt-warn-bg, #fff3cd); color: var(--wpopt-warn-fg, #856404); }
 
 /* Record viewer: the shared modal any database record opens in (wider than the doc modal:
    it holds a result table). */
@@ -1479,7 +1480,7 @@ body.desktop-mode-chromeless .wpoptimizing-admin > h1 {
 		padding: 10px 16px calc( 10px + env( safe-area-inset-bottom, 0px ) );
 		background: var( --wpopt-surface, #fff );
 		border-top: 1px solid var( --wpopt-border-light, #dcdcde );
-		box-shadow: 0 -2px 8px rgba( 0, 0, 0, .08 );
+		box-shadow: 0 -2px 8px var(--wpopt-shadow, rgba(0, 0, 0, .08));
 	}
 	.wpoptimizing-admin .wpopt-settings-savebar .wpopt-save-btn { width: 100%; min-height: 44px; justify-content: center; text-align: center; }
 	.wpoptimizing-admin #wpopt-settings-main { padding-bottom: 76px; }
@@ -1493,8 +1494,6 @@ body.desktop-mode-chromeless .wpoptimizing-admin > h1 {
 /* Autoload tab: health pill inside the card (colour set dynamically). */
 
 /* Freemium progress bar container (track + fill). */
-.wpoptimizing-admin .wpopt-freemium-bar { height: 6px; background: var(--wpopt-border-light, #dcdcde); border-radius: 3px; max-width: 320px; margin: 0 0 8px; overflow: hidden; }
-.wpoptimizing-admin .wpopt-freemium-fill { height: 100%; width: var(--wpopt-w, 0); }
 /* fill width and background-color are set dynamically inline (two props). */
 
 /* AJAX error message (red text) in live query panel or scan notices. */
@@ -1554,7 +1553,6 @@ body.desktop-mode-chromeless .wpoptimizing-admin > h1 {
 .wpoptimizing-admin .wpopt-form-check { margin: 0 0 8px; }
 
 /* Select-label row inside a settings form with a bottom gap. */
-.wpoptimizing-admin .wpopt-form-select-row { margin: 0 0 4px; }
 
 /* wpopt-desc-form-last: alias of wpopt-desc-tight (tight spacing, last in a group). */
 
@@ -1575,8 +1573,9 @@ body.desktop-mode-chromeless .wpoptimizing-admin > h1 {
 .wpoptimizing-admin .wpopt-net-card { box-sizing: border-box; border: 1px solid var(--wpopt-border-light, #dcdcde); border-radius: 4px; padding: 14px 16px; background: var(--wpopt-surface, #fff); text-align: center; }
 .wpoptimizing-admin .wpopt-net-card-num { font-size: 22px; font-weight: 700; color: var(--wpopt-primary, #2271b1); }
 /* Semantic state colors for the summary numbers (no inline styles). */
-.wpoptimizing-admin .wpopt-net-card-num.is-pos { color: var(--wpopt-num-good, #1a7a34); }
+.wpoptimizing-admin .wpopt-net-card-num.is-good { color: var(--wpopt-num-good, #1a7a34); }
 .wpoptimizing-admin .wpopt-net-card-num.is-warn { color: var(--wpopt-amber, #bd8600); }
+.wpoptimizing-admin .wpopt-net-card-num.is-bad { color: var(--wpopt-bad-hover, #b32d2e); }
 .wpoptimizing-admin .wpopt-net-card-label { font-size: 11px; color: var(--wpopt-muted, #646970); text-transform: uppercase; letter-spacing: .04em; margin-top: 4px; }
 
 /* Generic utility: initial hidden state toggled by JS via inline display. */
@@ -1594,7 +1593,6 @@ body.desktop-mode-chromeless .wpoptimizing-admin > h1 {
 .wpoptimizing-admin .wpopt-collapsed .wpopt-side-health { justify-content: center; padding: 8px 4px; }
 
 /* Server-TTFB evaluation badge (good / improvable / high). */
-.wpoptimizing-admin .wpopt-ttfb-badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 10px; vertical-align: middle; }
 .wpoptimizing-admin .wpopt-ttfb-badge--good { background: var(--wpopt-ok-bg-soft, #edf7ed); color: var(--wpopt-num-good, #1a7a34); }
 .wpoptimizing-admin .wpopt-ttfb-badge--ok { background: var(--wpopt-warn-bg-soft, #fcf6e6); color: var(--wpopt-warn-fg, #856404); }
 .wpoptimizing-admin .wpopt-ttfb-badge--high { background: var(--wpopt-bad-bg-soft, #fbeaea); color: var(--wpopt-bad-hover, #b32d2e); }
@@ -1644,7 +1642,7 @@ body.desktop-mode-chromeless .wpoptimizing-admin > h1 {
 .wpoptimizing-admin .wpopt-perf-culprits { list-style: none; margin: 4px 0 8px; padding: 0; }
 .wpoptimizing-admin .wpopt-perf-culprits li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 6px 0; border-bottom: 1px solid rgba(0,0,0,.05); }
 .wpoptimizing-admin .wpopt-perf-culprits li:last-child { border-bottom: 0; }
-.wpoptimizing-admin .wpopt-perf-culprits code { background: rgba(0,0,0,.05); padding: 2px 6px; border-radius: 4px; font-size: 12px; }
+.wpoptimizing-admin .wpopt-perf-culprits code { background: var(--wpopt-surface-mute, #f0f0f1); padding: 2px 6px; border-radius: 4px; font-size: 12px; }
 .wpoptimizing-admin .wpopt-perf-culprit-ms { font-variant-numeric: tabular-nums; font-size: 11px; font-weight: 600; color: var(--wpopt-primary, #2271b1); background: rgba(34,113,177,.10); padding: 1px 8px; border-radius: 10px; }
 .wpoptimizing-admin .wpopt-perf-culprit-owner { font-size: 11px; color: var(--wpopt-muted, #646970); background: var(--wpopt-surface-alt, #f0f0f1); padding: 1px 8px; border-radius: 10px; }
 .wpoptimizing-admin .wpopt-perf-culprit-origin { font-size: 11px; color: var(--wpopt-primary, #2271b1); }
@@ -1661,14 +1659,14 @@ body.desktop-mode-chromeless .wpoptimizing-admin > h1 {
 /* Deep-linkable report anchor: clear the admin bar on jump + a brief highlight on arrival. */
 .wpoptimizing-admin .wpopt-perf-report { scroll-margin-top: 46px; }
 .wpoptimizing-admin .wpopt-perf-report:target { animation: wpopt-report-flash 1.4s ease; border-radius: 6px; }
-@keyframes wpopt-report-flash { 0% { box-shadow: 0 0 0 3px rgba(34,113,177,.35); } 100% { box-shadow: 0 0 0 3px rgba(34,113,177,0); } }
+@keyframes wpopt-report-flash { 0% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--wpopt-primary, #2271b1) 35%, transparent); } 100% { box-shadow: 0 0 0 3px transparent; } }
 .wpoptimizing-admin .wpopt-perf-report-link { margin-left: 4px; }
 @media (prefers-reduced-motion: reduce) { .wpoptimizing-admin .wpopt-perf-report:target { animation: none; } }
 /* A recommendation's link lands on the very setting it names: clear the admin bar and flash it. */
 .wpoptimizing-admin .wpopt-anchor-target { scroll-margin-top: 46px; }
 .wpoptimizing-admin .wpopt-anchor-target:target { animation: wpopt-report-flash 2s ease; }
 .wpoptimizing-admin tr.wpopt-anchor-target:target > th,
-.wpoptimizing-admin tr.wpopt-anchor-target:target > td { background: rgba(34,113,177,.06); }
+.wpoptimizing-admin tr.wpopt-anchor-target:target > td { background: color-mix(in srgb, var(--wpopt-primary, #2271b1) 6%, transparent); }
 @media (prefers-reduced-motion: reduce) { .wpoptimizing-admin .wpopt-anchor-target:target { animation: none; } }
 
 @media screen and (max-width: 782px) {
@@ -1766,7 +1764,7 @@ body.desktop-mode-chromeless .wpoptimizing-admin > h1 {
 .wpopt-table-scroll .wp-list-table tbody th .wpopt-value-cell > code { flex: 0 1 auto; min-width: 0; max-width: 100%; }
 
 /* Confidence level badges (DB scan results). */
-.wpopt-conf-badge { display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; cursor: help; }
+.wpopt-conf-badge { text-transform: uppercase; letter-spacing: .03em; cursor: help; }
 .wpopt-conf-certain   { background: var(--wpopt-ok-bg, #d4edda); color: var(--wpopt-ok-fg, #155724); }
 .wpopt-conf-strong    { background: var(--wpopt-info-bg, #cce5ff); color: var(--wpopt-info-fg, var(--wpopt-info-fg, #004085)); }
 .wpopt-conf-medium    { background: var(--wpopt-warn-bg, #fff3cd); color: var(--wpopt-warn-fg, #856404); }
@@ -1776,7 +1774,7 @@ body.desktop-mode-chromeless .wpoptimizing-admin > h1 {
 .wpopt-conf-none      { background: var(--wpopt-neutral-bg, #e2e3e5); color: var(--wpopt-neutral-fg, #383d41); }
 
 /* Status badges (Empty-records section): Active/Inactive/Orphan/Pending. */
-.wpopt-status-badge { display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+.wpopt-status-badge { text-transform: uppercase; letter-spacing: .03em; }
 .wpopt-status-active   { background: var(--wpopt-ok-bg, #d4edda); color: var(--wpopt-ok-fg, #155724); }
 .wpopt-status-inactive { background: var(--wpopt-warn-bg, #fff3cd); color: var(--wpopt-warn-fg, #856404); }
 .wpopt-status-orphan   { background: var(--wpopt-bad-bg, #f8d7da); color: var(--wpopt-bad-fg, #721c24); }
@@ -1788,8 +1786,8 @@ body.desktop-mode-chromeless .wpoptimizing-admin > h1 {
 
 
 /* Alert-status badge (Alerts on / off). */
-.wpoptimizing-admin .wpopt-badge-alert-on  { display: inline-block; padding: 2px 9px; border-radius: 3px; background: var(--wpopt-ok-bg, #d4edda); color: var(--wpopt-ok-fg, #155724); font-size: 12px; font-weight: 600; }
-.wpoptimizing-admin .wpopt-badge-alert-off { display: inline-block; padding: 2px 9px; border-radius: 3px; background: var(--wpopt-neutral-bg, #e2e3e5); color: var(--wpopt-neutral-fg, #383d41); font-size: 12px; font-weight: 600; }
+.wpoptimizing-admin .wpopt-badge-alert-on { background: var(--wpopt-ok-bg, #d4edda); color: var(--wpopt-ok-fg, #155724); }
+.wpoptimizing-admin .wpopt-badge-alert-off { background: var(--wpopt-neutral-bg, #e2e3e5); color: var(--wpopt-neutral-fg, #383d41); }
 
 /* Site name sub-line (URL in table cell). */
 .wpoptimizing-admin .wpopt-cell-url { color: var(--wpopt-muted, #646970); font-size: 12px; }
@@ -1812,7 +1810,7 @@ body.desktop-mode-chromeless .wpoptimizing-admin > h1 {
 .wpoptimizing-admin .wpopt-net-toolbar form { margin: 0; }
 
 /* Documentation tab: per-section entry. */
-.wpoptimizing-admin .wpopt-doc-section { border-bottom: 1px solid var(--wpopt-border-light, #dcdcde); padding: 14px 0 10px; }
+.wpoptimizing-admin .wpopt-doc-section { border-bottom: 1px solid var(--wpopt-border-light, #dcdcde); padding: 14px 0 10px; scroll-margin-top: calc( var( --wp-admin--admin-bar--height, 32px ) + 16px ); }
 .wpoptimizing-admin .wpopt-doc-section:last-child { border-bottom: none; }
 .wpoptimizing-admin .wpopt-doc-body p { margin: 0 0 8px; }
 .wpoptimizing-admin .wpopt-doc-body p:last-child { margin-bottom: 0; }
@@ -1826,7 +1824,7 @@ body.desktop-mode-chromeless .wpoptimizing-admin > h1 {
 /* Doc-help modal (single shared instance populated by JS). */
 .wpoptimizing-admin .wpopt-doc-modal { position: fixed; inset: 0; z-index: 100010; display: flex; align-items: center; justify-content: center; }
 .wpoptimizing-admin .wpopt-doc-modal[hidden] { display: none; }
-.wpoptimizing-admin .wpopt-doc-modal-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.55); }
+.wpoptimizing-admin .wpopt-doc-modal-backdrop { position: absolute; inset: 0; background: var(--wpopt-backdrop, rgba(0, 0, 0, .5)); }
 .wpoptimizing-admin .wpopt-doc-modal-box { position: relative; background: var(--wpopt-surface, #fff); border: 1px solid var(--wpopt-border, #c3c4c7); box-shadow: 0 4px 16px rgba(0,0,0,.18); border-radius: 3px; max-width: 520px; width: calc(100% - 32px); display: flex; flex-direction: column; max-height: 90vh; }
 .wpoptimizing-admin .wpopt-doc-modal-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--wpopt-border, #c3c4c7); background: var(--wpopt-surface-alt, #f6f7f7); gap: 12px; }
 .wpoptimizing-admin .wpopt-doc-modal-title { font-size: 14px; font-weight: 600; flex: 1 1 auto; word-break: break-word; }
@@ -1849,16 +1847,12 @@ body.wpopt-modal-open { overflow: hidden; }
 
 /* ===== Attribution assistant panel (Pending → Database) ===== */
 .wpoptimizing-admin .wpopt-attr-panel { margin: 14px 0; scroll-margin-top: 48px; }
-.wpoptimizing-admin .wpopt-attr-llm { margin-left: 10px; font-size: 12px; color: var(--wpopt-muted, #646970); }
 .wpoptimizing-admin .wpopt-attr-table { margin-top: 12px; }
 .wpoptimizing-admin .wpopt-attr-table th { color: var(--wpopt-ink, #1d2327); }
 .wpoptimizing-admin .wpopt-attr-why { color: var(--wpopt-muted-2, #50575e); font-size: 12px; max-width: 420px; }
 .wpoptimizing-admin .wpopt-attr-accept { margin: 0; }
 .wpoptimizing-admin .wpopt-attr-muted-text { color: var(--wpopt-muted, #646970); font-style: italic; }
-.wpoptimizing-admin .wpopt-attr-badge {
-	display: inline-block; padding: 2px 9px; border-radius: 999px;
-	font-size: 11px; font-weight: 700; line-height: 1.6; white-space: nowrap;
-}
+.wpoptimizing-admin .wpopt-attr-badge { white-space: nowrap; }
 .wpoptimizing-admin .wpopt-attr-ok { background: var(--wpopt-ok-bg-soft, var(--wpopt-ok-bg-soft, #edf7ed)); color: var(--wpopt-num-good, #1a7a34); }
 .wpoptimizing-admin .wpopt-attr-warn { background: var(--wpopt-warn-bg-soft, #fcf6e6); color: var(--wpopt-warn-fg, #856404); }
 .wpoptimizing-admin .wpopt-attr-muted { background: var(--wpopt-neutral-bg, #e2e3e5); color: var(--wpopt-muted-2, #50575e); }
@@ -1882,12 +1876,14 @@ body.wpopt-modal-open { overflow: hidden; }
 /* minmax(0, …): a plain 1fr column cannot shrink below its widest number, which pushed the
    two-column phone grid past the screen edge. The labels wrap inside instead. */
 .wpoptimizing-admin .wpopt-media-cards .wpopt-card-label { overflow-wrap: anywhere; }
+/* Six columns leave ~150px per card: "2,531 · 60.7 MB" at 22px overflowed its card. The number
+   scales with the column instead of spilling over the border. */
+.wpoptimizing-admin .wpopt-media-cards .wpopt-card-num { font-size: clamp(15px, 1.15vw, 22px); }
 
 
 /* Column widths for the two media list tables. */
 .wpoptimizing-admin .wp-list-table.attachments .column-preview,
-.wpoptimizing-admin .wp-list-table.wpopt-media .column-preview { width: 64px; text-align: center; }
-.wpoptimizing-admin .wp-list-table.wpopt-media .column-preview { vertical-align: middle; }
+.wpoptimizing-admin .wp-list-table.wpopt-media .column-preview { width: 64px; text-align: center; vertical-align: middle; }
 .wpoptimizing-admin .wp-list-table.wpopt-media td.column-preview { padding-top: 6px; padding-bottom: 6px; }
 .wpoptimizing-admin .wp-list-table.wpopt-media .column-preview img { display: block; margin: 0 auto; }
 .wpoptimizing-admin .wp-list-table.attachments .column-id { width: 90px; }
@@ -1987,7 +1983,6 @@ body.wpopt-progress-docked .wpoptimizing-scan-blur { filter: none; pointer-event
 .wpoptimizing-admin .wpopt-docs-toc a:hover,
 .wpoptimizing-admin .wpopt-docs-toc a:focus { color: var(--wpopt-primary, #2271b1); }
 .wpoptimizing-admin .wpopt-docs-toc a.current { border-left-color: var(--wpopt-primary, #2271b1); color: var(--wpopt-ink, #1d2327); font-weight: 600; }
-.wpoptimizing-admin .wpopt-doc-section { scroll-margin-top: calc( var( --wp-admin--admin-bar--height, 32px ) + 16px ); }
 @media screen and (max-width: 960px) {
 	.wpoptimizing-admin .wpopt-docs-layout { flex-direction: column; gap: 8px; }
 	.wpoptimizing-admin .wpopt-docs-toc { order: 0; position: static; flex-basis: auto; width: 100%; max-height: none; border-left: 0; padding: 0; }
@@ -2000,7 +1995,8 @@ body.wpopt-progress-docked .wpoptimizing-scan-blur { filter: none; pointer-event
    middle sat higher than the button's centre. Both middle now. Beside rather than below so the
    page does not jump each time the note appears; on a narrow screen it wraps under the button. */
 .wpoptimizing-admin .wpopt-save-btn { vertical-align: middle; }
-.wpoptimizing-admin .wpopt-unsaved-note { display: inline-block; margin-left: 8px; color: var(--wpopt-num-warn, #946800); font-weight: 600; vertical-align: middle; }
+.wpoptimizing-admin .wpopt-save-wrap { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; vertical-align: top; }
+.wpoptimizing-admin .wpopt-unsaved-note { display: block; color: var(--wpopt-num-warn, #946800); font-weight: 600; font-size: 12px; line-height: 1.4; }
 .wpoptimizing-admin .wpopt-unsaved-note[hidden] { display: none; }
 /* Smart Assets: "Saved." beside a switch for a moment after its instant save. */
 .wpoptimizing-admin .wpopt-inline-saved { margin-left: 6px; font-size: 12px; color: var(--wpopt-num-good, #1a7a34); }
@@ -2008,14 +2004,17 @@ body.wpopt-progress-docked .wpoptimizing-scan-blur { filter: none; pointer-event
 
 /* Cloudflare help dialog: the steps, with the permission line drawn as pills. */
 .wpoptimizing-admin .wpopt-dialog { max-width: 640px; width: calc(100% - 32px); padding: 20px 24px; border: 1px solid var(--wpopt-border, #dcdcde); border-radius: 8px; background: var(--wpopt-surface, #fff); color: inherit; }
-.wpoptimizing-admin .wpopt-dialog::backdrop { background: rgba(0, 0, 0, .45); }
+.wpoptimizing-admin .wpopt-dialog::backdrop { background: var(--wpopt-backdrop, rgba(0, 0, 0, .5)); }
 .wpoptimizing-admin .wpopt-dialog h2 { margin-top: 0; }
 .wpoptimizing-admin .wpopt-cf-steps li { margin-bottom: 10px; line-height: 1.6; }
 /* "How to get them": the icon sits on the text's centre line, not on its baseline. */
 .wpoptimizing-admin .wpopt-cf-help-btn { display: inline-flex; align-items: center; gap: 6px; }
 /* Same pinning as the "More" menu: another admin stylesheet on some sites shifts
    `.button .dashicons` (margin/top), which a generic rule of ours cannot outrank. */
+/* An icon pinned inside a button (the More menu, the Cloudflare help): one rule for both. */
+.wp-core-ui .wpoptimizing-admin .wpopt-more-menu .button .dashicons, .wp-core-ui .wpoptimizing-admin .wpopt-more-menu .button .wpopt-icon,
 .wp-core-ui .wpoptimizing-admin .wpopt-cf-help-btn .dashicons, .wp-core-ui .wpoptimizing-admin .wpopt-cf-help-btn .wpopt-icon { position: static; top: auto; bottom: auto; float: none; margin: 0; align-self: center; flex: 0 0 18px; display: inline-block; width: 18px; height: 18px; font-size: 18px; line-height: 18px; vertical-align: middle; }
+.wp-core-ui .wpoptimizing-admin .wpopt-more-menu .button .dashicons::before,
 .wp-core-ui .wpoptimizing-admin .wpopt-cf-help-btn .dashicons::before { line-height: 18px; vertical-align: top; }
 .wpoptimizing-admin .wpopt-cf-row { display: inline-flex; flex-wrap: wrap; gap: 6px; vertical-align: middle; }
 .wpoptimizing-admin .wpopt-cf-pill { display: inline-block; padding: 2px 10px; border: 1px solid var(--wpopt-border, #c3c4c7); border-radius: 6px; background: var(--wpopt-surface-alt, #f6f7f7); font-size: 12px; }

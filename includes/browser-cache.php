@@ -18,6 +18,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/htaccess-block.php';
+
 /**
  * Marker name for our managed .htaccess block.
  *
@@ -107,23 +109,6 @@ function wpoptimizing_browser_cache_supported() {
 }
 
 /**
- * Remove our whole managed block (markers included) from .htaccess contents. Pure.
- * insert_with_markers() with an empty array leaves the empty BEGIN/END markers
- * behind, so removal needs a real strip.
- *
- * @param string $contents .htaccess contents.
- * @return string
- */
-function wpoptimizing_browser_cache_strip( $contents ) {
-	$marker  = wpoptimizing_browser_cache_marker();
-	$begin   = preg_quote( '# BEGIN ' . $marker, '/' );
-	$end     = preg_quote( '# END ' . $marker, '/' );
-	$pattern = '/\n*' . $begin . '.*?' . $end . '[^\n]*\n?/s';
-	$out     = preg_replace( $pattern, "\n", (string) $contents );
-	return null === $out ? (string) $contents : $out;
-}
-
-/**
  * Write (or remove) our managed .htaccess block. Enabling uses WordPress'
  * insert_with_markers (only touches our marker); disabling strips the whole block
  * (markers included) and writes atomically.
@@ -146,88 +131,14 @@ function wpoptimizing_browser_cache_apply( $enable ) {
 			'owner' => $owner,
 		);
 	}
-	$path = wpoptimizing_browser_cache_htaccess_path();
-	if ( ! function_exists( 'insert_with_markers' ) ) {
-		require_once ABSPATH . 'wp-admin/includes/misc.php';
-	}
-	if ( file_exists( $path ) ) {
-		if ( ! wp_is_writable( $path ) ) {
-			return array(
-				'ok'   => false,
-				'code' => 'notwritable',
-			);
-		}
-	} elseif ( ! wp_is_writable( dirname( $path ) ) ) {
-		return array(
-			'ok'   => false,
-			'code' => 'notwritable',
-		);
-	}
-
-	// Removing a block that is not there changes nothing, and needs no backup.
-	$current = file_exists( $path ) ? (string) file_get_contents( $path ) : null; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
-	if ( ! $enable && ( null === $current || wpoptimizing_browser_cache_strip( $current ) === $current ) ) {
-		return array(
-			'ok'   => true,
-			'code' => 'done',
-		);
-	}
-	// Backup-first: the file as it is now goes into the Backups tab; without it nothing is written.
-	if ( function_exists( 'wpoptimizing_load_lib' ) ) {
-		wpoptimizing_load_lib( 'includes/cleanup/backup-store.php' );
-	}
-	if ( ! function_exists( 'wpoptimizing_backup_file_first' ) || ! wpoptimizing_backup_file_first( $path, 'htaccess' ) ) {
-		return array(
-			'ok'   => false,
-			'code' => 'nobackup',
-		);
-	}
-
-	if ( $enable ) {
-		$ok = insert_with_markers( $path, wpoptimizing_browser_cache_marker(), wpoptimizing_browser_cache_rules() );
-		return array(
-			'ok'   => (bool) $ok,
-			'code' => $ok ? 'done' : 'writefail',
-		);
-	}
-
-	// Disable: strip the whole block and write atomically.
-	if ( ! file_exists( $path ) ) {
-		return array(
-			'ok'   => true,
-			'code' => 'done',
-		);
-	}
-	$contents = (string) file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_get_contents, WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Editing .htaccess to remove our managed block; not a plugin-dir asset.
-	$new      = wpoptimizing_browser_cache_strip( $contents );
-	if ( $new === $contents ) {
-		return array(
-			'ok'   => true,
-			'code' => 'done',
-		);
-	}
-	// Unique per attempt: a fixed temp name is shared by every concurrent writer of this
-	// destination, and here the destination is .htaccess. Two admins saving at the same
-	// second would publish half a file over it, which does not degrade the site — it
-	// stops it.
-	$tmp = wpoptimizing_atomic_tmp_path( $path );
-	// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents, PluginCheck.CodeAnalysis.WriteFile.PluginDirectoryWrite -- Rewriting .htaccess without our block, via a temp file; not a plugin-dir asset.
-	if ( false === file_put_contents( $tmp, $new, LOCK_EX ) ) {
-		return array(
-			'ok'   => false,
-			'code' => 'writefail',
-		);
-	}
-	if ( ! @rename( $tmp, $path ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.rename_rename
-		wp_delete_file( $tmp );
-		return array(
-			'ok'   => false,
-			'code' => 'writefail',
-		);
-	}
+	$code = wpoptimizing_htaccess_block_apply(
+		wpoptimizing_browser_cache_htaccess_path(),
+		wpoptimizing_browser_cache_marker(),
+		$enable ? wpoptimizing_browser_cache_rules() : null
+	);
 	return array(
-		'ok'   => true,
-		'code' => 'done',
+		'ok'   => 'done' === $code,
+		'code' => $code,
 	);
 }
 
@@ -237,12 +148,7 @@ function wpoptimizing_browser_cache_apply( $enable ) {
  * @return bool
  */
 function wpoptimizing_browser_cache_active() {
-	$path = wpoptimizing_browser_cache_htaccess_path();
-	if ( ! is_readable( $path ) ) {
-		return false;
-	}
-	$contents = (string) file_get_contents( $path, false, null, 0, 65536 ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_get_contents, WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reads .htaccess head to report our block state; not a plugin-dir asset.
-	return false !== strpos( $contents, '# BEGIN ' . wpoptimizing_browser_cache_marker() );
+	return wpoptimizing_htaccess_block_present( wpoptimizing_browser_cache_htaccess_path(), wpoptimizing_browser_cache_marker() );
 }
 
 /**

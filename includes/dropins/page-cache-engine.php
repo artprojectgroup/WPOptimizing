@@ -314,7 +314,9 @@ function wpopt_pc_parse_uri( $request_uri ) {
 }
 
 /**
- * Is the path a rejected file/extension/uri pattern?
+ * Is the path a rejected file/extension/uri pattern? Kept, like wpopt_pc_accepts_gzip(), for
+ * drop-ins written by earlier versions: an old advanced-cache.php runs with this engine until
+ * the plugin rewrites it, and a missing function there is a fatal on every page.
  *
  * @param string $path   URI path (no query).
  * @param array  $config Merged config.
@@ -380,6 +382,27 @@ function wpopt_pc_rejected_path_reason( $path, $config ) {
 	return '';
 }
 
+
+/**
+ * Does the query carry an ignored (tracking) parameter? Such a request is served the clean copy
+ * but never writes it (advanced-cache.php). Pure.
+ *
+ * @param array $query  Parsed query params.
+ * @param array $config Merged config.
+ * @return bool
+ */
+function wpopt_pc_has_ignored_query( $query, $config ) {
+	if ( ! is_array( $query ) || array() === $query ) {
+		return false;
+	}
+	$ignored = array_map( 'strtolower', (array) $config['ignored_query'] );
+	foreach ( array_keys( $query ) as $key ) {
+		if ( in_array( strtolower( (string) $key ), $ignored, true ) ) {
+			return true;
+		}
+	}
+	return false;
+}
 
 /**
  * After removing ignored (tracking) params, is the remaining query cacheable?

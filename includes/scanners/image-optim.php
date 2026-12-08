@@ -694,11 +694,6 @@ function wpoptimizing_image_nextgen_target( $abs, $format ) {
 	return (string) $abs . '.' . strtolower( (string) $format );
 }
 
-/** @param string $abs Absolute source path. @return string WebP copy path. */
-function wpoptimizing_image_webp_target( $abs ) {
-	return wpoptimizing_image_nextgen_target( $abs, 'webp' );
-}
-
 /**
  * The log file that records the next-gen copies WE generated, per format.
  *
@@ -1096,24 +1091,6 @@ function wpoptimizing_image_nextgen_larger_log_path( $format ) {
 }
 
 /**
- * Sources whose copy in $format was discarded for being heavier (relative paths as keys).
- *
- * @param string $format 'webp' or 'avif'.
- * @return array<string,true>
- */
-function wpoptimizing_image_nextgen_larger_set( $format ) {
-	$p = wpoptimizing_image_nextgen_larger_log_path( $format );
-	if ( '' === $p || ! is_file( $p ) ) {
-		return array();
-	}
-	$set = array();
-	foreach ( (array) file( $p, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES ) as $l ) {
-		$set[ (string) $l ] = true;
-	}
-	return $set;
-}
-
-/**
  * Convert one image to a next-gen COPY (does not touch the source). Skips when the copy
  * exists. Guards against very large images to avoid memory exhaustion. Generic core for
  * both WebP and AVIF.
@@ -1222,6 +1199,7 @@ function wpoptimizing_image_convert_to_nextgen( $abs, $format, $quality = 82 ) {
 		'out_bytes' => $out_bytes,
 	);
 }
+
 /**
  * Record a set of just-generated next-gen copies (relative-to-uploads paths) in the given
  * format's log — the single source of truth the "remove copies" undo reads — and flip the
@@ -1392,8 +1370,12 @@ function wpoptimizing_image_compress_backup_original( $abs ) {
 
 /** Append a processed rel path to the log so the image is never re-compressed. */
 function wpoptimizing_image_compress_mark( $abs ) {
-	$p = wpoptimizing_image_compress_log_path();
-	if ( '' !== $p ) {
+	$p       = wpoptimizing_image_compress_log_path();
+	$uploads = wp_get_upload_dir();
+	$base    = wp_normalize_path( (string) ( $uploads['basedir'] ?? '' ) );
+	// Only the library's images: the ones in other folders keep a log of their own
+	// (image-folders.php), and here their path would be written whole.
+	if ( '' !== $p && '' !== $base && 0 === strpos( wp_normalize_path( (string) $abs ), trailingslashit( $base ) ) ) {
 		file_put_contents( $p, wpoptimizing_image_rel_to_uploads( $abs ) . "\n", FILE_APPEND | LOCK_EX ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 	}
 }

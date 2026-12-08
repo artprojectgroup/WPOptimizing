@@ -44,13 +44,7 @@ trait WPOptimizing_Remote_Maps_Trait {
 				break;
 			}
 		}
-		$counts = array(
-			','  => substr_count( $first, ',' ),
-			';'  => substr_count( $first, ';' ),
-			"\t" => substr_count( $first, "\t" ),
-		);
-		arsort( $counts );
-		return (string) array_key_first( $counts );
+		return wpoptimizing_csv_delimiter( $first );
 	}
 
 	/**

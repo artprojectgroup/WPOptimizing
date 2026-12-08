@@ -163,21 +163,6 @@ function wpoptimizing_confidence_allows_deletion( $level ) {
 }
 
 /**
- * Los niveles que dejan borrar, de más a menos.
- *
- * @return array<int,string>
- */
-function wpoptimizing_confidence_deletable_levels() {
-	$fuera = array();
-	foreach ( wpoptimizing_confidence_levels() as $nivel => $datos ) {
-		if ( $datos['deletable'] ) {
-			$fuera[] = $nivel;
-		}
-	}
-	return $fuera;
-}
-
-/**
  * El mejor nivel de una lista. Con la lista vacía devuelve 'none', que es la verdad.
  *
  * @param array<int,string> $levels Niveles.

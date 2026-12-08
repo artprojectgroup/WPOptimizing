@@ -1,6 +1,6 @@
 <?php
 /**
- * WPOPT_PAGE_CACHE v20
+ * WPOPT_PAGE_CACHE v21
  *
  * WPOptimizing page-cache drop-in. This is a TEMPLATE: the plugin fills the
  * %%PLACEHOLDER%% strings with real paths when it installs it to
@@ -119,7 +119,7 @@ if ( $wpopt_pc_stats_on ) {
 if ( $wpopt_pc_stats_on ) {
 	$wpopt_pc_why = wpopt_pc_early_reason( $wpopt_pc_method, $wpopt_pc_uri, $wpopt_pc_cookie, $wpopt_pc_ua, $wpopt_pc_cfg );
 	if ( '' !== $wpopt_pc_why ) {
-		wpopt_pc_stats_record( 'bypass-' . $wpopt_pc_why );
+		wpopt_pc_stats_record( 'bypass-' . $wpopt_pc_why, function_exists( 'wpopt_pc_stats_early_detail' ) ? wpopt_pc_stats_early_detail( $wpopt_pc_why, $wpopt_pc_uri, '', $wpopt_pc_cfg ) : '', $wpopt_pc_uri );
 		return;
 	}
 } elseif ( ! wpopt_pc_can_serve_early( $wpopt_pc_method, $wpopt_pc_uri, $wpopt_pc_cookie, $wpopt_pc_ua, $wpopt_pc_cfg ) ) {
@@ -140,7 +140,7 @@ if ( function_exists( 'wpopt_pc_site_host' ) ) {
 $wpopt_pc_host = function_exists( 'wpopt_pc_allowed_host' ) ? wpopt_pc_allowed_host( $wpopt_pc_host, $wpopt_pc_cfg ) : ( wpopt_pc_host_ok( $wpopt_pc_host, $wpopt_pc_cfg ) ? $wpopt_pc_host : '' );
 if ( '' === $wpopt_pc_host ) {
 	if ( $wpopt_pc_stats_on ) {
-		wpopt_pc_stats_record( 'bypass-host' );
+		wpopt_pc_stats_record( 'bypass-host', function_exists( 'wpopt_pc_stats_early_detail' ) ? wpopt_pc_stats_early_detail( 'host', '', isset( $_SERVER['HTTP_HOST'] ) ? (string) $_SERVER['HTTP_HOST'] : '', $wpopt_pc_cfg ) : '', $wpopt_pc_uri );
 	}
 	return;
 }
@@ -256,6 +256,16 @@ if ( '' !== $wpopt_pc_stale && 'GET' === strtoupper( $wpopt_pc_method ) && funct
 if ( 'GET' !== strtoupper( $wpopt_pc_method ) ) {
 	if ( $wpopt_pc_stats_on ) {
 		wpopt_pc_stats_record( 'head' );
+	}
+	return;
+}
+// A request with tracking parameters (?utm_source=…) is SERVED the clean copy, but it never
+// writes it: WordPress renders it with the parameters still in the URL, and anything that builds
+// links from the current request (pagination, share buttons, language switchers) would print
+// them into the copy everybody else gets. The next clean visit fills it (audit 06/12/2026).
+if ( function_exists( 'wpopt_pc_has_ignored_query' ) && wpopt_pc_has_ignored_query( $wpopt_pc_parts['query'], $wpopt_pc_cfg ) ) {
+	if ( $wpopt_pc_stats_on ) {
+		wpopt_pc_stats_record( 'bypass-tracking' );
 	}
 	return;
 }
@@ -405,7 +415,7 @@ ob_start(
 			$why  = $keep ? '' : 'variants';
 		}
 		// Counted, and one MISS in twenty sampled for the paths that fail most (an estimate).
-		if ( function_exists( 'wpopt_pc_stats_record' ) && 'miss' === wpopt_pc_stats_record( $keep ? 'miss' : 'bypass-' . $why ) && 1 === mt_rand( 1, 20 ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.rand_mt_rand -- Sampling only, in a drop-in that runs before pluggable wp_rand() is loaded.
+		if ( function_exists( 'wpopt_pc_stats_record' ) && 'miss' === wpopt_pc_stats_record( $keep ? 'miss' : 'bypass-' . $why, ! $keep && function_exists( 'wpopt_pc_stats_late_detail' ) ? wpopt_pc_stats_late_detail( $why, headers_list(), $code ) : '', isset( $store['path'] ) ? $store['path'] : '' ) && 1 === mt_rand( 1, 20 ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.rand_mt_rand -- Sampling only, in a drop-in that runs before pluggable wp_rand() is loaded.
 			wpopt_pc_stats_sample( $GLOBALS['wpopt_pc_stats']['dir'], isset( $store['path'] ) ? $store['path'] : '' );
 		}
 		if ( ! headers_sent() ) {

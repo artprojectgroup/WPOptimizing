@@ -21,7 +21,7 @@
  *
  * - The COORDINATOR. It listens to the same content events as the page cache (the URL lists come
  *   from content-purge.php) and to the global ones (theme, menus, customizer, widgets, permalinks,
- *   terms, plugin and theme updates, our own full purges and "Flush all caches"), queues and
+ *   terms, plugin and theme updates, our own full purges and "Clear all caches"), queues and
  *   deduplicates per request, and sends everything at shutdown:
  *     · a purge of everything cancels that host's URL purges, and happens at most once;
  *     · each URL is purged once per host and request;
@@ -52,7 +52,7 @@ require_once __DIR__ . '/content-purge.php';
  * The adapters. Each: label, available (callable → bool), scopes (array or callable → array of
  * 'url'|'all'), purge_urls (callable taking string[] → bool|null), purge_all (callable → bool|null),
  * self (array or callable → kinds of change the host purges by itself) and shared_flush (the
- * catalog of host-cache.php already purges it whole on "Flush all caches").
+ * catalog of host-cache.php already purges it whole on "Clear all caches").
  *
  * @return array<string,array>
  */
@@ -104,7 +104,7 @@ function wpoptimizing_host_purge_adapters() {
 			'available'    => 'wpoptimizing_host_purge_pressable_available',
 			'scopes'       => array( 'all' ),
 			'purge_all'    => 'wpoptimizing_host_purge_pressable_all',
-			// "Flush all caches" with scope 'all' already empties the object cache.
+			// "Clear all caches" with scope 'all' already empties the object cache.
 			'object_flush' => true,
 		),
 		// nginx-helper/includes/class-nginx-helper.php:240 (the rt_nginx_helper_purge_all action)
@@ -913,7 +913,7 @@ function wpoptimizing_host_purge_on_update() {
 }
 
 /**
- * "Flush all caches" (toolbar, after a cleanup, REST, WP-CLI). The hosts in host-cache.php's
+ * "Clear all caches" (toolbar, after a cleanup, REST, WP-CLI). The hosts in host-cache.php's
  * catalog were just purged whole by it, and with scope 'all' so was the object cache (Pressable's
  * pages live there): they are done for the request. The rest are queued.
  *
@@ -923,6 +923,11 @@ function wpoptimizing_host_purge_on_update() {
 function wpoptimizing_host_purge_on_flush_all( $scope = 'all' ) {
 	$state = &wpoptimizing_host_purge_state();
 	if ( $state['running'] ) {
+		return;
+	}
+	// A hosting's purge-all is the whole server: a sub-site administrator does not get to fire it
+	// (wpoptimizing_flush_is_subsite_only()). Their own pages were already cleared by the flush.
+	if ( function_exists( 'wpoptimizing_flush_is_subsite_only' ) && wpoptimizing_flush_is_subsite_only() ) {
 		return;
 	}
 	// The shared flush skips the object cache on a network for anyone below a super admin.

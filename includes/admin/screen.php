@@ -366,7 +366,7 @@ function wpoptimizing_notice_styles() {
 	if ( ! current_user_can( wpoptimizing_cap() ) ) {
 		return;
 	}
-	$css = '.wpopt-welcome-notice{padding:16px 16px 12px;border-left-color:#2271b1}'
+	$css = '.wpopt-welcome-notice{padding:16px 16px 12px;border-left-color:var(--wp-admin-theme-color,#2271b1)}'
 		. '.wpopt-welcome-notice .wpopt-welcome-row{display:flex;align-items:center;gap:16px}'
 		. '.wpopt-welcome-notice h2{margin:0 0 6px}'
 		. '.wpopt-welcome-notice .wpopt-welcome-lead{margin:0 0 10px}'
@@ -929,8 +929,8 @@ function wpoptimizing_render_page() {
 			sprintf(
 				/* translators: %s: number of database queries that did not finish. */
 				_n(
-					'The last analysis could not read part of the database: %s query did not finish (it took too long or the server returned an error). The database lists keep the results of the previous analysis; analyse again at a quieter time.',
-					'The last analysis could not read part of the database: %s queries did not finish (they took too long or the server returned an error). The database lists keep the results of the previous analysis; analyse again at a quieter time.',
+					'The last analysis could not read part of the database: %s query did not finish (it took too long or the server returned an error). The database lists keep the results of the previous analysis; analyze again at a quieter time.',
+					'The last analysis could not read part of the database: %s queries did not finish (they took too long or the server returned an error). The database lists keep the results of the previous analysis; analyze again at a quieter time.',
 					$wpopt_failed,
 					'wpoptimizing'
 				),
@@ -1798,8 +1798,8 @@ function wpoptimizing_render_welcome_wizard( $scan_btn_url, $network = false ) {
 		esc_url( $scan_btn_url ),
 		$network ? esc_html__( 'Apply to every site', 'wpoptimizing' ) : esc_html__( 'Apply these settings and analyze', 'wpoptimizing' )
 	);
-	echo '<a href="#" id="wpopt-wizard-skip" class="wpopt-wizard-skip">'
-		. esc_html__( 'Set up later', 'wpoptimizing' ) . '</a>';
+	echo '<button type="button" id="wpopt-wizard-skip" class="button-link wpopt-wizard-skip">'
+		. esc_html__( 'Set up later', 'wpoptimizing' ) . '</button>';
 	echo '</div>';
 
 	// Clarify that the chosen profile and options above are persisted at the

@@ -59,7 +59,6 @@ trait WPOptimizing_Activity_Trait {
 			$af = '';
 		}
 
-		$datetime_fmt = get_option( 'date_format' ) . ' ' . get_option( 'time_format' );
 		$needle       = strtolower( $q );
 		$rows         = array();
 		foreach ( $log as $e ) {
@@ -80,7 +79,7 @@ trait WPOptimizing_Activity_Trait {
 			$act_cls = ( 'removed' === $action ) ? 'wpopt-status-inactive' : 'wpopt-status-active';
 			$rows[]  = array(
 				'cells' => array(
-					'date'   => esc_html( $ts > 0 ? wp_date( $datetime_fmt, $ts ) : '—' ),
+					'date'   => esc_html( $ts > 0 ? wpoptimizing_datetime( $ts ) : '—' ),
 					'action' => '<span class="wpopt-status-badge ' . esc_attr( $act_cls ) . '">' . esc_html( isset( $actions[ $action ] ) ? $actions[ $action ] : $action ) . '</span>',
 					'type'   => esc_html( isset( $types[ $type ] ) ? $types[ $type ] : $type ),
 					'name'   => '<code class="wpopt-code-wrap">' . esc_html( $name ) . '</code>',

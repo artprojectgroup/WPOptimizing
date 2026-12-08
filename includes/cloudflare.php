@@ -8,7 +8,7 @@
  * Cloudflare's edge. This purges it through the Cloudflare API:
  *
  * - everything, wherever WPOptimizing flushes the other caches (after a cleanup and from
- *   "Flush all caches"): Cloudflare is one more entry of wpoptimizing_detect_host_cache();
+ *   "Clear all caches"): Cloudflare is one more entry of wpoptimizing_detect_host_cache();
  * - only the affected URLs when content changes, the same list our page cache purges
  *   (wpoptimizing_content_purge_urls()).
  *
@@ -142,7 +142,7 @@ function wpoptimizing_cf_detected() {
  *
  * @param string $zone       Zone id.
  * @param string $token      New token, or '' to keep the current one.
- * @param bool   $on_cleanup Purge everything when WPOptimizing flushes caches.
+ * @param bool   $on_cleanup Purge everything when WPOptimizing clears caches.
  * @param bool   $on_content Purge the affected URLs when content changes.
  * @param bool   $forget     Remove the stored token and switch the integration off.
  * @return void
@@ -478,7 +478,7 @@ function wpoptimizing_cf_flush_queue() {
 }
 
 /**
- * Appear in the detected caches, so the shared flush (after a cleanup, "Flush all caches")
+ * Appear in the detected caches, so the shared flush (after a cleanup, "Clear all caches")
  * purges Cloudflare too and lists it among the flushed caches.
  *
  * @param array $found Detected caches.
@@ -570,17 +570,6 @@ function wpoptimizing_cf_edge_ttl() {
 	 */
 	$ttl = (int) apply_filters( 'wpoptimizing_cloudflare_edge_ttl', $ttl > 0 ? $ttl : 36000 );
 	return max( 60, $ttl );
-}
-
-/**
- * The edge header for a response. Pure.
- *
- * @param bool $cacheable Whether the page cache would store this response.
- * @param int  $ttl       Seconds.
- * @return string
- */
-function wpoptimizing_cf_edge_header( $cacheable, $ttl ) {
-	return 'Cloudflare-CDN-Cache-Control: ' . ( $cacheable ? 'max-age=' . max( 60, (int) $ttl ) : 'no-store' );
 }
 
 /*

@@ -45,11 +45,11 @@ function wpoptimizing_admin_bar_menu_node( $bar ) {
 	);
 	wpoptimizing_load_lib( 'includes/host-cache.php' );
 	if ( wpoptimizing_object_cache_active() || ( function_exists( 'wpoptimizing_detect_host_cache' ) && wpoptimizing_detect_host_cache() ) ) {
-		$items['flush-cache'] = array( 'update', 'update', __( 'Flush all caches', 'wpoptimizing' ), '#', __( 'Flush the object cache and any detected host/plugin page cache', 'wpoptimizing' ) );
+		$items['flush-cache'] = array( 'update', 'update', __( 'Clear all caches', 'wpoptimizing' ), '#', __( 'Clear the object cache and any detected host/plugin page cache', 'wpoptimizing' ) );
 	}
 	$page = function_exists( 'wpoptimizing_page_cache_admin_bar_purge_href' ) ? wpoptimizing_page_cache_admin_bar_purge_href() : '';
 	if ( '' !== $page ) {
-		$items['purge-page'] = array( 'image-rotate', '', __( "Flush this page's cache", 'wpoptimizing' ), $page, __( 'Delete the cached copy of this page here, at Cloudflare and in Varnish', 'wpoptimizing' ) );
+		$items['purge-page'] = array( 'image-rotate', '', __( "Clear this page's cache", 'wpoptimizing' ), $page, __( 'Delete the cached copy of this page here, at Cloudflare and in Varnish', 'wpoptimizing' ) );
 	}
 	$items['dashboard'] = array( 'dashboard', 'dashboard', __( 'Go to dashboard', 'wpoptimizing' ), $dashboard, '' );
 	foreach ( $items as $id => $it ) {
@@ -117,7 +117,7 @@ function wpoptimizing_admin_bar_assets() {
 	// AJAX items: toolbar node id => action, nonce, label, done text and an optional confirm.
 	$acts = array(
 		'cleanup'     => array( 'wpoptimizing_quick_cleanup', wp_create_nonce( 'wpoptimizing_quick_cleanup' ), __( 'Run general cleanup', 'wpoptimizing' ), __( 'Cleanup done ✓', 'wpoptimizing' ), __( 'Run a general cleanup now with your saved settings?', 'wpoptimizing' ) ),
-		'flush-cache' => array( 'wpoptimizing_cache_flush', wp_create_nonce( 'wpoptimizing_cache_flush' ), __( 'Flush all caches', 'wpoptimizing' ), __( 'Cache flushed ✓', 'wpoptimizing' ), '' ),
+		'flush-cache' => array( 'wpoptimizing_cache_flush', wp_create_nonce( 'wpoptimizing_cache_flush' ), __( 'Clear all caches', 'wpoptimizing' ), __( 'Cache cleared ✓', 'wpoptimizing' ), '' ),
 	);
 	$cfg = array(
 		'ajax'    => admin_url( 'admin-ajax.php' ),

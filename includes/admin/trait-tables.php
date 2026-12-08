@@ -927,26 +927,26 @@ trait WPOptimizing_Tables_Trait {
 		$this->render_table_growth_notice();
 		$this->render_table_size_notice( $rows );
 
-		echo '<div class="wpopt-kpi-grid">';
+		echo '<div class="wpopt-cards-grid wpopt-cards-grid--auto">';
 		printf(
-			'<div class="wpopt-kpi"><div class="wpopt-kpi-num is-info">%1$s</div><div class="wpopt-kpi-label">%2$s</div></div>',
+			'<div class="wpopt-card wpopt-card-centered"><div class="wpopt-card-num is-info">%1$s</div><div class="wpopt-card-label">%2$s</div></div>',
 			esc_html( number_format_i18n( count( $rows ) ) ),
 			esc_html__( 'Tables', 'wpoptimizing' )
 		);
 		printf(
-			'<div class="wpopt-kpi"><div class="wpopt-kpi-num is-info">%1$s</div><div class="wpopt-kpi-label">%2$s</div></div>',
+			'<div class="wpopt-card wpopt-card-centered"><div class="wpopt-card-num is-info">%1$s</div><div class="wpopt-card-label">%2$s</div></div>',
 			esc_html( size_format( $total_size, 1 ) ),
 			esc_html__( 'Total size', 'wpoptimizing' )
 		);
 		printf(
-			'<div class="wpopt-kpi"><div class="wpopt-kpi-num is-%1$s">%2$s</div><div class="wpopt-kpi-label">%3$s</div></div>',
+			'<div class="wpopt-card wpopt-card-centered"><div class="wpopt-card-num is-%1$s">%2$s</div><div class="wpopt-card-label">%3$s</div></div>',
 			esc_attr( $reclaimable_overhead > 0 ? 'warn' : 'info' ),
 			esc_html( size_format( $reclaimable_overhead, 1 ) ),
 			esc_html__( 'Recoverable overhead', 'wpoptimizing' )
 		);
 		if ( ! empty( $myisam ) ) {
 			printf(
-				'<div class="wpopt-kpi"><div class="wpopt-kpi-num is-warn">%1$s</div><div class="wpopt-kpi-label">%2$s</div></div>',
+				'<div class="wpopt-card wpopt-card-centered"><div class="wpopt-card-num is-warn">%1$s</div><div class="wpopt-card-label">%2$s</div></div>',
 				esc_html( number_format_i18n( count( $myisam ) ) ),
 				esc_html__( 'MyISAM tables', 'wpoptimizing' )
 			);
@@ -1058,9 +1058,9 @@ trait WPOptimizing_Tables_Trait {
 			'all_label'        => __( 'Optimize all', 'wpoptimizing' ),
 			'description'      => __( 'Optimizing reclaims overhead and defragments the table. It does not delete data and is safe to run. On InnoDB tables it rebuilds and re-analyses the table, but the reported free space may not drop because InnoDB reuses that space internally instead of returning it to the operating system — that is normal, not a failure.', 'wpoptimizing' ),
 			/* translators: %d: number of selected tables. */
-			'confirm_selected' => __( 'Optimize the %d selected table(s)?', 'wpoptimizing' ),
+			'confirm_selected' => _n_noop( 'Optimize the %d selected table?', 'Optimize the %d selected tables?', 'wpoptimizing' ),
 			/* translators: %d: number of filtered tables. */
-			'confirm_all'      => __( 'Optimize ALL %d filtered table(s)?', 'wpoptimizing' ),
+			'confirm_all'      => _n_noop( 'Optimize the %d filtered table?', 'Optimize ALL %d filtered tables?', 'wpoptimizing' ),
 		);
 		// Offer MyISAM → InnoDB conversion only when there is at least one MyISAM
 		// table. Shares the same checkboxes/overlay as the optimize action; the
@@ -1074,9 +1074,9 @@ trait WPOptimizing_Tables_Trait {
 				'selected_label'   => __( 'Convert selected to InnoDB', 'wpoptimizing' ),
 				'all_label'        => __( 'Convert all MyISAM', 'wpoptimizing' ),
 				/* translators: %d: number of selected tables. */
-				'confirm_selected' => __( 'Convert the %d selected table(s) to InnoDB? Only MyISAM tables are changed.', 'wpoptimizing' ),
+				'confirm_selected' => _n_noop( 'Convert the %d selected table to InnoDB? Only a MyISAM table is changed.', 'Convert the %d selected tables to InnoDB? Only MyISAM tables are changed.', 'wpoptimizing' ),
 				/* translators: %d: number of MyISAM tables. */
-				'confirm_all'      => __( 'Convert ALL %d MyISAM table(s) to InnoDB?', 'wpoptimizing' ),
+				'confirm_all'      => _n_noop( 'Convert the %d MyISAM table to InnoDB?', 'Convert ALL %d MyISAM tables to InnoDB?', 'wpoptimizing' ),
 			);
 		}
 		// Check and repair: for a table the database reports as damaged («marked as crashed»,
@@ -1090,9 +1090,9 @@ trait WPOptimizing_Tables_Trait {
 				'selected_label'   => __( 'Check and repair selected', 'wpoptimizing' ),
 				'all_label'        => __( 'Check and repair all', 'wpoptimizing' ),
 				/* translators: %d: number of selected tables. */
-				'confirm_selected' => __( 'Check the %d selected table(s) and repair the damaged ones?', 'wpoptimizing' ),
+				'confirm_selected' => _n_noop( 'Check the %d selected table and repair it if it is damaged?', 'Check the %d selected tables and repair the damaged ones?', 'wpoptimizing' ),
 				/* translators: %d: number of filtered tables. */
-				'confirm_all'      => __( 'Check ALL %d filtered table(s) and repair the damaged ones?', 'wpoptimizing' ),
+				'confirm_all'      => _n_noop( 'Check the %d filtered table and repair it if it is damaged?', 'Check ALL %d filtered tables and repair the damaged ones?', 'wpoptimizing' ),
 			);
 		}
 		$this->render_bulk_controls( $table, $bulk_opts );

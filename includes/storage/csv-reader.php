@@ -232,3 +232,20 @@ function wpoptimizing_looks_like_csv( $path ) {
 	}
 	return '<' !== $inicio[0];
 }
+
+/**
+ * The delimiter of a CSV/TSV from its header line: whichever of comma, tab or semicolon appears
+ * most (comma on a tie). One rule for every reader, which used to carry a copy each.
+ *
+ * @param string $line First non-empty line.
+ * @return string
+ */
+function wpoptimizing_csv_delimiter( $line ) {
+	$counts = array(
+		','  => substr_count( (string) $line, ',' ),
+		"\t" => substr_count( (string) $line, "\t" ),
+		';'  => substr_count( (string) $line, ';' ),
+	);
+	arsort( $counts );
+	return (string) array_key_first( $counts );
+}

@@ -1214,3 +1214,36 @@ function wpoptimizing_ccss_extract( $css, $html ) {
 	$reduced = wpoptimizing_ccss_prune_custom_properties( $reduced );
 	return trim( wpoptimizing_ccss_prune_font_faces( $reduced ) );
 }
+/**
+ * The message shown when a per-template CSS generation ends (used CSS and critical CSS).
+ *
+ * Both generators run either as a background job or inline, and the four endings must say
+ * the same thing, so the count of unreadable templates and the wording live here.
+ *
+ * @since 0.1.0
+ * @param array  $templates Generated rows keyed by template; a row with an 'error' failed.
+ * @param string $ok_msg    Message when every template was read.
+ * @return array{msg: string, type: string}
+ */
+function wpoptimizing_css_generation_outcome( array $templates, $ok_msg ) {
+	$fails = 0;
+	foreach ( $templates as $row ) {
+		if ( '' !== (string) ( $row['error'] ?? '' ) ) {
+			++$fails;
+		}
+	}
+	if ( 0 === $fails ) {
+		return array(
+			'msg'  => (string) $ok_msg,
+			'type' => 'updated',
+		);
+	}
+	return array(
+		'msg'  => sprintf(
+			/* translators: %s: number of templates that could not be read. */
+			_n( 'Generated, with %s template that could not be read. Check the table before applying.', 'Generated, with %s templates that could not be read. Check the table before applying.', $fails, 'wpoptimizing' ),
+			number_format_i18n( $fails )
+		),
+		'type' => 'error',
+	);
+}

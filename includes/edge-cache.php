@@ -282,7 +282,7 @@ function wpoptimizing_varnish_purge( array $urls, $regex = false ) {
 }
 
 /**
- * Purge everything (used by "Flush all caches" and after a cleanup).
+ * Purge everything (used by "Clear all caches" and after a cleanup).
  *
  * @return void
  */

@@ -37,13 +37,7 @@ trait WPOptimizing_Data_Ops_Trait {
 			fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 			return false;
 		}
-		$counts = array(
-			','  => substr_count( $first_line, ',' ),
-			';'  => substr_count( $first_line, ';' ),
-			"\t" => substr_count( $first_line, "\t" ),
-		);
-		arsort( $counts );
-		$delimiter = (string) array_key_first( $counts );
+		$delimiter = wpoptimizing_csv_delimiter( $first_line );
 		$header    = str_getcsv( $first_line, $delimiter, '"', '\\' );
 		if ( isset( $header[0] ) ) {
 			$header[0] = preg_replace( '/^\xEF\xBB\xBF/', '', (string) $header[0] );
@@ -1778,7 +1772,7 @@ trait WPOptimizing_Data_Ops_Trait {
 				array(
 					'code' => 'wpoptimizing_delete',
 					/* translators: %d: number of items. */
-					'msg'  => sprintf( __( '%d item(s) were still there after deleting them, usually because of file permissions, so they stay in the list. The backup taken before the delete is kept.', 'wpoptimizing' ), (int) $failed ),
+					'msg'  => sprintf( _n( '%d item was still there after deleting it, usually because of file permissions, so it stays in the list. The backup taken before the delete is kept.', '%d items were still there after deleting them, usually because of file permissions, so they stay in the list. The backup taken before the delete is kept.', (int) $failed, 'wpoptimizing' ), (int) $failed ),
 					'type' => 'warning',
 				),
 				120
@@ -1793,7 +1787,7 @@ trait WPOptimizing_Data_Ops_Trait {
 				array(
 					'code' => 'wpoptimizing_backup_partial',
 					/* translators: %d: number of items kept. */
-					'msg'  => sprintf( __( 'Kept %d item(s) because their backup could not be verified — they were not deleted. Check filesystem permissions and retry.', 'wpoptimizing' ), (int) $skipped ),
+					'msg'  => sprintf( _n( 'Kept %d item because its backup could not be verified — it was not deleted. Check filesystem permissions and retry.', 'Kept %d items because their backup could not be verified — they were not deleted. Check filesystem permissions and retry.', (int) $skipped, 'wpoptimizing' ), (int) $skipped ),
 					'type' => 'warning',
 				),
 				120
@@ -1807,7 +1801,7 @@ trait WPOptimizing_Data_Ops_Trait {
 				array(
 					'code' => 'wpoptimizing_delete',
 					/* translators: %d: number of items kept. */
-					'msg'  => sprintf( __( 'Kept %d item(s) because another plugin protects them, for example because a site of the network still uses them. Nothing of those was deleted.', 'wpoptimizing' ), (int) $vetoed ),
+					'msg'  => sprintf( _n( 'Kept %d item because another plugin protects it, for example because a site of the network still uses it. It was not deleted.', 'Kept %d items because another plugin protects them, for example because a site of the network still uses them. Nothing of those was deleted.', (int) $vetoed, 'wpoptimizing' ), (int) $vetoed ),
 					'type' => 'warning',
 				),
 				120

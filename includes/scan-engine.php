@@ -23,6 +23,35 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
+ * The analysis cursor, read so a stale cache never hides it.
+ *
+ * With a persistent object cache, WordPress remembers the names of options that do not exist in
+ * one shared «notoptions» entry. Any request that writes that entry back from an old copy marks
+ * a cursor created in between as missing again, for every request, until the entry changes: on
+ * 08/12/2026 an analysis sat at «Preparing…» with its row in the database, because its own step
+ * and the status poll both read «nothing in progress». A miss is checked against the table.
+ *
+ * @since 0.1.0
+ * @return array|null The cursor, or null when no analysis is in progress.
+ */
+function wpoptimizing_scan_state() {
+	$state = get_option( 'wpoptimizing_scan_state', null );
+	if ( is_array( $state ) || ! wp_using_ext_object_cache() ) {
+		return is_array( $state ) ? $state : null;
+	}
+	global $wpdb;
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- the cache is what is wrong here.
+	$raw = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s LIMIT 1", 'wpoptimizing_scan_state' ) );
+	if ( null === $raw ) {
+		return null;
+	}
+	wp_cache_delete( 'notoptions', 'options' );
+	wp_cache_delete( 'wpoptimizing_scan_state', 'options' );
+	$state = maybe_unserialize( $raw );
+	return is_array( $state ) ? $state : null;
+}
+
+/**
  * Human, translatable label for a scan trigger reason slug (shown as
  * "Last analysis: … ago (REASON)"). Falls back to the slug if unknown.
  *
@@ -57,6 +86,38 @@ function wpoptimizing_scan_reason_label( $reason ) {
  */
 function wpoptimizing_scan_reason_is_requested( $reason ) {
 	return in_array( (string) $reason, array( 'manual', 'mainwp', 'cli', 'api' ), true );
+}
+
+/**
+ * Make the analysis in progress the user's when the user asks for one.
+ *
+ * A request (CLI, MainWP, API) that arrives while an automatic analysis waits for the
+ * off-peak window found the queue busy and was dropped into it: the analysis kept its
+ * automatic reason and went on waiting for the night (artprojectgroup.es, 08/12/2026, a
+ * `wp wpoptimizing scan` after an update). The request now takes it over, and the waiting
+ * step is brought forward.
+ *
+ * @since 0.1.0
+ * @param string $reason Reason of the new request.
+ * @return bool Whether an analysis was taken over.
+ */
+function wpoptimizing_scan_promote( $reason ) {
+	if ( ! wpoptimizing_scan_reason_is_requested( $reason ) ) {
+		return false;
+	}
+	$state = wpoptimizing_scan_state();
+	if ( ! is_array( $state ) || ! isset( $state['index'] ) || wpoptimizing_scan_reason_is_requested( (string) ( $state['reason'] ?? '' ) ) ) {
+		return false;
+	}
+	$state['reason'] = (string) $reason;
+	unset( $state['wait_until'] );
+	update_option( 'wpoptimizing_scan_state', $state, false );
+	if ( function_exists( 'as_unschedule_all_actions' ) ) {
+		as_unschedule_all_actions( 'wpoptimizing_cron_scan_step', array(), 'wpoptimizing' );
+	}
+	wp_clear_scheduled_hook( 'wpoptimizing_cron_scan_step' );
+	wpoptimizing_scan_defer_step( 1 );
+	return true;
 }
 
 /**
@@ -98,7 +159,7 @@ function wpoptimizing_scan_progress_update( $pct, $label, $eta = 0 ) {
 	// Keep the async watchdog heartbeat (and the step lock) fresh while a long
 	// stage is actively emitting progress, so it is never mistaken for stalled and
 	// restarted in parallel. Throttled to avoid an option write on every tick.
-	$state = get_option( 'wpoptimizing_scan_state', null );
+	$state = wpoptimizing_scan_state();
 	if ( is_array( $state ) && isset( $state['heartbeat'] ) && ( time() - (int) $state['heartbeat'] ) >= 15 ) {
 		$state['heartbeat'] = time();
 		update_option( 'wpoptimizing_scan_state', $state, false );
@@ -136,7 +197,7 @@ function wpoptimizing_scan_heartbeat( $force = false ) {
 	}
 	$timeout = (int) apply_filters( 'wpoptimizing_scan_step_timeout', 180 );
 	set_transient( 'wpoptimizing_scan_step_lock', $now, max( 300, $timeout + 60 ) );
-	$state = get_option( 'wpoptimizing_scan_state', null );
+	$state = wpoptimizing_scan_state();
 	if ( is_array( $state ) ) {
 		$state['heartbeat'] = $now;
 		update_option( 'wpoptimizing_scan_state', $state, false );
@@ -257,7 +318,7 @@ function wpoptimizing_run_full_scan( $reason = 'manual' ) {
 	// The scan lock lives 10 minutes and an async scan on a large site lasts longer: past it, a
 	// second run started over the cursor of the first and both wrote the same CSVs. The staged
 	// cursor, while it keeps beating, is the scan in progress.
-	if ( wpoptimizing_scan_in_progress( get_option( 'wpoptimizing_scan_state', null ), time(), (int) apply_filters( 'wpoptimizing_scan_step_timeout', 180 ) ) ) {
+	if ( wpoptimizing_scan_in_progress( wpoptimizing_scan_state(), time(), (int) apply_filters( 'wpoptimizing_scan_step_timeout', 180 ) ) ) {
 		return;
 	}
 	set_transient( 'wpoptimizing_scan_lock', 1, 10 * MINUTE_IN_SECONDS );
@@ -398,7 +459,7 @@ function wpoptimizing_scan_do_stage( $key, $reason = 'manual' ) {
 			return wpoptimizing_scan_code_stage( $key, new WPOPT_Code_Scanner( get_theme_root(), 'theme' ) );
 
 		case 'impact_db':
-			wpoptimizing_scan_progress_update( $pct, __( 'Analysing database records…', 'wpoptimizing' ) );
+			wpoptimizing_scan_progress_update( $pct, __( 'Analyzing database records…', 'wpoptimizing' ) );
 			( new WPOPT_Impact_Cleaner() )->run();
 			break;
 
@@ -424,7 +485,6 @@ function wpoptimizing_scan_do_stage( $key, $reason = 'manual' ) {
 				|| (bool) apply_filters( 'wpoptimizing_skip_fs_orphans', false )
 				|| ( $fs_attempts >= $fs_max_try );
 			if ( $fs_skip ) {
-				update_option( 'wpoptimizing_fs_orphans_skipped', time(), false );
 				delete_option( 'wpoptimizing_fs_orphans_attempts' );
 				wpoptimizing_scan_progress_update( $pct, __( 'Skipping file-orphan detection (too heavy on this server)…', 'wpoptimizing' ) );
 				break;
@@ -450,7 +510,7 @@ function wpoptimizing_scan_do_stage( $key, $reason = 'manual' ) {
 		case 'media':
 			// Only on the first step: the later ones carry the job's own label and figures.
 			if ( ! class_exists( 'WPOPT_Media_Analysis_Job' ) || ! is_dir( WPOPT_Media_Analysis_Job::scan_dir() ) ) {
-				wpoptimizing_scan_progress_update( $pct, __( 'Analysing media & uploads…', 'wpoptimizing' ) );
+				wpoptimizing_scan_progress_update( $pct, __( 'Analyzing media & uploads…', 'wpoptimizing' ) );
 			}
 			return wpoptimizing_media_analysis_stage( $pct );
 
@@ -719,7 +779,7 @@ function wpoptimizing_scan_run_step() {
 	register_shutdown_function( 'wpoptimizing_scan_step_shutdown', $wpopt_step_token );
 
 	try {
-		$state = get_option( 'wpoptimizing_scan_state', null );
+		$state = wpoptimizing_scan_state();
 		if ( ! is_array( $state ) || ! isset( $state['index'] ) ) {
 			return; // Cancelled or nothing in progress.
 		}
@@ -745,6 +805,11 @@ function wpoptimizing_scan_run_step() {
 		if ( ! wpoptimizing_scan_reason_is_requested( $reason ) && ! $watching && ! apply_filters( 'wpoptimizing_scan_run_now', true, $reason ) ) {
 			delete_transient( 'wpoptimizing_scan_step_lock' );
 			$state['heartbeat'] = time();
+			// A wait is not a death: without this the watchdog saw 3 silent minutes, counted a
+			// retry on every admin poll and failed a scan that was only waiting for the night
+			// (emiliocalvo.es, 08/12/2026: four «retries» by 11:00).
+			$state['retries']   = 0;
+			$state['wait_until'] = time() + max( 60, (int) apply_filters( 'wpoptimizing_scan_defer_seconds', 15 * MINUTE_IN_SECONDS ) );
 			update_option( 'wpoptimizing_scan_state', $state, false );
 			wpoptimizing_scan_defer_step();
 			return;
@@ -755,7 +820,9 @@ function wpoptimizing_scan_run_step() {
 		// heartbeat stays fresh so the watchdog does not take the wait for a stall.
 		if ( wpoptimizing_scan_server_busy() ) {
 			delete_transient( 'wpoptimizing_scan_step_lock' );
-			$state['heartbeat'] = time();
+			$state['heartbeat']  = time();
+			$state['retries']    = 0;
+			$state['wait_until'] = time() + MINUTE_IN_SECONDS;
 			update_option( 'wpoptimizing_scan_state', $state, false );
 			wpoptimizing_scan_progress_update( wpoptimizing_scan_stage_pct( $keys[ $index ] ), __( 'The server is busy: the analysis goes on when it calms down…', 'wpoptimizing' ) );
 			wpoptimizing_scan_defer_step( MINUTE_IN_SECONDS );
@@ -820,7 +887,7 @@ function wpoptimizing_scan_step_shutdown( $token, $disarm = false ) {
 		return;
 	}
 	delete_transient( 'wpoptimizing_scan_step_lock' );
-	$state = get_option( 'wpoptimizing_scan_state', null );
+	$state = wpoptimizing_scan_state();
 	if ( is_array( $state ) ) {
 		$state['retries']    = (int) ( $state['retries'] ?? 0 ) + 1;
 		$state['heartbeat']  = time();
@@ -887,7 +954,7 @@ function wpoptimizing_scan_fail( $msg = '' ) {
  * @return void
  */
 function wpoptimizing_scan_watchdog() {
-	$state = get_option( 'wpoptimizing_scan_state', null );
+	$state = wpoptimizing_scan_state();
 	if ( ! is_array( $state ) || ! isset( $state['heartbeat'] ) ) {
 		return;
 	}
@@ -906,7 +973,9 @@ function wpoptimizing_scan_watchdog() {
 	}
 	/** @since 0.1.0 Seconds of silence before a stage is considered stalled. */
 	$timeout = (int) apply_filters( 'wpoptimizing_scan_step_timeout', 180 );
-	if ( ! wpoptimizing_scan_is_stalled( (int) $state['heartbeat'], time(), $timeout ) ) {
+	// A step that chose to wait (off-peak window, busy server) is silent on purpose until then.
+	$until = (int) ( $state['wait_until'] ?? 0 );
+	if ( ! wpoptimizing_scan_is_stalled( max( (int) $state['heartbeat'], $until ), time(), $timeout ) ) {
 		return;
 	}
 
@@ -939,7 +1008,7 @@ function wpoptimizing_scan_watchdog() {
  * @return void
  */
 function wpoptimizing_scan_pump() {
-	$state = get_option( 'wpoptimizing_scan_state', null );
+	$state = wpoptimizing_scan_state();
 
 	// No staged cursor yet. A manual scan may have been scheduled (cron event) but its
 	// cron never fired on this host — start it here, in the foreground, so the next
@@ -1065,7 +1134,7 @@ function wpoptimizing_scan_offpeak_gate( $run, $reason ) {
  * @return void
  */
 function wpoptimizing_scan_cron_run() {
-	if ( is_array( get_option( 'wpoptimizing_scan_state', null ) ) ) {
+	if ( is_array( wpoptimizing_scan_state() ) ) {
 		return; // A scan is already in progress.
 	}
 	$last    = (int) get_option( 'wpoptimizing_last_scan', 0 );

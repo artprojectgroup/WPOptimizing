@@ -105,62 +105,10 @@ class WPOPT_Dataset_Resolver {
 
 		if ( $stale && '' !== $this->base_url ) {
 			$url = trailingslashit( $this->base_url ) . ltrim( $filename, '/' );
-			$this->download_dataset( $url, $local, $kind );
+			wpoptimizing_download_kb_dataset( $url, $local, 15 );
 		}
 
 		return file_exists( $local ) ? $local : '';
-	}
-
-	/**
-	 * Download a dataset to local path (best-effort).
-	 *
-	 * @param string $url    Remote URL.
-	 * @param string $local  Local path.
-	 * @param string $kind   Kind identifier.
-	 * @return void
-	 */
-	protected function download_dataset( $url, $local, $kind ) {
-		// Preferred: the authenticated gateway (the static datasets host is retired).
-		if ( function_exists( 'wpoptimizing_download_kb_file' ) && wpoptimizing_download_kb_file( basename( $local ), $local ) ) {
-			return;
-		}
-
-		require_once ABSPATH . 'wp-admin/includes/file.php';
-
-		$tmp = download_url( $url, 15 );
-		if ( is_wp_error( $tmp ) ) {
-			return;
-		}
-		// Una página web servida con un 200 no es el dataset: ver wpoptimizing_looks_like_csv().
-		if ( ! wpoptimizing_looks_like_csv( $tmp ) ) {
-			wp_delete_file( $tmp );
-			return;
-		}
-
-		$dir = dirname( $local );
-		if ( ! is_dir( $dir ) ) {
-			wp_mkdir_p( $dir );
-		}
-
-		/*
-		 * "Atomic-ish" was not atomic. copy() writes the destination IN PLACE, so a reader —
-		 * and every request that resolves attribution is one — can read it half-copied, and
-		 * half a dataset is not a smaller dataset: it is wrong answers about who owns what,
-		 * fed to a screen that offers deletion.
-		 *
-		 * Copy into a unique temp beside the destination, then rename over it. rename() within
-		 * one directory is atomic, and Plugin Check accepts it with the annotation the rest of
-		 * the plugin already uses for exactly this.
-		 */
-		$staged = wpoptimizing_atomic_tmp_path( $local );
-		if ( ! copy( $tmp, $staged ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_copy
-			wp_delete_file( $tmp );
-			return;
-		}
-		wp_delete_file( $tmp );
-		if ( ! @rename( $staged, $local ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename, WordPress.PHP.NoSilencedErrors.Discouraged -- failure leaves the previous copy in place, which is the safe outcome.
-			wp_delete_file( $staged );
-		}
 	}
 
 	/**

@@ -241,7 +241,7 @@ function wpoptimizing_tasks_from_bgjobs( $move ) {
  * @return array[]
  */
 function wpoptimizing_tasks_from_scan( $move ) {
-	$state = get_option( 'wpoptimizing_scan_state' );
+	$state = wpoptimizing_scan_state();
 	if ( ! get_transient( 'wpoptimizing_scan_lock' ) && ! is_array( $state ) ) {
 		return array();
 	}
@@ -633,10 +633,10 @@ function wpoptimizing_tasks_print_script( array $tasks ) {
 		. wp_kses_post( wpoptimizing_progress_bar_markup() )
 		. '</div></template>';
 	wp_print_inline_script_tag(
-		'(function(){var S=' . wp_json_encode( $s ) . ',T=' . wp_json_encode( array_values( $tasks ) ) . ',tpl=document.getElementById("wpopt-task-tpl");if(!tpl){return;}
+		'(function(){' . wpoptimizing_admin_js_helpers() . 'var S=' . wp_json_encode( $s ) . ',T=' . wp_json_encode( array_values( $tasks ) ) . ',tpl=document.getElementById("wpopt-task-tpl");if(!tpl){return;}
 	var seen={};T.forEach(function(t){seen[t.id]=t;});
-	function post(d){var b=new URLSearchParams();Object.keys(d).forEach(function(k){b.set(k,d[k]);});return fetch(S.ajax,{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:b.toString()}).then(function(r){return r.json();});}
-	function fmt(n){return Number(n||0).toLocaleString();}
+	function post(d){return wpoptPost(S.ajax,d);}
+	var fmt=wpoptNum;
 	function state(t){if(t.status==="waiting"){return String(S.wait).replace("%s",(t.load||0)+"%");}if(t.status==="stopping"){return S.stopping;}if(t.status==="queued"){return t.detail||S.queued;}
 		var c=t.total>0?"("+String(S.count).replace("%1$s",fmt(Math.min(t.done,t.total))).replace("%2$s",fmt(t.total))+")":"";return [c,t.detail].filter(Boolean).join(" ");}
 	function row(t,box){var r=tpl.content.firstElementChild.cloneNode(true);r.setAttribute("data-id",t.id);r.querySelector(".wpopt-task-label").textContent=t.label;r.querySelector(".wpopt-task-state").textContent=state(t);

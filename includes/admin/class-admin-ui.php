@@ -1506,9 +1506,8 @@ class WPOPT_Admin_UI {
 			}
 
 			echo '<ul class="subsubsub wpopt-subsubsub">';
-			$this->orphans_menu_link( 'bd', __( 'Database', 'wpoptimizing' ), $osec, count( $db_orphans ) );
-			echo ' | ';
-			$this->orphans_menu_link( 'fs', __( 'Files', 'wpoptimizing' ), $osec, count( $fs_orphan ) );
+			$this->subsection_menu_link( 'orphans', 'osec', 'bd', __( 'Database', 'wpoptimizing' ), $osec, count( $db_orphans ) );
+			$this->subsection_menu_link( 'orphans', 'osec', 'fs', __( 'Files', 'wpoptimizing' ), $osec, count( $fs_orphan ) );
 			echo '</ul>';
 			echo '<br class="clear" />';
 			echo '<input type="hidden" name="osec" value="' . esc_attr( $osec ) . '" />';
@@ -1688,11 +1687,9 @@ class WPOPT_Admin_UI {
 
 			// --- MENU (not tabs) ---
 			echo '<ul class="subsubsub wpopt-subsubsub">';
-			$this->inactive_menu_link( 'bd', __( 'Database', 'wpoptimizing' ), $isec, count( $inactive_bd ) );
-			echo ' | ';
-			$this->inactive_menu_link( 'fs', __( 'Files', 'wpoptimizing' ), $isec, count( $inactive_fs ) );
-			echo ' | ';
-			$this->inactive_menu_link( 'proj', __( 'Plugins & Themes', 'wpoptimizing' ), $isec, ( count( $inactive_plugin_slugs_all ) + count( $inactive_theme_slugs_all ) ) );
+			$this->subsection_menu_link( 'inactive', 'isec', 'bd', __( 'Database', 'wpoptimizing' ), $isec, count( $inactive_bd ) );
+			$this->subsection_menu_link( 'inactive', 'isec', 'fs', __( 'Files', 'wpoptimizing' ), $isec, count( $inactive_fs ) );
+			$this->subsection_menu_link( 'inactive', 'isec', 'proj', __( 'Plugins & Themes', 'wpoptimizing' ), $isec, ( count( $inactive_plugin_slugs_all ) + count( $inactive_theme_slugs_all ) ) );
 			echo '</ul>';
 			echo '<br class="clear" />';
 			echo '<input type="hidden" name="isec" value="' . esc_attr( $isec ) . '" />';
@@ -1867,7 +1864,7 @@ class WPOPT_Admin_UI {
 					);
 					return;
 				}
-				$this->render_uninstall_form( $inactive_plugin_slugs_all, $inactive_theme_slugs_all, $tab, $isec );
+				$this->render_extensions_form( $inactive_plugin_slugs_all, $inactive_theme_slugs_all, $tab, $isec, 'uninstall' );
 			}
 		} elseif ( 'active' === $tab ) {
 			$active_bd               = $bd_split['active'];
@@ -1881,11 +1878,9 @@ class WPOPT_Admin_UI {
 			}
 
 			echo '<ul class="subsubsub wpopt-subsubsub">';
-			$this->active_menu_link( 'bd', __( 'Database', 'wpoptimizing' ), $asec, count( $active_bd ) );
-			echo ' | ';
-			$this->active_menu_link( 'fs', __( 'Files', 'wpoptimizing' ), $asec, count( $active_fs ) );
-			echo ' | ';
-			$this->active_menu_link( 'proj', __( 'Plugins & Themes', 'wpoptimizing' ), $asec, ( count( $active_plugin_slugs_all ) + count( $active_theme_slugs_all ) ) );
+			$this->subsection_menu_link( 'active', 'asec', 'bd', __( 'Database', 'wpoptimizing' ), $asec, count( $active_bd ) );
+			$this->subsection_menu_link( 'active', 'asec', 'fs', __( 'Files', 'wpoptimizing' ), $asec, count( $active_fs ) );
+			$this->subsection_menu_link( 'active', 'asec', 'proj', __( 'Plugins & Themes', 'wpoptimizing' ), $asec, ( count( $active_plugin_slugs_all ) + count( $active_theme_slugs_all ) ) );
 			echo '</ul>';
 			echo '<br class="clear" />';
 			echo '<input type="hidden" name="asec" value="' . esc_attr( $asec ) . '" />';
@@ -2045,7 +2040,7 @@ class WPOPT_Admin_UI {
 					$this->render_empty_section_notice();
 					return;
 				}
-				$this->render_deactivate_form( $active_plugin_slugs_all, $active_theme_slugs_all, $tab, $asec );
+				$this->render_extensions_form( $active_plugin_slugs_all, $active_theme_slugs_all, $tab, $asec, 'deactivate' );
 			}
 		} elseif ( 'autoload' === $tab ) {
 			$this->render_autoload_tab();
@@ -2371,89 +2366,33 @@ class WPOPT_Admin_UI {
 	}
 
 	/**
-	 * Internal menu link (subsubsub) for the "Inactive" tab.
+	 * A link of a tab's sub-section menu (subsubsub). Every tab goes through here, so all the
+	 * sub-menus look and behave the same, counts included.
 	 *
-	 * @param string $key   'bd' | 'fs' | 'proj'.
-	 * @param string $label Label to display.
-	 * @param string $curr  Current active key.
-	 * @param int    $count Optional count shown in parentheses.
+	 * @param string             $tab   Tab.
+	 * @param string             $param Query arg that selects the sub-section.
+	 * @param string             $key   Sub-section key.
+	 * @param string             $label Label.
+	 * @param string             $curr  Current sub-section.
+	 * @param int                $count Optional count shown in parentheses (0 hides it).
+	 * @param array<int, string> $also  Other keys that also mark this link as current (old addresses).
 	 * @return void
 	 */
-	protected function inactive_menu_link( $key, $label, $curr, $count = 0 ) {
-		$base = add_query_arg(
+	protected function subsection_menu_link( $tab, $param, $key, $label, $curr, $count = 0, array $also = array() ) {
+		$url = add_query_arg(
 			array(
 				'page' => 'wpoptimizing',
-				'tab'  => 'inactive',
-				'isec' => $key,
+				'tab'  => $tab,
+				$param => $key,
 			),
 			admin_url( 'admin.php' )
 		);
-
-		$is_current = ( $curr === $key );
 		printf(
-			'<li><a href="%s" class="%s">%s%s</a></li>',
-			esc_url( $base ),
-			$is_current ? 'current' : '',
+			'<li><a href="%s"%s>%s%s</a></li>',
+			esc_url( $url ),
+			( $curr === $key || in_array( $curr, $also, true ) ) ? ' class="current" aria-current="page"' : '',
 			esc_html( $label ),
-			$count ? ' <span class="count">(' . esc_html( (string) $count ) . ')</span>' : ''
-		);
-	}
-
-	/**
-	 * Internal menu link (subsubsub) for the "Active" tab.
-	 *
-	 * @param string $key   'bd' | 'fs' | 'proj'.
-	 * @param string $label Label to display.
-	 * @param string $curr  Current active key.
-	 * @param int    $count Optional count shown in parentheses.
-	 * @return void
-	 */
-	protected function active_menu_link( $key, $label, $curr, $count = 0 ) {
-		$base = add_query_arg(
-			array(
-				'page' => 'wpoptimizing',
-				'tab'  => 'active',
-				'asec' => $key,
-			),
-			admin_url( 'admin.php' )
-		);
-
-		$is_current = ( $curr === $key );
-		printf(
-			'<li><a href="%s" class="%s">%s%s</a></li>',
-			esc_url( $base ),
-			$is_current ? 'current' : '',
-			esc_html( $label ),
-			$count ? ' <span class="count">(' . esc_html( (string) $count ) . ')</span>' : ''
-		);
-	}
-
-	/**
-	 * Render "orphans" submenu link.
-	 *
-	 * @param string $key   Subsection key.
-	 * @param string $label Label to display.
-	 * @param string $curr  Current active key.
-	 * @param int    $count Optional count shown in parentheses.
-	 * @return void
-	 */
-	protected function orphans_menu_link( $key, $label, $curr, $count = 0 ) {
-		$base = add_query_arg(
-			array(
-				'page' => 'wpoptimizing',
-				'tab'  => 'orphans',
-				'osec' => $key,
-			),
-			admin_url( 'admin.php' )
-		);
-
-		$is_current = ( $curr === $key );
-		printf(
-			'<li><a href="%s" class="%s">%s%s</a></li>',
-			esc_url( $base ),
-			$is_current ? 'current' : '',
-			esc_html( $label ),
-			$count ? ' <span class="count">(' . esc_html( (string) $count ) . ')</span>' : ''
+			$count ? ' <span class="count">(' . esc_html( number_format_i18n( (int) $count ) ) . ')</span>' : ''
 		);
 	}
 
@@ -2469,7 +2408,7 @@ class WPOPT_Admin_UI {
 		// notice must NEVER schedule a scan — that auto-started "phantom" analyses
 		// on every visit to an empty section.
 		$scan_running = (bool) get_transient( 'wpoptimizing_scan_lock' )
-			|| is_array( get_option( 'wpoptimizing_scan_state', null ) )
+			|| is_array( function_exists( 'wpoptimizing_scan_state' ) ? wpoptimizing_scan_state() : get_option( 'wpoptimizing_scan_state', null ) )
 			|| (bool) get_transient( 'wpoptimizing_scan_pending_ui' )
 			|| wpoptimizing_scan_event_pending();
 
@@ -2496,7 +2435,7 @@ class WPOPT_Admin_UI {
 		$nonce    = wp_create_nonce( 'wpoptimizing_scan_status' );
 
 		echo '<div class="notice notice-info wpopt-notice-padded">';
-		echo '<p class="wpopt-desc-flush"><span class="spinner is-active wpopt-spinner-inline"></span>' . esc_html__( 'Please wait while we analyse your ecosystem.', 'wpoptimizing' ) . '</p>';
+		echo '<p class="wpopt-desc-flush"><span class="spinner is-active wpopt-spinner-inline"></span>' . esc_html__( 'Please wait while we analyze your ecosystem.', 'wpoptimizing' ) . '</p>';
 		echo '</div>';
 
 		wp_print_inline_script_tag(
@@ -2610,7 +2549,7 @@ class WPOPT_Admin_UI {
 				'sev'   => 'warn',
 				'title' => __( 'Analysis is out of date', 'wpoptimizing' ),
 				/* translators: %s: human-readable time difference, e.g. "3 weeks". */
-				'desc'  => sprintf( __( 'Last analysed %s ago — re-run it to refresh the findings.', 'wpoptimizing' ), human_time_diff( $last, time() ) ),
+				'desc'  => sprintf( __( 'Last analyzed %s ago — re-run it to refresh the findings.', 'wpoptimizing' ), human_time_diff( $last, time() ) ),
 				'url'   => wp_nonce_url( add_query_arg( 'wpopt_run_async', '1', $base ), 'wpoptimizing_run_async', '_wpopt_nonce' ),
 				'cta'   => __( 'Analyze now', 'wpoptimizing' ),
 			);
@@ -2937,7 +2876,8 @@ class WPOPT_Admin_UI {
 		$doc_anchor = isset( $args['doc'] ) ? (string) $args['doc'] : '';
 		$anchor     = isset( $args['anchor'] ) ? sanitize_html_class( (string) $args['anchor'] ) : '';
 
-		echo '<h3 class="wpopt-section-title"' . ( '' !== $anchor ? ' id="' . esc_attr( $anchor ) . '"' : '' ) . '>';
+		// <h2>: the page title is the <h1> and subsections are <h3>, so the outline has no gap.
+		echo '<h2 class="wpopt-section-title"' . ( '' !== $anchor ? ' id="' . esc_attr( $anchor ) . '"' : '' ) . '>';
 		if ( '' !== $icon ) {
 			echo $this->icon_html( $icon, 'wpopt-section-icon' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon_html() escapes.
 		}
@@ -2945,7 +2885,7 @@ class WPOPT_Admin_UI {
 		if ( '' !== $doc_anchor ) {
 			echo ' ' . $this->doc_link( $doc_anchor ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- doc_link() returns pre-escaped HTML.
 		}
-		echo '</h3>';
+		echo '</h2>';
 
 		if ( '' !== $description ) {
 			echo '<p class="description wpopt-desc-tight">' . esc_html( $description ) . '</p>';
@@ -3189,6 +3129,45 @@ class WPOPT_Admin_UI {
 	}
 
 	/**
+	 * Confirmation text of a bulk button for a known count. Callers pass either a plain string
+	 * with %d (legacy) or a plural built with _n_noop(), which is translated for $count here.
+	 *
+	 * @param string|array $msg   Message or nooped plural.
+	 * @param int          $count Items the action takes.
+	 * @return string Text with %d still in it, for the script to fill.
+	 */
+	private static function bulk_confirm_text( $msg, $count ) {
+		if ( is_array( $msg ) && isset( $msg['singular'], $msg['plural'] ) ) {
+			return translate_nooped_plural( $msg, max( 1, (int) $count ), 'wpoptimizing' );
+		}
+		return (string) $msg;
+	}
+
+	/**
+	 * Confirmation texts for every selection size a page allows, so the script picks the
+	 * right plural form (Arabic and Russian have more than two) instead of «item(s)».
+	 *
+	 * @param string|array $msg Message or nooped plural.
+	 * @param int          $max Rows on the page.
+	 * @return string JSON object count => text, or '' for a plain string.
+	 */
+	private static function bulk_confirm_forms( $msg, $max ) {
+		if ( ! is_array( $msg ) ) {
+			return '';
+		}
+		$forms = array();
+		for ( $n = 1, $max = min( 1000, max( 1, (int) $max ) ); $n <= $max; $n++ ) {
+			$forms[ $n ] = self::bulk_confirm_text( $msg, $n );
+		}
+		// Many counts share one text: send each distinct text once, with the counts it covers.
+		$out = array();
+		foreach ( $forms as $n => $text ) {
+			$out[ $text ][] = $n;
+		}
+		return (string) wp_json_encode( array_map( null, array_keys( $out ), array_values( $out ) ) );
+	}
+
+	/**
 	 * Render the async bulk-action controls for a selectable list table: a
 	 * "delete selected" submit (progressive-enhancement fallback to the normal
 	 * form POST) and a JS-only "process all (N)" button that operates on the
@@ -3215,12 +3194,14 @@ class WPOPT_Admin_UI {
 				// then withdrawn and only an explicit selection is accepted.
 				'no_all'           => false,
 				'selected_label'   => __( 'Delete selected', 'wpoptimizing' ),
-				'all_label'        => __( 'Process all', 'wpoptimizing' ),
+				// Every list that takes the default deletes (orphaned records and files); the
+				// ones that do something else pass their own labels.
+				'all_label'        => __( 'Delete all', 'wpoptimizing' ),
 				'description'      => __( 'A backup is created before deletion.', 'wpoptimizing' ),
 				/* translators: %d: number of selected items. */
-				'confirm_selected' => __( 'Delete the %d selected item(s)? A backup is created first.', 'wpoptimizing' ),
+				'confirm_selected' => _n_noop( 'Delete the %d selected item? A backup is created first.', 'Delete the %d selected items? A backup is created first.', 'wpoptimizing' ),
 				/* translators: %d: number of filtered items. */
-				'confirm_all'      => __( 'Process ALL %d filtered item(s)? A backup is created first.', 'wpoptimizing' ),
+				'confirm_all'      => _n_noop( 'Delete the %d filtered item? A backup is created first.', 'Delete ALL %d filtered items? A backup is created first.', 'wpoptimizing' ),
 				'low_conf'         => false,
 				'submit_name'      => '',
 				'submit_value'     => '1',
@@ -3253,6 +3234,8 @@ class WPOPT_Admin_UI {
 		$total  = count( $values );
 		$cbname = $table->bulk_cb_name();
 		$nonce  = wp_create_nonce( 'wpoptimizing_bulk' );
+		// A selection never goes past the rows of the page on screen.
+		$page_rows = is_array( $table->items ) ? count( $table->items ) : 0;
 
 		static $uid = 0;
 		++$uid;
@@ -3303,7 +3286,7 @@ class WPOPT_Admin_UI {
 			// ("Clean selected (M)"). Fewer buttons, clearer intent, same safety
 			// (confirm + backup-first). type=submit keeps a no-JS fallback.
 			printf(
-				'<button type="submit"%s class="button %s wpopt-bulk-btn wpopt-bulk-dyn" data-wpopt-bulk="dynamic" data-mode="all" data-scope="%s" data-cbname="%s" data-nonce="%s" data-pb="%s" data-lowconf="%s" data-lowcount="%d" data-list="%s" data-total="%d" data-confirm-selected="%s" data-confirm-all="%s" data-label-selected="%s" data-label-all="%s" data-noall="%s"%s>%s</button>',
+				'<button type="submit"%s class="button %s wpopt-bulk-btn wpopt-bulk-dyn" data-wpopt-bulk="dynamic" data-mode="all" data-scope="%s" data-cbname="%s" data-nonce="%s" data-pb="%s" data-lowconf="%s" data-lowcount="%d" data-list="%s" data-total="%d" data-confirm-selected="%s" data-confirm-forms="%s" data-confirm-all="%s" data-label-selected="%s" data-label-all="%s" data-noall="%s"%s>%s</button>',
 				( '' !== (string) $o['submit_name'] ? ' name="' . esc_attr( (string) $o['submit_name'] ) . '" value="' . esc_attr( (string) $o['submit_value'] ) . '"' : '' ) . ( $one_by_one ? ' data-max="1"' : '' ),
 				esc_attr( (string) $o['button_class'] ),
 				esc_attr( $scope ),
@@ -3314,8 +3297,9 @@ class WPOPT_Admin_UI {
 				(int) ( $all['low'] ?? 0 ),
 				esc_attr( $list_id ),
 				(int) $total,
-				esc_attr( (string) $o['confirm_selected'] ),
-				esc_attr( (string) $o['confirm_all'] ),
+				esc_attr( self::bulk_confirm_text( $o['confirm_selected'], 2 ) ),
+				esc_attr( self::bulk_confirm_forms( $o['confirm_selected'], $page_rows ) ),
+				esc_attr( self::bulk_confirm_text( $o['confirm_all'], $total ) ),
 				esc_attr( (string) $o['selected_label'] ),
 				esc_attr( (string) $o['all_label'] ),
 				$o['no_all'] ? '1' : '0',
@@ -3341,7 +3325,7 @@ class WPOPT_Admin_UI {
 			// It shares the checkboxes; the server re-validates and silently skips
 			// ineligible tables, so a broad selection is safe.
 			printf(
-				' <button type="button" class="button %s wpopt-bulk-btn wpopt-bulk-dyn" data-wpopt-bulk="dynamic" data-mode="all" data-scope="%s" data-cbname="%s" data-nonce="%s" data-pb="%s" data-lowconf="0" data-list="%s" data-total="%d" data-confirm-selected="%s" data-confirm-all="%s" data-label-selected="%s" data-label-all="%s"%s>%s</button>',
+				' <button type="button" class="button %s wpopt-bulk-btn wpopt-bulk-dyn" data-wpopt-bulk="dynamic" data-mode="all" data-scope="%s" data-cbname="%s" data-nonce="%s" data-pb="%s" data-lowconf="0" data-list="%s" data-total="%d" data-confirm-selected="%s" data-confirm-forms="%s" data-confirm-all="%s" data-label-selected="%s" data-label-all="%s"%s>%s</button>',
 				esc_attr( $ex_btncls ),
 				esc_attr( $ex_scope ),
 				esc_attr( $cbname ),
@@ -3349,8 +3333,9 @@ class WPOPT_Admin_UI {
 				esc_attr( $pb_id ),
 				esc_attr( $ex_list_id ),
 				(int) $ex_total,
-				esc_attr( (string) ( $extra['confirm_selected'] ?? '' ) ),
-				esc_attr( (string) ( $extra['confirm_all'] ?? '' ) ),
+				esc_attr( self::bulk_confirm_text( $extra['confirm_selected'] ?? '', 2 ) ),
+				esc_attr( self::bulk_confirm_forms( $extra['confirm_selected'] ?? '', $page_rows ) ),
+				esc_attr( self::bulk_confirm_text( $extra['confirm_all'] ?? '', $ex_total ) ),
 				esc_attr( (string) ( $extra['selected_label'] ?? '' ) ),
 				esc_attr( (string) ( $extra['all_label'] ?? '' ) ),
 				0 === $ex_total ? ' disabled' : '',
@@ -3365,8 +3350,9 @@ class WPOPT_Admin_UI {
 		if ( ! empty( $all['truncated'] ) ) {
 			echo '<p class="description wpopt-warn">' . esc_html(
 				sprintf(
-					/* translators: %s: most items one run takes. */
-					__( '“Process all” takes %s items per run; repeat to continue.', 'wpoptimizing' ),
+					/* translators: 1: the button's label (e.g. «Delete all»), 2: most items one run takes. */
+					__( '«%1$s» takes %2$s items per run; repeat to continue.', 'wpoptimizing' ),
+					(string) $o['all_label'],
 					number_format_i18n( $total )
 				)
 			) . '</p>';
@@ -3420,12 +3406,12 @@ class WPOPT_Admin_UI {
 		);
 
 		wp_print_inline_script_tag(
-			'(function(){
+			'(function(){' . wpoptimizing_admin_js_helpers() . '
 	if(window.wpoptBulkBound){return;} window.wpoptBulkBound=true;
 	var AJAX=' . wp_json_encode( admin_url( 'admin-ajax.php' ) ) . ', S=' . wp_json_encode( $strings ) . ';
 	function fmt(t,a,b){return String(t).replace("%1$s",a).replace("%2$s",b).replace("%s",a);}
 	function setBtns(d){document.querySelectorAll(".wpopt-bulk-btn").forEach(function(b){b.disabled=d;});}
-	function post(data){var body=new URLSearchParams();Object.keys(data).forEach(function(k){var v=data[k];if(Array.isArray(v)){v.forEach(function(x){body.append(k+"[]",x);});}else{body.set(k,v);}});return fetch(AJAX,{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:body.toString()}).then(function(r){return r.json();});}
+	function post(data){return wpoptPost(AJAX,data);}
 	// Watch a job the server is working on: it goes on with or without this page.
 	function follow(pb){
 		var fill=pb?pb.querySelector(".wpopt-pb-fill"):null,label=pb?pb.querySelector(".wpopt-pb-label"):null,pctEl=pb?pb.querySelector(".wpopt-pb-pct"):null;
@@ -3439,8 +3425,8 @@ class WPOPT_Admin_UI {
 			if(!label){return;}
 			if(d.status==="waiting"){label.textContent=fmt(S.wait,(d.load||0)+"%");return;}
 			if(d.status==="stopping"){label.textContent=S.stopping;return;}
-			label.textContent=d.label?(d.label+"… ("+done.toLocaleString()+"/"+total.toLocaleString()+")"):fmt(S.running,done.toLocaleString(),total.toLocaleString());}
-		function wrapUp(d){if(closed){return;}closed=true;if(label){label.textContent=(d.status==="done")?fmt(S.doneMsg,(d.total||0).toLocaleString()):S.stopped;}if(d.status==="done"&&fill){fill.style.width="100%";}setTimeout(function(){window.location.reload();},800);}
+			label.textContent=d.label?(d.label+"… ("+wpoptNum(done)+"/"+wpoptNum(total)+")"):fmt(S.running,wpoptNum(done),wpoptNum(total));}
+		function wrapUp(d){if(closed){return;}closed=true;if(label){label.textContent=(d.status==="done")?fmt(S.doneMsg,wpoptNum(d.total)):S.stopped;}if(d.status==="done"&&fill){fill.style.width="100%";}setTimeout(function(){window.location.reload();},800);}
 		function tick(){
 			post({action:"wpoptimizing_bgjob_status",nonce:S.bgnonce,type:"bulk"})
 				.then(function(r){if(!r||!r.success){throw new Error("status");}delay=3000;var d=r.data||{};if(d.status==="running"||d.status==="waiting"||d.status==="stopping"){paint(d);setTimeout(tick,delay);}else{wrapUp(d);}})
@@ -3469,8 +3455,8 @@ class WPOPT_Admin_UI {
 		var n=root.querySelectorAll(\'input[type=checkbox][name="\'+cb+\'"]:checked\').length;
 		var total=parseInt(btn.getAttribute("data-total"),10)||0;
 		var noAll=btn.getAttribute("data-noall")==="1";
-		if(n>0){btn.setAttribute("data-mode","selected");btn.textContent=btn.getAttribute("data-label-selected")+" ("+n.toLocaleString()+")";btn.disabled=false;}
-		else{btn.setAttribute("data-mode","all");btn.textContent=noAll?(S.pickfirst||btn.getAttribute("data-label-all")):(btn.getAttribute("data-label-all")+" ("+total.toLocaleString()+")");btn.disabled=(noAll||total===0);}
+		if(n>0){btn.setAttribute("data-mode","selected");btn.textContent=btn.getAttribute("data-label-selected")+" ("+wpoptNum(n)+")";btn.disabled=false;}
+		else{btn.setAttribute("data-mode","all");btn.textContent=noAll?(S.pickfirst||btn.getAttribute("data-label-all")):(btn.getAttribute("data-label-all")+" ("+wpoptNum(total)+")");btn.disabled=(noAll||total===0);}
 	}
 	function dynSyncAll(root){(root||document).querySelectorAll(".wpopt-bulk-dyn").forEach(dynSync);}
 	document.addEventListener("change",function(e){var t=e.target;if(t&&t.type==="checkbox"){var f=t.closest("form")||document;setTimeout(function(){f.querySelectorAll(".wpopt-bulk-dyn").forEach(dynSync);},0);}});
@@ -3498,6 +3484,7 @@ class WPOPT_Admin_UI {
 		var lowAll=parseInt(btn.getAttribute("data-lowcount")||"0",10);
 		if(mode==="all"&&btn.getAttribute("data-lowconf")==="1"&&lowAll>0&&!window.confirm(String(S.lowconfAll).replace("%d",lowAll))){return;}
 		var conf=(raw==="dynamic")?(mode==="all"?btn.getAttribute("data-confirm-all"):btn.getAttribute("data-confirm-selected")):btn.getAttribute("data-confirm");
+		if(raw==="dynamic"&&mode!=="all"){try{JSON.parse(btn.getAttribute("data-confirm-forms")||"[]").forEach(function(f){if(f[1].indexOf(count)!==-1){conf=f[0];}});}catch(e){}}
 		var msg=(conf||"").replace("%d",count);
 		if(!window.confirm(msg)){return;}
 		runBulk(scope,ids,list,nonce,pb,mode);
@@ -4066,7 +4053,7 @@ form.addEventListener("submit",function(e){
 	 * other forms lost changes silently on navigation (UX audit, 15/10/2026).
 	 *
 	 * A button may carry data-label / data-label-dirty to swap its own text (Settings does);
-	 * otherwise a note is shown beside it. Buttons outside their form (form="…") count too.
+	 * otherwise a note is shown under it. Buttons outside their form (form="…") count too.
 	 *
 	 * @return void
 	 */
@@ -4087,12 +4074,18 @@ form.addEventListener("submit",function(e){
 			forms.forEach(function(st){
 				st.btns.forEach(function(b){
 					if (b.hasAttribute('data-label-dirty')) { return; }
+					// Under the button, not beside it: the button and its note go in one small
+					// column, so the buttons next to it stay where they were.
+					var w = document.createElement('span');
+					w.className = 'wpopt-save-wrap';
+					b.parentNode.insertBefore(w, b);
+					w.appendChild(b);
 					var n = document.createElement('span');
 					n.className = 'wpopt-unsaved-note';
 					n.setAttribute('role', 'status');
 					n.hidden = true;
 					n.textContent = NOTE;
-					b.insertAdjacentElement('afterend', n);
+					w.appendChild(n);
 					b._note = n;
 				});
 				function mark(on){
@@ -4121,15 +4114,19 @@ form.addEventListener("submit",function(e){
 	}
 
 	/**
-	 * Render POST form for uninstalling inactive plugins/themes.
+	 * Render the POST form that uninstalls inactive plugins/themes or deactivates active ones:
+	 * one list, one filter set and one form, told apart by $mode.
 	 *
 	 * @param array  $plugins Plugin slugs.
 	 * @param array  $themes  Theme slugs.
 	 * @param string $tab     Current tab key.
-	 * @param string $isec    Current sub-section key.
+	 * @param string $sec     Current sub-section key.
+	 * @param string $mode    'uninstall' (Inactive tab) or 'deactivate' (Active tab).
 	 * @return void
 	 */
-	protected function render_uninstall_form( array $plugins, array $themes, $tab, $isec ) {
+	protected function render_extensions_form( array $plugins, array $themes, $tab, $sec, $mode ) {
+		$deactivate   = ( 'deactivate' === $mode );
+		$scope        = $deactivate ? 'aproj' : 'proj';
 		$plugin_names = $this->get_all_plugins_by_slug();
 		$theme_names  = $this->get_all_themes_by_slug();
 
@@ -4152,7 +4149,7 @@ form.addEventListener("submit",function(e){
 		}
 
 		if ( empty( $rows ) ) {
-			echo '<p><em>' . esc_html__( 'No related inactive extensions.', 'wpoptimizing' ) . '</em></p>';
+			echo '<p><em>' . esc_html( $deactivate ? __( 'No related active extensions.', 'wpoptimizing' ) : __( 'No related inactive extensions.', 'wpoptimizing' ) ) . '</em></p>';
 			return;
 		}
 
@@ -4163,19 +4160,19 @@ form.addEventListener("submit",function(e){
 			}
 		);
 
-		$pp = isset( $_REQUEST['proj_pp'] ) ? (int) $_REQUEST['proj_pp'] : 50; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list filters.
+		$pp = isset( $_REQUEST[ $scope . '_pp' ] ) ? (int) $_REQUEST[ $scope . '_pp' ] : 50; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list filters.
 		if ( ! in_array( $pp, array( 25, 50, 100, 200 ), true ) ) {
 			$pp = 50;
 		}
 
 		$type_filter = '';
-		if ( isset( $_REQUEST['proj_tipo'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list filters.
-			$type_filter = trim( sanitize_text_field( wp_unslash( $_REQUEST['proj_tipo'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list filters.
+		if ( isset( $_REQUEST[ $scope . '_tipo' ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list filters.
+			$type_filter = trim( sanitize_text_field( wp_unslash( $_REQUEST[ $scope . '_tipo' ] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list filters.
 			if ( '' === $type_filter || 'all' === strtolower( $type_filter ) ) {
 				$type_filter = '';
 			}
 		}
-		$type_choices = $this->collect_types( 'proj', $rows );
+		$type_choices = $this->collect_types( $scope, $rows );
 		if ( '' !== $type_filter && ! in_array( $type_filter, $type_choices, true ) ) {
 			$type_filter = '';
 		}
@@ -4199,129 +4196,36 @@ form.addEventListener("submit",function(e){
 			);
 		}
 
-		$table = new WPOptimizing_Projects_List_Table(
-			$this,
-			$rows,
-			false,
-			false,
-			array(
-				'scope'         => 'proj',
-				'per_page'      => $pp,
-				'type_filter'   => $type_filter,
-				'type_choices'  => $type_choices,
-				'hidden_fields' => array(
+		$args = array(
+			'scope'         => $scope,
+			'per_page'      => $pp,
+			'type_filter'   => $type_filter,
+			'type_choices'  => $type_choices,
+			'hidden_fields' => $deactivate
+				? array(
+					'tab'  => 'active',
+					'asec' => 'proj',
+				)
+				: array(
 					'tab'  => 'inactive',
 					'isec' => 'proj',
 				),
-			)
 		);
+		if ( $deactivate ) {
+			$args['action_mode'] = 'deactivate';
+		}
+		$table = new WPOptimizing_Projects_List_Table( $this, $rows, false, false, $args );
 		$table->prepare_items();
 
-		$this->render_table_form( $table, $tab, $isec, __( 'Uninstall selected', 'wpoptimizing' ), true );
+		if ( $deactivate ) {
+			$this->render_table_form( $table, $tab, $sec, __( 'Deactivate selected', 'wpoptimizing' ) );
+			return;
+		}
+		$this->render_table_form( $table, $tab, $sec, __( 'Uninstall selected', 'wpoptimizing' ), true );
 		$uninstall_note = __( 'This plugin uninstalls one extension at a time: if you tick several, only the first is uninstalled. Pro uninstalls every one you select.', 'wpoptimizing' );
 		if ( '' !== $uninstall_note ) {
 			echo '<p class="description">' . esc_html( $uninstall_note ) . '</p>';
 		}
-	}
-
-	/**
-	 * Render POST form for deactivating active plugins/themes.
-	 *
-	 * @param array  $plugins Plugin slugs.
-	 * @param array  $themes  Theme slugs.
-	 * @param string $tab     Current tab key.
-	 * @param string $asec    Current sub-section key.
-	 * @return void
-	 */
-	protected function render_deactivate_form( array $plugins, array $themes, $tab, $asec ) {
-		$plugin_names = $this->get_all_plugins_by_slug();
-		$theme_names  = $this->get_all_themes_by_slug();
-
-		$rows = array();
-		foreach ( $plugins as $slug ) {
-			$rows[] = array(
-				'kind' => 'plugin',
-				'type' => __( 'Plugin', 'wpoptimizing' ),
-				'name' => $plugin_names[ $slug ] ?? $slug,
-				'slug' => $slug,
-			);
-		}
-		foreach ( $themes as $slug ) {
-			$rows[] = array(
-				'kind' => 'theme',
-				'type' => __( 'Theme', 'wpoptimizing' ),
-				'name' => $theme_names[ $slug ] ?? $slug,
-				'slug' => $slug,
-			);
-		}
-
-		if ( empty( $rows ) ) {
-			echo '<p><em>' . esc_html__( 'No related active extensions.', 'wpoptimizing' ) . '</em></p>';
-			return;
-		}
-
-		usort(
-			$rows,
-			static function ( $a, $b ) {
-				return strcasecmp( (string) $a['name'], (string) $b['name'] );
-			}
-		);
-
-		$pp = isset( $_REQUEST['aproj_pp'] ) ? (int) $_REQUEST['aproj_pp'] : 50; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list filters.
-		if ( ! in_array( $pp, array( 25, 50, 100, 200 ), true ) ) {
-			$pp = 50;
-		}
-
-		$type_filter = '';
-		if ( isset( $_REQUEST['aproj_tipo'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list filters.
-			$type_filter = trim( sanitize_text_field( wp_unslash( $_REQUEST['aproj_tipo'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list filters.
-			if ( '' === $type_filter || 'all' === strtolower( $type_filter ) ) {
-				$type_filter = '';
-			}
-		}
-		$type_choices = $this->collect_types( 'aproj', $rows );
-		if ( '' !== $type_filter && ! in_array( $type_filter, $type_choices, true ) ) {
-			$type_filter = '';
-		}
-
-		$q = isset( $_REQUEST['s'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['s'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list filters.
-		if ( '' !== $type_filter || '' !== $q ) {
-			$rows = array_values(
-				array_filter(
-					$rows,
-					static function ( $row ) use ( $type_filter, $q ) {
-						if ( '' !== $type_filter && $row['type'] !== $type_filter ) {
-							return false;
-						}
-						if ( '' !== $q ) {
-							$haystack = strtolower( (string) $row['name'] . ' ' . (string) $row['slug'] );
-							return false !== strpos( $haystack, strtolower( $q ) );
-						}
-						return true;
-					}
-				)
-			);
-		}
-
-		$table = new WPOptimizing_Projects_List_Table(
-			$this,
-			$rows,
-			false,
-			false,
-			array(
-				'scope'         => 'aproj',
-				'per_page'      => $pp,
-				'type_filter'   => $type_filter,
-				'type_choices'  => $type_choices,
-				'action_mode'   => 'deactivate',
-				'hidden_fields' => array(
-					'tab'  => 'active',
-					'asec' => 'proj',
-				),
-			)
-		);
-		$table->prepare_items();
-		$this->render_table_form( $table, $tab, $asec, __( 'Deactivate selected', 'wpoptimizing' ) );
 	}
 
 	/**

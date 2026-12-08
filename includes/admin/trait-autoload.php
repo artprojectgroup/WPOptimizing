@@ -71,7 +71,7 @@ trait WPOptimizing_Autoload_Trait {
 		}
 		unset( $o );
 		// Unified KPI cards (native look; state via class, never inline colour).
-		echo '<div class="wpopt-kpi-grid wpopt-kpi-grid--3">';
+		echo '<div class="wpopt-cards-grid wpopt-cards-grid--auto wpopt-cards-grid--3">';
 		$cards = array(
 			array( __( 'Autoloaded options', 'wpoptimizing' ), number_format_i18n( $data['count'] ), 'info' ),
 			array( __( 'Total weight', 'wpoptimizing' ), $data['size_human'], 'info' ),
@@ -81,14 +81,14 @@ trait WPOptimizing_Autoload_Trait {
 		);
 		foreach ( $cards as $c ) {
 			printf(
-				'<div class="wpopt-kpi"><div class="wpopt-kpi-num is-%3$s">%2$s</div><div class="wpopt-kpi-label">%1$s</div></div>',
+				'<div class="wpopt-card wpopt-card-centered"><div class="wpopt-card-num is-%3$s">%2$s</div><div class="wpopt-card-label">%1$s</div></div>',
 				esc_html( $c[0] ),
 				esc_html( $c[1] ),
 				esc_attr( $c[2] )
 			);
 		}
 		printf(
-			'<div class="wpopt-kpi"><span class="wpopt-kpi-health is-%2$s">%1$s</span><div class="wpopt-kpi-label">%3$s</div></div>',
+			'<div class="wpopt-card wpopt-card-centered"><span class="wpopt-card-health is-%2$s">%1$s</span><div class="wpopt-card-label">%3$s</div></div>',
 			esc_html( $h[0] ),
 			esc_attr( (string) $data['health'] ),
 			esc_html__( 'Health', 'wpoptimizing' )
@@ -97,7 +97,7 @@ trait WPOptimizing_Autoload_Trait {
 
 
 		if ( empty( $data['options'] ) ) {
-			echo '<p><em>' . esc_html__( 'No autoloaded options found.', 'wpoptimizing' ) . '</em></p>';
+			$this->render_empty_section_notice( __( 'No autoloaded options found.', 'wpoptimizing' ) );
 			return;
 		}
 
@@ -108,9 +108,8 @@ trait WPOptimizing_Autoload_Trait {
 		}
 		$cand_count = function_exists( 'wpoptimizing_autoload_should_autoload' ) ? count( wpoptimizing_autoload_should_autoload() ) : 0;
 		echo '<ul class="subsubsub wpopt-subsubsub">';
-		$this->autoload_menu_link( 'manage', __( 'Autoloaded', 'wpoptimizing' ), $alsec, $data['count'] );
-		echo ' | ';
-		$this->autoload_menu_link( 'candidates', __( 'Could be autoloaded', 'wpoptimizing' ), $alsec, $cand_count );
+		$this->subsection_menu_link( 'autoload', 'alsec', 'manage', __( 'Autoloaded', 'wpoptimizing' ), $alsec, $data['count'] );
+		$this->subsection_menu_link( 'autoload', 'alsec', 'candidates', __( 'Could be autoloaded', 'wpoptimizing' ), $alsec, $cand_count );
 		echo '</ul>';
 		echo '<br class="clear" />';
 
@@ -210,7 +209,7 @@ trait WPOptimizing_Autoload_Trait {
 		// Delete (not just de-autoload) the options confidently attributed to uninstalled
 		// extensions — dead data. Backup-first via the standard DB delete path.
 		$del_msg = __( 'Delete the autoloaded options confidently identified as belonging to uninstalled extensions? Nothing installed uses them any more, but they keep that extension\'s settings if you reinstall it. A backup is created first. Continue?', 'wpoptimizing' );
-		$del_btn = ' <button type="submit" formmethod="post" name="wpopt_autoload_delete_orphans" value="1" class="button button-delete" onclick="return confirm(' . esc_attr( wp_json_encode( $del_msg ) ) . ')">' . wpoptimizing_icon( 'trash' ) . ' ' . esc_html__( 'Delete confirmed orphans (backup first)', 'wpoptimizing' ) . '</button>';
+		$del_btn = ' <button type="submit" formmethod="post" name="wpopt_autoload_delete_orphans" value="1" class="button button-link-delete" onclick="return confirm(' . esc_attr( wp_json_encode( $del_msg ) ) . ')">' . wpoptimizing_icon( 'trash' ) . ' ' . esc_html__( 'Delete confirmed orphans (backup first)', 'wpoptimizing' ) . '</button>';
 
 		// Deleting every confirmed orphan at once is bulk deletion, which is Pro (23/10/2026).
 		$del_btn_out = '';
@@ -230,40 +229,13 @@ trait WPOptimizing_Autoload_Trait {
 				'submit_name'      => 'wpopt_autoload_disable',
 				'description'      => __( 'Disabling autoload keeps the option but stops loading it on every page (reversible). Open “Advanced autoload cleanup” for the smart, never-read, non-essential and delete-orphans helpers.', 'wpoptimizing' ),
 				/* translators: %d: number of selected options. */
-				'confirm_selected' => __( 'Disable autoload for the %d selected option(s)? This is reversible.', 'wpoptimizing' ),
+				'confirm_selected' => _n_noop( 'Disable autoload for the %d selected option? This is reversible.', 'Disable autoload for the %d selected options? This is reversible.', 'wpoptimizing' ),
 				/* translators: %d: number of filtered options. */
-				'confirm_all'      => __( 'Disable autoload for ALL %d filtered option(s)? This is reversible.', 'wpoptimizing' ),
+				'confirm_all'      => _n_noop( 'Disable autoload for the %d filtered option? This is reversible.', 'Disable autoload for ALL %d filtered options? This is reversible.', 'wpoptimizing' ),
 				'extra_block'      => $adv_menu,
 			)
 		);
 		echo '</form>';
-	}
-
-	/**
-	 * Subsection nav link for the Autoload tab.
-	 *
-	 * @param string $key   Section key.
-	 * @param string $label Link label.
-	 * @param string $curr  Current section.
-	 * @param int    $count Optional count badge.
-	 * @return void
-	 */
-	protected function autoload_menu_link( $key, $label, $curr, $count = 0 ) {
-		$url = add_query_arg(
-			array(
-				'page'  => 'wpoptimizing',
-				'tab'   => 'autoload',
-				'alsec' => $key,
-			),
-			admin_url( 'admin.php' )
-		);
-		printf(
-			'<li><a href="%s" class="%s">%s%s</a></li>',
-			esc_url( $url ),
-			( $curr === $key ) ? 'current' : '',
-			esc_html( $label ),
-			$count ? ' <span class="count">(' . esc_html( number_format_i18n( (int) $count ) ) . ')</span>' : ''
-		);
 	}
 
 	/**

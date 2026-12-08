@@ -304,23 +304,6 @@ function wpoptimizing_autoload_any_installed( $component, array $installed ) {
 }
 
 /**
- * Read option names the last scan attributed to uninstalled extensions
- * (project_status = orphan) from wp-scan-db.csv. This is the richest source
- * of confident orphan attribution and the basis for smart deactivation.
- *
- * @return array<string,string> option_name (lowercased) => slug
- */
-function wpoptimizing_autoload_scan_orphans() {
-	$out = array();
-	foreach ( wpoptimizing_autoload_scan_attributions() as $name => $a ) {
-		if ( 'orphan' === $a[1] ) {
-			$out[ $name ] = $a[0];
-		}
-	}
-	return $out;
-}
-
-/**
  * Every option the last scan attributed, with the owner's state. The Autoload tab used to read
  * only the orphans, so an option the scan had pinned on an active plugin still came out here as
  * "likely orphan" of nobody.
@@ -341,13 +324,7 @@ function wpoptimizing_autoload_scan_attributions() {
 		fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 		return $out;
 	}
-	$delims = array(
-		','  => substr_count( $first, ',' ),
-		"\t" => substr_count( $first, "\t" ),
-		';'  => substr_count( $first, ';' ),
-	);
-	arsort( $delims );
-	$delim  = (string) array_key_first( $delims );
+	$delim = wpoptimizing_csv_delimiter( $first );
 	$header = str_getcsv( $first, $delim, '"', '\\' );
 	$hmap   = $header ? array_flip( array_map( 'strtolower', array_map( 'trim', $header ) ) ) : array();
 	$ti     = $hmap['type'] ?? null;

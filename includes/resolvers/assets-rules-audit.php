@@ -116,14 +116,15 @@ function wpoptimizing_assets_prune_dead_rules( array $rules, array $handle_owner
 }
 
 /**
- * Audit this site's rules against its own inventory. Request-cached.
+ * This site's rules with what judging them needs: handle => owner from the inventory, and the
+ * active owners (plugins, theme, core). Request-cached.
  *
  * Admin-side by consequence: it reads the inventory CSV and the installed-extension list.
  *
  * @since 0.1.0
- * @return array{live:array[],sleeping:array[],dead:array[]}
+ * @return array{rules:array[],handle_owner:array<string,string>,active:array<string,true>}
  */
-function wpoptimizing_assets_audit_current_rules() {
+function wpoptimizing_assets_rules_context() {
 	static $cache = null;
 	if ( null !== $cache ) {
 		return $cache;
@@ -157,6 +158,26 @@ function wpoptimizing_assets_audit_current_rules() {
 		}
 	}
 
-	$cache = wpoptimizing_assets_audit_rules( $rules, $handle_owner, $active );
+	$cache = array(
+		'rules'        => (array) $rules,
+		'handle_owner' => $handle_owner,
+		'active'       => $active,
+	);
+	return $cache;
+}
+
+/**
+ * Audit this site's rules against its own inventory. Request-cached.
+ *
+ * @since 0.1.0
+ * @return array{live:array[],sleeping:array[],dead:array[]}
+ */
+function wpoptimizing_assets_audit_current_rules() {
+	static $cache = null;
+	if ( null !== $cache ) {
+		return $cache;
+	}
+	$ctx   = wpoptimizing_assets_rules_context();
+	$cache = wpoptimizing_assets_audit_rules( $ctx['rules'], $ctx['handle_owner'], $ctx['active'] );
 	return $cache;
 }

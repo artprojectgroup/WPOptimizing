@@ -8,6 +8,7 @@
 defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/backup-store.php';
+require_once __DIR__ . '/plugin-logs.php';
 
 /**
  * Encapsulates all General cleanup settings, scheduling and execution logic.
@@ -257,6 +258,8 @@ class WPOPT_General_Cleanup {
 			'delete_wc_sessions'            => 0,
 			'delete_wc_orphan_variations'   => 0,
 			'action_scheduler_max_age_days' => 30,
+			'delete_plugin_logs'            => 0,
+			'plugin_logs_keep_days'         => 30,
 			'optimize_tables'               => 1,
 			'generate_report'               => 1,
 			'excluded_optimize_tables'      => array(),
@@ -290,6 +293,8 @@ class WPOPT_General_Cleanup {
 		$settings['delete_wc_sessions']            = empty( $settings['delete_wc_sessions'] ) ? 0 : 1;
 		$settings['delete_wc_orphan_variations']   = empty( $settings['delete_wc_orphan_variations'] ) ? 0 : 1;
 		$settings['action_scheduler_max_age_days'] = max( 0, min( 365, (int) $settings['action_scheduler_max_age_days'] ) );
+		$settings['delete_plugin_logs']            = empty( $settings['delete_plugin_logs'] ) ? 0 : 1;
+		$settings['plugin_logs_keep_days']         = max( 1, min( 3650, (int) $settings['plugin_logs_keep_days'] ) );
 		$settings['optimize_tables']               = empty( $settings['optimize_tables'] ) ? 0 : 1;
 		$settings['generate_report']               = empty( $settings['generate_report'] ) ? 0 : 1;
 		$settings['excluded_optimize_tables']      = $this->normalize_table_list( $settings['excluded_optimize_tables'] );
@@ -344,6 +349,8 @@ class WPOPT_General_Cleanup {
 			'delete_action_scheduler'     => $has_tasks_field ? ( in_array( 'delete_action_scheduler', $tasks, true ) ? 1 : 0 ) : ( isset( $request['wpopt_gc_delete_action_scheduler'] ) ? 1 : 0 ),
 			'delete_wc_sessions'          => $has_tasks_field ? ( in_array( 'delete_wc_sessions', $tasks, true ) ? 1 : 0 ) : ( isset( $request['wpopt_gc_delete_wc_sessions'] ) ? 1 : 0 ),
 			'delete_wc_orphan_variations' => $has_tasks_field ? ( in_array( 'delete_wc_orphan_variations', $tasks, true ) ? 1 : 0 ) : ( isset( $request['wpopt_gc_delete_wc_orphan_variations'] ) ? 1 : 0 ),
+			'delete_plugin_logs'          => $has_tasks_field ? ( in_array( 'delete_plugin_logs', $tasks, true ) ? 1 : 0 ) : ( isset( $request['wpopt_gc_delete_plugin_logs'] ) ? 1 : 0 ),
+			'plugin_logs_keep_days'       => isset( $request['wpopt_gc_plugin_logs_keep_days'] ) ? max( 1, min( 3650, absint( wp_unslash( $request['wpopt_gc_plugin_logs_keep_days'] ) ) ) ) : 30,
 			'optimize_tables'             => $has_tasks_field ? ( in_array( 'optimize_tables', $tasks, true ) ? 1 : 0 ) : ( isset( $request['wpopt_gc_optimize_tables'] ) ? 1 : 0 ),
 			'generate_report'             => isset( $request['wpopt_gc_generate_report'] ) ? 1 : 0,
 			'excluded_optimize_tables'    => $this->normalize_table_list( $excluded ),
@@ -543,6 +550,10 @@ class WPOPT_General_Cleanup {
 			$out['action_scheduler'] = (int) $this->estimate_var( $wpdb->prepare( $as_sql, $cut, $cut ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- fixed fragment with two placeholders, see as_finished_where().
 		}
 
+		if ( ! empty( $s['delete_plugin_logs'] ) ) {
+			$out['plugin_logs'] = array_sum( wpoptimizing_plugin_logs_count( (int) ( $s['plugin_logs_keep_days'] ?? 30 ) ) );
+		}
+
 		// WooCommerce, and only when the store is actually running. Both counts are cheap and
 		// exact; neither needs the approximate path large sites fall back to.
 		if ( self::has_woocommerce() ) {
@@ -725,6 +736,7 @@ class WPOPT_General_Cleanup {
 				'delete_orphan_elements'      => 0,
 				'delete_duplicate_meta'       => 0,
 				'delete_action_scheduler'     => 0,
+				'delete_plugin_logs'          => 0,
 				'delete_wc_sessions'          => 0,
 				'delete_wc_orphan_variations' => 0,
 				'optimize_tables'             => 1,
@@ -748,6 +760,7 @@ class WPOPT_General_Cleanup {
 				'delete_orphan_elements'      => 0,
 				'delete_duplicate_meta'       => 0,
 				'delete_action_scheduler'     => 0,
+				'delete_plugin_logs'          => 0,
 				'delete_wc_sessions'          => 0,
 				'delete_wc_orphan_variations' => 0,
 				'optimize_tables'             => 1,
@@ -771,6 +784,7 @@ class WPOPT_General_Cleanup {
 				'delete_orphan_elements'      => 1,
 				'delete_duplicate_meta'       => 0,
 				'delete_action_scheduler'     => 1,
+				'delete_plugin_logs'          => 0,
 				'delete_wc_sessions'          => 1,
 				'delete_wc_orphan_variations' => 1,
 				'optimize_tables'             => 1,
@@ -794,6 +808,7 @@ class WPOPT_General_Cleanup {
 				'delete_orphan_elements'      => 0,
 				'delete_duplicate_meta'       => 0,
 				'delete_action_scheduler'     => 0,
+				'delete_plugin_logs'          => 0,
 				'delete_wc_sessions'          => 0,
 				'delete_wc_orphan_variations' => 0,
 				'optimize_tables'             => 1,
@@ -817,6 +832,7 @@ class WPOPT_General_Cleanup {
 				'delete_orphan_elements'      => 1,
 				'delete_duplicate_meta'       => 1,
 				'delete_action_scheduler'     => 1,
+				'delete_plugin_logs'          => 1,
 				'delete_wc_sessions'          => 0,
 				'delete_wc_orphan_variations' => 0,
 				'optimize_tables'             => 1,
@@ -1305,6 +1321,7 @@ class WPOPT_General_Cleanup {
 			'orphans',
 			'duplicate_meta',
 			'action_scheduler',
+			'plugin_logs',
 			'woocommerce',
 			'optimize_tables',
 		);
@@ -1682,6 +1699,7 @@ class WPOPT_General_Cleanup {
 			'orphans'          => __( 'Orphaned elements', 'wpoptimizing' ),
 			'duplicate_meta'   => __( 'Duplicate metadata', 'wpoptimizing' ),
 			'action_scheduler' => __( 'Action Scheduler logs', 'wpoptimizing' ),
+			'plugin_logs'      => __( 'Logs of other plugins', 'wpoptimizing' ),
 			'wc_sessions'      => __( 'Expired WooCommerce sessions', 'wpoptimizing' ),
 			'wc_variations'    => __( 'Orphaned product variations', 'wpoptimizing' ),
 		);
@@ -1697,7 +1715,7 @@ class WPOPT_General_Cleanup {
 		$duration    = (int) ( $report['duration_ms'] ?? 0 );
 		$status      = (string) ( $report['status'] ?? '' );
 		$ended       = isset( $report['ended_at'] ) ? strtotime( (string) $report['ended_at'] ) : 0;
-		$gen_date    = $ended ? wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $ended ) : '';
+		$gen_date    = $ended ? wpoptimizing_datetime( $ended ) : '';
 		$site_name   = get_bloginfo( 'name' );
 		$dur_human   = $duration >= 1000 ? round( $duration / 1000, 1 ) . ' s' : $duration . ' ms';
 
@@ -1871,6 +1889,7 @@ class WPOPT_General_Cleanup {
 			'duplicate_meta'             => 0,
 			'action_scheduler'           => 0,
 			'action_scheduler_logs'      => 0,
+			'plugin_logs'                => 0,
 			'optimized_tables'           => 0,
 			'db_size_before_bytes'       => 0,
 			'db_size_after_bytes'        => 0,
@@ -2005,6 +2024,12 @@ class WPOPT_General_Cleanup {
 				'action_scheduler',
 				function () use ( &$stats, $settings, $should_stop, &$report ) {
 					$this->cleanup_action_scheduler( $stats, $settings, $should_stop, $report );
+				}
+			);
+			$run_task(
+				'plugin_logs',
+				function () use ( &$stats, $settings, $should_stop, &$report ) {
+					$this->cleanup_plugin_logs( $stats, $settings, $should_stop, $report );
 				}
 			);
 			$run_task(
@@ -3767,6 +3792,38 @@ class WPOPT_General_Cleanup {
 					number_format_i18n( $logs_deleted )
 				)
 			);
+		}
+	}
+
+	/**
+	 * Logs other plugins keep in their own tables (404s, redirects, sent mail, activity): the
+	 * last N days stay, the rest goes without a backup. See includes/cleanup/plugin-logs.php.
+	 *
+	 * @param array    $stats       Running stats.
+	 * @param array    $settings    Cleanup settings.
+	 * @param callable $should_stop Time-budget guard.
+	 * @param array    $report      Report accumulator.
+	 * @return void
+	 */
+	protected function cleanup_plugin_logs( array &$stats, array $settings, callable $should_stop, array &$report ) {
+		if ( empty( $settings['delete_plugin_logs'] ) || ! function_exists( 'wpoptimizing_plugin_logs_purge' ) ) {
+			return;
+		}
+		$tables = wpoptimizing_plugin_log_tables_present();
+		foreach ( wpoptimizing_plugin_logs_purge( (int) ( $settings['plugin_logs_keep_days'] ?? 30 ), $should_stop ) as $key => $deleted ) {
+			$stats['plugin_logs'] = (int) ( $stats['plugin_logs'] ?? 0 ) + (int) $deleted;
+			if ( $deleted > 0 && isset( $tables[ $key ] ) ) {
+				$this->append_report_event(
+					$report,
+					sprintf(
+						/* translators: 1: plugin name, 2: log name (e.g. «404 log»), 3: rows deleted. */
+						__( '%1$s, %2$s: %3$s rows deleted without a backup.', 'wpoptimizing' ),
+						$tables[ $key ]['plugin'],
+						$tables[ $key ]['label'],
+						number_format_i18n( (int) $deleted )
+					)
+				);
+			}
 		}
 	}
 
