@@ -127,7 +127,7 @@ msgstr "Очистить кэш этой страницы"
 
 #: includes/admin-bar.php:52
 msgid "Delete the cached copy of this page here, at Cloudflare and in Varnish"
-msgstr "Удаляет кешированную копию этой страницы здесь, в Cloudflare и в Varnish"
+msgstr "Удаляет кэшированную копию этой страницы здесь, в Cloudflare и в Varnish"
 
 #: includes/admin-bar.php:56 includes/admin-bar.php:141
 msgid "Regenerate critical CSS"
@@ -135,7 +135,7 @@ msgstr "Пересоздать критический CSS"
 
 #: includes/admin-bar.php:56
 msgid "Regenerate the critical CSS of every template in the background, then purge the page cache"
-msgstr "Пересоздаёт критический CSS всех шаблонов в фоне, затем очищает кеш страниц"
+msgstr "Пересоздаёт критический CSS всех шаблонов в фоне, затем очищает кэш страниц"
 
 #: includes/admin-bar.php:59
 msgid "Go to dashboard"
@@ -4724,7 +4724,7 @@ msgstr "Настроить позже"
 
 #: includes/admin/screen.php:2213
 msgid "The object cache and query deduplication belong to the whole installation, so they are switched on once for every site. Sites created later get the same settings and, while the license has activations left, the license too."
-msgstr "Объектный кеш и дедупликация запросов относятся ко всей установке, поэтому включаются один раз для всех сайтов. Сайты, созданные позже, получают те же настройки, а пока у лицензии остаются активации, и лицензию."
+msgstr "Объектный кэш и дедупликация запросов относятся ко всей установке, поэтому включаются один раз для всех сайтов. Сайты, созданные позже, получают те же настройки, а пока у лицензии остаются активации, и лицензию."
 
 #: includes/admin/screen.php:2214
 msgid "Your selection is saved and the options you ticked (persistent object cache, query deduplication) are switched on when the analysis starts. You can switch them off again in Speed › Cache."
@@ -5594,13 +5594,13 @@ msgstr "Этот сайт обслуживается через Cloudflare, и �
 #: includes/admin/trait-cache.php:818
 #, php-format
 msgid "The zone ID belongs to %s, not to this site, so nothing of this site is being purged. Enter the zone ID of this domain."
-msgstr "ID зоны принадлежит %s, а не этому сайту, поэтому кеш этого сайта не очищается. Укажите ID зоны этого домена."
+msgstr "ID зоны принадлежит %s, а не этому сайту, поэтому кэш этого сайта не очищается. Укажите ID зоны этого домена."
 
 #. translators: %s: other domains of the network.
 #: includes/admin/trait-cache.php:821
 #, php-format
 msgid "This zone ID is also saved on %s. A Cloudflare zone is one domain, so one of the sites is purging the other's cache and not its own: check the zone ID on each."
-msgstr "Этот ID зоны также сохранён на %s. Зона Cloudflare — это один домен, поэтому один из сайтов очищает кеш другого, а не свой: проверьте ID зоны на каждом."
+msgstr "Этот ID зоны также сохранён на %s. Зона Cloudflare — это один домен, поэтому один из сайтов очищает кэш другого, а не свой: проверьте ID зоны на каждом."
 
 #: includes/admin/trait-cache.php:826
 msgid "If your site is behind Cloudflare, WPOptimizing purges its cache too: everything when it flushes the other caches, and only the affected pages when content changes. It needs the zone ID and an API token."
@@ -5860,7 +5860,7 @@ msgstr "Активен другой кэш страниц (%s). Отключит
 #: includes/admin/trait-cache.php:1199
 #, php-format
 msgid "Your hosting already keeps a copy of every page (%s), and WPOptimizing cannot clear it. A second page cache would leave visitors seeing old pages after each change, so it was not enabled. The object cache and the other speed-ups still work alongside it."
-msgstr "Ваш хостинг уже хранит копию каждой страницы (%s), и WPOptimizing не может её очистить. Второй кеш страниц приводил бы к тому, что после каждого изменения посетители видели бы старые страницы, поэтому он не включён. Объектный кеш и другие ускорения продолжают работать вместе с ним."
+msgstr "Ваш хостинг уже хранит копию каждой страницы (%s), и WPOptimizing не может её очистить. Второй кэш страниц приводил бы к тому, что после каждого изменения посетители видели бы старые страницы, поэтому он не включён. Объектный кэш и другие ускорения продолжают работать вместе с ним."
 
 #: includes/admin/trait-cache.php:1207
 msgid "Could not edit wp-config.php to define WP_CACHE. Check file permissions."
@@ -5920,7 +5920,7 @@ msgstr "Вторая строка WP_CACHE в wp-config.php, из-за кото�
 
 #: includes/admin/trait-cache.php:1297
 msgid "A page cache you no longer use left things behind"
-msgstr "Кеш страниц, который вы больше не используете, оставил следы"
+msgstr "Кэш страниц, который вы больше не используете, оставил следы"
 
 #: includes/admin/trait-cache.php:1306
 msgid "Each file is copied to Backups before it is changed, so this can be undone."
@@ -5936,7 +5936,7 @@ msgstr "У вас нет прав на изменение этих файлов.
 
 #: includes/admin/trait-cache.php:1325
 msgid "Removed what the old page cache left behind. The previous files are in Backups."
-msgstr "Следы прежнего кеша страниц удалены. Предыдущие версии файлов находятся в «Резервных копиях»."
+msgstr "Следы прежнего кэша страниц удалены. Предыдущие версии файлов находятся в «Резервных копиях»."
 
 #: includes/admin/trait-cache.php:1334
 msgid "Some of it could not be removed: the file is not writable or could not be backed up first, so it was left as it was."
@@ -6268,7 +6268,7 @@ msgstr "Не кэшировано: недопустимые параметры �
 
 #: includes/admin/trait-cache.php:1837
 msgid "Not cached: tracking parameters in the URL (the clean copy is still served)"
-msgstr "Не кешировано: параметры отслеживания в URL (по-прежнему отдаётся чистая копия)"
+msgstr "Не кэшировано: параметры отслеживания в URL (по-прежнему отдаётся чистая копия)"
 
 #: includes/admin/trait-cache.php:1838
 msgid "Not cached: host name this site does not answer to"
@@ -6332,7 +6332,7 @@ msgstr "Не кэшировано: настройки изменились во 
 
 #: includes/admin/trait-cache.php:1853
 msgid "Not cached: the page was cut short (the visitor left, the time limit or a fatal error)"
-msgstr "Не кешировано: страница оборвалась на середине (посетитель ушёл, истекло время или фатальная ошибка)"
+msgstr "Не кэшировано: страница оборвалась на середине (посетитель ушёл, истекло время или фатальная ошибка)"
 
 #: includes/admin/trait-cache.php:1854
 msgid "Not cached: the page was purged while it was rendered"
@@ -6562,7 +6562,7 @@ msgstr "имя параметра, напр. currency"
 
 #: includes/admin/trait-cache.php:2245 includes/importers/importer.php:450
 msgid "Also ignore these tracking parameters (the page is cached as if they were not there)"
-msgstr "Также игнорировать эти параметры отслеживания (страница кешируется так, как будто их нет)"
+msgstr "Также игнорировать эти параметры отслеживания (страница кэшируется так, как будто их нет)"
 
 #: includes/admin/trait-cache.php:2245
 msgid "parameter name, e.g. ref"
@@ -6570,7 +6570,7 @@ msgstr "имя параметра, например ref"
 
 #: includes/admin/trait-cache.php:2246 includes/importers/importer.php:451
 msgid "Never cache for these browsers or bots"
-msgstr "Никогда не кешировать для этих браузеров или ботов"
+msgstr "Никогда не кэшировать для этих браузеров или ботов"
 
 #: includes/admin/trait-cache.php:2246
 msgid "part of the user agent, e.g. Lighthouse"
@@ -6654,7 +6654,7 @@ msgstr "Выключено. Включить это может только ад
 
 #: includes/admin/trait-cache.php:2319
 msgid "Serve cached pages straight from the web server (adds rules to .htaccess, backed up first)"
-msgstr "Отдавать кешированные страницы прямо веб-сервером (добавляет правила в .htaccess, предварительно с резервной копией)"
+msgstr "Отдавать кэшированные страницы прямо веб-сервером (добавляет правила в .htaccess, предварительно с резервной копией)"
 
 #: includes/admin/trait-cache.php:2321
 msgid "The .htaccess is shared by every site of the network: each site that switches this on gets its own block of rules, for its own address and with its own exclusions."
@@ -11025,7 +11025,7 @@ msgstr "Файлы сгенерированного критического CSS
 
 #: includes/admin/trait-performance.php:1699
 msgid "The critical CSS is being regenerated in the background; the cached pages will be emptied when it is ready."
-msgstr "Критический CSS пересоздаётся в фоне; кешированные страницы будут очищены, когда он будет готов."
+msgstr "Критический CSS пересоздаётся в фоне; кэшированные страницы будут очищены, когда он будет готов."
 
 #: includes/admin/trait-performance.php:1703
 msgid "The design has changed: the critical CSS will be regenerated on its own in a few minutes, and the cached pages emptied."
@@ -12565,7 +12565,7 @@ msgstr "Выберите, какие события запускают вебх�
 
 #: includes/admin/trait-settings.php:988
 msgid "With the MainWP Child connected, this site shows its WPOptimizing status in your MainWP Dashboard, and the Dashboard can analyze it and clear its caches."
-msgstr "При подключённом MainWP Child этот сайт показывает свой статус WPOptimizing в вашей панели MainWP Dashboard, а из панели можно запустить его анализ и очистить его кеши."
+msgstr "При подключённом MainWP Child этот сайт показывает свой статус WPOptimizing в вашей панели MainWP Dashboard, а из панели можно запустить его анализ и очистить его кэши."
 
 #: includes/admin/trait-settings.php:1000
 msgid "Cleanup and scheduling from MainWP are not included in this plugin."
@@ -12699,7 +12699,7 @@ msgstr "Отложенная загрузка iframe и замена видео 
 
 #: includes/admin/trait-settings.php:1189
 msgid "A YouTube or Vimeo embed pulls in about a megabyte of scripts before the visitor even presses play. The facade shows the video thumbnail and loads the real player (cookie-less youtube-nocookie.com for YouTube) only when clicked — a big win for LCP and privacy. Stands down when a caching/optimization plugin already handles embeds."
-msgstr "Видео YouTube или Vimeo загружает около мегабайта скриптов ещё до того, как посетитель нажмёт «воспроизвести». Фасад показывает миниатюру видео и загружает настоящий плеер (для YouTube — youtube-nocookie.com без cookie) только по клику: большой выигрыш для LCP и конфиденциальности. Отключается, если встраиваниями уже занимается плагин кеширования или оптимизации."
+msgstr "Видео YouTube или Vimeo загружает около мегабайта скриптов ещё до того, как посетитель нажмёт «воспроизвести». Фасад показывает миниатюру видео и загружает настоящий плеер (для YouTube — youtube-nocookie.com без cookie) только по клику: большой выигрыш для LCP и конфиденциальности. Отключается, если встраиваниями уже занимается плагин кэширования или оптимизации."
 
 #: includes/admin/trait-settings.php:1190
 msgid "Also show Google Maps behind a \"Show map\" button"
@@ -12917,7 +12917,7 @@ msgstr "Переходите с другого плагина кэширован
 
 #: includes/admin/trait-settings.php:1734
 msgid "No settings from another cache or performance plugin were found on this site."
-msgstr "На этом сайте не найдено настроек другого плагина кеширования или ускорения."
+msgstr "На этом сайте не найдено настроек другого плагина кэширования или ускорения."
 
 #. translators: 1: plugin name, 2: date.
 #: includes/admin/trait-settings.php:1756
@@ -14492,11 +14492,11 @@ msgstr "Часть того, что оставил прежний плагин, 
 
 #: includes/importers/importer.php:1088
 msgid "Its cache folders are being deleted; the largest ones go on in the background."
-msgstr "Его папки кеша удаляются; самые большие продолжают удаляться в фоновом режиме."
+msgstr "Его папки кэша удаляются; самые большие продолжают удаляться в фоновом режиме."
 
 #: includes/importers/importer.php:1089
 msgid "Its cache folders have been deleted."
-msgstr "Его папки кеша удалены."
+msgstr "Его папки кэша удалены."
 
 #: includes/importers/importer.php:1110
 msgid "that site has no Pro license"
@@ -15070,7 +15070,7 @@ msgstr "Содержимое CDN"
 #: includes/importers/source-wp-fastest-cache.php:356
 #: includes/importers/source-wp-rocket.php:233
 msgid "Varnish: switch on its purge in Cache › Browser & server once WPOptimizing has checked that Varnish is in front of the site."
-msgstr "Varnish: включите очистку в разделе «Кеш › Браузер и сервер», после того как WPOptimizing проверит, что Varnish стоит перед сайтом."
+msgstr "Varnish: включите очистку в разделе «Кэш › Браузер и сервер», после того как WPOptimizing проверит, что Varnish стоит перед сайтом."
 
 #: includes/importers/source-cache-enabler.php:48
 msgid "Expiration"
@@ -15674,21 +15674,21 @@ msgstr "Этот сайт работает на веб-сервере LiteSpeed,
 
 #: includes/importers/source-litespeed.php:153
 msgid "Default Public Cache TTL"
-msgstr "TTL публичного кеша по умолчанию"
+msgstr "TTL публичного кэша по умолчанию"
 
 #: includes/importers/source-litespeed.php:155
 #: includes/importers/source-litespeed.php:157
 msgid "Do Not Cache URIs"
-msgstr "Не кешировать URI"
+msgstr "Не кэшировать URI"
 
 #: includes/importers/source-litespeed.php:159
 #: includes/importers/source-litespeed.php:161
 msgid "Do Not Cache Cookies"
-msgstr "Не кешировать cookie"
+msgstr "Не кэшировать cookie"
 
 #: includes/importers/source-litespeed.php:164
 msgid "Cache Mobile"
-msgstr "Кешировать для мобильных"
+msgstr "Кэшировать для мобильных"
 
 #: includes/importers/source-litespeed.php:167
 msgid "Crawler"
@@ -15697,7 +15697,7 @@ msgstr "Краулер"
 #: includes/importers/source-litespeed.php:176
 #: includes/importers/source-litespeed.php:178
 msgid "Do Not Cache User Agents"
-msgstr "Не кешировать user agent"
+msgstr "Не кэшировать user agent"
 
 #: includes/importers/source-litespeed.php:184
 #: includes/importers/source-litespeed.php:186
@@ -15859,7 +15859,7 @@ msgstr "%s: WPOptimizing использует один хост CDN, поэто�
 #: includes/importers/source-wp-fastest-cache.php:352
 #, php-format
 msgid "%s: the other plugin connects to Cloudflare with your account's credentials, which WPOptimizing does not copy. Connect Cloudflare in Cache › Cloudflare with an API token."
-msgstr "%s: другой плагин подключается к Cloudflare с учётными данными вашей учётной записи, которые WPOptimizing не копирует. Подключите Cloudflare в разделе «Кеш › Cloudflare» с помощью API-токена."
+msgstr "%s: другой плагин подключается к Cloudflare с учётными данными вашей учётной записи, которые WPOptimizing не копирует. Подключите Cloudflare в разделе «Кэш › Cloudflare» с помощью API-токена."
 
 #. translators: %s: the other plugin's setting.
 #: includes/importers/source-litespeed.php:358
@@ -15885,7 +15885,7 @@ msgstr "ID базы данных Redis"
 #: includes/importers/source-xspeed.php:464
 #, php-format
 msgid "%s: the connection was imported, but not switched on and without any password. If the server needs one, type it again in Cache › Object cache."
-msgstr "%s: подключение импортировано, но не включено и без пароля. Если серверу нужен пароль, введите его снова в разделе «Кеш › Объектный кеш»."
+msgstr "%s: подключение импортировано, но не включено и без пароля. Если серверу нужен пароль, введите его снова в разделе «Кэш › Объектный кэш»."
 
 #: includes/importers/source-perfmatters.php:85
 #: includes/importers/source-xspeed.php:345
@@ -16737,12 +16737,12 @@ msgstr "Принудительно font-display: swap"
 
 #: includes/importers/source-w3tc.php:175
 msgid "Maximum lifetime of cache objects"
-msgstr "Максимальное время жизни объектов кеша"
+msgstr "Максимальное время жизни объектов кэша"
 
 #: includes/importers/source-w3tc.php:178
 #: includes/importers/source-w3tc.php:180
 msgid "Never cache the following pages"
-msgstr "Никогда не кешировать следующие страницы"
+msgstr "Никогда не кэшировать следующие страницы"
 
 #: includes/importers/source-w3tc.php:182
 #: includes/importers/source-w3tc.php:184
@@ -16769,16 +16769,16 @@ msgstr "Группы user agent: WPOptimizing хранит одну отдель
 
 #: includes/importers/source-w3tc.php:202
 msgid "Automatically prime the page cache"
-msgstr "Автоматически прогревать страничный кеш"
+msgstr "Автоматически прогревать страничный кэш"
 
 #. translators: %s: the other plugin's setting.
 #: includes/importers/source-w3tc.php:208
 msgid "Don't cache pages for logged in users"
-msgstr "Не кешировать страницы для вошедших пользователей"
+msgstr "Не кэшировать страницы для вошедших пользователей"
 
 #: includes/importers/source-w3tc.php:212
 msgid "Page Cache Method: W3 Total Cache kept pages in memory (Memcached, Redis or APC); WPOptimizing keeps them on disk."
-msgstr "Метод страничного кеша: W3 Total Cache хранил страницы в памяти (Memcached, Redis или APC); WPOptimizing хранит их на диске."
+msgstr "Метод страничного кэша: W3 Total Cache хранил страницы в памяти (Memcached, Redis или APC); WPOptimizing хранит их на диске."
 
 #: includes/importers/source-w3tc.php:223
 msgid "Minify › CSS"
@@ -16858,12 +16858,12 @@ msgstr "CDN: W3 Total Cache загружает ваши файлы в CDN; WPOpt
 
 #: includes/importers/source-w3tc.php:382
 msgid "Object Cache: W3 Total Cache kept it in files on disk, which WPOptimizing does not offer. Choose Redis, Memcached or APCu in Cache › Object cache if the server has one."
-msgstr "Объектный кеш: W3 Total Cache хранил его в файлах на диске, чего WPOptimizing не предлагает. Выберите Redis, Memcached или APCu в разделе «Кеш › Объектный кеш», если они есть на сервере."
+msgstr "Объектный кэш: W3 Total Cache хранил его в файлах на диске, чего WPOptimizing не предлагает. Выберите Redis, Memcached или APCu в разделе «Кэш › Объектный кэш», если они есть на сервере."
 
 #. translators: %s: the other plugin's setting.
 #: includes/importers/source-w3tc.php:389
 msgid "Database Cache"
-msgstr "Кеш базы данных"
+msgstr "Кэш базы данных"
 
 #: includes/importers/source-wp-fastest-cache.php:155
 msgid "Timeout Rules: a rule for some pages only, or at a fixed time of day, was not imported. WPOptimizing has one lifetime for every page."
@@ -16879,7 +16879,7 @@ msgstr "Мобильные"
 
 #: includes/importers/source-wp-fastest-cache.php:167
 msgid "Mobile: WP Fastest Cache did not cache pages for phones at all; WPOptimizing caches them, in a copy of their own."
-msgstr "Мобильные: WP Fastest Cache вообще не кешировал страницы для телефонов; WPOptimizing кеширует их в отдельной копии."
+msgstr "Мобильные: WP Fastest Cache вообще не кэшировал страницы для телефонов; WPOptimizing кэширует их в отдельной копии."
 
 #: includes/importers/source-wp-fastest-cache.php:181
 msgid "Gzip"
@@ -16888,7 +16888,7 @@ msgstr "Gzip"
 #. translators: %s: the other plugin's setting.
 #: includes/importers/source-wp-fastest-cache.php:187
 msgid "Widget Cache"
-msgstr "Кеш виджетов"
+msgstr "Кэш виджетов"
 
 #: includes/importers/source-wp-fastest-cache.php:225
 msgid "Exclude Pages"
@@ -16904,11 +16904,11 @@ msgstr "Исключить CSS / Исключить JS"
 
 #: includes/importers/source-wp-fastest-cache.php:238
 msgid "Exclude Pages (Google Analytics, Google Ads, Facebook and Yandex click IDs): not imported on purpose. WPOptimizing ignores those parameters and serves the cached page, which is faster and does not affect tracking."
-msgstr "Исключить страницы (идентификаторы кликов Google Analytics, Google Ads, Facebook и Yandex): намеренно не импортировано. WPOptimizing игнорирует эти параметры и отдаёт кешированную страницу, что быстрее и не мешает аналитике."
+msgstr "Исключить страницы (идентификаторы кликов Google Analytics, Google Ads, Facebook и Yandex): намеренно не импортировано. WPOptimizing игнорирует эти параметры и отдаёт кэшированную страницу, что быстрее и не мешает аналитике."
 
 #: includes/importers/source-wp-fastest-cache.php:241
 msgid "Exclude Pages (home page, categories, tags, posts, pages, archives, attachments): not imported; WPOptimizing cannot leave out whole page types. Add their addresses to the URLs that are never cached if you need to."
-msgstr "Исключить страницы (главная, рубрики, метки, записи, страницы, архивы, вложения): не импортировано; WPOptimizing не может исключать целые типы страниц. При необходимости добавьте их адреса в URL, которые никогда не кешируются."
+msgstr "Исключить страницы (главная, рубрики, метки, записи, страницы, архивы, вложения): не импортировано; WPOptimizing не может исключать целые типы страниц. При необходимости добавьте их адреса в URL, которые никогда не кэшируются."
 
 #: includes/importers/source-wp-fastest-cache.php:248
 msgid "Minify Css"
@@ -16976,7 +16976,7 @@ msgstr "Очистка базы данных: WP Fastest Cache удалял вс
 #: includes/importers/source-wp-optimize.php:80
 #: includes/importers/source-wp-rocket.php:48
 msgid "Cache lifespan"
-msgstr "Срок жизни кеша"
+msgstr "Срок жизни кэша"
 
 #: includes/importers/source-wp-optimize.php:87
 #: includes/importers/source-wp-optimize.php:89
@@ -17157,20 +17157,20 @@ msgstr "Сохранять данные за последние X недель"
 #: includes/importers/source-wp-rocket.php:50
 #: includes/importers/source-wp-rocket.php:52
 msgid "Never cache URL(s)"
-msgstr "Никогда не кешировать URL"
+msgstr "Никогда не кэшировать URL"
 
 #: includes/importers/source-wp-rocket.php:54
 #: includes/importers/source-wp-rocket.php:56
 msgid "Never cache cookies"
-msgstr "Никогда не кешировать с cookie"
+msgstr "Никогда не кэшировать с cookie"
 
 #: includes/importers/source-wp-rocket.php:59
 msgid "Cache query string(s)"
-msgstr "Кешировать строки запроса"
+msgstr "Кэшировать строки запроса"
 
 #: includes/importers/source-wp-rocket.php:62
 msgid "Separate cache files for mobile devices"
-msgstr "Отдельные файлы кеша для мобильных устройств"
+msgstr "Отдельные файлы кэша для мобильных устройств"
 
 #: includes/importers/source-wp-rocket.php:65
 msgid "Activate preloading"
@@ -17178,12 +17178,12 @@ msgstr "Включить предзагрузку"
 
 #: includes/importers/source-wp-rocket.php:68
 msgid "Enable caching for logged-in WordPress users: WPOptimizing never serves cached pages to logged-in users."
-msgstr "Кеширование для вошедших пользователей: WPOptimizing никогда не отдаёт кешированные страницы вошедшим пользователям."
+msgstr "Кэширование для вошедших пользователей: WPOptimizing никогда не отдаёт кэшированные страницы вошедшим пользователям."
 
 #: includes/importers/source-wp-rocket.php:70
 #: includes/importers/source-wp-rocket.php:72
 msgid "Never cache user agent(s)"
-msgstr "Никогда не кешировать для user agent"
+msgstr "Никогда не кэшировать для user agent"
 
 #: includes/importers/source-wp-rocket.php:90
 msgid "Always Purge URL(s)"
@@ -17300,11 +17300,11 @@ msgstr "Управление Heartbeat"
 
 #: includes/importers/source-wp-rocket.php:230
 msgid "Cloudflare: WP Rocket uses your account's Global API Key, which WPOptimizing does not copy. Connect Cloudflare in Cache › Cloudflare with an API token."
-msgstr "Cloudflare: WP Rocket использует Global API Key вашей учётной записи, которую WPOptimizing не копирует. Подключите Cloudflare в разделе «Кеш › Cloudflare» с помощью API-токена."
+msgstr "Cloudflare: WP Rocket использует Global API Key вашей учётной записи, которую WPOptimizing не копирует. Подключите Cloudflare в разделе «Кэш › Cloudflare» с помощью API-токена."
 
 #: includes/importers/source-wp-super-cache.php:198
 msgid "Cache Timeout"
-msgstr "Время жизни кеша"
+msgstr "Время жизни кэша"
 
 #: includes/importers/source-wp-super-cache.php:201
 #: includes/importers/source-wp-super-cache.php:203
@@ -17331,21 +17331,21 @@ msgstr "Режим предзагрузки"
 #. translators: %s: the other plugin's setting.
 #: includes/importers/source-wp-super-cache.php:235
 msgid "Enable caching for all visitors."
-msgstr "Включить кеширование для всех посетителей."
+msgstr "Включить кэширование для всех посетителей."
 
 #: includes/importers/source-wp-super-cache.php:236
 msgid "Disable caching for visitors who have a cookie set in their browser: WPOptimizing does cache visitors with ordinary cookies, and skips only logged-in users and the cookies you list."
-msgstr "Отключить кеширование для посетителей с cookie в браузере: WPOptimizing кеширует посетителей с обычными cookie и исключает только вошедших пользователей и указанные вами cookie."
+msgstr "Отключить кэширование для посетителей с cookie в браузере: WPOptimizing кэширует посетителей с обычными cookie и исключает только вошедших пользователей и указанные вами cookie."
 
 #. translators: %s: list of page types (search, feed, category…).
 #: includes/importers/source-wp-super-cache.php:250
 #, php-format
 msgid "Do not cache the following page types (%s): not imported; WPOptimizing cannot leave out whole page types. Add their addresses to the URLs that are never cached if you need to."
-msgstr "Не кешировать следующие типы страниц (%s): не импортировано; WPOptimizing не может исключать целые типы страниц. При необходимости добавьте их адреса в URL, которые никогда не кешируются."
+msgstr "Не кэшировать следующие типы страниц (%s): не импортировано; WPOptimizing не может исключать целые типы страниц. При необходимости добавьте их адреса в URL, которые никогда не кэшируются."
 
 #: includes/importers/source-wp-super-cache.php:258
 msgid "Cache Delivery Method «Expert»: WP Super Cache serves pages straight from rules in .htaccess. After deactivating it, check that the block between «BEGIN WPSuperCache» and «END WPSuperCache» is gone, or visitors will keep getting its old pages."
-msgstr "Способ выдачи кеша «Эксперт»: WP Super Cache отдаёт страницы напрямую по правилам в .htaccess. После его отключения проверьте, что блок между «BEGIN WPSuperCache» и «END WPSuperCache» исчез, иначе посетители будут получать его старые страницы."
+msgstr "Способ выдачи кэша «Эксперт»: WP Super Cache отдаёт страницы напрямую по правилам в .htaccess. После его отключения проверьте, что блок между «BEGIN WPSuperCache» и «END WPSuperCache» исчез, иначе посетители будут получать его старые страницы."
 
 #: includes/importers/source-wp-super-cache.php:273
 #: includes/importers/source-wp-super-cache.php:276
@@ -17367,11 +17367,11 @@ msgstr "Дополнительные CNAME"
 
 #: includes/importers/source-xspeed.php:145
 msgid "Cache expiry (hours)"
-msgstr "Срок жизни кеша (часы)"
+msgstr "Срок жизни кэша (часы)"
 
 #: includes/importers/source-xspeed.php:148
 msgid "Separate mobile cache"
-msgstr "Отдельный кеш для мобильных"
+msgstr "Отдельный кэш для мобильных"
 
 #: includes/importers/source-xspeed.php:155
 #: includes/importers/source-xspeed.php:159
@@ -17395,11 +17395,11 @@ msgstr "Игнорируемые параметры запроса"
 
 #: includes/importers/source-xspeed.php:187
 msgid "Separate tablet cache"
-msgstr "Отдельный кеш для планшетов"
+msgstr "Отдельный кэш для планшетов"
 
 #: includes/importers/source-xspeed.php:188
 msgid "Cache pages for shoppers with a cart"
-msgstr "Кешировать страницы для покупателей с корзиной"
+msgstr "Кэшировать страницы для покупателей с корзиной"
 
 #: includes/importers/source-xspeed.php:195
 msgid "Custom CDN headers"
@@ -17501,15 +17501,15 @@ msgstr "Это функция WPOptimizing Pro; она не входит в эт
 
 #: includes/integrations/mainwp.php:361
 msgid "Unknown cache scope."
-msgstr "Неизвестная область кеша."
+msgstr "Неизвестная область кэша."
 
 #: includes/integrations/mainwp.php:367
 msgid "The caches could not be cleared."
-msgstr "Не удалось очистить кеши."
+msgstr "Не удалось очистить кэши."
 
 #: includes/integrations/mainwp.php:377
 msgid "Caches cleared."
-msgstr "Кеши очищены."
+msgstr "Кэши очищены."
 
 #: includes/integrations/mainwp.php:403 includes/integrations/mainwp.php:414
 msgid "Analysis queued."
@@ -17759,7 +17759,7 @@ msgstr "Явных ошибок в настройке нет — кэш не з�
 #: includes/page-cache.php:3015
 #, php-format
 msgid "%s replaced WPOptimizing's page cache file, so pages are now cached by it. WPOptimizing's page cache has been switched off so the two do not get in each other's way."
-msgstr "%s заменил файл кеша страниц WPOptimizing, поэтому теперь страницы кеширует он. Кеш страниц WPOptimizing отключён, чтобы они не мешали друг другу."
+msgstr "%s заменил файл кэша страниц WPOptimizing, поэтому теперь страницы кэширует он. Кэш страниц WPOptimizing отключён, чтобы они не мешали друг другу."
 
 #: includes/pagespeed-monitor.php:241
 msgid "Switch on critical CSS with asynchronous CSS, so the first paint does not wait for the full stylesheets."
@@ -18729,11 +18729,11 @@ msgstr "Ничего не изменилось."
 
 #: includes/page-cache-static.php
 msgid "WPOptimizing: the page cache settings file can be downloaded."
-msgstr "WPOptimizing: файл настроек кеша страниц можно скачать."
+msgstr "WPOptimizing: файл настроек кэша страниц можно скачать."
 
 #: includes/page-cache-static.php
 msgid "The web server hands out the cache folder's config.php as a file. If the site runs on Nginx, copy the page cache rules again into its configuration and reload Nginx; this notice goes away after the next daily check."
-msgstr "Веб-сервер отдаёт config.php из папки кеша как файл. Если сайт работает на Nginx, снова скопируйте правила кеша страниц в его конфигурацию и перезагрузите Nginx; это уведомление исчезнет после следующей ежедневной проверки."
+msgstr "Веб-сервер отдаёт config.php из папки кэша как файл. Если сайт работает на Nginx, снова скопируйте правила кэша страниц в его конфигурацию и перезагрузите Nginx; это уведомление исчезнет после следующей ежедневной проверки."
 
 #: includes/page-cache-static.php
 msgid "Go to the Nginx rules"
@@ -18745,9 +18745,9 @@ msgstr "Отдавать прямо с веб-сервера"
 
 #: includes/page-cache-static.php
 msgid "adds rules to .htaccess, after a copy of it, so cached pages are served without starting PHP; on Nginx it gives the lines to paste into the server block instead. Once a day it checks that the cache folder does not hand out its config.php, and warns on the dashboard if it does: copy the Nginx lines again."
-msgstr "добавляет правила в .htaccess, предварительно сделав копию, чтобы страницы из кеша отдавались без запуска PHP; для Nginx вместо этого выдаёт строки для блока server. Раз в день проверяет, что папка кеша не отдаёт свой config.php, и если отдаёт, предупреждает в консоли: скопируйте строки Nginx заново."
+msgstr "добавляет правила в .htaccess, предварительно сделав копию, чтобы страницы из кэша отдавались без запуска PHP; для Nginx вместо этого выдаёт строки для блока server. Раз в день проверяет, что папка кэша не отдаёт свой config.php, и если отдаёт, предупреждает в консоли: скопируйте строки Nginx заново."
 
 #: includes/page-cache-static.php
 msgid "why pages are served from the cache or not, by reason, with the header, domain or parameter behind it. New tracking parameters are ignored on their own; the rest are one click away."
-msgstr "почему страницы отдаются из кеша или нет, по причинам, с заголовком, доменом или параметром, которые за этим стоят. Новые параметры отслеживания игнорируются автоматически; остальное — в один клик."
+msgstr "почему страницы отдаются из кэша или нет, по причинам, с заголовком, доменом или параметром, которые за этим стоят. Новые параметры отслеживания игнорируются автоматически; остальное — в один клик."
 
