@@ -19133,3 +19133,6 @@ msgstr "يضيف قواعد إلى ملف .htaccess بعد أخذ نسخة من�
 msgid "why pages are served from the cache or not, by reason, with the header, domain or parameter behind it. New tracking parameters are ignored on their own; the rest are one click away."
 msgstr "لماذا تُقدَّم الصفحات من ذاكرة التخزين المؤقت أو لا، حسب السبب، مع الترويسة أو النطاق أو المعامل الذي يقف وراء ذلك. تُتجاهل معاملات التتبع الجديدة تلقائياً؛ والباقي على بُعد نقرة."
 
+#: includes/storage/background-data.php
+msgid "This license key is not a WPOptimizing license."
+msgstr "مفتاح الترخيص هذا ليس ترخيص WPOptimizing."

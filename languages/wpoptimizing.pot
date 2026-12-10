@@ -19100,3 +19100,7 @@ msgstr ""
 #: includes/page-cache-static.php
 msgid "why pages are served from the cache or not, by reason, with the header, domain or parameter behind it. New tracking parameters are ignored on their own; the rest are one click away."
 msgstr ""
+
+#: includes/storage/background-data.php
+msgid "This license key is not a WPOptimizing license."
+msgstr ""

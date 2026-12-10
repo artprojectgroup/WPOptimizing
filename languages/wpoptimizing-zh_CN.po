@@ -18488,3 +18488,6 @@ msgstr "在备份 .htaccess 后向其中添加规则，使缓存页面无需启�
 msgid "why pages are served from the cache or not, by reason, with the header, domain or parameter behind it. New tracking parameters are ignored on their own; the rest are one click away."
 msgstr "页面为何从缓存提供或未从缓存提供，按原因列出，并给出背后的头部、域名或参数。新的跟踪参数会被自动忽略；其余的只需点击一下。"
 
+#: includes/storage/background-data.php
+msgid "This license key is not a WPOptimizing license."
+msgstr "此许可证密钥不是 WPOptimizing 许可证。"

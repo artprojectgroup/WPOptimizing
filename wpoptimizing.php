@@ -1412,11 +1412,9 @@ function wpoptimizing_register_install( $force = false ) {
 /**
  * A token the gateway rejects is forgotten, so the next request registers again.
  *
- * A clone or staging copy answering to the same name revokes this install's token when it
- * registers (rotation; found 15/10/2026), and the revoked token got a 401 forever. A token
- * issued before the domain proof (gateway 2.3.34) gets a 403 on every upload instead. On either
- * answer the site binding is dropped and wpoptimizing_get_data_token() registers again, with
- * the proof, within the spacing and cap of wpoptimizing_register_gate().
+ * A clone registering the same name revokes this token (401 for ever, 15/10/2026); a token from
+ * before the domain proof (gateway 2.3.34) gets a 403 on uploads. Either drops the binding, and
+ * wpoptimizing_get_data_token() registers again within wpoptimizing_register_gate().
  *
  * @param mixed  $response HTTP response or WP_Error.
  * @param string $context  Hook context.
@@ -1508,9 +1506,7 @@ function wpoptimizing_download_kb_file( $filename, $dest, $force = false ) {
 	if ( $have && ! empty( $etags[ $key ] ) ) {
 		$headers['If-None-Match'] = (string) $etags[ $key ];
 	}
-	// Retry transient failures (network error, 429, 5xx) a couple of times with a
-	// short backoff so a brief blip at the daily refresh does not leave the KB stale
-	// for a whole day. A 4xx (other than 429) is permanent — fail fast, no retry.
+	// Transient failures (network, 429, 5xx) retry with a short backoff; another 4xx fails fast.
 	$attempts = (int) apply_filters( 'wpoptimizing_kb_download_attempts', 3 );
 	$attempts = max( 1, min( 5, $attempts ) );
 	$resp     = null;
@@ -1571,6 +1567,10 @@ function wpoptimizing_download_kb_file( $filename, $dest, $force = false ) {
 	// the previous good copy is far better than poisoning the local KB for a day.
 	if ( '<' === substr( ltrim( $body ), 0, 1 ) ) {
 		wpoptimizing_kb_download_note( $key, 'html' );
+		return false;
+	}
+	if ( ! wpoptimizing_kb_firma_ok( $key, $body ) ) { // resolvers/kb-firma.php
+		wpoptimizing_kb_download_note( $key, 'unsigned' );
 		return false;
 	}
 	$tmp = $dest . '.tmp.' . wp_generate_password( 6, false, false );

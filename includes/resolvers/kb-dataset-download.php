@@ -7,6 +7,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/kb-layers.php'; // The layer map and, with it, which layers must come signed.
+
 /**
  * Download one knowledge-base dataset to a local path (best-effort, never fatal). Shared by the
  * manifest, runtime and dataset resolvers, which carried a copy each.
@@ -24,6 +26,11 @@ defined( 'ABSPATH' ) || exit;
  */
 function wpoptimizing_download_kb_dataset( $url, $local, $timeout = 20 ) {
 	if ( function_exists( 'wpoptimizing_download_kb_file' ) && wpoptimizing_download_kb_file( basename( $local ), $local ) ) {
+		return;
+	}
+	// A curated layer only ever comes from the gateway, signed: no unsigned second source.
+	$key = wpoptimizing_kb_file_key( basename( $local ) );
+	if ( '' !== $key && in_array( $key, wpoptimizing_kb_firma_capas(), true ) ) {
 		return;
 	}
 

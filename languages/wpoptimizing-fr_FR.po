@@ -18617,3 +18617,6 @@ msgstr "ajoute des règles au .htaccess, après en avoir fait une copie, pour se
 msgid "why pages are served from the cache or not, by reason, with the header, domain or parameter behind it. New tracking parameters are ignored on their own; the rest are one click away."
 msgstr "pourquoi les pages sortent ou non du cache, par motif, avec l'en-tête, le domaine ou le paramètre en cause. Les nouveaux paramètres de suivi sont ignorés d'eux-mêmes ; le reste est à un clic."
 
+#: includes/storage/background-data.php
+msgid "This license key is not a WPOptimizing license."
+msgstr "Cette clé de licence n'est pas une licence WPOptimizing."

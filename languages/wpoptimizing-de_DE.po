@@ -18617,3 +18617,6 @@ msgstr "fügt der .htaccess nach einer Sicherungskopie Regeln hinzu, damit zwisc
 msgid "why pages are served from the cache or not, by reason, with the header, domain or parameter behind it. New tracking parameters are ignored on their own; the rest are one click away."
 msgstr "warum Seiten aus dem Cache kommen oder nicht, nach Grund, mit dem Header, der Domain oder dem Parameter dahinter. Neue Tracking-Parameter werden von selbst ignoriert; der Rest ist einen Klick entfernt."
 
+#: includes/storage/background-data.php
+msgid "This license key is not a WPOptimizing license."
+msgstr "Dieser Lizenzschlüssel ist keine WPOptimizing-Lizenz."

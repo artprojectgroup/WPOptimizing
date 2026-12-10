@@ -18751,3 +18751,6 @@ msgstr "добавляет правила в .htaccess, предваритель
 msgid "why pages are served from the cache or not, by reason, with the header, domain or parameter behind it. New tracking parameters are ignored on their own; the rest are one click away."
 msgstr "почему страницы отдаются из кэша или нет, по причинам, с заголовком, доменом или параметром, которые за этим стоят. Новые параметры отслеживания игнорируются автоматически; остальное — в один клик."
 
+#: includes/storage/background-data.php
+msgid "This license key is not a WPOptimizing license."
+msgstr "Этот лицензионный ключ не является лицензией WPOptimizing."

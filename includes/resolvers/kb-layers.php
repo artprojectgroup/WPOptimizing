@@ -17,6 +17,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/kb-firma.php'; // A curated layer is used only if it comes signed.
+
 /**
  * Every layer this site downloads: local filename => gateway file key.
  *
